@@ -2,7 +2,7 @@
 
 > **目的**: 在同一集群上用独立的 `msswift` 容器对 V4-Flash 做 LoRA 微调, 路线 P0 冒烟 → P1 SFT → P2 GRPO。
 > **设计原则**: 训练栈与推理栈完全分离 (不同容器), 只用配置层不碰任何源码。
-> **状态 (2026-12-03)**: P0 首跑失败——HF+ZeRO-3 路线对此模型**架构性不匹配**（swift 每台先整载全模型，bf16 反量化 580GB 撞 118GB 天花板），死因链见 §6.2；官方支持路线为 **Megatron 后端**（§6.3），关键探针已通过（TE fp8 GEMM ✓ / megatron-core 0.20 可装 ✓）。
+> **状态 (2026-12-03)**: P0 首跑失败——HF+ZeRO-3 路线对此模型**架构性不匹配**（swift 每台先整载全模型，bf16 反量化 580GB 撞 118GB 天花板），死因链见 §6.2；官方支持路线为 **Megatron 后端**（§6.3），关键探针已通过（TE fp8 GEMM ✓ / megatron-core 0.20 可装 ✓）。**当前决策：训练线暂停**，集群回到推理可用状态；恢复训练时从 §6.3 的 Megatron 路线起步（半天到一天工作量，方案已备好）。
 
 ---
 
@@ -343,6 +343,8 @@ ms-swift 官方文档 "DeepSeek-V4 Training Support" (swift 4.7.0.dev):
 | 9 | 三机加载即 OOM (SIGKILL 无 traceback) | swift HF 路线整载全模型 + 默认 torch_dtype=bf16，模型 > 单机内存必死 | 见 §6.2；大模型改走 Megatron 后端 (§6.3) |
 
 ## 10. 训练日操作速查
+
+> **当前状态 (2026-12-03)**: 训练线暂停。msswift 容器闲置在线（0GB 占用，不碍推理）；`train-nodes.sh down` 可全清。恢复训练从 §6.3 Megatron 路线起步。
 
 ```bash
 ~/serve-stop.sh                        # 0. 停推理 (内存互斥)
