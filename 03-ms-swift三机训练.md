@@ -2,7 +2,7 @@
 
 > **目的**: 在同一集群上用独立的 `msswift` 容器对 V4-Flash 做 LoRA 微调, 路线 P0 冒烟 → P1 SFT → P2 GRPO。
 > **设计原则**: 训练栈与推理栈完全分离 (不同容器), 只用配置层不碰任何源码。
-> **写作时状态**: P0 冒烟运行中 (判据见 §7)。
+> **状态 (2026-12-03)**: P0 首跑失败——HF+ZeRO-3 路线对此模型**架构性不匹配**（swift 每台先整载全模型，bf16 反量化 580GB 撞 118GB 天花板），死因链见 §6.2；官方支持路线为 **Megatron 后端**（§6.3），关键探针已通过（TE fp8 GEMM ✓ / megatron-core 0.20 可装 ✓）。
 
 ---
 
@@ -270,12 +270,59 @@ exit $RC
 | RSS 爬向 **~190GB/节点** (=580÷3, bf16 反量化) | ❌ 框架把量化权重解包成了 bf16, 三机也放不下 → 转逃生通道 (§8) |
 | 10 步 loss 正常打印 | ✅ 前反向 + 三机 ZeRO-3 通信链路通 |
 
+### 6.2 P0 首跑实测 (2026-12-03): 失败档案
+
+**结果**: 三台 rank 全部 SIGKILL, 10 步未出, 退出码 1。加载进度: node1 死在 90% (1555/1736 张量), node3 在 76%。
+
+**RSS 实测曲线** (30s 采样, 进程 RSS 口径):
+- t=0.5min: 三台 15-16GB (加载启动)
+- t=2min: 爬到 100-110GB
+- t=2~12min: 平台期 95-112GB (内核狂逐页, 加载速度从 19it/s 崩到 0.5-1.5it/s)
+- t≈7min node2 首个被杀; t≈12min node1 被杀; node3 被 torchrun 弹性组拆除
+
+**内核 OOM 日志铁证** (三台一致, `journalctl -k`):
+
+```
+total-vm: 585-591GB   ← ≈ 290B 参数 × 2 字节 = 580GB (整模型 bf16!)
+anon-rss: 112-119GB   ← 撞每台 ~118GB 统一内存天花板
+file-rss: 0.13GB      ← 几乎无文件缓存, 全是真实分配
+```
+
+**死因链 (源码逐级验证)**:
+1. 未传 torch_dtype → `swift/model/model_meta.py:306-309` 强制 `torch_dtype=bfloat16` (日志: `Setting torch_dtype: torch.bfloat16`)
+2. transformers finegrained_fp8 quantizer `validate_environment`: GB10 (sm_121) 通过算力检查, 只发 device_map=None 警告, 未主动反量化
+3. 但 swift 全包无 `HfDeepSpeedConfig`/`zero.Init` 早期注入 → 模型在 Trainer/DS 引擎存在**之前**整载 → 每台 rank 独立物化完整 bf16 模型 (total-vm 580GB)
+4. GB10 天花板 ~118GB → 内核 OOM killer (不是参数没调对, 是加载架构)
+5. **即使保住 fp8 (148.6GB), 单台整载也 > 121.69GB** → "模型 > 单机内存"在此路线无解
+
+### 6.3 上游情报: 官方微调路线 = Megatron 后端
+
+ms-swift 官方文档 "DeepSeek-V4 Training Support" (swift 4.7.0.dev):
+- V4-Flash 微调**官方只支持 Megatron 后端** (`megatron sft`), HF+ZeRO-3 不在支持列表
+- 依赖: `megatron-core>=0.20` + `mcore-bridge` (modelscope) + 最新 ms-swift (GitHub)
+- FP4 blockwise 训练暂不支持 → **FP4 专家权重加载时自动转 FP8/BF16** ✓
+- LoRA 配方: rank16 alpha32; TP 不支持 (TP=1); PP 支持自定义 layout (43 层可 14+14+15 不均分)
+- **LoRA+FP8 注意**: 只存 adapter (`--merge_lora false`), 别合并进 FP8 权重 (delta 会舍入抹零); 推理用 vLLM LoRA 运行时挂 adapter ✓
+- FP8 训练开关: `--fp8_recipe blockwise --fp8_format e4m3 --fp8_param_gather true`
+
+**3×GB10 适配预判** (官方配方是单机 8×GPU EP=8):
+- EP=3 不可行 (256 专家 % 3 ≠ 0); DP3+EP1 不可行 (每台整模型)
+- **可行布局 = PP=3**: 每台 14-15 层切片, fp8 权重 ~95GB/台 + LoRA + 激活 ≈ 100-110GB, 贴 121.69 天花板但可过, 配 heavy recompute
+- 训完导出 adapter → vLLM PP3 挂 LoRA 推理, 闭环成立
+
+**关键探针实测 (2026-12-03, msswift 容器)**:
+- TE 2.20.2 在 GB10 上 fp8 `_scaled_mm` (e4m3) 计算正确 ✓
+- 阿里源 `megatron-core==0.20.0` 依赖可解、可装 ✓
+- 剩余未知: mcore-bridge/最新 ms-swift 需 GitHub 安装 (网络 ✓); PP layout 语法需实测; TE **blockwise** (非 per-tensor) fp8 内核未单独验证
+
 ## 7. GB10 显存监控口径 (再次强调)
 
 `nvidia-smi memory.used` = `[N/A]`。一切"显存"监控用**进程 RSS**:
 `ps aux --sort=-rss | grep '[p]ython3'`。统一内存下 RSS 就是 GPU+CPU 共用池的真实占用。
 
 ## 8. 后续路线图
+
+**2026-12-03 更新**: HF+ZeRO-3 路线已判死 (§6.2)，原 P3 (Megatron) 升格为新 P0；P1/P2 视转向结果排期。
 
 - **P1 SFT**: GSM8K train 7.4k (ModelScope `AI-ModelScope/gsm8k`, subset `main`, HF 不可用) + 代码 instruct 混合 ~20k; 1-2 epoch; LoRA rank16-32, 梯度累积 16-32 (实测每步通信耗时后定); 前后用 GSM8K test 1319 题规则打分对比。
 - **P2 GRPO**: rule-based reward (GSM8K 答案比对, 不需要 reward model); rollout 侧内存策略 (colocate vs offload) 待 P0 结果后定。
@@ -293,6 +340,7 @@ exit $RC
 | 6 | 训练起不来/OOM | 推理服务还占着内存 | 训练前必须 `~/serve-stop.sh` (Ray 留着无妨) |
 | 7 | 远端路径找不到 | 各机 ssh 用户不同, `$HOME` 推测失败 | 路径写死 (§2) |
 | 8 | 脚本输出被 banner 糊住 | NGC 入口脚本打印版权信息 | grep -vE 过滤 / tail |
+| 9 | 三机加载即 OOM (SIGKILL 无 traceback) | swift HF 路线整载全模型 + 默认 torch_dtype=bf16，模型 > 单机内存必死 | 见 §6.2；大模型改走 Megatron 后端 (§6.3) |
 
 ## 10. 训练日操作速查
 
