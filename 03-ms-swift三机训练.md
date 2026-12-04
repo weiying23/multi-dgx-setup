@@ -201,9 +201,43 @@ docker run -d --name q38-vllm --network host --ipc host --gpus all \
 3. 训练格式约束生效 (只输出数字/代码)
 4. 显存: 训练 35GiB/节点; 服务 42GB 预算 (utilization 0.35)
 
-### 5.5 GRPO 衔接 (下一步)
+### 5.5 GRPO 全流程 (活跃线, 2026-12-04 ✅)
 
-rollout 底座 = §5.3 的 vLLM 服务 (同一容器, swift RL 外挂); msswift 镜像内无 vllm, 走 "vLLM server + swift rl" 分离部署。奖励函数/数据集另定, 训练侧参数不盲改 (铁律)。
+**架构**：训练/rollout 分离，各占一节点内存。奖励 = swift 内置 `accuracy`（math_verify 数学比对，吃数据集 `solution` 列）。
+
+| 角色 | 节点 | 容器 | 要点 |
+|---|---|---|---|
+| rollout 服务器 | node2 | `q38-rollout`（vllm:26.10 底座） | `swift rollout` 起服（~240s），LoRA 同步端点 |
+| 训练 | node1 | `q38-grpo`（vllm:26.10 底座） | **vllm 包在训练侧是硬依赖**（权重同步用 PyNcclCommunicator） |
+
+启动：`bash ~/yw/learning/run-grpo-smoke.sh`（变量可覆盖 DATASET/STEPS/OUTPUT）。
+
+训练侧核心参数（实测配置）：
+```bash
+python /workspace/learning/fix-grpo-fp8.py \   # 运行时补丁 wrapper，非源码修改
+  --rlhf_type grpo --model /opt/models/Qwen3.8-27B-FP8 \
+  --tuner_type lora --lora_rank 8 --lora_alpha 32 --lora_dtype bfloat16 \
+  --beta 0.0 --reward_funcs accuracy \
+  --use_vllm true --vllm_mode server \
+  --vllm_server_host 192.168.0.2 --vllm_server_port 8000 --vllm_enable_lora true \
+  --dataset /workspace/learning/grpo-data.jsonl \
+  --max_completion_length 256 --max_length 768 \
+  --num_generations 4 --per_device_train_batch_size 8 \
+  --max_steps 5 --learning_rate 1e-5 --logging_steps 1 --save_steps 5 \
+  --output_dir /workspace/learning/output/grpo-smoke
+```
+
+rollout 侧：`swift rollout --model /opt/models/Qwen3.8-27B-FP8 --vllm_gpu_memory_utilization 0.5 --vllm_max_num_seqs 64 --vllm_max_model_len 2048 --vllm_enable_lora true --vllm_max_lora_rank 8 --host 0.0.0.0 --port 8000`（vllm 参数全部走 swift 原生参数，**不要**塞 engine_kwargs——swift 自己也传会撞 kwarg 重复）。
+
+**验收（2026-12-04）**：
+
+| run | 数据集 | 步数 | 结果 | 学习信号 |
+|---|---|---|---|---|
+| grpo-smoke v11 | 200 条 4 位数乘法（`grpo-data.jsonl`） | 5/5, EXIT:0, 49.6s/step | checkpoint-5 ✅ | reward 恒 0 = 题太难（base 心算必错），非管线故障 |
+| grpo-easy v1 | 200 条两位数算术，无格式示例 | 8/8, EXIT:0, 19.2s/step | checkpoint-8 ✅ | reward 恒 0 = 撞上坑 #26（`<answer>` 契约） |
+| **grpo-fmt v0** | 200 条两位数算术 + `<answer>` 格式示例（`grpo-fmt-data.jsonl`） | **8/8, EXIT:0** | checkpoint-8 ✅ | **reward 0.125→0.5→0.625**（12.5%→62.5% 合规+正确率），zero_std→0，loss 非零（真实梯度更新）——**学习实锤** |
+
+学习信号 = 格式合规率与算术正确率被 RL 同时拉起。完整日志：`~/yw/learning/logs/grpo-{smoke,easy,fmt}.log`。
 
 ## 6. 坑总表 (全部实测, V4 线 + Qwen3.8 线合并去重)
 
@@ -224,6 +258,17 @@ rollout 底座 = §5.3 的 vLLM 服务 (同一容器, swift RL 外挂); msswift 
 | 13 | vLLM 炸 `max_num_seqs (256) exceeds Mamba cache blocks (110)` | GatedDeltaNet: 每解码序列一块 Mamba 状态缓存, 显存预算装不下 256 并发 | `--max-num-seqs 64` 或提高 utilization |
 | 14 | API 输出全是 "We need answer..." 思考前导 | 默认开思维链 | `"chat_template_kwargs":{"enable_thinking":false}` |
 | 15 | 训练日志: causal_conv1d / flash-linear-attention 回退参考实现 | aarch64 无预编译轮子 | 慢但正确, 不阻塞; 提速需自编译 (**未做**, 正式训练前评估) |
+| 16 | GRPO server 模式训练侧 ImportError vllm | 参数初始化即建 VLLMClient + 权重同步要 PyNcclCommunicator, 纯 HTTP 不够 | **训练容器直接用 vllm 镜像当底座**（同镜像两侧协议匹配）; 往 msswift 装 vllm 会拖它自己的 torch = 毁环境 |
+| 17 | pip editable 装 swift 失败 metadata-generation-failed | 构建隔离子进程不继承 `-i` 镜像参数 | **`.pth` 路径注入**（`echo 源码路径 > site-packages/swift-dev.pth`），等效 editable，零构建零网络；但无 console script → 用 `python -m swift.cli.xxx` 或 wrapper 脚本 |
+| 18 | rollout 容器连环缺包 (modelscope/datasets/json_repair...) | vllm 镜像只有推理栈 | 按 `requirements/framework.txt` 剔除 cpm_kernels 一次装齐 |
+| 19 | GRPO 起训 `ValueError: fp8 quantization method do not support training` | vllm 镜像 transformers 5.17 无 fp8 训练支持 | 训练容器升 **transformers==5.22.2**（rollout 侧不用动） |
+| 20 | 权重同步 `addmm_cuda not implemented for Float8` | fp8 base 层 LoRA 天生跟随 base dtype=fp8, peft merge 的 B@A 矩阵乘不支持 fp8 | **FP8FIX**: 运行时跳过 fp8 层 merge/unmerge（vllm LoRA 只需 A/B，不依赖 merge 状态）+ `--lora_dtype bfloat16` |
+| 21 | 训练 forward `GET unable to find engine` (conv3d) | vllm 镜像 torch 缺 patch_embed conv3d(3,1152,(2,16,16)) bf16 引擎（两 NGC 镜像同版本号不同构建）; swift 纯文本训练也跑一次 32×32 假图视觉前向（×0 丢弃，为 DDP 兼容） | **VISIONFIX**: 纯文本跳过 dummy 视觉前向（LoRA 只挂语言塔时视觉全冻结，安全） |
+| 22 | 上述修完仍 `fused_dropout not implemented for Float8` | 有代码在挂载后把 LoRA 权重转 fp8（幽灵行为，未定位到源头） | **LORAFIX forward 入口自愈**: Linear.forward 前强制 fp8→bf16（Adam 状态在首个 step 才建，时序安全） |
+| 23 | reward 恒 0 + frac_reward_zero_std 恒 1（假学习） | qwen3_5 模板 `default_enable_thinking=True`，rollout 思考链被 max_completion 截断答案到不了 | **THINKFIX**: 模板层 `_get_enable_thinking` 强制 False（训练+rollout 一致） |
+| 24 | GRPO 加 `--torch_dtype bfloat16` 内存爆 | GRPO 路径会把 fp8 dequant 成 bf16，policy+ref 双份 108G+ 顶爆 | **GRPO 不加 torch_dtype**（保持 fp8 加载，SFT 的 bf16 配方不能照搬）; `--beta 0.0` 砍 ref 模型再省 29G |
+| 25 | 监控误杀训练 | `free -g` 读 `free` 列（不含 page cache），模型加载读盘灌缓存把 free 压到个位数 | 守卫必须读 **`available` 列**（$7）；buff/cache 是可回收的 |
+| 26 | GRPO reward 恒 0（题简单也 0） | 内置 `accuracy`（MathAccuracy）**只认 `<answer>...</answer>` 标签**（单元测试：裸数字/带文字全 0，带标签才 1.0）; `math`（MathORM）是旧 API 签名不能直接用 | 数据集 prompt 必须带 `<answer>` 格式示例（如 `回答格式示例: <answer>42</answer>`），否则奖励永远 0 |
 
 ## 7. V4-Flash 线档案 (封存, 2026-12-03)
 
