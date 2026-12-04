@@ -256,7 +256,7 @@ bash ~/yw/learning/run-smoke-qwen38.sh 0/1/2     # 2. Qwen3.8 冒烟 (三台各�
 ~/serve-1m-pp3.sh                                # 4. 恢复推理
 ```
 
-待办: ① GRPO 首跑 (rollout 底座已就位) ② 正式 LoRA SFT + delta-net 算子提速评估 ③ Qwen4-35B-A3B 切换 (下载+transformers 5.26 就绪后) ④ V4 线恢复 (§7.3)。
+待办: ① GRPO 首跑 (rollout 底座已就位) ② 正式 LoRA SFT + delta-net 算子提速评估 ③ V4 线恢复 (§7.3)。~~Qwen4-35B-A3B 切换~~: **用户已决定放弃 (12-04), 相关下载/镜像已清理**。
 
 ## 9. 文件清单
 
