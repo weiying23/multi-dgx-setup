@@ -9,7 +9,7 @@
 |---|---|---|
 | [01-集群组建与网络.md](01-集群组建与网络.md) | 硬件/拓扑/SSH/Docker/NCCL/Ray/监控 | NCCL ≥20GB/s, Ray 3/3 |
 | [02-vllm三机推理.md](02-vllm三机推理.md) | 容器/权重/三档位/关停纪律/性能表/坑 | 服务健康 + 性能复现 ±5% |
-| [03-ms-swift三机训练.md](03-ms-swift三机训练.md) | 训练底座(镜像/容器/多机/CLI坑) + Qwen3.8-27B-FP8 LoRA 全流程(✅已通) + V4-Flash 封存档案 + 15 坑总表 | 双模型 API 出话 + loss 收敛 |
+| [03-ms-swift三机训练.md](03-ms-swift三机训练.md) | swift vs Megatron 选型决策(8维度) + 训练底座 + Qwen3.8-27B-FP8 LoRA 全流程(✅已通) + V4-Flash 封存档案 + 15 坑总表 | 双模型 API 出话 + loss 收敛 |
 
 **阅读顺序**: 01 是底座 (推理训练都依赖), 02/03 可按需求独立看。
 
