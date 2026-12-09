@@ -150,7 +150,7 @@ rank0 日志实际展开成 `python3 -m torch.distributed.run --nnodes 3 --node_
 
 | 候选 | 结论 |
 |---|---|
-| Qwen4-35B-A3B (新发布) | swift main 已注册, 但需 transformers>=5.26 (阿里源未上) + 60G 下载 ~9h; 当天不可跑 |
+| Qwen4-35B-A3B (新发布) | swift main 已注册, 但需 transformers>=5.26 (阿里源未上) + 60G 下载 约9h; 当天不可跑 |
 | Qwen3.8-27B-FP8 (**选用**) | 本地已有 29GB; 支持表 ✔ 可训练; transformers 5.22.2 满足; 零缺口 |
 | 量化版 (W4A8/AWQ/GPTQ) | 官方两家都没有; Qwen4 只有 GGUF/MLX/NVFP4 (进不了训练栈) |
 
@@ -205,7 +205,7 @@ docker run -d --name q38-vllm --network host --ipc host --gpus all \
 
 | 角色 | 节点 | 容器 | 要点 |
 |---|---|---|---|
-| rollout 服务器 | node2 | `q38-rollout`（vllm:26.10 底座） | `swift rollout` 起服（~240s），LoRA 同步端点 |
+| rollout 服务器 | node2 | `q38-rollout`（vllm:26.10 底座） | `swift rollout` 起服（约240s），LoRA 同步端点 |
 | 训练 | node1 | `q38-grpo`（vllm:26.10 底座） | **vllm 包在训练侧是硬依赖**（权重同步用 PyNcclCommunicator） |
 
 启动：`bash ~/yw/learning/run-grpo-smoke.sh`（变量可覆盖 DATASET/STEPS/OUTPUT）。
@@ -402,7 +402,7 @@ SFT 相对中间态的区间跨零，不能宣称稳定提升；GRPO 相对中�
 
 3B GRPO v2文献配方验证（RUN_ID=20261207-041356，RUN_NAME=q25-grpo-rsi-v2-500）：按文献修复四个死区——DAPO动态采样（`--dynamic_sample true`）、1410道全池（`train-pool-v2.jsonl`，frozen bank全量扣除评测集）、多分量奖励（`q38-rsi-reward-v2.py`：正确1.0/gold出现0.2/合规0.05）、500步不重复题。held-out avg@3 **81.33%**（vs init +11.70pp，CI [+8.89,+14.59]，p=4.9e-10；vs v1 +3.33pp，CI [+0.89,+5.78]，p=0.0165）。**数学净贡献首次转正：+0.81pp**（v1为−0.74pp）；v1→v2配方效应+3.33pp中一半来自数学（+1.70pp）。**pass@3突破天花板：89.56%→92.00%→93.11%**（v1训练后纹丝不动，v2首次扩大可解集合）。parse_fail 0.44%（格式收益已榨干）。结论：旧配方"只教格式"有相当部分是配方问题，文献配方让数学学习真实发生但量级小（3B采样天花板93.11%仍距27B约17pp）。v3最优先变量：LoRA rank 8→64（文献普遍64）。
 
-全池泛化检验（2026-12-07晚，v2 checkpoint-500 vs init，1410题×3轮@768，node2/node3并行各~2h）：init 70.02% vs v2 **83.05%**，delta **+13.03pp**（CI [+11.35,+14.73]，p=1.4e-18），仅比held-out delta（+11.70pp）高1.33pp——**记忆/曝光红利很小，提升主体可泛化**。全池C/T/F/W分解：F+10.09pp、**W+2.93pp**（held-out为+0.81pp，池子含训过题故更大）；pass@3扩大在两集合一致（90.50→94.33，+3.83pp vs held-out +3.56pp）。逐题审计：56强增益=30格式+**26严格数学**，26题**全部手工验算通过**（覆盖7种模板；2道文字"已最简"表述有误但数值与gold相等）。注意：v2训练池实际只消耗~500道（500步×每步1题，G3），剩余~910道未训——本检验赶在续训前完成（续训后池子全变训过题，对照失效）。评测harness新增`--input`参数支持自定义题集（判分/生成协议不变）。产物`rsi-q38/generalization-pool1410-init-vs-v2.{json,md}`。
+全池泛化检验（2026-12-07晚，v2 checkpoint-500 vs init，1410题×3轮@768，node2/node3并行各约2h）：init 70.02% vs v2 **83.05%**，delta **+13.03pp**（CI [+11.35,+14.73]，p=1.4e-18），仅比held-out delta（+11.70pp）高1.33pp——**记忆/曝光红利很小，提升主体可泛化**。全池C/T/F/W分解：F+10.09pp、**W+2.93pp**（held-out为+0.81pp，池子含训过题故更大）；pass@3扩大在两集合一致（90.50→94.33，+3.83pp vs held-out +3.56pp）。逐题审计：56强增益=30格式+**26严格数学**，26题**全部手工验算通过**（覆盖7种模板；2道文字"已最简"表述有误但数值与gold相等）。注意：v2训练池实际只消耗约500道（500步×每步1题，G3），剩余约910道未训——本检验赶在续训前完成（续训后池子全变训过题，对照失效）。评测harness新增`--input`参数支持自定义题集（判分/生成协议不变）。产物`rsi-q38/generalization-pool1410-init-vs-v2.{json,md}`。
 
 ## 6. 坑总表 (全部实测, V4 线 + Qwen3.8 线合并去重)
 
@@ -416,7 +416,7 @@ SFT 相对中间态的区间跨零，不能宣称稳定提升；GRPO 相对中�
 | 6 | 训练起不来/OOM | 推理服务还占内存 | 训练前 `~/serve-stop.sh` (Ray 留着无妨) |
 | 7 | 远端路径找不到 | 各机 ssh 用户不同 | 路径写死 (§2) |
 | 8 | 三机加载即 SIGKILL 无 traceback | swift HF 路线整载全模型+默认 bf16, 模型>单机内存必死 (§7.2) | 大模型改 Megatron (§7.3); 小模型选 FP8 基座 |
-| 9 | 全网下载只有 0.7-2MB/s | **clash-verge TUN 透明代理限速 ~2MB/s**; 关后 16 并发 1.8MB/s (线路本身也慢) | 大下载前 `ps aux \| grep clash` 并 kill |
+| 9 | 全网下载只有 0.7-2MB/s | **clash-verge TUN 透明代理限速 约2MB/s**; 关后 16 并发 1.8MB/s (线路本身也慢) | 大下载前 `ps aux \| grep clash` 并 kill |
 | 10 | 启动即 `ValueError: remaining_argv` | 参数改名 (`--train_type`→`--tuner_type` 等) + 严格校验零容错 | §4 CLI 表; 发射前 validate-args.py |
 | 11 | `PackageNotFoundError: qwen_vl_utils` | 支持表 requires 列是**硬**依赖, import 时 require_version 直接炸 | `pip install "qwen_vl_utils>=0.0.14"` |
 | 12 | peft 前向 `finegrained-fp8 kernel unavailable` | FP8 基座 LoRA 需 kernels-community 算子 | `pip install kernels==0.17.2`; 训练可用; transformers 推理路径仍缺符号 (版本漂移)——**推理走 vLLM 绕开** |
@@ -453,20 +453,20 @@ SFT 相对中间态的区间跨零，不能宣称稳定提升；GRPO 相对中�
 
 ### 7.1 为什么是 ZeRO-3 + LoRA (当时算术)
 
-权重 148.6GB > 单机 121.69GB → 必须切参数本身 → ZeRO-3 分片 ≈49.5GB/节点; LoRA 冻结底座训练状态量极小; 代价: 每步集合通信 ~198GB/节点 → 22GB/s 环网 4-8s/步 → 大梯度累积摊薄。全参路线 bf16 反量化 580GB > 三机 384GB 总量, 直接判死。
+权重 148.6GB > 单机 121.69GB → 必须切参数本身 → ZeRO-3 分片 ≈49.5GB/节点; LoRA 冻结底座训练状态量极小; 代价: 每步集合通信 约198GB/节点 → 22GB/s 环网 4-8s/步 → 大梯度累积摊薄。全参路线 bf16 反量化 580GB > 三机 384GB 总量, 直接判死。
 
 ### 7.2 P0 首跑失败档案 (死因链, 源码逐级验证)
 
 **结果**: 三台 rank 全部 SIGKILL (内核 OOM), 10 步未出。RSS 曲线: 15GB→110GB→平台期 95-112GB (内核狂逐页, 加载 19it/s 崩到 0.5-1.5it/s), node2 t≈7min 首个被杀。
 
-内核 OOM 铁证 (`journalctl -k`, 三台一致): `total-vm 585-591GB (≈290B×2=580GB 整模型 bf16) / anon-rss 112-119GB (撞 ~118GB 天花板)`。
+内核 OOM 铁证 (`journalctl -k`, 三台一致): `total-vm 585-591GB (≈290B×2=580GB 整模型 bf16) / anon-rss 112-119GB (撞 约118GB 天花板)`。
 
 死因链: ①未传 torch_dtype→swift 强制 bf16 ②finegrained_fp8 quantizer 不主动反量化 ③swift 全包无 `zero.Init` 早期注入→模型在 DS 引擎前**整载** ④GB10 天花板 118GB ⑤即使保住 fp8 (148.6GB) 单台整载也 >121.69GB——**"模型>单机内存"此路线无解**。
 
 ### 7.3 Megatron 恢复路径 (备而未用)
 
 官方微调路线 = Megatron 后端 (`megatron sft`): megatron-core≥0.20 + mcore-bridge + 最新 ms-swift; FP4 专家加载自动转 FP8/BF16; LoRA 配方 rank16 alpha32, TP 不支持, PP 可 14+14+15 不均分; **只存 adapter 别合并进 FP8 权重** (delta 舍入抹零), 推理 vLLM 运行时挂载。
-探针已过 (12-03): TE 2.20.2 fp8 `_scaled_mm` ✓ / megatron-core 0.20 可装 ✓。3×GB10 适配: EP=3 不可行 (256 专家%3≠0), 可行 = PP=3 每台 14-15 层 fp8 ~95GB/台+heavy recompute。
+探针已过 (12-03): TE 2.20.2 fp8 `_scaled_mm` ✓ / megatron-core 0.20 可装 ✓。3×GB10 适配: EP=3 不可行 (256 专家%3≠0), 可行 = PP=3 每台 14-15 层 fp8 约95GB/台+heavy recompute。
 另注: V4-Flash FP8 导入曾两次尝试, node1 因统一内存墙触发 SBSA 看门狗硬重启一次 (pagecache+构建瞬时超 128GB); nemo-dsv4 镜像与全套脚本已随 12-04 环境清理删除, 恢复需按本节重建。
 
 ## 8. 日常操作速查与待办
