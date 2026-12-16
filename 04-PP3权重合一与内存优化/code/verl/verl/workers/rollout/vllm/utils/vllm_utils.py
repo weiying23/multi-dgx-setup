@@ -62,6 +62,10 @@ from verl.workers.rollout.vllm.utils.weight_update_utils import (
     split_buffer_updates,
 )
 
+if os.getenv("VERL_MEGATRON_BASE_SHARE") == "1":
+    # WorkerExtension is imported before model loading in every vLLM worker.
+    from verl.workers.rollout.vllm.utils import megatron_ipc_loader as _megatron_ipc_loader  # noqa: F401
+
 logger = logging.getLogger(__file__)
 logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
 
@@ -335,6 +339,32 @@ class vLLMColocateWorkerExtension:
             attest_nvfp4_per_token_runtime(model, self._nvfp4_per_token_config)
             clear_kv_cache(model)
 
+    def _audit_shared_base(self, stage: str) -> None:
+        for model in self._iter_all_models():
+            audited_models = [
+                candidate for candidate in model.modules() if hasattr(candidate, "_megatron_base_ipc_audit")
+            ]
+            if len(audited_models) != 1:
+                raise RuntimeError(f"Expected one inner Megatron-audited model at {stage}, got {len(audited_models)}")
+            model = audited_models[0]
+            expected = {
+                name.replace(".base_layer", ""): value for name, value in model._megatron_base_ipc_audit.items()
+            }
+            for name, parameter in model.named_parameters(remove_duplicate=False):
+                name = name.replace(".base_layer", "")
+                actual = (
+                    parameter.data_ptr(),
+                    parameter.untyped_storage().data_ptr(),
+                    tuple(parameter.shape),
+                    parameter.stride(),
+                )
+                if name not in expected or actual != expected[name]:
+                    raise RuntimeError(
+                        f"Shared base storage changed at {stage}: {name}; "
+                        f"expected={expected.get(name)}, actual={actual}"
+                    )
+            logger.info("MEGATRON_BASE_AUDIT_OK stage=%s params=%d", stage, len(expected))
+
     def update_weights_from_ipc(
         self,
         peft_config: dict = None,
@@ -362,6 +392,8 @@ class vLLMColocateWorkerExtension:
         reload_context = nullcontext()
         if peft_config and base_sync_done:
             # Remove the old LoRA before the new one arrives (applied after is_last below).
+            if os.getenv("VERL_MEGATRON_BASE_SHARE") == "1":
+                self._audit_shared_base("before_remove_lora")
             self.remove_lora(VLLM_LORA_INT_ID)
             logger.info("LoRA adapter sync: remove old lora and prepare new lora")
         elif not is_npu_available:
@@ -455,6 +487,8 @@ class vLLMColocateWorkerExtension:
             # =========================== step 3: process weights after loading ===========================
             if peft_config and base_sync_done:
                 logger.info("LoRA adapter sync, no post-process needed")
+                if os.getenv("VERL_MEGATRON_BASE_SHARE") == "1":
+                    self._audit_shared_base("after_adapter_sync")
             elif is_npu_available:
                 # Some post-load transforms are non-idempotent; run once after all buckets.
                 from vllm.model_executor.model_loader.utils import process_weights_after_loading
@@ -493,6 +527,8 @@ class vLLMColocateWorkerExtension:
         if peft_config and base_sync_done:
             # The caller already copied these out of the receiver's reused IPC bucket buffer (#6454).
             weights = dict(weights)
+            if not weights:
+                raise ValueError("LoRA hot update received no adapter tensors")
             lora_request = TensorLoRARequest(
                 lora_name=VLLM_LORA_NAME,
                 lora_int_id=VLLM_LORA_INT_ID,
@@ -500,7 +536,8 @@ class vLLMColocateWorkerExtension:
                 peft_config=peft_config,
                 lora_tensors=weights,
             )
-            self.add_lora(lora_request)
+            if self.add_lora(lora_request) is False:
+                raise RuntimeError(f"vLLM rejected LoRA hot update with {len(weights)} adapter tensors")
             logger.info(f"vLLM load weights, loaded_params: {len(weights)}")
         else:
             param_updates, buffer_updates, named_buffers = split_buffer_updates(self.model_runner.model, weights)

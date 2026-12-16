@@ -54,6 +54,9 @@ ignore_eos: False
 # Whether to disable CUDA graph. Default False to best performance.
 enforce_eager: False
 
+# Share one frozen Megatron base with a meta-constructed vLLM over direct CUDA IPC.
+share_megatron_base: False
+
 # batch size of cudagraph to capture. Require enforce_eager: False to use this option
 # Since cudagraph in inference engine can not be offloaded during update policy,
 # you can use smaller batch size to save memory used in cuda graph, eg: [1 ,2, 4, 8, 16, 32]

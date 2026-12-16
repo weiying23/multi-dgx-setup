@@ -92,6 +92,11 @@ logger = logging.getLogger(__file__)
 logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
 
 
+def _memory_trace(stage: str) -> None:
+    if os.getenv("VERL_MEMORY_TRACE") == "1":
+        log_gpu_memory_usage(f"MEMTRACE {stage}", logger=logger, level=logging.INFO, rank=None)
+
+
 def _resolve_fused_temperature(temperature: float | torch.Tensor) -> float:
     """Return the scalar temperature required by fused linear cross entropy."""
     values = torch.as_tensor(temperature).detach().flatten()
@@ -196,8 +201,13 @@ class MegatronEngine(BaseEngine):
         if not self.engine_config.use_remove_padding or not getattr(self.model_config, "use_remove_padding", True):
             raise ValueError("MegatronEngine only supports `use_remove_padding=True`.")
         assert self.engine_config.use_mbridge, "use_mbridge must be True"
+        from verl.workers.engine.megatron.utils.qkv_contiguous import apply_contiguous_qkv_patch
+
+        apply_contiguous_qkv_patch()
         _check_dcp_unsupported_features(self.engine_config, self.model_config)
+        _memory_trace("before_device_mesh")
         self._init_device_mesh()
+        _memory_trace("after_device_mesh")
 
         set_random_seed(seed=self.engine_config.seed)
 
@@ -287,17 +297,31 @@ class MegatronEngine(BaseEngine):
             _validate_dcp_world_size(dpcp_size)
             extra_args["dynamic_context_parallel"] = self.engine_config.dynamic_context_parallel
 
-        mpu.initialize_model_parallel(
-            tensor_model_parallel_size=self.engine_config.tensor_model_parallel_size,
-            pipeline_model_parallel_size=self.engine_config.pipeline_model_parallel_size,
-            virtual_pipeline_model_parallel_size=self.engine_config.virtual_pipeline_model_parallel_size,
-            use_sharp=False,
-            context_parallel_size=self.engine_config.context_parallel_size,
-            expert_model_parallel_size=self.engine_config.expert_model_parallel_size,
-            expert_tensor_parallel_size=self.engine_config.expert_tensor_parallel_size,
-            nccl_communicator_config_path=None,
-            **extra_args,
-        )
+        trace_groups = os.getenv("VERL_MEMORY_TRACE") == "1"
+        original_create_group = mpu.create_group
+        if trace_groups:
+            def traced_create_group(*args, **kwargs):
+                group = original_create_group(*args, **kwargs)
+                ranks = kwargs.get("ranks", args[0] if args else None)
+                _memory_trace(f"create_group {kwargs.get('group_desc')} ranks={ranks}")
+                return group
+
+            mpu.create_group = traced_create_group
+        try:
+            mpu.initialize_model_parallel(
+                tensor_model_parallel_size=self.engine_config.tensor_model_parallel_size,
+                pipeline_model_parallel_size=self.engine_config.pipeline_model_parallel_size,
+                virtual_pipeline_model_parallel_size=self.engine_config.virtual_pipeline_model_parallel_size,
+                use_sharp=False,
+                context_parallel_size=self.engine_config.context_parallel_size,
+                expert_model_parallel_size=self.engine_config.expert_model_parallel_size,
+                expert_tensor_parallel_size=self.engine_config.expert_tensor_parallel_size,
+                nccl_communicator_config_path=None,
+                **extra_args,
+            )
+        finally:
+            if trace_groups:
+                mpu.create_group = original_create_group
 
     def _build_tf_config(self):
         from verl.utils.tensor.torch_dtypes import PrecisionType
@@ -470,6 +494,7 @@ class MegatronEngine(BaseEngine):
         )
         override_ddp_config = self._resolve_override_ddp_config()
 
+        _memory_trace("before_megatron_module")
         module, updated_tf_config = make_megatron_module(
             wrap_config=wrap_config,
             hf_config=self.model_config.hf_config,
@@ -482,6 +507,7 @@ class MegatronEngine(BaseEngine):
         )
         self.tf_config = updated_tf_config
         print(f"module: {len(module)}")
+        _memory_trace("after_megatron_module")
 
         if self.engine_config.use_dist_checkpointing:
             load_mcore_dist_weights(
@@ -492,6 +518,7 @@ class MegatronEngine(BaseEngine):
             self.bridge.load_hf_weights(
                 module, self.model_config.local_path, allowed_mismatched_params=allowed_mismatched_params
             )
+        _memory_trace("after_hf_weight_load")
 
         if torch.distributed.get_rank() == 0:
             print_model_size(module[0])
@@ -620,6 +647,7 @@ class MegatronEngine(BaseEngine):
 
         self.optimizer = self._build_optimizer()
         self.lr_scheduler = self._build_lr_scheduler()
+        _memory_trace("after_optimizer")
 
         full_reshardable = self.engine_config.dist_ckpt_optim_fully_reshardable
         mem_eff = self.engine_config.distrib_optim_fully_reshardable_mem_efficient

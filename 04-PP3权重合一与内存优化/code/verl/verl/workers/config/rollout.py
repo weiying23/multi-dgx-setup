@@ -311,6 +311,8 @@ class RolloutConfig(BaseConfig):
     standalone_gpu_memory_utilization: Optional[float] = None
     ignore_eos: bool = False
     enforce_eager: bool = False
+    # Share one frozen Megatron base with a meta-constructed vLLM over direct CUDA IPC.
+    share_megatron_base: bool = False
     cudagraph_capture_sizes: Optional[list] = None
     free_cache_engine: bool = True
     data_parallel_size: int = 1
@@ -459,9 +461,35 @@ class RolloutConfig(BaseConfig):
             )
 
         if self.pipeline_model_parallel_size > 1:
-            if self.name == "vllm" or self.name == "sglang" or self.name == "trtllm":
+            if self.name != "vllm" or self.mode != "async" or self.data_parallel_size != 1:
                 raise NotImplementedError(
-                    f"Current rollout {self.name=} not implemented pipeline_model_parallel_size > 1 yet."
+                    "pipeline_model_parallel_size > 1 is only implemented for async vLLM with "
+                    f"data_parallel_size=1 (got name={self.name}, mode={self.mode}, "
+                    f"data_parallel_size={self.data_parallel_size})."
+                )
+
+        if self.share_megatron_base and not (
+            self.name == "vllm"
+            and self.mode == "async"
+            and self.pipeline_model_parallel_size > 1
+            and self.tensor_model_parallel_size == 1
+            and self.data_parallel_size == 1
+            and self.load_format == "megatron_ipc"
+            and not self.free_cache_engine
+            and not self.enable_sleep_mode
+        ):
+            raise NotImplementedError(
+                "share_megatron_base requires async vLLM PP>1/TP1/DP1, load_format=megatron_ipc, "
+                "free_cache_engine=false, and enable_sleep_mode=false"
+            )
+
+        if self.share_megatron_base and not self.enforce_eager:
+            compilation = ((self.engine_kwargs or {}).get("vllm", {}) or {}).get("compilation_config", {}) or {}
+            cudagraph_mode = str(compilation.get("cudagraph_mode", "")).upper()
+            if cudagraph_mode != "PIECEWISE":
+                raise NotImplementedError(
+                    "share_megatron_base currently requires compilation_config.cudagraph_mode=PIECEWISE; "
+                    "FULL graphs produced incorrect logits in the Qwen2 IPC validation"
                 )
 
         # Hydra passes this as dict/DictConfig; coerce to dataclass so

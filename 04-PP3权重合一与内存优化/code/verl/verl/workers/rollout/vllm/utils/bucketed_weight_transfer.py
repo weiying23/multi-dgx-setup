@@ -81,6 +81,7 @@ class BucketedWeightSender:
         zmq_handle: ZMQ IPC socket path (e.g., "ipc:///tmp/rl-colocate-zmq-<uuid>.sock")
         bucket_size_mb: Communication buffer size in MB
         use_shm: Use shared memory instead of CUDA IPC (for NPU compatibility)
+        direct_ipc: Send every tensor directly via CUDA IPC without a bucket
     """
 
     def __init__(
@@ -88,11 +89,15 @@ class BucketedWeightSender:
         zmq_handle: str,
         bucket_size_mb: int = 512,
         use_shm: bool = False,
+        direct_ipc: bool = False,
     ):
+        if direct_ipc and use_shm:
+            raise ValueError("direct_ipc requires CUDA IPC and cannot be combined with use_shm")
         self.zmq_handle = zmq_handle
         self.bucket_size_mb = bucket_size_mb
         self.bucket_size = int(bucket_size_mb) << 20
         self.use_shm = use_shm
+        self.direct_ipc = direct_ipc
 
         self.zmq_context = zmq.Context.instance()
         self.socket = None
@@ -121,6 +126,10 @@ class BucketedWeightSender:
             bucket_meta: dict[str, TensorMetadata] = {}
             # dtype = PrecisionType.to_dtype(self.config.dtype)
             async for name, weight in ensure_async_iterator(weights):
+                if self.direct_ipc:
+                    self._direct_send_large_weight(name, weight)
+                    continue
+
                 # model parameters are in fp32 full precision
                 # (vermouth1992) we should not force cast weight here because some parameters
                 # (such as moe gate) have to keep fp32 precision. If a weight is bf16 in the rollout side,
@@ -195,7 +204,11 @@ class BucketedWeightSender:
         self.socket.bind(self.zmq_handle)
 
     def _init_buffer(self):
-        """build communication buffer"""
+        """build communication buffer, or establish a direct-IPC transfer without one"""
+        if self.direct_ipc:
+            self._request({"direct_ipc": True})
+            return
+
         buffer, shm = None, None
         if not self.use_shm:
             buffer = torch.empty(self.bucket_size, dtype=torch.uint8, device=f"{get_device_name()}:{get_device_id()}")
@@ -246,8 +259,8 @@ class BucketedWeightSender:
         get_torch_device().empty_cache()
 
     def _direct_send_large_weight(self, name: str, weight: torch.Tensor):
-        """Send a weight larger than the bucket size via cuda ipc or share memory."""
-        logger.debug(f"Direct sending large weight {name}({weight.shape}, {weight.dtype})")
+        """Send a weight directly via CUDA IPC, preserving its original storage and view."""
+        logger.debug(f"Direct sending weight {name}({weight.shape}, {weight.dtype})")
         # TODO: support fallback to shared memory
         handle = reduce_tensor(weight)
         bucket_meta: dict[str, TensorMetadata] = {}
@@ -272,6 +285,7 @@ class BucketedWeightReceiver:
         zmq_handle: ZMQ IPC socket path (must match sender)
         device: Target device for received tensors
         use_shm: Use shared memory instead of CUDA IPC
+        direct_ipc: Receive every tensor directly via CUDA IPC without a bucket
     """
 
     def __init__(
@@ -279,10 +293,14 @@ class BucketedWeightReceiver:
         zmq_handle: str,
         device: torch.device,
         use_shm: bool = False,
+        direct_ipc: bool = False,
     ):
+        if direct_ipc and use_shm:
+            raise ValueError("direct_ipc requires CUDA IPC and cannot be combined with use_shm")
         self.zmq_handle = zmq_handle
         self.device = device
         self.use_shm = use_shm
+        self.direct_ipc = direct_ipc
 
         self.zmq_context = zmq.Context.instance()
         self.socket = None
@@ -312,6 +330,8 @@ class BucketedWeightReceiver:
                 weights, tensor = [], None
                 for name, meta in metadata["bucket_meta"].items():
                     shape, dtype, offset, handle = meta["shape"], meta["dtype"], meta["offset"], meta["handle"]
+                    if self.direct_ipc and handle is None:
+                        raise ValueError(f"Direct IPC weight {name} is missing its CUDA IPC handle")
                     if handle is not None:
                         tensor = rebuild_ipc(handle, self.device.index)
                         weights.append((name, tensor))
@@ -345,9 +365,15 @@ class BucketedWeightReceiver:
         self.socket.connect(self.zmq_handle)
 
     def _init_buffer(self):
-        """Receive and rebuild communication buffer from sender."""
+        """Receive and rebuild communication buffer, or acknowledge a direct-IPC handshake."""
         comm_metadata = self.socket.recv_pyobj()
         self._raise_if_aborted(comm_metadata)
+        if self.direct_ipc:
+            if not isinstance(comm_metadata, dict) or not comm_metadata.get("direct_ipc"):
+                raise ValueError("Direct IPC receiver did not receive a direct IPC handshake")
+            self.socket.send(b"")
+            return
+
         buffer, shm = None, None
         if not self.use_shm:
             handle = comm_metadata

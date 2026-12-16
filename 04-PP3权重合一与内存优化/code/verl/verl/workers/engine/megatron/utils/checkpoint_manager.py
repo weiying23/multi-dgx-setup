@@ -43,6 +43,7 @@ from verl.workers.engine.megatron.utils.megatron_utils import (
     get_optimizer_dist_checkpoint_path,
     get_transformer_config_checkpoint_path,
 )
+from verl.workers.engine.megatron.utils.qkv_contiguous import current_qkv_storage_layout
 
 # Setup logging
 logger = logging.getLogger(__file__)
@@ -108,6 +109,20 @@ def _config_to_shallow_dict(config):
     if is_dataclass(config):
         return {field.name: getattr(config, field.name) for field in fields(config) if hasattr(config, field.name)}
     return vars(config)
+
+
+def _validate_qkv_checkpoint_layout(local_path: str) -> None:
+    """Reject ambiguous or mismatched fused-QKV checkpoint layouts before loading."""
+    current = current_qkv_storage_layout()
+    manifest_path = get_checkpoint_contents_manifest_path(local_path)
+    if not os.path.exists(manifest_path):
+        if current == "projection_contiguous":
+            raise ValueError("Projection-contiguous QKV cannot resume from a checkpoint without layout metadata")
+        return
+    with open(manifest_path, encoding="utf-8") as handle:
+        saved = json.load(handle).get("qkv_storage_layout", "gqa_interleaved")
+    if saved != current:
+        raise ValueError(f"QKV checkpoint layout mismatch: saved={saved}, current={current}")
 
 
 class MegatronCheckpointManager(BaseCheckpointManager):
@@ -587,6 +602,7 @@ class MegatronCheckpointManager(BaseCheckpointManager):
             "role": self.role,
             "arch": self.arch,
             "global_step": int(global_step),
+            "qkv_storage_layout": current_qkv_storage_layout(),
             "world_size": self.world_size,
             "backend": {
                 "has_bridge": self.bridge is not None,
@@ -860,6 +876,7 @@ class MegatronCheckpointManager(BaseCheckpointManager):
             assert os.path.exists(local_path), f"Checkpoint path {local_path} does not exist."
 
         self._raise_for_old_layout(local_path)
+        _validate_qkv_checkpoint_layout(local_path)
 
         try:
             import transformer_engine

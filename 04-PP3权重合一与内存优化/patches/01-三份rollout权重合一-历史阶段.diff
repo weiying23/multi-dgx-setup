@@ -1,0 +1,214 @@
+--- a/verl/workers/config/rollout.py
++++ b/verl/workers/config/rollout.py
+@@ -459,9 +459,11 @@
+             )
+ 
+         if self.pipeline_model_parallel_size > 1:
+-            if self.name == "vllm" or self.name == "sglang" or self.name == "trtllm":
++            if self.name != "vllm" or self.mode != "async" or self.data_parallel_size != 1:
+                 raise NotImplementedError(
+-                    f"Current rollout {self.name=} not implemented pipeline_model_parallel_size > 1 yet."
++                    "pipeline_model_parallel_size > 1 is only implemented for async vLLM with "
++                    f"data_parallel_size=1 (got name={self.name}, mode={self.mode}, "
++                    f"data_parallel_size={self.data_parallel_size})."
+                 )
+ 
+         # Hydra passes this as dict/DictConfig; coerce to dataclass so
+--- a/verl/workers/rollout/vllm/vllm_async_server.py
++++ b/verl/workers/rollout/vllm/vllm_async_server.py
+@@ -91,6 +91,7 @@
+ # rollout.engine_kwargs.vllm passes everything else through but may not set these.
+ _VERL_MANAGED_VLLM_ARGS = {
+     "tensor_parallel_size": "rollout.tensor_model_parallel_size",
++    "pipeline_parallel_size": "rollout.pipeline_model_parallel_size",
+     "data_parallel_size": "rollout.data_parallel_size",
+     "enable_expert_parallel": "rollout.expert_parallel_size (= tensor_model_parallel_size * data_parallel_size)",
+     "enable_lora": "actor_rollout_ref.model.lora",
+@@ -367,6 +368,19 @@
+         self._pd_prefill_engine_id = prefill_engine_id
+ 
+     async def launch_server(self, master_address: str = None, master_port: int = None, dp_rpc_port: int = None):
++        if self.nnodes > 1:
++            # Ray actors do not inherit verl Worker's interface setup. Container
++            # hostnames may resolve to loopback, which breaks vLLM's cross-node
++            # Gloo control groups even when TCPStore/NCCL use the master address.
++            from verl.utils.distributed.net_utils import configure_ray_socket_ifname
++
++            ifname = configure_ray_socket_ifname()
++            if ifname is None and not os.environ.get("GLOO_SOCKET_IFNAME"):
++                raise RuntimeError(
++                    "Could not select GLOO_SOCKET_IFNAME/NCCL_SOCKET_IFNAME from the Ray node address. "
++                    "Set GLOO_SOCKET_IFNAME explicitly for this multi-node vLLM server."
++                )
++
+         if self.node_rank != 0:
+             assert master_address and master_port and dp_rpc_port, (
+                 "non-master node should provide master_address, master_port and dp_rpc_port"
+@@ -442,6 +456,7 @@
+             "gpu_memory_utilization": self.config.gpu_memory_utilization,
+             "disable_log_stats": self.config.disable_log_stats,
+             "tensor_parallel_size": self.config.tensor_model_parallel_size,
++            "pipeline_parallel_size": self.config.pipeline_model_parallel_size,
+             "seed": self.replica_rank + self.config.seed,
+             "override_generation_config": json.dumps(override_generation_config),
+             "hf_overrides": hf_overrides,
+@@ -1747,10 +1762,16 @@
+         Platforms whose engine needs per-replica settings (e.g. the device topology of the replica's hosts) can
+         override this instead of ``launch_servers``.
+         """
+-        return {
++        env_vars = {
+             **{var: "1" for var in get_platform().ray_noset_envvars()},
+             **get_platform().rollout_env_vars(),
+         }
++        pp_cumem_override = os.getenv("VERL_VLLM_PP_NCCL_CUMEM_ENABLE")
++        if pp_cumem_override is not None and self.config.pipeline_model_parallel_size > 1:
++            if pp_cumem_override not in {"0", "1"}:
++                raise ValueError("VERL_VLLM_PP_NCCL_CUMEM_ENABLE must be '0' or '1'")
++            env_vars["NCCL_CUMEM_ENABLE"] = pp_cumem_override
++        return env_vars
+ 
+     async def launch_servers(self):
+         """Launch http server in each node."""
+--- a/verl/workers/rollout/vllm/utils/vllm_utils.py
++++ b/verl/workers/rollout/vllm/utils/vllm_utils.py
+@@ -493,6 +493,8 @@
+         if peft_config and base_sync_done:
+             # The caller already copied these out of the receiver's reused IPC bucket buffer (#6454).
+             weights = dict(weights)
++            if not weights:
++                raise ValueError("LoRA hot update received no adapter tensors")
+             lora_request = TensorLoRARequest(
+                 lora_name=VLLM_LORA_NAME,
+                 lora_int_id=VLLM_LORA_INT_ID,
+@@ -500,7 +502,8 @@
+                 peft_config=peft_config,
+                 lora_tensors=weights,
+             )
+-            self.add_lora(lora_request)
++            if self.add_lora(lora_request) is False:
++                raise RuntimeError(f"vLLM rejected LoRA hot update with {len(weights)} adapter tensors")
+             logger.info(f"vLLM load weights, loaded_params: {len(weights)}")
+         else:
+             param_updates, buffer_updates, named_buffers = split_buffer_updates(self.model_runner.model, weights)
+--- a/tests/workers/config/test_rollout_config_on_cpu.py
++++ b/tests/workers/config/test_rollout_config_on_cpu.py
+@@ -34,3 +34,25 @@
+     # default and a sane value remain valid
+     assert RolloutConfig().prompt_length == 512
+     assert RolloutConfig(prompt_length=1).prompt_length == 1
++
++
++def test_vllm_accepts_pipeline_parallelism():
++    config = RolloutConfig(name="vllm", mode="async", pipeline_model_parallel_size=3)
++    assert config.pipeline_model_parallel_size == 3
++
++
++def test_other_async_rollouts_still_reject_pipeline_parallelism():
++    import pytest
++
++    for name in ("sglang", "trtllm"):
++        with pytest.raises(NotImplementedError, match="pipeline_model_parallel_size > 1"):
++            RolloutConfig(name=name, mode="async", pipeline_model_parallel_size=3)
++
++
++def test_vllm_rejects_unvalidated_pipeline_parallel_layouts():
++    import pytest
++
++    with pytest.raises(ValueError, match="Rollout mode 'sync' has been removed"):
++        RolloutConfig(name="vllm", mode="sync", pipeline_model_parallel_size=3)
++    with pytest.raises(NotImplementedError, match="data_parallel_size=1"):
++        RolloutConfig(name="vllm", mode="async", pipeline_model_parallel_size=3, data_parallel_size=2)
+--- a/tests/workers/rollout/test_vllm_cli_args_on_cpu.py
++++ b/tests/workers/rollout/test_vllm_cli_args_on_cpu.py
+@@ -201,6 +201,15 @@
+             cmd.subparser_init(subparsers).set_defaults(dispatch_function=cmd.cmd)
+         return parser
+ 
++    def test_pipeline_parallel_size_survives_parsing(self):
++        from vllm.engine.arg_utils import AsyncEngineArgs
++
++        parser = self._build_parser()
++        argv = ["serve", "dummy-model"] + build_cli_args_from_config({"pipeline_parallel_size": 3})
++        namespace = parser.parse_args(args=argv)
++        engine_args = AsyncEngineArgs.from_cli_args(namespace)
++        assert engine_args.pipeline_parallel_size == 3
++
+     def test_explicit_false_survives_parsing(self):
+         """Explicit False survives parse_args and AsyncEngineArgs.from_cli_args."""
+         from vllm.engine.arg_utils import AsyncEngineArgs
+@@ -255,10 +264,12 @@
+             ("enable_expert_parallel", "rollout.expert_parallel_size"),
+             ("enable-expert-parallel", "rollout.expert_parallel_size"),
+             ("tensor_parallel_size", "rollout.tensor_model_parallel_size"),
++            ("pipeline_parallel_size", "rollout.pipeline_model_parallel_size"),
++            ("pipeline-parallel-size", "rollout.pipeline_model_parallel_size"),
+             ("enable_return_routed_experts", "rollout.enable_rollout_routing_replay"),
+             ("enable_tower_connector_lora", "actor_rollout_ref.model.lora"),
+         ],
+-        ids=["ep", "ep-hyphen", "tp", "r3", "tower-connector-lora"],
++        ids=["ep", "ep-hyphen", "tp", "pp", "pp-hyphen", "r3", "tower-connector-lora"],
+     )
+     def test_rejects_managed_arg(self, key, points_to):
+         with pytest.raises(ValueError, match=points_to):
+--- a/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py
++++ b/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py
+@@ -316,6 +316,25 @@
+     torch.testing.assert_close(drafter_model.model.layers[0].e_score_correction_bias, expected)
+ 
+ 
++def test_lora_hot_update_rejects_empty_weights():
++    worker = object.__new__(vLLMColocateWorkerExtension)
++    with pytest.raises(ValueError, match="received no adapter tensors"):
++        worker._update_weights([], peft_config={"r": 4}, base_sync_done=True)
++
++
++@pytest.mark.parametrize("add_lora_result", [False, True])
++def test_lora_hot_update_checks_vllm_acceptance(monkeypatch, add_lora_result):
++    monkeypatch.setattr(_vllm_rollout_utils, "TensorLoRARequest", lambda **kwargs: types.SimpleNamespace(**kwargs))
++    worker = object.__new__(vLLMColocateWorkerExtension)
++    worker.add_lora = lambda _request: add_lora_result
++    weights = [("model.layers.0.linear.weight", torch.ones(4, 4))]
++    if add_lora_result:
++        worker._update_weights(weights, peft_config={"r": 4}, base_sync_done=True)
++    else:
++        with pytest.raises(RuntimeError, match="vLLM rejected LoRA hot update"):
++            worker._update_weights(weights, peft_config={"r": 4}, base_sync_done=True)
++
++
+ @pytest.mark.parametrize("fail_receive", [False, True])
+ def test_bucketed_transfer_is_bracketed_by_vllm_reload(monkeypatch, fail_receive):
+     events = []
+--- /dev/null
++++ b/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py
+@@ -0,0 +1,30 @@
++from types import SimpleNamespace
++
++import pytest
++
++from verl.workers.rollout.vllm.vllm_async_server import vLLMReplica
++
++
++def _server_env(monkeypatch, pp, override=None, base="0"):
++    monkeypatch.setenv("NCCL_CUMEM_ENABLE", base)
++    if override is None:
++        monkeypatch.delenv("VERL_VLLM_PP_NCCL_CUMEM_ENABLE", raising=False)
++    else:
++        monkeypatch.setenv("VERL_VLLM_PP_NCCL_CUMEM_ENABLE", override)
++    replica = vLLMReplica.__new__(vLLMReplica)
++    replica.config = SimpleNamespace(pipeline_model_parallel_size=pp)
++    return replica._get_server_env_vars([])
++
++
++def test_pp_cumem_override_is_opt_in(monkeypatch):
++    assert _server_env(monkeypatch, pp=3)["NCCL_CUMEM_ENABLE"] == "0"
++    assert _server_env(monkeypatch, pp=3, override="1")["NCCL_CUMEM_ENABLE"] == "1"
++
++
++def test_pp_cumem_override_does_not_change_pp1(monkeypatch):
++    assert _server_env(monkeypatch, pp=1, override="1")["NCCL_CUMEM_ENABLE"] == "0"
++
++
++def test_pp_cumem_override_rejects_invalid_value(monkeypatch):
++    with pytest.raises(ValueError, match="must be '0' or '1'"):
++        _server_env(monkeypatch, pp=3, override="auto")

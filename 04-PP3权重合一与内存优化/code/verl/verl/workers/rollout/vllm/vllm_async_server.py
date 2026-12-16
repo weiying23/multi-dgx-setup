@@ -91,6 +91,7 @@ _VLLM_VERSION = version.parse(vllm.__version__)
 # rollout.engine_kwargs.vllm passes everything else through but may not set these.
 _VERL_MANAGED_VLLM_ARGS = {
     "tensor_parallel_size": "rollout.tensor_model_parallel_size",
+    "pipeline_parallel_size": "rollout.pipeline_model_parallel_size",
     "data_parallel_size": "rollout.data_parallel_size",
     "enable_expert_parallel": "rollout.expert_parallel_size (= tensor_model_parallel_size * data_parallel_size)",
     "enable_lora": "actor_rollout_ref.model.lora",
@@ -209,6 +210,10 @@ class vLLMHttpServer:
         self.config = self._init_config(config)
         self.model_config = self._init_model_config(model_config)
         self._validate_configs()
+        if self.config.get("share_megatron_base", False):
+            os.environ["VERL_MEGATRON_BASE_SHARE"] = "1"
+            # Registers the custom loader before vLLM creates worker processes.
+            from verl.workers.rollout.vllm.utils import megatron_ipc_loader  # noqa: F401
 
         if self.config.full_determinism:
             from verl.utils.distributed.determinism import enable_full_determinism
@@ -367,6 +372,19 @@ class vLLMHttpServer:
         self._pd_prefill_engine_id = prefill_engine_id
 
     async def launch_server(self, master_address: str = None, master_port: int = None, dp_rpc_port: int = None):
+        if self.nnodes > 1:
+            # Ray actors do not inherit verl Worker's interface setup. Container
+            # hostnames may resolve to loopback, which breaks vLLM's cross-node
+            # Gloo control groups even when TCPStore/NCCL use the master address.
+            from verl.utils.distributed.net_utils import configure_ray_socket_ifname
+
+            ifname = configure_ray_socket_ifname()
+            if ifname is None and not os.environ.get("GLOO_SOCKET_IFNAME"):
+                raise RuntimeError(
+                    "Could not select GLOO_SOCKET_IFNAME/NCCL_SOCKET_IFNAME from the Ray node address. "
+                    "Set GLOO_SOCKET_IFNAME explicitly for this multi-node vLLM server."
+                )
+
         if self.node_rank != 0:
             assert master_address and master_port and dp_rpc_port, (
                 "non-master node should provide master_address, master_port and dp_rpc_port"
@@ -442,6 +460,7 @@ class vLLMHttpServer:
             "gpu_memory_utilization": self.config.gpu_memory_utilization,
             "disable_log_stats": self.config.disable_log_stats,
             "tensor_parallel_size": self.config.tensor_model_parallel_size,
+            "pipeline_parallel_size": self.config.pipeline_model_parallel_size,
             "seed": self.replica_rank + self.config.seed,
             "override_generation_config": json.dumps(override_generation_config),
             "hf_overrides": hf_overrides,
@@ -1747,10 +1766,16 @@ class vLLMReplica(RolloutReplica):
         Platforms whose engine needs per-replica settings (e.g. the device topology of the replica's hosts) can
         override this instead of ``launch_servers``.
         """
-        return {
+        env_vars = {
             **{var: "1" for var in get_platform().ray_noset_envvars()},
             **get_platform().rollout_env_vars(),
         }
+        pp_cumem_override = os.getenv("VERL_VLLM_PP_NCCL_CUMEM_ENABLE")
+        if pp_cumem_override is not None and self.config.pipeline_model_parallel_size > 1:
+            if pp_cumem_override not in {"0", "1"}:
+                raise ValueError("VERL_VLLM_PP_NCCL_CUMEM_ENABLE must be '0' or '1'")
+            env_vars["NCCL_CUMEM_ENABLE"] = pp_cumem_override
+        return env_vars
 
     async def launch_servers(self):
         """Launch http server in each node."""

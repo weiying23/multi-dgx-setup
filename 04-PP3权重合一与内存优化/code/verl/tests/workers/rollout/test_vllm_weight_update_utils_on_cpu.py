@@ -316,6 +316,25 @@ def test_vllm_update_weights_syncs_buffers_to_mtp_drafter(owner_attr):
     torch.testing.assert_close(drafter_model.model.layers[0].e_score_correction_bias, expected)
 
 
+def test_lora_hot_update_rejects_empty_weights():
+    worker = object.__new__(vLLMColocateWorkerExtension)
+    with pytest.raises(ValueError, match="received no adapter tensors"):
+        worker._update_weights([], peft_config={"r": 4}, base_sync_done=True)
+
+
+@pytest.mark.parametrize("add_lora_result", [False, True])
+def test_lora_hot_update_checks_vllm_acceptance(monkeypatch, add_lora_result):
+    monkeypatch.setattr(_vllm_rollout_utils, "TensorLoRARequest", lambda **kwargs: types.SimpleNamespace(**kwargs))
+    worker = object.__new__(vLLMColocateWorkerExtension)
+    worker.add_lora = lambda _request: add_lora_result
+    weights = [("model.layers.0.linear.weight", torch.ones(4, 4))]
+    if add_lora_result:
+        worker._update_weights(weights, peft_config={"r": 4}, base_sync_done=True)
+    else:
+        with pytest.raises(RuntimeError, match="vLLM rejected LoRA hot update"):
+            worker._update_weights(weights, peft_config={"r": 4}, base_sync_done=True)
+
+
 @pytest.mark.parametrize("fail_receive", [False, True])
 def test_bucketed_transfer_is_bracketed_by_vllm_reload(monkeypatch, fail_receive):
     events = []

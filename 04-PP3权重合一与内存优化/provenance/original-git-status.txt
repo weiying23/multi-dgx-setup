@@ -1,0 +1,27 @@
+ M tests/trainer/ppo/v1/test_separate_async_step_switch_on_cpu.py
+ M tests/trainer/ppo/v1/test_streaming_dataloader_actor_on_cpu.py
+ M tests/trainer/ppo/v1/test_streaming_dataloader_sampling_on_cpu.py
+ M tests/trainer/ppo/v1/test_trainer_base_on_cpu.py
+ M tests/utils/test_vllm_kv_cache_scale_reset_on_cpu.py
+ M tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py
+ M verl/single_controller/base/worker.py
+ M verl/single_controller/ray/base.py
+ M verl/trainer/config/actor/actor.yaml
+ M verl/trainer/config/algorithm.py
+ M verl/trainer/config/model/hf_model.yaml
+ M verl/trainer/config/ppo_trainer.yaml
+ M verl/trainer/ppo/core_algos.py
+ M verl/trainer/ppo/v1/streaming_dataloader.py
+ M verl/trainer/ppo/v1/trainer_base.py
+ M verl/utils/distributed/net_utils.py
+ M verl/workers/config/actor.py
+ M verl/workers/engine/megatron/patch/mcore_patch.py
+ M verl/workers/engine/megatron/transformer_impl.py
+ M verl/workers/engine/megatron/utils/megatron_utils.py
+ M verl/workers/engine_workers.py
+ M verl/workers/rollout/vllm/patch/nvfp4_per_token_patch.py
+ M verl/workers/rollout/vllm/patch/quant_patch.py
+ M verl/workers/rollout/vllm/utils/vllm_utils.py
+?? tests/checkpoint_engine/test_allocator_restoration_on_cpu.py
+?? tests/trainer/ppo/test_c1_objective_parity_on_cpu.py
+?? tests/utils/test_megatron_hf_adapter_loading.py

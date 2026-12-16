@@ -201,6 +201,15 @@ class TestCliArgsVllmParserRoundTrip:
             cmd.subparser_init(subparsers).set_defaults(dispatch_function=cmd.cmd)
         return parser
 
+    def test_pipeline_parallel_size_survives_parsing(self):
+        from vllm.engine.arg_utils import AsyncEngineArgs
+
+        parser = self._build_parser()
+        argv = ["serve", "dummy-model"] + build_cli_args_from_config({"pipeline_parallel_size": 3})
+        namespace = parser.parse_args(args=argv)
+        engine_args = AsyncEngineArgs.from_cli_args(namespace)
+        assert engine_args.pipeline_parallel_size == 3
+
     def test_explicit_false_survives_parsing(self):
         """Explicit False survives parse_args and AsyncEngineArgs.from_cli_args."""
         from vllm.engine.arg_utils import AsyncEngineArgs
@@ -255,10 +264,12 @@ class TestEngineKwargsManagedArgs:
             ("enable_expert_parallel", "rollout.expert_parallel_size"),
             ("enable-expert-parallel", "rollout.expert_parallel_size"),
             ("tensor_parallel_size", "rollout.tensor_model_parallel_size"),
+            ("pipeline_parallel_size", "rollout.pipeline_model_parallel_size"),
+            ("pipeline-parallel-size", "rollout.pipeline_model_parallel_size"),
             ("enable_return_routed_experts", "rollout.enable_rollout_routing_replay"),
             ("enable_tower_connector_lora", "actor_rollout_ref.model.lora"),
         ],
-        ids=["ep", "ep-hyphen", "tp", "r3", "tower-connector-lora"],
+        ids=["ep", "ep-hyphen", "tp", "pp", "pp-hyphen", "r3", "tower-connector-lora"],
     )
     def test_rejects_managed_arg(self, key, points_to):
         with pytest.raises(ValueError, match=points_to):

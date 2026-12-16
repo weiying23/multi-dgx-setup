@@ -310,6 +310,8 @@ class PPOTrainer(ABC):
 
         rollout_preinitialized = self.config.trainer.get("v1", {}).get("init_rollout_before_actor", False)
         if rollout_preinitialized:
+            if self.config.actor_rollout_ref.rollout.get("share_megatron_base", False):
+                raise ValueError("Megatron base sharing requires init_rollout_before_actor=false")
             if not getattr(self, "_enable_hybrid_replicas", True):
                 raise ValueError("trainer.v1.init_rollout_before_actor requires hybrid rollout replicas")
             # Loading rollout first avoids overlapping the actor-construction peak with

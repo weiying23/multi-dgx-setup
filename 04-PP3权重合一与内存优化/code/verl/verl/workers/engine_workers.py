@@ -709,6 +709,35 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
             )
             self.set_dispatch_collect(mesh_name="actor", **self.actor.get_dispatch_collect())
 
+            if self.config.rollout.get("share_megatron_base", False):
+                if self.actor.engine.is_param_offload_enabled or model_config.lora.get("merge", False):
+                    raise NotImplementedError("Megatron base sharing requires resident parameters and unmerged LoRA")
+                if len(self.actor.engine.module) != 1:
+                    raise NotImplementedError("Megatron base sharing does not support virtual PP")
+                import ray
+                from megatron.core import mpu
+
+                from verl.workers.engine.megatron.utils.base_share import collect_qwen2_pp_base
+                from verl.workers.engine.megatron.utils.megatron_utils import unwrap_model
+                from verl.workers.engine.megatron.utils.qkv_contiguous import contiguous_qkv_enabled
+
+                if not contiguous_qkv_enabled():
+                    raise RuntimeError("Shared Qwen2 base requires projection-contiguous QKV in every Megatron actor")
+                from verl.workers.rollout.vllm.utils.direct_base_ipc import MegatronBaseIPCServer, base_ipc_endpoint
+
+                unwrapped_model = unwrap_model(self.actor.engine.module[0])
+                weights = collect_qwen2_pp_base(
+                    unwrapped_model,
+                    first_stage=mpu.is_pipeline_first_stage(ignore_virtual=True),
+                    last_stage=mpu.is_pipeline_last_stage(ignore_virtual=True),
+                )
+                pp_rank = mpu.get_pipeline_model_parallel_rank()
+                job_id = ray.get_runtime_context().get_job_id()
+                self._megatron_base_ipc_server = MegatronBaseIPCServer(
+                    weights, base_ipc_endpoint(job_id, pp_rank)
+                )
+                self._megatron_base_ipc_server.start()
+
         # 3. build rollout engine
         if "rollout" in self.role:
             rollout_config: RolloutConfig = omega_conf_to_dataclass(self.config.rollout)

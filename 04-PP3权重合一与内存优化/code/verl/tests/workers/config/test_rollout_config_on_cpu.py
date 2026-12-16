@@ -34,3 +34,25 @@ def test_prompt_length_must_be_positive():
     # default and a sane value remain valid
     assert RolloutConfig().prompt_length == 512
     assert RolloutConfig(prompt_length=1).prompt_length == 1
+
+
+def test_vllm_accepts_pipeline_parallelism():
+    config = RolloutConfig(name="vllm", mode="async", pipeline_model_parallel_size=3)
+    assert config.pipeline_model_parallel_size == 3
+
+
+def test_other_async_rollouts_still_reject_pipeline_parallelism():
+    import pytest
+
+    for name in ("sglang", "trtllm"):
+        with pytest.raises(NotImplementedError, match="pipeline_model_parallel_size > 1"):
+            RolloutConfig(name=name, mode="async", pipeline_model_parallel_size=3)
+
+
+def test_vllm_rejects_unvalidated_pipeline_parallel_layouts():
+    import pytest
+
+    with pytest.raises(ValueError, match="Rollout mode 'sync' has been removed"):
+        RolloutConfig(name="vllm", mode="sync", pipeline_model_parallel_size=3)
+    with pytest.raises(NotImplementedError, match="data_parallel_size=1"):
+        RolloutConfig(name="vllm", mode="async", pipeline_model_parallel_size=3, data_parallel_size=2)

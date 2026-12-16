@@ -1,0 +1,1630 @@
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/utils/test_bucketed_weight_transfer.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/utils/test_bucketed_weight_transfer.py"
+index ff94568881abb687ddda9221dc1de52f0188ba26..dc358b8f8fac2b97c808ad7033fcd3b701aa7323 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/utils/test_bucketed_weight_transfer.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/utils/test_bucketed_weight_transfer.py"
+@@ -69,6 +69,22 @@ class _FakeSocket:
+         return b""
+ 
+ 
++class _FakeReceiverSocket:
++    def __init__(self, messages):
++        self.messages = iter(messages)
++        self.replies = []
++        self.closed = False
++
++    def recv_pyobj(self):
++        return next(self.messages)
++
++    def send(self, message):
++        self.replies.append(message)
++
++    def close(self):
++        self.closed = True
++
++
+ class _FakeTorchDevice:
+     def synchronize(self):
+         pass
+@@ -143,6 +159,159 @@ def test_sender_accepts_strided_tensor(monkeypatch):
+     assert torch.equal(recovered, weight)
+ 
+ 
++def test_direct_ipc_rejects_shared_memory():
++    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
++
++    with pytest.raises(ValueError, match="cannot be combined with use_shm"):
++        bucketed_weight_transfer.BucketedWeightSender(
++            zmq_handle="ipc:///tmp/test-bwt-unused.sock", use_shm=True, direct_ipc=True
++        )
++    with pytest.raises(ValueError, match="cannot be combined with use_shm"):
++        bucketed_weight_transfer.BucketedWeightReceiver(
++            zmq_handle="ipc:///tmp/test-bwt-unused.sock",
++            device=torch.device("cpu"),
++            use_shm=True,
++            direct_ipc=True,
++        )
++
++
++def test_direct_ipc_sender_reduces_views_without_allocating_or_copying(monkeypatch):
++    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
++
++    base = torch.arange(2 * 3 * 4, dtype=torch.float32).reshape(2, 3, 4)
++    weights = [("view", base[:, 0, :]), ("slice", base[1, :, ::2])]
++    handles = [object(), object()]
++    reduced = []
++    socket = _FakeSocket()
++    sender = bucketed_weight_transfer.BucketedWeightSender(
++        zmq_handle="ipc:///tmp/test-bwt-unused.sock", direct_ipc=True
++    )
++
++    def fake_reduce_tensor(weight):
++        reduced.append(weight)
++        return handles[len(reduced) - 1]
++
++    def unexpected_empty(*args, **kwargs):
++        raise AssertionError("direct IPC must not allocate a bucket")
++
++    monkeypatch.setattr(sender, "_init_socket", lambda: setattr(sender, "socket", socket))
++    monkeypatch.setattr(sender, "_cleanup", lambda: None)
++    monkeypatch.setattr(bucketed_weight_transfer, "reduce_tensor", fake_reduce_tensor)
++    monkeypatch.setattr(bucketed_weight_transfer.torch, "empty", unexpected_empty)
++    monkeypatch.setattr(bucketed_weight_transfer, "get_torch_device", lambda: _FakeTorchDevice())
++
++    asyncio.run(sender.async_send_weights(iter(weights)))
++
++    assert len(reduced) == len(weights)
++    assert all(actual is expected for actual, (_, expected) in zip(reduced, weights, strict=True))
++    assert sender.buffer is None
++    assert socket.messages[0] == {"direct_ipc": True}
++    assert socket.messages[-1] == {"bucket_meta": {}, "is_last": True}
++    assert len(socket.messages) == len(weights) + 2
++    for message, (name, weight), handle in zip(socket.messages[1:-1], weights, handles, strict=True):
++        assert message == {
++            "bucket_meta": {
++                name: {
++                    "name": name,
++                    "shape": weight.shape,
++                    "dtype": weight.dtype,
++                    "offset": 0,
++                    "handle": handle,
++                }
++            },
++            "is_last": False,
++        }
++
++
++def test_direct_ipc_receiver_rebuilds_views_and_acks_empty_last(monkeypatch):
++    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
++
++    base = torch.arange(2 * 3 * 4, dtype=torch.float32).reshape(2, 3, 4)
++    views = [base[:, 0, :], base[1, :, ::2]]
++    handles = [("first-handle", ()), ("second-handle", ())]
++    names = ["view", "slice"]
++    messages = [{"direct_ipc": True}]
++    messages.extend(
++        {
++            "bucket_meta": {
++                name: {
++                    "name": name,
++                    "shape": view.shape,
++                    "dtype": view.dtype,
++                    "offset": 0,
++                    "handle": handle,
++                }
++            },
++            "is_last": False,
++        }
++        for name, view, handle in zip(names, views, handles, strict=True)
++    )
++    messages.append({"bucket_meta": {}, "is_last": True})
++    socket = _FakeReceiverSocket(messages)
++    receiver = bucketed_weight_transfer.BucketedWeightReceiver(
++        zmq_handle="ipc:///tmp/test-bwt-unused.sock", device=torch.device("cpu"), direct_ipc=True
++    )
++    rebuilt = []
++    callbacks = []
++
++    def fake_rebuild_ipc(handle, device_id):
++        rebuilt.append((handle, device_id))
++        return views[len(rebuilt) - 1]
++
++    monkeypatch.setattr(receiver, "_init_socket", lambda: setattr(receiver, "socket", socket))
++    monkeypatch.setattr(bucketed_weight_transfer, "rebuild_ipc", fake_rebuild_ipc)
++    monkeypatch.setattr(bucketed_weight_transfer, "get_torch_device", lambda: _FakeTorchDevice())
++    monkeypatch.setattr(bucketed_weight_transfer, "is_support_ipc", lambda: False)
++
++    receiver.receive_weights(lambda weights, is_last: callbacks.append((weights, is_last)))
++
++    assert rebuilt == [(handles[0], None), (handles[1], None)]
++    assert [is_last for _, is_last in callbacks] == [False, False, True]
++    assert callbacks[-1][0] == []
++    for (received, _), name, view in zip(callbacks[:-1], names, views, strict=True):
++        assert len(received) == 1
++        assert received[0][0] == name
++        assert received[0][1] is view
++    assert socket.replies == [b"", b"", b"", b""]
++    assert socket.closed
++    assert receiver.buffer is None
++
++
++def test_direct_ipc_receiver_requires_handles(monkeypatch):
++    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
++
++    weight = torch.ones(2)
++    socket = _FakeReceiverSocket(
++        [
++            {"direct_ipc": True},
++            {
++                "bucket_meta": {
++                    "missing": {
++                        "name": "missing",
++                        "shape": weight.shape,
++                        "dtype": weight.dtype,
++                        "offset": 0,
++                        "handle": None,
++                    }
++                },
++                "is_last": False,
++            },
++        ]
++    )
++    receiver = bucketed_weight_transfer.BucketedWeightReceiver(
++        zmq_handle="ipc:///tmp/test-bwt-unused.sock", device=torch.device("cpu"), direct_ipc=True
++    )
++    monkeypatch.setattr(receiver, "_init_socket", lambda: setattr(receiver, "socket", socket))
++    monkeypatch.setattr(bucketed_weight_transfer, "get_torch_device", lambda: _FakeTorchDevice())
++    monkeypatch.setattr(bucketed_weight_transfer, "is_support_ipc", lambda: False)
++
++    with pytest.raises(ValueError, match="missing its CUDA IPC handle"):
++        receiver.receive_weights(lambda weights, is_last: None)
++
++    assert socket.replies == [b""]
++    assert socket.closed
++
++
+ @pytest.mark.parametrize("fail_at", ["buffer", "stream", "reply", "last_reply"])
+ def test_sender_failure_aborts_receiver(monkeypatch, fail_at):
+     """A sender that fails while setting up its buffer, mid-stream, or while a bucket's reply is owed
+@@ -197,6 +366,53 @@ def test_sender_failure_aborts_receiver(monkeypatch, fail_at):
+         assert errors and "aborted" in errors[0]
+ 
+ 
++def test_direct_ipc_sender_failure_aborts_receiver(monkeypatch):
++    """Direct mode keeps the mid-stream abort handshake without a bucket buffer."""
++    import threading
++
++    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
++
++    ipc_weights = {}
++
++    def fake_reduce_tensor(weight):
++        key = len(ipc_weights)
++        ipc_weights[key] = weight
++        return ("fake-ipc", key)
++
++    monkeypatch.setattr(bucketed_weight_transfer, "reduce_tensor", fake_reduce_tensor)
++    monkeypatch.setattr(bucketed_weight_transfer, "rebuild_ipc", lambda handle, device_id: ipc_weights[handle[1]])
++    monkeypatch.setattr(bucketed_weight_transfer, "get_torch_device", lambda: _FakeTorchDevice())
++    monkeypatch.setattr(bucketed_weight_transfer, "is_support_ipc", lambda: False)
++    zmq_handle = _unique_zmq_handle()
++    errors = []
++    callbacks = []
++
++    def receive():
++        receiver = bucketed_weight_transfer.BucketedWeightReceiver(zmq_handle, torch.device("cpu"), direct_ipc=True)
++        try:
++            receiver.receive_weights(lambda weights, is_last: callbacks.append((weights, is_last)))
++        except RuntimeError as e:
++            errors.append(str(e))
++
++    def weights():
++        yield "view", torch.arange(12, dtype=torch.float32).reshape(3, 4)[:, ::2]
++        raise ValueError("producer failed")
++
++    receiver_thread = threading.Thread(target=receive, daemon=True)
++    receiver_thread.start()
++    sender = bucketed_weight_transfer.BucketedWeightSender(zmq_handle, direct_ipc=True)
++    with pytest.raises(ValueError, match="producer failed"):
++        asyncio.run(sender.async_send_weights(weights()))
++    receiver_thread.join(timeout=PROCESS_TIMEOUT)
++
++    assert not receiver_thread.is_alive(), "receiver still waiting for the sender"
++    assert errors and "aborted" in errors[0]
++    assert len(callbacks) == 1
++    assert callbacks[0][0][0][0] == "view"
++    assert callbacks[0][1] is False
++    assert sender.buffer is None
++
++
+ # ---------------------------------------------------------------------------
+ # Process entry points (must be module-level for pickling with spawn)
+ # ---------------------------------------------------------------------------
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..82d8ce851c524f3140fc23941bcc351d11a71b0f
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py"
+@@ -0,0 +1,38 @@
++# Copyright 2026 Bytedance Ltd. and/or its affiliates
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++
++import pytest
++
++from verl.workers.config.rollout import RolloutConfig
++
++
++def _config(cudagraph_mode, *, enforce_eager=False):
++    return RolloutConfig(
++        name="vllm",
++        mode="async",
++        prompt_length=256,
++        pipeline_model_parallel_size=3,
++        tensor_model_parallel_size=1,
++        data_parallel_size=1,
++        load_format="megatron_ipc",
++        free_cache_engine=False,
++        enable_sleep_mode=False,
++        share_megatron_base=True,
++        enforce_eager=enforce_eager,
++        engine_kwargs={"vllm": {"compilation_config": {"cudagraph_mode": cudagraph_mode}}},
++    )
++
++
++def test_shared_base_accepts_validated_piecewise_graph():
++    _config("PIECEWISE")
++
++
++def test_shared_base_rejects_full_graph():
++    with pytest.raises(NotImplementedError, match="FULL graphs produced incorrect logits"):
++        _config("FULL")
++
++
++def test_shared_base_allows_eager_without_graph_config():
++    _config("", enforce_eager=True)
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_rollout_config_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_rollout_config_on_cpu.py"
+index bb8fcfabab84d9abc5372c799cdfafe99eee7fd6..3a34abeeb53b04823fed5dd063f0862250c132ff 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_rollout_config_on_cpu.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_rollout_config_on_cpu.py"
+@@ -34,3 +34,25 @@ def test_prompt_length_must_be_positive():
+     # default and a sane value remain valid
+     assert RolloutConfig().prompt_length == 512
+     assert RolloutConfig(prompt_length=1).prompt_length == 1
++
++
++def test_vllm_accepts_pipeline_parallelism():
++    config = RolloutConfig(name="vllm", mode="async", pipeline_model_parallel_size=3)
++    assert config.pipeline_model_parallel_size == 3
++
++
++def test_other_async_rollouts_still_reject_pipeline_parallelism():
++    import pytest
++
++    for name in ("sglang", "trtllm"):
++        with pytest.raises(NotImplementedError, match="pipeline_model_parallel_size > 1"):
++            RolloutConfig(name=name, mode="async", pipeline_model_parallel_size=3)
++
++
++def test_vllm_rejects_unvalidated_pipeline_parallel_layouts():
++    import pytest
++
++    with pytest.raises(ValueError, match="Rollout mode 'sync' has been removed"):
++        RolloutConfig(name="vllm", mode="sync", pipeline_model_parallel_size=3)
++    with pytest.raises(NotImplementedError, match="data_parallel_size=1"):
++        RolloutConfig(name="vllm", mode="async", pipeline_model_parallel_size=3, data_parallel_size=2)
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..1bb9a6f8244072674f866e7811f3b291886b05ea
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py"
+@@ -0,0 +1,39 @@
++# Copyright 2026 Bytedance Ltd. and/or its affiliates
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++
++import pytest
++import torch
++
++from verl.workers.engine.megatron.utils.base_share import _parameter
++
++
++class EffectiveWeightWrapper(torch.nn.Module):
++    def __init__(self):
++        super().__init__()
++        self.to_wrap = torch.nn.Linear(3, 2, bias=False)
++        self.effective_weight_reads = 0
++
++    @property
++    def weight(self):
++        self.effective_weight_reads += 1
++        return self.to_wrap.weight + 1.0
++
++
++def test_lora_wrapper_exports_raw_parameter_without_merged_temporary():
++    wrapper = EffectiveWeightWrapper()
++    exported = _parameter(wrapper, "weight")
++    assert exported.data_ptr() == wrapper.to_wrap.weight.data_ptr()
++    assert exported.untyped_storage().data_ptr() == wrapper.to_wrap.weight.untyped_storage().data_ptr()
++    assert wrapper.effective_weight_reads == 0
++
++
++def test_computed_weight_without_raw_wrapper_is_rejected():
++    class ComputedOnly(torch.nn.Module):
++        @property
++        def weight(self):
++            return torch.ones(2, 3)
++
++    with pytest.raises(TypeError, match="computed/merged tensors are forbidden"):
++        _parameter(ComputedOnly(), "weight")
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5335a3f126b4947babc6b2d893f4c7c83000bcf
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py"
+@@ -0,0 +1,40 @@
++# Copyright 2026 Bytedance Ltd. and/or its affiliates
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++
++import json
++
++import pytest
++
++from verl.workers.engine.megatron.utils.checkpoint_manager import _validate_qkv_checkpoint_layout
++
++
++def _write_manifest(tmp_path, layout):
++    (tmp_path / "ckpt_contents.json").write_text(json.dumps({"qkv_storage_layout": layout}), encoding="utf-8")
++
++
++def test_legacy_checkpoint_only_loads_in_legacy_layout(tmp_path, monkeypatch):
++    monkeypatch.setenv("VERL_QKV_STORAGE_LAYOUT", "gqa_interleaved")
++    _validate_qkv_checkpoint_layout(str(tmp_path))
++    monkeypatch.setenv("VERL_QKV_STORAGE_LAYOUT", "projection_contiguous")
++    with pytest.raises(ValueError, match="without layout metadata"):
++        _validate_qkv_checkpoint_layout(str(tmp_path))
++
++
++def test_matching_checkpoint_layouts_load(tmp_path, monkeypatch):
++    for layout in ("gqa_interleaved", "projection_contiguous"):
++        _write_manifest(tmp_path, layout)
++        monkeypatch.setenv("VERL_QKV_STORAGE_LAYOUT", layout)
++        _validate_qkv_checkpoint_layout(str(tmp_path))
++
++
++@pytest.mark.parametrize(
++    ("saved", "current"),
++    [("gqa_interleaved", "projection_contiguous"), ("projection_contiguous", "gqa_interleaved")],
++)
++def test_cross_layout_resume_is_rejected(tmp_path, monkeypatch, saved, current):
++    _write_manifest(tmp_path, saved)
++    monkeypatch.setenv("VERL_QKV_STORAGE_LAYOUT", current)
++    with pytest.raises(ValueError, match="QKV checkpoint layout mismatch"):
++        _validate_qkv_checkpoint_layout(str(tmp_path))
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..5659703cf97e98e81e42be523558d2186af0ffff
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py"
+@@ -0,0 +1,90 @@
++# Copyright 2026 Bytedance Ltd. and/or its affiliates
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++
++from types import SimpleNamespace
++
++import torch
++import torch.nn.functional as F
++
++from verl.workers.engine.megatron.utils import qkv_contiguous
++
++
++def _config():
++    return SimpleNamespace(num_attention_heads=4, num_query_groups=2, kv_channels=3)
++
++
++def test_contiguous_conversion_roundtrip():
++    torch.manual_seed(7)
++    interleaved = torch.randn(24, 5)
++    contiguous = qkv_contiguous.interleaved_to_contiguous(interleaved, heads=4, groups=2, width=3)
++    q, k, v = qkv_contiguous.split_contiguous_qkv(_config(), contiguous)
++    rebuilt = qkv_contiguous.merge_contiguous_qkv(_config(), q, k, v)
++    torch.testing.assert_close(rebuilt, contiguous, rtol=0, atol=0)
++    grouped = interleaved.reshape(2, 4, 3, 5)
++    expected = torch.cat(
++        (
++            grouped[:, :2].reshape(12, 5),
++            grouped[:, 2].reshape(6, 5),
++            grouped[:, 3].reshape(6, 5),
++        ),
++        dim=0,
++    )
++    torch.testing.assert_close(contiguous, expected, rtol=0, atol=0)
++
++
++def test_attention_forward_and_backward_match_unfused_projections(monkeypatch):
++    monkeypatch.setenv("VERL_QKV_STORAGE_LAYOUT", "projection_contiguous")
++    qkv_contiguous.apply_contiguous_qkv_patch()
++    from megatron.core.transformer.attention import SelfAttention
++
++    torch.manual_seed(11)
++    heads, groups, width, hidden = 4, 2, 3, 4
++    q_weight = torch.randn(heads * width, hidden, requires_grad=True)
++    k_weight = torch.randn(groups * width, hidden, requires_grad=True)
++    v_weight = torch.randn(groups * width, hidden, requires_grad=True)
++    q_bias = torch.randn(heads * width, requires_grad=True)
++    k_bias = torch.randn(groups * width, requires_grad=True)
++    v_bias = torch.randn(groups * width, requires_grad=True)
++
++    class FusedQKV(torch.nn.Module):
++        def __init__(self):
++            super().__init__()
++            self.weight = torch.nn.Parameter(torch.cat((q_weight, k_weight, v_weight)).detach())
++            self.bias = torch.nn.Parameter(torch.cat((q_bias, k_bias, v_bias)).detach())
++
++        def forward(self, hidden):
++            return F.linear(hidden, self.weight, self.bias), None
++
++    attention = SimpleNamespace(
++        linear_qkv=FusedQKV(),
++        hidden_size_per_attention_head=width,
++        num_attention_heads_per_partition=heads,
++        num_query_groups_per_partition=groups,
++        world_size=1,
++        config=SimpleNamespace(num_query_groups=groups, test_mode=False, fused_single_qkv_rope=False),
++        q_layernorm=None,
++        k_layernorm=None,
++    )
++    actual_input = torch.randn(5, 1, hidden, requires_grad=True)
++    expected_input = actual_input.detach().clone().requires_grad_(True)
++    actual = SelfAttention.get_query_key_value_tensors(attention, actual_input)
++    expected = (
++        F.linear(expected_input, q_weight, q_bias).reshape(5, 1, heads, width),
++        F.linear(expected_input, k_weight, k_bias).reshape(5, 1, groups, width),
++        F.linear(expected_input, v_weight, v_bias).reshape(5, 1, groups, width),
++    )
++    for got, want in zip(actual, expected, strict=True):
++        torch.testing.assert_close(got, want, rtol=0, atol=0)
++
++    actual_loss = sum(tensor.square().sum() for tensor in actual)
++    expected_loss = sum(tensor.square().sum() for tensor in expected)
++    actual_loss.backward()
++    expected_loss.backward()
++    torch.testing.assert_close(actual_input.grad, expected_input.grad)
++    torch.testing.assert_close(
++        attention.linear_qkv.weight.grad,
++        torch.cat((q_weight.grad, k_weight.grad, v_weight.grad)),
++    )
++    torch.testing.assert_close(attention.linear_qkv.bias.grad, torch.cat((q_bias.grad, k_bias.grad, v_bias.grad)))
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py"
+index 39f322aedef8440129521ff80eb19d99b009e59e..e459e8c45b531e1787e6a21841db3be7e5e19405 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py"
+@@ -201,6 +201,15 @@ class TestCliArgsVllmParserRoundTrip:
+             cmd.subparser_init(subparsers).set_defaults(dispatch_function=cmd.cmd)
+         return parser
+ 
++    def test_pipeline_parallel_size_survives_parsing(self):
++        from vllm.engine.arg_utils import AsyncEngineArgs
++
++        parser = self._build_parser()
++        argv = ["serve", "dummy-model"] + build_cli_args_from_config({"pipeline_parallel_size": 3})
++        namespace = parser.parse_args(args=argv)
++        engine_args = AsyncEngineArgs.from_cli_args(namespace)
++        assert engine_args.pipeline_parallel_size == 3
++
+     def test_explicit_false_survives_parsing(self):
+         """Explicit False survives parse_args and AsyncEngineArgs.from_cli_args."""
+         from vllm.engine.arg_utils import AsyncEngineArgs
+@@ -255,10 +264,12 @@ class TestEngineKwargsManagedArgs:
+             ("enable_expert_parallel", "rollout.expert_parallel_size"),
+             ("enable-expert-parallel", "rollout.expert_parallel_size"),
+             ("tensor_parallel_size", "rollout.tensor_model_parallel_size"),
++            ("pipeline_parallel_size", "rollout.pipeline_model_parallel_size"),
++            ("pipeline-parallel-size", "rollout.pipeline_model_parallel_size"),
+             ("enable_return_routed_experts", "rollout.enable_rollout_routing_replay"),
+             ("enable_tower_connector_lora", "actor_rollout_ref.model.lora"),
+         ],
+-        ids=["ep", "ep-hyphen", "tp", "r3", "tower-connector-lora"],
++        ids=["ep", "ep-hyphen", "tp", "pp", "pp-hyphen", "r3", "tower-connector-lora"],
+     )
+     def test_rejects_managed_arg(self, key, points_to):
+         with pytest.raises(ValueError, match=points_to):
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6c5f7ef553e42121ca959c7df130301ec6bbdf9
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py"
+@@ -0,0 +1,30 @@
++from types import SimpleNamespace
++
++import pytest
++
++from verl.workers.rollout.vllm.vllm_async_server import vLLMReplica
++
++
++def _server_env(monkeypatch, pp, override=None, base="0"):
++    monkeypatch.setenv("NCCL_CUMEM_ENABLE", base)
++    if override is None:
++        monkeypatch.delenv("VERL_VLLM_PP_NCCL_CUMEM_ENABLE", raising=False)
++    else:
++        monkeypatch.setenv("VERL_VLLM_PP_NCCL_CUMEM_ENABLE", override)
++    replica = vLLMReplica.__new__(vLLMReplica)
++    replica.config = SimpleNamespace(pipeline_model_parallel_size=pp)
++    return replica._get_server_env_vars([])
++
++
++def test_pp_cumem_override_is_opt_in(monkeypatch):
++    assert _server_env(monkeypatch, pp=3)["NCCL_CUMEM_ENABLE"] == "0"
++    assert _server_env(monkeypatch, pp=3, override="1")["NCCL_CUMEM_ENABLE"] == "1"
++
++
++def test_pp_cumem_override_does_not_change_pp1(monkeypatch):
++    assert _server_env(monkeypatch, pp=1, override="1")["NCCL_CUMEM_ENABLE"] == "0"
++
++
++def test_pp_cumem_override_rejects_invalid_value(monkeypatch):
++    with pytest.raises(ValueError, match="must be '0' or '1'"):
++        _server_env(monkeypatch, pp=3, override="auto")
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py"
+index 6d28483d1c757d653a447ec97732baf52a364e7d..7845b4af92ac69d72037d21772bcc32b8983d61b 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py"
+@@ -316,6 +316,25 @@ def test_vllm_update_weights_syncs_buffers_to_mtp_drafter(owner_attr):
+     torch.testing.assert_close(drafter_model.model.layers[0].e_score_correction_bias, expected)
+ 
+ 
++def test_lora_hot_update_rejects_empty_weights():
++    worker = object.__new__(vLLMColocateWorkerExtension)
++    with pytest.raises(ValueError, match="received no adapter tensors"):
++        worker._update_weights([], peft_config={"r": 4}, base_sync_done=True)
++
++
++@pytest.mark.parametrize("add_lora_result", [False, True])
++def test_lora_hot_update_checks_vllm_acceptance(monkeypatch, add_lora_result):
++    monkeypatch.setattr(_vllm_rollout_utils, "TensorLoRARequest", lambda **kwargs: types.SimpleNamespace(**kwargs))
++    worker = object.__new__(vLLMColocateWorkerExtension)
++    worker.add_lora = lambda _request: add_lora_result
++    weights = [("model.layers.0.linear.weight", torch.ones(4, 4))]
++    if add_lora_result:
++        worker._update_weights(weights, peft_config={"r": 4}, base_sync_done=True)
++    else:
++        with pytest.raises(RuntimeError, match="vLLM rejected LoRA hot update"):
++            worker._update_weights(weights, peft_config={"r": 4}, base_sync_done=True)
++
++
+ @pytest.mark.parametrize("fail_receive", [False, True])
+ def test_bucketed_transfer_is_bracketed_by_vllm_reload(monkeypatch, fail_receive):
+     events = []
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/config/rollout/rollout.yaml" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/config/rollout/rollout.yaml"
+index 37c36056643f12aba088a98ccf644b8f089eaef4..7448a3a8fb9c9912fe0cdcd77e43c1df91f5ea14 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/config/rollout/rollout.yaml"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/config/rollout/rollout.yaml"
+@@ -54,6 +54,9 @@ ignore_eos: False
+ # Whether to disable CUDA graph. Default False to best performance.
+ enforce_eager: False
+ 
++# Share one frozen Megatron base with a meta-constructed vLLM over direct CUDA IPC.
++share_megatron_base: False
++
+ # batch size of cudagraph to capture. Require enforce_eager: False to use this option
+ # Since cudagraph in inference engine can not be offloaded during update policy,
+ # you can use smaller batch size to save memory used in cuda graph, eg: [1 ,2, 4, 8, 16, 32]
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/ppo/v1/trainer_base.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/ppo/v1/trainer_base.py"
+index 0972bc4070d8b245a87c9a67217b8d814d44fe58..302d306bc6e70c0325813947df745cb6e1ac65f0 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/ppo/v1/trainer_base.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/ppo/v1/trainer_base.py"
+@@ -310,6 +310,8 @@ class PPOTrainer(ABC):
+ 
+         rollout_preinitialized = self.config.trainer.get("v1", {}).get("init_rollout_before_actor", False)
+         if rollout_preinitialized:
++            if self.config.actor_rollout_ref.rollout.get("share_megatron_base", False):
++                raise ValueError("Megatron base sharing requires init_rollout_before_actor=false")
+             if not getattr(self, "_enable_hybrid_replicas", True):
+                 raise ValueError("trainer.v1.init_rollout_before_actor requires hybrid rollout replicas")
+             # Loading rollout first avoids overlapping the actor-construction peak with
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/config/rollout.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/config/rollout.py"
+index 5f58c60143ccd658be468791c45c3c92ea6d8d13..4b24957957068be837cda7f5a2e28c186ad8e56e 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/config/rollout.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/config/rollout.py"
+@@ -311,6 +311,8 @@ class RolloutConfig(BaseConfig):
+     standalone_gpu_memory_utilization: Optional[float] = None
+     ignore_eos: bool = False
+     enforce_eager: bool = False
++    # Share one frozen Megatron base with a meta-constructed vLLM over direct CUDA IPC.
++    share_megatron_base: bool = False
+     cudagraph_capture_sizes: Optional[list] = None
+     free_cache_engine: bool = True
+     data_parallel_size: int = 1
+@@ -459,9 +461,35 @@ class RolloutConfig(BaseConfig):
+             )
+ 
+         if self.pipeline_model_parallel_size > 1:
+-            if self.name == "vllm" or self.name == "sglang" or self.name == "trtllm":
++            if self.name != "vllm" or self.mode != "async" or self.data_parallel_size != 1:
+                 raise NotImplementedError(
+-                    f"Current rollout {self.name=} not implemented pipeline_model_parallel_size > 1 yet."
++                    "pipeline_model_parallel_size > 1 is only implemented for async vLLM with "
++                    f"data_parallel_size=1 (got name={self.name}, mode={self.mode}, "
++                    f"data_parallel_size={self.data_parallel_size})."
++                )
++
++        if self.share_megatron_base and not (
++            self.name == "vllm"
++            and self.mode == "async"
++            and self.pipeline_model_parallel_size > 1
++            and self.tensor_model_parallel_size == 1
++            and self.data_parallel_size == 1
++            and self.load_format == "megatron_ipc"
++            and not self.free_cache_engine
++            and not self.enable_sleep_mode
++        ):
++            raise NotImplementedError(
++                "share_megatron_base requires async vLLM PP>1/TP1/DP1, load_format=megatron_ipc, "
++                "free_cache_engine=false, and enable_sleep_mode=false"
++            )
++
++        if self.share_megatron_base and not self.enforce_eager:
++            compilation = ((self.engine_kwargs or {}).get("vllm", {}) or {}).get("compilation_config", {}) or {}
++            cudagraph_mode = str(compilation.get("cudagraph_mode", "")).upper()
++            if cudagraph_mode != "PIECEWISE":
++                raise NotImplementedError(
++                    "share_megatron_base currently requires compilation_config.cudagraph_mode=PIECEWISE; "
++                    "FULL graphs produced incorrect logits in the Qwen2 IPC validation"
+                 )
+ 
+         # Hydra passes this as dict/DictConfig; coerce to dataclass so
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/transformer_impl.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/transformer_impl.py"
+index 5c94d0a97599da21e21efc0947e6a7b30f55812e..ba93e0e5d9d52050718a13b069829ea88f1a18e5 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/transformer_impl.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/transformer_impl.py"
+@@ -92,6 +92,11 @@ logger = logging.getLogger(__file__)
+ logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
+ 
+ 
++def _memory_trace(stage: str) -> None:
++    if os.getenv("VERL_MEMORY_TRACE") == "1":
++        log_gpu_memory_usage(f"MEMTRACE {stage}", logger=logger, level=logging.INFO, rank=None)
++
++
+ def _resolve_fused_temperature(temperature: float | torch.Tensor) -> float:
+     """Return the scalar temperature required by fused linear cross entropy."""
+     values = torch.as_tensor(temperature).detach().flatten()
+@@ -196,8 +201,13 @@ class MegatronEngine(BaseEngine):
+         if not self.engine_config.use_remove_padding or not getattr(self.model_config, "use_remove_padding", True):
+             raise ValueError("MegatronEngine only supports `use_remove_padding=True`.")
+         assert self.engine_config.use_mbridge, "use_mbridge must be True"
++        from verl.workers.engine.megatron.utils.qkv_contiguous import apply_contiguous_qkv_patch
++
++        apply_contiguous_qkv_patch()
+         _check_dcp_unsupported_features(self.engine_config, self.model_config)
++        _memory_trace("before_device_mesh")
+         self._init_device_mesh()
++        _memory_trace("after_device_mesh")
+ 
+         set_random_seed(seed=self.engine_config.seed)
+ 
+@@ -287,17 +297,31 @@ class MegatronEngine(BaseEngine):
+             _validate_dcp_world_size(dpcp_size)
+             extra_args["dynamic_context_parallel"] = self.engine_config.dynamic_context_parallel
+ 
+-        mpu.initialize_model_parallel(
+-            tensor_model_parallel_size=self.engine_config.tensor_model_parallel_size,
+-            pipeline_model_parallel_size=self.engine_config.pipeline_model_parallel_size,
+-            virtual_pipeline_model_parallel_size=self.engine_config.virtual_pipeline_model_parallel_size,
+-            use_sharp=False,
+-            context_parallel_size=self.engine_config.context_parallel_size,
+-            expert_model_parallel_size=self.engine_config.expert_model_parallel_size,
+-            expert_tensor_parallel_size=self.engine_config.expert_tensor_parallel_size,
+-            nccl_communicator_config_path=None,
+-            **extra_args,
+-        )
++        trace_groups = os.getenv("VERL_MEMORY_TRACE") == "1"
++        original_create_group = mpu.create_group
++        if trace_groups:
++            def traced_create_group(*args, **kwargs):
++                group = original_create_group(*args, **kwargs)
++                ranks = kwargs.get("ranks", args[0] if args else None)
++                _memory_trace(f"create_group {kwargs.get('group_desc')} ranks={ranks}")
++                return group
++
++            mpu.create_group = traced_create_group
++        try:
++            mpu.initialize_model_parallel(
++                tensor_model_parallel_size=self.engine_config.tensor_model_parallel_size,
++                pipeline_model_parallel_size=self.engine_config.pipeline_model_parallel_size,
++                virtual_pipeline_model_parallel_size=self.engine_config.virtual_pipeline_model_parallel_size,
++                use_sharp=False,
++                context_parallel_size=self.engine_config.context_parallel_size,
++                expert_model_parallel_size=self.engine_config.expert_model_parallel_size,
++                expert_tensor_parallel_size=self.engine_config.expert_tensor_parallel_size,
++                nccl_communicator_config_path=None,
++                **extra_args,
++            )
++        finally:
++            if trace_groups:
++                mpu.create_group = original_create_group
+ 
+     def _build_tf_config(self):
+         from verl.utils.tensor.torch_dtypes import PrecisionType
+@@ -470,6 +494,7 @@ class MegatronEngine(BaseEngine):
+         )
+         override_ddp_config = self._resolve_override_ddp_config()
+ 
++        _memory_trace("before_megatron_module")
+         module, updated_tf_config = make_megatron_module(
+             wrap_config=wrap_config,
+             hf_config=self.model_config.hf_config,
+@@ -482,6 +507,7 @@ class MegatronEngine(BaseEngine):
+         )
+         self.tf_config = updated_tf_config
+         print(f"module: {len(module)}")
++        _memory_trace("after_megatron_module")
+ 
+         if self.engine_config.use_dist_checkpointing:
+             load_mcore_dist_weights(
+@@ -492,6 +518,7 @@ class MegatronEngine(BaseEngine):
+             self.bridge.load_hf_weights(
+                 module, self.model_config.local_path, allowed_mismatched_params=allowed_mismatched_params
+             )
++        _memory_trace("after_hf_weight_load")
+ 
+         if torch.distributed.get_rank() == 0:
+             print_model_size(module[0])
+@@ -620,6 +647,7 @@ class MegatronEngine(BaseEngine):
+ 
+         self.optimizer = self._build_optimizer()
+         self.lr_scheduler = self._build_lr_scheduler()
++        _memory_trace("after_optimizer")
+ 
+         full_reshardable = self.engine_config.dist_ckpt_optim_fully_reshardable
+         mem_eff = self.engine_config.distrib_optim_fully_reshardable_mem_efficient
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/base_share.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/base_share.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2453134ef850f92655b3759c220f1c9ee9cb117
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/base_share.py"
+@@ -0,0 +1,92 @@
++# Copyright 2026 Bytedance Ltd. and/or its affiliates
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++"""Export Qwen2 PP-local frozen base parameters without layout conversion."""
++
++import torch
++
++
++def _base_module(module):
++    # Megatron-Bridge LoRALinear.weight is an effective merged-weight property,
++    # not the frozen parameter. Never access it on the wrapper: doing so creates
++    # a full base-sized temporary and makes vLLM apply the adapter twice.
++    return getattr(module, "base_layer", getattr(module, "to_wrap", module))
++
++
++def _parameter(module, name: str, *, required: bool = True):
++    module = _base_module(module)
++    value = getattr(module, name, None)
++    if value is None:
++        if required:
++            raise ValueError(f"Missing {name} on {type(module).__name__}")
++        return None
++    if not isinstance(value, torch.nn.Parameter):
++        raise TypeError(
++            f"Expected raw Parameter {name}, got {type(value).__name__}; computed/merged tensors are forbidden"
++        )
++    return value.detach()
++
++
++def _check_frozen(name: str, tensor: torch.Tensor) -> torch.Tensor:
++    if not tensor.is_cuda or tensor.dtype != torch.bfloat16 or tensor.requires_grad:
++        raise ValueError(f"Shared base must be frozen CUDA BF16: {name}")
++    if not tensor.is_contiguous():
++        raise ValueError(f"Shared base must be contiguous: {name}, stride={tensor.stride()}")
++    return tensor
++
++
++def collect_qwen2_pp_base(model, *, first_stage: bool, last_stage: bool) -> list[tuple[str, torch.Tensor]]:
++    """Return vLLM-named views of the frozen fused Megatron tensors on one PP stage."""
++    weights: list[tuple[str, torch.Tensor]] = []
++
++    def add(name: str, tensor: torch.Tensor | None) -> None:
++        if tensor is not None:
++            weights.append((name, _check_frozen(name, tensor)))
++
++    if first_stage:
++        add("model.embed_tokens.weight", _parameter(model.embedding.word_embeddings, "weight"))
++    if last_stage:
++        # vLLM's last PP stage owns the tied embedding through lm_head.
++        add("model.embed_tokens.weight", _parameter(model.output_layer, "weight"))
++        add("model.norm.weight", _parameter(model.decoder.final_layernorm, "weight"))
++
++    for layer in model.decoder.layers:
++        layer_index = int(layer.layer_number) - 1
++        prefix = f"model.layers.{layer_index}"
++        attention = layer.self_attention
++        qkv = _base_module(attention.linear_qkv)
++        fc1 = _base_module(layer.mlp.linear_fc1)
++
++        # Read the actual qualified parameter names as a fallback for wrappers
++        # that register fused-norm parameters without exposing matching attrs.
++        layer_parameters = {
++            name.replace(".base_layer", "").replace(".to_wrap", ""): parameter.detach()
++            for name, parameter in layer.named_parameters()
++        }
++        input_norm_weight = layer_parameters.get("input_layernorm.weight")
++        if input_norm_weight is None:
++            input_norm_weight = layer_parameters.get("self_attention.linear_qkv.layer_norm_weight")
++        if input_norm_weight is None:
++            raise ValueError(f"Missing input norm on Megatron layer {layer_index}; parameters={list(layer_parameters)}")
++        add(f"{prefix}.input_layernorm.weight", input_norm_weight)
++
++        add(f"{prefix}.self_attn.qkv_proj.weight", _parameter(qkv, "weight"))
++        add(f"{prefix}.self_attn.qkv_proj.bias", _parameter(qkv, "bias"))
++        add(f"{prefix}.self_attn.o_proj.weight", _parameter(attention.linear_proj, "weight"))
++        add(f"{prefix}.self_attn.q_norm.weight", _parameter(attention.q_layernorm, "weight", required=False))
++        add(f"{prefix}.self_attn.k_norm.weight", _parameter(attention.k_layernorm, "weight", required=False))
++
++        post_norm_weight = layer_parameters.get("pre_mlp_layernorm.weight")
++        if post_norm_weight is None:
++            post_norm_weight = layer_parameters.get("mlp.linear_fc1.layer_norm_weight")
++        if post_norm_weight is None:
++            raise ValueError(f"Missing post-attention norm on Megatron layer {layer_index}")
++        add(f"{prefix}.post_attention_layernorm.weight", post_norm_weight)
++        add(f"{prefix}.mlp.gate_up_proj.weight", _parameter(fc1, "weight"))
++        add(f"{prefix}.mlp.down_proj.weight", _parameter(layer.mlp.linear_fc2, "weight"))
++
++    names = [name for name, _ in weights]
++    if len(names) != len(set(names)):
++        raise ValueError("Duplicate Qwen2 base export names")
++    return weights
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py"
+index 99d090c4d81ff8588f6ae185b16efd4d96347105..e7f2b8e301feb9c85d66f761e7c63fa94e25c8c2 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py"
+@@ -43,6 +43,7 @@ from verl.workers.engine.megatron.utils.megatron_utils import (
+     get_optimizer_dist_checkpoint_path,
+     get_transformer_config_checkpoint_path,
+ )
++from verl.workers.engine.megatron.utils.qkv_contiguous import current_qkv_storage_layout
+ 
+ # Setup logging
+ logger = logging.getLogger(__file__)
+@@ -110,6 +111,20 @@ def _config_to_shallow_dict(config):
+     return vars(config)
+ 
+ 
++def _validate_qkv_checkpoint_layout(local_path: str) -> None:
++    """Reject ambiguous or mismatched fused-QKV checkpoint layouts before loading."""
++    current = current_qkv_storage_layout()
++    manifest_path = get_checkpoint_contents_manifest_path(local_path)
++    if not os.path.exists(manifest_path):
++        if current == "projection_contiguous":
++            raise ValueError("Projection-contiguous QKV cannot resume from a checkpoint without layout metadata")
++        return
++    with open(manifest_path, encoding="utf-8") as handle:
++        saved = json.load(handle).get("qkv_storage_layout", "gqa_interleaved")
++    if saved != current:
++        raise ValueError(f"QKV checkpoint layout mismatch: saved={saved}, current={current}")
++
++
+ class MegatronCheckpointManager(BaseCheckpointManager):
+     """Checkpoint manager for Megatron-LM distributed training.
+ 
+@@ -587,6 +602,7 @@ class MegatronCheckpointManager(BaseCheckpointManager):
+             "role": self.role,
+             "arch": self.arch,
+             "global_step": int(global_step),
++            "qkv_storage_layout": current_qkv_storage_layout(),
+             "world_size": self.world_size,
+             "backend": {
+                 "has_bridge": self.bridge is not None,
+@@ -860,6 +876,7 @@ class MegatronCheckpointManager(BaseCheckpointManager):
+             assert os.path.exists(local_path), f"Checkpoint path {local_path} does not exist."
+ 
+         self._raise_for_old_layout(local_path)
++        _validate_qkv_checkpoint_layout(local_path)
+ 
+         try:
+             import transformer_engine
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c8ed6b2217ae299c545d883717fbabaa0b25a6f
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py"
+@@ -0,0 +1,128 @@
++# Copyright 2026 Bytedance Ltd. and/or its affiliates
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++"""Experimental projection-contiguous QKV storage for Qwen2 TP1 workers."""
++
++import os
++
++import torch
++
++_LAYOUT_ENV = "VERL_QKV_STORAGE_LAYOUT"
++_INTERLEAVED = "gqa_interleaved"
++_CONTIGUOUS = "projection_contiguous"
++_applied = False
++
++
++def current_qkv_storage_layout() -> str:
++    layout = os.getenv(_LAYOUT_ENV, _INTERLEAVED)
++    if layout not in (_INTERLEAVED, _CONTIGUOUS):
++        raise ValueError(f"Unknown {_LAYOUT_ENV}={layout!r}")
++    return layout
++
++
++def contiguous_qkv_enabled() -> bool:
++    return current_qkv_storage_layout() == _CONTIGUOUS
++
++
++def split_contiguous_qkv(config, tensor: torch.Tensor, feature_dim: int | None = None):
++    """Split [Q_all; K_all; V_all], preserving arbitrary trailing dimensions."""
++    del feature_dim
++    heads = config.num_attention_heads
++    groups = config.num_query_groups
++    width = config.kv_channels
++    q_rows, kv_rows = heads * width, groups * width
++    if tensor.shape[0] != q_rows + 2 * kv_rows:
++        raise ValueError(f"QKV row mismatch: expected={q_rows + 2 * kv_rows}, actual={tensor.shape[0]}")
++    return torch.split(tensor, [q_rows, kv_rows, kv_rows], dim=0)
++
++
++def merge_contiguous_qkv(config, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, feature_dim=None):
++    del config, feature_dim
++    return torch.cat((q, k, v), dim=0)
++
++
++def interleaved_to_contiguous(tensor: torch.Tensor, *, heads: int, groups: int, width: int) -> torch.Tensor:
++    """Convert only LoRA/checkpoint metadata or test fixtures, never a rollout base."""
++    if heads % groups:
++        raise ValueError("heads must be divisible by groups")
++    per_group = heads // groups
++    trailing = tensor.shape[1:]
++    grouped = tensor.reshape(groups, per_group + 2, width, *trailing)
++    q = grouped[:, :per_group].reshape(heads * width, *trailing)
++    k = grouped[:, per_group].reshape(groups * width, *trailing)
++    v = grouped[:, per_group + 1].reshape(groups * width, *trailing)
++    return torch.cat((q, k, v), dim=0)
++
++
++def apply_contiguous_qkv_patch() -> None:
++    global _applied
++    if _applied or not contiguous_qkv_enabled():
++        return
++
++    from megatron.bridge.models.conversion import param_mapping, peft_bridge
++    from megatron.core.transformer import attention as attention_module
++    from megatron.core.transformer.attention import SelfAttention
++
++    original_merge_weights = param_mapping.merge_qkv_weights
++    original_split_weights = param_mapping.split_qkv_weights
++    original_merge_biases = param_mapping.merge_qkv_biases
++    original_split_biases = param_mapping.split_qkv_biases
++
++    def merge_weights(config, q, k, v, feature_dim=None):
++        if contiguous_qkv_enabled():
++            return merge_contiguous_qkv(config, q, k, v, feature_dim=feature_dim)
++        return original_merge_weights(config, q, k, v, feature_dim=feature_dim)
++
++    def split_weights(config, tensor, feature_dim=None):
++        if contiguous_qkv_enabled():
++            return split_contiguous_qkv(config, tensor, feature_dim=feature_dim)
++        return original_split_weights(config, tensor, feature_dim=feature_dim)
++
++    def merge_biases(config, q, k, v):
++        if contiguous_qkv_enabled():
++            return merge_contiguous_qkv(config, q, k, v)
++        return original_merge_biases(config, q, k, v)
++
++    def split_biases(config, tensor):
++        if contiguous_qkv_enabled():
++            return split_contiguous_qkv(config, tensor)
++        return original_split_biases(config, tensor)
++
++    param_mapping.merge_qkv_weights = merge_weights
++    param_mapping.split_qkv_weights = split_weights
++    param_mapping.merge_qkv_biases = merge_biases
++    param_mapping.split_qkv_biases = split_biases
++    # peft_bridge imported its own function references at module import time.
++    peft_bridge.merge_qkv_weights = merge_weights
++    peft_bridge.split_qkv_weights = split_weights
++
++    def get_contiguous_qkv(
++        self, hidden_states, key_value_states=None, output_gate: bool = False, split_qkv: bool = True
++    ):
++        del key_value_states
++        if output_gate or not split_qkv:
++            raise NotImplementedError("Contiguous QKV requires ungated attention and split_qkv=True")
++        if self.config.num_query_groups < self.world_size:
++            raise NotImplementedError("Contiguous QKV currently requires TP <= query groups")
++        if getattr(self.config, "fused_single_qkv_rope", False):
++            raise NotImplementedError("Contiguous QKV is incompatible with fused packed-QKV RoPE")
++
++        mixed_qkv, _ = attention_module.apply_module(self.linear_qkv)(hidden_states)
++        head_size = self.hidden_size_per_attention_head
++        q_width = self.num_attention_heads_per_partition * head_size
++        kv_width = self.num_query_groups_per_partition * head_size
++        query, key, value = torch.split(mixed_qkv, [q_width, kv_width, kv_width], dim=-1)
++        query = query.reshape(*query.shape[:-1], self.num_attention_heads_per_partition, head_size)
++        key = key.reshape(*key.shape[:-1], self.num_query_groups_per_partition, head_size)
++        value = value.reshape(*value.shape[:-1], self.num_query_groups_per_partition, head_size)
++        if self.q_layernorm is not None:
++            query = attention_module.apply_module(self.q_layernorm)(query)
++        if self.k_layernorm is not None:
++            key = attention_module.apply_module(self.k_layernorm)(key)
++        if self.config.test_mode:
++            self.run_realtime_tests()
++        return query, key, value
++
++    SelfAttention.get_query_key_value_tensors = get_contiguous_qkv
++    _applied = True
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine_workers.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine_workers.py"
+index a0993777d43caf5a31364d4852d7f4d478326e4f..eedb311c08db214b7663036c1cdb1fe895958a5f 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine_workers.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine_workers.py"
+@@ -709,6 +709,35 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
+             )
+             self.set_dispatch_collect(mesh_name="actor", **self.actor.get_dispatch_collect())
+ 
++            if self.config.rollout.get("share_megatron_base", False):
++                if self.actor.engine.is_param_offload_enabled or model_config.lora.get("merge", False):
++                    raise NotImplementedError("Megatron base sharing requires resident parameters and unmerged LoRA")
++                if len(self.actor.engine.module) != 1:
++                    raise NotImplementedError("Megatron base sharing does not support virtual PP")
++                import ray
++                from megatron.core import mpu
++
++                from verl.workers.engine.megatron.utils.base_share import collect_qwen2_pp_base
++                from verl.workers.engine.megatron.utils.megatron_utils import unwrap_model
++                from verl.workers.engine.megatron.utils.qkv_contiguous import contiguous_qkv_enabled
++
++                if not contiguous_qkv_enabled():
++                    raise RuntimeError("Shared Qwen2 base requires projection-contiguous QKV in every Megatron actor")
++                from verl.workers.rollout.vllm.utils.direct_base_ipc import MegatronBaseIPCServer, base_ipc_endpoint
++
++                unwrapped_model = unwrap_model(self.actor.engine.module[0])
++                weights = collect_qwen2_pp_base(
++                    unwrapped_model,
++                    first_stage=mpu.is_pipeline_first_stage(ignore_virtual=True),
++                    last_stage=mpu.is_pipeline_last_stage(ignore_virtual=True),
++                )
++                pp_rank = mpu.get_pipeline_model_parallel_rank()
++                job_id = ray.get_runtime_context().get_job_id()
++                self._megatron_base_ipc_server = MegatronBaseIPCServer(
++                    weights, base_ipc_endpoint(job_id, pp_rank)
++                )
++                self._megatron_base_ipc_server.start()
++
+         # 3. build rollout engine
+         if "rollout" in self.role:
+             rollout_config: RolloutConfig = omega_conf_to_dataclass(self.config.rollout)
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py"
+index a0df98b2fae38ac1ba35da56390aa8c01e4ea093..5867e994dbf21ea7756ad3e364d09def4941a391 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py"
+@@ -81,6 +81,7 @@ class BucketedWeightSender:
+         zmq_handle: ZMQ IPC socket path (e.g., "ipc:///tmp/rl-colocate-zmq-<uuid>.sock")
+         bucket_size_mb: Communication buffer size in MB
+         use_shm: Use shared memory instead of CUDA IPC (for NPU compatibility)
++        direct_ipc: Send every tensor directly via CUDA IPC without a bucket
+     """
+ 
+     def __init__(
+@@ -88,11 +89,15 @@ class BucketedWeightSender:
+         zmq_handle: str,
+         bucket_size_mb: int = 512,
+         use_shm: bool = False,
++        direct_ipc: bool = False,
+     ):
++        if direct_ipc and use_shm:
++            raise ValueError("direct_ipc requires CUDA IPC and cannot be combined with use_shm")
+         self.zmq_handle = zmq_handle
+         self.bucket_size_mb = bucket_size_mb
+         self.bucket_size = int(bucket_size_mb) << 20
+         self.use_shm = use_shm
++        self.direct_ipc = direct_ipc
+ 
+         self.zmq_context = zmq.Context.instance()
+         self.socket = None
+@@ -121,6 +126,10 @@ class BucketedWeightSender:
+             bucket_meta: dict[str, TensorMetadata] = {}
+             # dtype = PrecisionType.to_dtype(self.config.dtype)
+             async for name, weight in ensure_async_iterator(weights):
++                if self.direct_ipc:
++                    self._direct_send_large_weight(name, weight)
++                    continue
++
+                 # model parameters are in fp32 full precision
+                 # (vermouth1992) we should not force cast weight here because some parameters
+                 # (such as moe gate) have to keep fp32 precision. If a weight is bf16 in the rollout side,
+@@ -195,7 +204,11 @@ class BucketedWeightSender:
+         self.socket.bind(self.zmq_handle)
+ 
+     def _init_buffer(self):
+-        """build communication buffer"""
++        """build communication buffer, or establish a direct-IPC transfer without one"""
++        if self.direct_ipc:
++            self._request({"direct_ipc": True})
++            return
++
+         buffer, shm = None, None
+         if not self.use_shm:
+             buffer = torch.empty(self.bucket_size, dtype=torch.uint8, device=f"{get_device_name()}:{get_device_id()}")
+@@ -246,8 +259,8 @@ class BucketedWeightSender:
+         get_torch_device().empty_cache()
+ 
+     def _direct_send_large_weight(self, name: str, weight: torch.Tensor):
+-        """Send a weight larger than the bucket size via cuda ipc or share memory."""
+-        logger.debug(f"Direct sending large weight {name}({weight.shape}, {weight.dtype})")
++        """Send a weight directly via CUDA IPC, preserving its original storage and view."""
++        logger.debug(f"Direct sending weight {name}({weight.shape}, {weight.dtype})")
+         # TODO: support fallback to shared memory
+         handle = reduce_tensor(weight)
+         bucket_meta: dict[str, TensorMetadata] = {}
+@@ -272,6 +285,7 @@ class BucketedWeightReceiver:
+         zmq_handle: ZMQ IPC socket path (must match sender)
+         device: Target device for received tensors
+         use_shm: Use shared memory instead of CUDA IPC
++        direct_ipc: Receive every tensor directly via CUDA IPC without a bucket
+     """
+ 
+     def __init__(
+@@ -279,10 +293,14 @@ class BucketedWeightReceiver:
+         zmq_handle: str,
+         device: torch.device,
+         use_shm: bool = False,
++        direct_ipc: bool = False,
+     ):
++        if direct_ipc and use_shm:
++            raise ValueError("direct_ipc requires CUDA IPC and cannot be combined with use_shm")
+         self.zmq_handle = zmq_handle
+         self.device = device
+         self.use_shm = use_shm
++        self.direct_ipc = direct_ipc
+ 
+         self.zmq_context = zmq.Context.instance()
+         self.socket = None
+@@ -312,6 +330,8 @@ class BucketedWeightReceiver:
+                 weights, tensor = [], None
+                 for name, meta in metadata["bucket_meta"].items():
+                     shape, dtype, offset, handle = meta["shape"], meta["dtype"], meta["offset"], meta["handle"]
++                    if self.direct_ipc and handle is None:
++                        raise ValueError(f"Direct IPC weight {name} is missing its CUDA IPC handle")
+                     if handle is not None:
+                         tensor = rebuild_ipc(handle, self.device.index)
+                         weights.append((name, tensor))
+@@ -345,9 +365,15 @@ class BucketedWeightReceiver:
+         self.socket.connect(self.zmq_handle)
+ 
+     def _init_buffer(self):
+-        """Receive and rebuild communication buffer from sender."""
++        """Receive and rebuild communication buffer, or acknowledge a direct-IPC handshake."""
+         comm_metadata = self.socket.recv_pyobj()
+         self._raise_if_aborted(comm_metadata)
++        if self.direct_ipc:
++            if not isinstance(comm_metadata, dict) or not comm_metadata.get("direct_ipc"):
++                raise ValueError("Direct IPC receiver did not receive a direct IPC handshake")
++            self.socket.send(b"")
++            return
++
+         buffer, shm = None, None
+         if not self.use_shm:
+             handle = comm_metadata
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..d10954787852aea2f676ad7634d6a915d378b1c3
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py"
+@@ -0,0 +1,75 @@
++# Copyright 2026 Bytedance Ltd. and/or its affiliates
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++"""One-shot, same-node CUDA IPC export of Megatron-owned frozen base tensors."""
++
++import logging
++import os
++import threading
++
++import torch
++import zmq
++from torch.multiprocessing.reductions import reduce_tensor
++
++logger = logging.getLogger(__name__)
++logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "INFO"))
++
++
++def base_ipc_endpoint(job_id: str, pp_rank: int) -> str:
++    return f"ipc:///tmp/rl-megatron-base-{job_id}-pp-{pp_rank}.sock"
++
++
++class MegatronBaseIPCServer:
++    """Retain source tensors and serve their direct CUDA IPC handles once."""
++
++    def __init__(self, weights: list[tuple[str, torch.Tensor]], endpoint: str):
++        if not weights:
++            raise ValueError("Cannot export an empty Megatron base stage")
++        self.weights = weights
++        self.endpoint = endpoint
++        self.context = zmq.Context.instance()
++        self.socket = self.context.socket(zmq.REP)
++        self.socket.bind(endpoint)
++        # CUDA IPC exports storage handles, not stream-ordered values. Finish all
++        # producer-side checkpoint copies before another process can read them.
++        torch.cuda.synchronize()
++        payload = []
++        for name, tensor in weights:
++            if not tensor.is_cuda or not tensor.is_contiguous() or tensor.requires_grad:
++                raise ValueError(f"Invalid direct base IPC source: {name}")
++            payload.append({"name": name, "handle": reduce_tensor(tensor)})
++        self._payload = payload
++        self._thread = threading.Thread(target=self._serve_once, name="megatron-base-ipc", daemon=True)
++
++    def start(self) -> None:
++        self._thread.start()
++        logger.info("Megatron base IPC ready at %s with %d tensors", self.endpoint, len(self.weights))
++
++    def _serve_once(self) -> None:
++        try:
++            request = self.socket.recv_json()
++            if request.get("op") != "bind_base":
++                raise ValueError(f"Unknown base IPC request: {request}")
++            self.socket.send_pyobj({"tensors": self._payload})
++            logger.info("Megatron base IPC handles delivered at %s", self.endpoint)
++        except Exception:
++            logger.exception("Megatron base IPC server failed at %s", self.endpoint)
++            raise
++        finally:
++            self.socket.close(0)
++
++
++def request_base_ipc(endpoint: str, pp_rank: int, timeout_ms: int = 300_000):
++    context = zmq.Context.instance()
++    socket = context.socket(zmq.REQ)
++    socket.setsockopt(zmq.LINGER, 0)
++    socket.setsockopt(zmq.RCVTIMEO, timeout_ms)
++    socket.setsockopt(zmq.SNDTIMEO, timeout_ms)
++    try:
++        socket.connect(endpoint)
++        socket.send_json({"op": "bind_base", "pp_rank": pp_rank})
++        response = socket.recv_pyobj()
++        return response["tensors"]
++    finally:
++        socket.close(0)
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py"
+new file mode 100644
+index 0000000000000000000000000000000000000000..a582917fe4b33ecad6f516102c7f20293d06e1b1
+--- /dev/null
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py"
+@@ -0,0 +1,171 @@
++# Copyright 2026 Bytedance Ltd. and/or its affiliates
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++"""vLLM meta loader that binds Megatron-owned Qwen2 base storage before profiling."""
++
++import logging
++import os
++
++import torch
++from vllm.distributed import get_pp_group
++from vllm.model_executor.layers.attention.attention import set_default_quant_scales
++from vllm.model_executor.model_loader import register_model_loader
++from vllm.model_executor.model_loader.base_loader import BaseModelLoader
++from vllm.model_executor.model_loader.utils import process_weights_after_loading
++from vllm.utils.torch_utils import set_default_torch_dtype
++
++from verl.workers.rollout.vllm.utils.bucketed_weight_transfer import rebuild_ipc
++from verl.workers.rollout.vllm.utils.direct_base_ipc import base_ipc_endpoint, request_base_ipc
++
++logger = logging.getLogger(__name__)
++logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "INFO"))
++
++
++def _target_name(name: str, parameters: dict[str, torch.nn.Parameter]) -> str:
++    if name in parameters:
++        return name
++    stem, separator, leaf = name.rpartition(".")
++    wrapped = f"{stem}.base_layer.{leaf}"
++    if separator and wrapped in parameters:
++        return wrapped
++    raise ValueError(f"No live vLLM parameter for Megatron base tensor {name}")
++
++
++def bind_meta_qwen2_base(model: torch.nn.Module, payload) -> dict:
++    parameters = dict(model.named_parameters(remove_duplicate=False))
++    covered: set[int] = set()
++    retained = []
++    bound_names = []
++    bound_bytes = 0
++    for item in payload:
++        name = item["name"]
++        target_name = _target_name(name, parameters)
++        target = parameters[target_name]
++        source = rebuild_ipc(item["handle"], torch.cuda.current_device())
++        if not target.is_meta:
++            raise ValueError(f"vLLM target was materialized before IPC binding: {target_name}")
++        if target.shape != source.shape or target.dtype != source.dtype or target.stride() != source.stride():
++            raise ValueError(
++                f"Base layout mismatch for {target_name}: target={target.shape}/{target.dtype}/{target.stride()}, "
++                f"source={source.shape}/{source.dtype}/{source.stride()}"
++            )
++        # Recent PyTorch rejects Parameter.set_data across meta/CUDA tensor
++        # types. Replace the module attribute instead; Parameter(source) aliases
++        # the imported storage and does not allocate or copy base data.
++        replacement = torch.nn.Parameter(source, requires_grad=target.requires_grad)
++        replacement.__dict__.update(target.__dict__)
++        aliases = [name for name, parameter in parameters.items() if parameter is target]
++        for alias in aliases:
++            module_name, separator, attribute = alias.rpartition(".")
++            if not separator:
++                raise ValueError(f"Unexpected top-level vLLM parameter: {alias}")
++            model.get_submodule(module_name).register_parameter(attribute, replacement)
++            parameters[alias] = replacement
++        if (
++            replacement.data_ptr() != source.data_ptr()
++            or replacement.untyped_storage().data_ptr() != source.untyped_storage().data_ptr()
++        ):
++            raise RuntimeError(f"IPC pointer verification failed for {target_name}")
++        parameter_id = id(replacement)
++        if parameter_id not in covered:
++            covered.add(parameter_id)
++            bound_bytes += source.numel() * source.element_size()
++        retained.append(source)
++        bound_names.append(target_name)
++
++    missing = [name for name, parameter in parameters.items() if id(parameter) not in covered]
++    if missing:
++        raise ValueError(f"Incomplete PP-local base binding; missing={missing}")
++    # The imported tensors must remain reachable for the lifetime of the model.
++    model._megatron_base_ipc_refs = retained
++    return {
++        "bound_tensors": len(bound_names),
++        "bound_unique_parameters": len(covered),
++        "bound_bytes": bound_bytes,
++        "copied_base_bytes": 0,
++        "names": bound_names,
++    }
++
++
++def _materialize_qwen2_runtime_buffers(model: torch.nn.Module, device: torch.device) -> None:
++    for module in model.modules():
++        cache = getattr(module, "cos_sin_cache", None)
++        if isinstance(cache, torch.Tensor) and cache.is_meta:
++            with torch.device(device):
++                module.cos_sin_cache = module._compute_cos_sin_cache()
++    scale_names = ("_k_scale", "_v_scale", "_q_scale", "_prob_scale")
++    for module in model.modules():
++        scales = [getattr(module, name, None) for name in scale_names]
++        if all(isinstance(scale, torch.Tensor) and scale.is_meta for scale in scales):
++            for name in scale_names:
++                setattr(module, name, torch.ones((), dtype=torch.float32, device=device))
++            set_default_quant_scales(module)
++    remaining = [(name, tuple(buffer.shape)) for name, buffer in model.named_buffers() if buffer.is_meta]
++    if remaining:
++        raise NotImplementedError(f"Unhandled meta runtime buffers: {remaining}")
++
++
++class MegatronIPCModelLoader(BaseModelLoader):
++    def download_model(self, model_config) -> None:
++        return None
++
++    def load_weights(self, model: torch.nn.Module, model_config) -> None:
++        raise RuntimeError("Megatron IPC base tensors are bound only during meta model construction")
++
++    def load_model(self, vllm_config, model_config, prefix: str = "") -> torch.nn.Module:
++        if model_config.quantization is not None:
++            raise NotImplementedError("The initial Megatron IPC loader supports BF16 only")
++        target_device = torch.device(vllm_config.device_config.device)
++        with set_default_torch_dtype(model_config.dtype):
++            with torch.device("meta"):
++                model = self.create_model(vllm_config=vllm_config, model_config=model_config, prefix=prefix)
++        if type(model).__name__ != "Qwen2ForCausalLM":
++            raise NotImplementedError(f"Megatron IPC loader requires Qwen2ForCausalLM, got {type(model).__name__}")
++        meta_parameters = sum(1 for _ in model.named_parameters(remove_duplicate=False))
++        if any(not parameter.is_meta for _, parameter in model.named_parameters(remove_duplicate=False)):
++            raise RuntimeError("A vLLM parameter escaped meta initialization")
++
++        pp_rank = get_pp_group().rank
++        job_id = os.environ["VERL_RAY_JOB_ID"]
++        endpoint = base_ipc_endpoint(job_id, pp_rank)
++        payload = request_base_ipc(endpoint, pp_rank)
++        stats = bind_meta_qwen2_base(model, payload)
++        stats["pp_rank"] = pp_rank
++        stats["meta_parameters_before_bind"] = meta_parameters
++        _materialize_qwen2_runtime_buffers(model, target_device)
++
++        before = {
++            name: (parameter.data_ptr(), parameter.stride(), parameter.untyped_storage().data_ptr())
++            for name, parameter in model.named_parameters(remove_duplicate=False)
++        }
++        process_weights_after_loading(model, model_config, target_device)
++        for name, parameter in model.named_parameters(remove_duplicate=False):
++            after = (parameter.data_ptr(), parameter.stride(), parameter.untyped_storage().data_ptr())
++            if after != before[name]:
++                raise RuntimeError(f"Post-load processing replaced shared base storage: {name}")
++        if any(parameter.is_meta for _, parameter in model.named_parameters(remove_duplicate=False)):
++            raise RuntimeError("Meta parameters remain after Megatron IPC binding")
++        nonfinite = [
++            name
++            for name, parameter in model.named_parameters(remove_duplicate=False)
++            if not torch.isfinite(parameter).all().item()
++        ]
++        if nonfinite:
++            raise RuntimeError(f"Non-finite shared base parameters after IPC binding: {nonfinite}")
++        model._megatron_base_ipc_audit = {
++            name: (
++                parameter.data_ptr(),
++                parameter.untyped_storage().data_ptr(),
++                tuple(parameter.shape),
++                parameter.stride(),
++            )
++            for name, parameter in model.named_parameters(remove_duplicate=False)
++        }
++        logger.info("MEGATRON_META_BASE_BOUND %s", stats)
++        return model.eval()
++
++
++@register_model_loader("megatron_ipc")
++class _RegisteredMegatronIPCModelLoader(MegatronIPCModelLoader):
++    pass
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py"
+index 7d75cef7ed110d3cb52ce9710138b5027c84827d..8f9ffd134acde39a3c0552feef57f86a2d1ad60a 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py"
+@@ -62,6 +62,10 @@ from verl.workers.rollout.vllm.utils.weight_update_utils import (
+     split_buffer_updates,
+ )
+ 
++if os.getenv("VERL_MEGATRON_BASE_SHARE") == "1":
++    # WorkerExtension is imported before model loading in every vLLM worker.
++    from verl.workers.rollout.vllm.utils import megatron_ipc_loader as _megatron_ipc_loader  # noqa: F401
++
+ logger = logging.getLogger(__file__)
+ logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
+ 
+@@ -335,6 +339,32 @@ class vLLMColocateWorkerExtension:
+             attest_nvfp4_per_token_runtime(model, self._nvfp4_per_token_config)
+             clear_kv_cache(model)
+ 
++    def _audit_shared_base(self, stage: str) -> None:
++        for model in self._iter_all_models():
++            audited_models = [
++                candidate for candidate in model.modules() if hasattr(candidate, "_megatron_base_ipc_audit")
++            ]
++            if len(audited_models) != 1:
++                raise RuntimeError(f"Expected one inner Megatron-audited model at {stage}, got {len(audited_models)}")
++            model = audited_models[0]
++            expected = {
++                name.replace(".base_layer", ""): value for name, value in model._megatron_base_ipc_audit.items()
++            }
++            for name, parameter in model.named_parameters(remove_duplicate=False):
++                name = name.replace(".base_layer", "")
++                actual = (
++                    parameter.data_ptr(),
++                    parameter.untyped_storage().data_ptr(),
++                    tuple(parameter.shape),
++                    parameter.stride(),
++                )
++                if name not in expected or actual != expected[name]:
++                    raise RuntimeError(
++                        f"Shared base storage changed at {stage}: {name}; "
++                        f"expected={expected.get(name)}, actual={actual}"
++                    )
++            logger.info("MEGATRON_BASE_AUDIT_OK stage=%s params=%d", stage, len(expected))
++
+     def update_weights_from_ipc(
+         self,
+         peft_config: dict = None,
+@@ -362,6 +392,8 @@ class vLLMColocateWorkerExtension:
+         reload_context = nullcontext()
+         if peft_config and base_sync_done:
+             # Remove the old LoRA before the new one arrives (applied after is_last below).
++            if os.getenv("VERL_MEGATRON_BASE_SHARE") == "1":
++                self._audit_shared_base("before_remove_lora")
+             self.remove_lora(VLLM_LORA_INT_ID)
+             logger.info("LoRA adapter sync: remove old lora and prepare new lora")
+         elif not is_npu_available:
+@@ -455,6 +487,8 @@ class vLLMColocateWorkerExtension:
+             # =========================== step 3: process weights after loading ===========================
+             if peft_config and base_sync_done:
+                 logger.info("LoRA adapter sync, no post-process needed")
++                if os.getenv("VERL_MEGATRON_BASE_SHARE") == "1":
++                    self._audit_shared_base("after_adapter_sync")
+             elif is_npu_available:
+                 # Some post-load transforms are non-idempotent; run once after all buckets.
+                 from vllm.model_executor.model_loader.utils import process_weights_after_loading
+@@ -493,6 +527,8 @@ class vLLMColocateWorkerExtension:
+         if peft_config and base_sync_done:
+             # The caller already copied these out of the receiver's reused IPC bucket buffer (#6454).
+             weights = dict(weights)
++            if not weights:
++                raise ValueError("LoRA hot update received no adapter tensors")
+             lora_request = TensorLoRARequest(
+                 lora_name=VLLM_LORA_NAME,
+                 lora_int_id=VLLM_LORA_INT_ID,
+@@ -500,7 +536,8 @@ class vLLMColocateWorkerExtension:
+                 peft_config=peft_config,
+                 lora_tensors=weights,
+             )
+-            self.add_lora(lora_request)
++            if self.add_lora(lora_request) is False:
++                raise RuntimeError(f"vLLM rejected LoRA hot update with {len(weights)} adapter tensors")
+             logger.info(f"vLLM load weights, loaded_params: {len(weights)}")
+         else:
+             param_updates, buffer_updates, named_buffers = split_buffer_updates(self.model_runner.model, weights)
+diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/vllm_async_server.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/vllm_async_server.py"
+index b4bcc31ac8d8c43e126f1d193f1254c0b76cfa8f..d6d3f6e352db3fac68593a53185fc9aafb869f6b 100644
+--- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/vllm_async_server.py"
++++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/vllm_async_server.py"
+@@ -91,6 +91,7 @@ _VLLM_VERSION = version.parse(vllm.__version__)
+ # rollout.engine_kwargs.vllm passes everything else through but may not set these.
+ _VERL_MANAGED_VLLM_ARGS = {
+     "tensor_parallel_size": "rollout.tensor_model_parallel_size",
++    "pipeline_parallel_size": "rollout.pipeline_model_parallel_size",
+     "data_parallel_size": "rollout.data_parallel_size",
+     "enable_expert_parallel": "rollout.expert_parallel_size (= tensor_model_parallel_size * data_parallel_size)",
+     "enable_lora": "actor_rollout_ref.model.lora",
+@@ -209,6 +210,10 @@ class vLLMHttpServer:
+         self.config = self._init_config(config)
+         self.model_config = self._init_model_config(model_config)
+         self._validate_configs()
++        if self.config.get("share_megatron_base", False):
++            os.environ["VERL_MEGATRON_BASE_SHARE"] = "1"
++            # Registers the custom loader before vLLM creates worker processes.
++            from verl.workers.rollout.vllm.utils import megatron_ipc_loader  # noqa: F401
+ 
+         if self.config.full_determinism:
+             from verl.utils.distributed.determinism import enable_full_determinism
+@@ -367,6 +372,19 @@ class vLLMHttpServer:
+         self._pd_prefill_engine_id = prefill_engine_id
+ 
+     async def launch_server(self, master_address: str = None, master_port: int = None, dp_rpc_port: int = None):
++        if self.nnodes > 1:
++            # Ray actors do not inherit verl Worker's interface setup. Container
++            # hostnames may resolve to loopback, which breaks vLLM's cross-node
++            # Gloo control groups even when TCPStore/NCCL use the master address.
++            from verl.utils.distributed.net_utils import configure_ray_socket_ifname
++
++            ifname = configure_ray_socket_ifname()
++            if ifname is None and not os.environ.get("GLOO_SOCKET_IFNAME"):
++                raise RuntimeError(
++                    "Could not select GLOO_SOCKET_IFNAME/NCCL_SOCKET_IFNAME from the Ray node address. "
++                    "Set GLOO_SOCKET_IFNAME explicitly for this multi-node vLLM server."
++                )
++
+         if self.node_rank != 0:
+             assert master_address and master_port and dp_rpc_port, (
+                 "non-master node should provide master_address, master_port and dp_rpc_port"
+@@ -442,6 +460,7 @@ class vLLMHttpServer:
+             "gpu_memory_utilization": self.config.gpu_memory_utilization,
+             "disable_log_stats": self.config.disable_log_stats,
+             "tensor_parallel_size": self.config.tensor_model_parallel_size,
++            "pipeline_parallel_size": self.config.pipeline_model_parallel_size,
+             "seed": self.replica_rank + self.config.seed,
+             "override_generation_config": json.dumps(override_generation_config),
+             "hf_overrides": hf_overrides,
+@@ -1747,10 +1766,16 @@ class vLLMReplica(RolloutReplica):
+         Platforms whose engine needs per-replica settings (e.g. the device topology of the replica's hosts) can
+         override this instead of ``launch_servers``.
+         """
+-        return {
++        env_vars = {
+             **{var: "1" for var in get_platform().ray_noset_envvars()},
+             **get_platform().rollout_env_vars(),
+         }
++        pp_cumem_override = os.getenv("VERL_VLLM_PP_NCCL_CUMEM_ENABLE")
++        if pp_cumem_override is not None and self.config.pipeline_model_parallel_size > 1:
++            if pp_cumem_override not in {"0", "1"}:
++                raise ValueError("VERL_VLLM_PP_NCCL_CUMEM_ENABLE must be '0' or '1'")
++            env_vars["NCCL_CUMEM_ENABLE"] = pp_cumem_override
++        return env_vars
+ 
+     async def launch_servers(self):
+         """Launch http server in each node."""

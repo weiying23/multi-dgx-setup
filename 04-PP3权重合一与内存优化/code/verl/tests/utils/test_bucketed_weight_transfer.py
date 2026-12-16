@@ -69,6 +69,22 @@ class _FakeSocket:
         return b""
 
 
+class _FakeReceiverSocket:
+    def __init__(self, messages):
+        self.messages = iter(messages)
+        self.replies = []
+        self.closed = False
+
+    def recv_pyobj(self):
+        return next(self.messages)
+
+    def send(self, message):
+        self.replies.append(message)
+
+    def close(self):
+        self.closed = True
+
+
 class _FakeTorchDevice:
     def synchronize(self):
         pass
@@ -143,6 +159,159 @@ def test_sender_accepts_strided_tensor(monkeypatch):
     assert torch.equal(recovered, weight)
 
 
+def test_direct_ipc_rejects_shared_memory():
+    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
+
+    with pytest.raises(ValueError, match="cannot be combined with use_shm"):
+        bucketed_weight_transfer.BucketedWeightSender(
+            zmq_handle="ipc:///tmp/test-bwt-unused.sock", use_shm=True, direct_ipc=True
+        )
+    with pytest.raises(ValueError, match="cannot be combined with use_shm"):
+        bucketed_weight_transfer.BucketedWeightReceiver(
+            zmq_handle="ipc:///tmp/test-bwt-unused.sock",
+            device=torch.device("cpu"),
+            use_shm=True,
+            direct_ipc=True,
+        )
+
+
+def test_direct_ipc_sender_reduces_views_without_allocating_or_copying(monkeypatch):
+    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
+
+    base = torch.arange(2 * 3 * 4, dtype=torch.float32).reshape(2, 3, 4)
+    weights = [("view", base[:, 0, :]), ("slice", base[1, :, ::2])]
+    handles = [object(), object()]
+    reduced = []
+    socket = _FakeSocket()
+    sender = bucketed_weight_transfer.BucketedWeightSender(
+        zmq_handle="ipc:///tmp/test-bwt-unused.sock", direct_ipc=True
+    )
+
+    def fake_reduce_tensor(weight):
+        reduced.append(weight)
+        return handles[len(reduced) - 1]
+
+    def unexpected_empty(*args, **kwargs):
+        raise AssertionError("direct IPC must not allocate a bucket")
+
+    monkeypatch.setattr(sender, "_init_socket", lambda: setattr(sender, "socket", socket))
+    monkeypatch.setattr(sender, "_cleanup", lambda: None)
+    monkeypatch.setattr(bucketed_weight_transfer, "reduce_tensor", fake_reduce_tensor)
+    monkeypatch.setattr(bucketed_weight_transfer.torch, "empty", unexpected_empty)
+    monkeypatch.setattr(bucketed_weight_transfer, "get_torch_device", lambda: _FakeTorchDevice())
+
+    asyncio.run(sender.async_send_weights(iter(weights)))
+
+    assert len(reduced) == len(weights)
+    assert all(actual is expected for actual, (_, expected) in zip(reduced, weights, strict=True))
+    assert sender.buffer is None
+    assert socket.messages[0] == {"direct_ipc": True}
+    assert socket.messages[-1] == {"bucket_meta": {}, "is_last": True}
+    assert len(socket.messages) == len(weights) + 2
+    for message, (name, weight), handle in zip(socket.messages[1:-1], weights, handles, strict=True):
+        assert message == {
+            "bucket_meta": {
+                name: {
+                    "name": name,
+                    "shape": weight.shape,
+                    "dtype": weight.dtype,
+                    "offset": 0,
+                    "handle": handle,
+                }
+            },
+            "is_last": False,
+        }
+
+
+def test_direct_ipc_receiver_rebuilds_views_and_acks_empty_last(monkeypatch):
+    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
+
+    base = torch.arange(2 * 3 * 4, dtype=torch.float32).reshape(2, 3, 4)
+    views = [base[:, 0, :], base[1, :, ::2]]
+    handles = [("first-handle", ()), ("second-handle", ())]
+    names = ["view", "slice"]
+    messages = [{"direct_ipc": True}]
+    messages.extend(
+        {
+            "bucket_meta": {
+                name: {
+                    "name": name,
+                    "shape": view.shape,
+                    "dtype": view.dtype,
+                    "offset": 0,
+                    "handle": handle,
+                }
+            },
+            "is_last": False,
+        }
+        for name, view, handle in zip(names, views, handles, strict=True)
+    )
+    messages.append({"bucket_meta": {}, "is_last": True})
+    socket = _FakeReceiverSocket(messages)
+    receiver = bucketed_weight_transfer.BucketedWeightReceiver(
+        zmq_handle="ipc:///tmp/test-bwt-unused.sock", device=torch.device("cpu"), direct_ipc=True
+    )
+    rebuilt = []
+    callbacks = []
+
+    def fake_rebuild_ipc(handle, device_id):
+        rebuilt.append((handle, device_id))
+        return views[len(rebuilt) - 1]
+
+    monkeypatch.setattr(receiver, "_init_socket", lambda: setattr(receiver, "socket", socket))
+    monkeypatch.setattr(bucketed_weight_transfer, "rebuild_ipc", fake_rebuild_ipc)
+    monkeypatch.setattr(bucketed_weight_transfer, "get_torch_device", lambda: _FakeTorchDevice())
+    monkeypatch.setattr(bucketed_weight_transfer, "is_support_ipc", lambda: False)
+
+    receiver.receive_weights(lambda weights, is_last: callbacks.append((weights, is_last)))
+
+    assert rebuilt == [(handles[0], None), (handles[1], None)]
+    assert [is_last for _, is_last in callbacks] == [False, False, True]
+    assert callbacks[-1][0] == []
+    for (received, _), name, view in zip(callbacks[:-1], names, views, strict=True):
+        assert len(received) == 1
+        assert received[0][0] == name
+        assert received[0][1] is view
+    assert socket.replies == [b"", b"", b"", b""]
+    assert socket.closed
+    assert receiver.buffer is None
+
+
+def test_direct_ipc_receiver_requires_handles(monkeypatch):
+    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
+
+    weight = torch.ones(2)
+    socket = _FakeReceiverSocket(
+        [
+            {"direct_ipc": True},
+            {
+                "bucket_meta": {
+                    "missing": {
+                        "name": "missing",
+                        "shape": weight.shape,
+                        "dtype": weight.dtype,
+                        "offset": 0,
+                        "handle": None,
+                    }
+                },
+                "is_last": False,
+            },
+        ]
+    )
+    receiver = bucketed_weight_transfer.BucketedWeightReceiver(
+        zmq_handle="ipc:///tmp/test-bwt-unused.sock", device=torch.device("cpu"), direct_ipc=True
+    )
+    monkeypatch.setattr(receiver, "_init_socket", lambda: setattr(receiver, "socket", socket))
+    monkeypatch.setattr(bucketed_weight_transfer, "get_torch_device", lambda: _FakeTorchDevice())
+    monkeypatch.setattr(bucketed_weight_transfer, "is_support_ipc", lambda: False)
+
+    with pytest.raises(ValueError, match="missing its CUDA IPC handle"):
+        receiver.receive_weights(lambda weights, is_last: None)
+
+    assert socket.replies == [b""]
+    assert socket.closed
+
+
 @pytest.mark.parametrize("fail_at", ["buffer", "stream", "reply", "last_reply"])
 def test_sender_failure_aborts_receiver(monkeypatch, fail_at):
     """A sender that fails while setting up its buffer, mid-stream, or while a bucket's reply is owed
@@ -195,6 +364,53 @@ def test_sender_failure_aborts_receiver(monkeypatch, fail_at):
         assert not errors
     else:
         assert errors and "aborted" in errors[0]
+
+
+def test_direct_ipc_sender_failure_aborts_receiver(monkeypatch):
+    """Direct mode keeps the mid-stream abort handshake without a bucket buffer."""
+    import threading
+
+    from verl.workers.rollout.vllm.utils import bucketed_weight_transfer
+
+    ipc_weights = {}
+
+    def fake_reduce_tensor(weight):
+        key = len(ipc_weights)
+        ipc_weights[key] = weight
+        return ("fake-ipc", key)
+
+    monkeypatch.setattr(bucketed_weight_transfer, "reduce_tensor", fake_reduce_tensor)
+    monkeypatch.setattr(bucketed_weight_transfer, "rebuild_ipc", lambda handle, device_id: ipc_weights[handle[1]])
+    monkeypatch.setattr(bucketed_weight_transfer, "get_torch_device", lambda: _FakeTorchDevice())
+    monkeypatch.setattr(bucketed_weight_transfer, "is_support_ipc", lambda: False)
+    zmq_handle = _unique_zmq_handle()
+    errors = []
+    callbacks = []
+
+    def receive():
+        receiver = bucketed_weight_transfer.BucketedWeightReceiver(zmq_handle, torch.device("cpu"), direct_ipc=True)
+        try:
+            receiver.receive_weights(lambda weights, is_last: callbacks.append((weights, is_last)))
+        except RuntimeError as e:
+            errors.append(str(e))
+
+    def weights():
+        yield "view", torch.arange(12, dtype=torch.float32).reshape(3, 4)[:, ::2]
+        raise ValueError("producer failed")
+
+    receiver_thread = threading.Thread(target=receive, daemon=True)
+    receiver_thread.start()
+    sender = bucketed_weight_transfer.BucketedWeightSender(zmq_handle, direct_ipc=True)
+    with pytest.raises(ValueError, match="producer failed"):
+        asyncio.run(sender.async_send_weights(weights()))
+    receiver_thread.join(timeout=PROCESS_TIMEOUT)
+
+    assert not receiver_thread.is_alive(), "receiver still waiting for the sender"
+    assert errors and "aborted" in errors[0]
+    assert len(callbacks) == 1
+    assert callbacks[0][0][0][0] == "view"
+    assert callbacks[0][1] is False
+    assert sender.buffer is None
 
 
 # ---------------------------------------------------------------------------
