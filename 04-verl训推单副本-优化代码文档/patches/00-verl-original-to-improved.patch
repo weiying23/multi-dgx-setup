@@ -1,7 +1,7 @@
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/utils/test_bucketed_weight_transfer.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/utils/test_bucketed_weight_transfer.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/utils/test_bucketed_weight_transfer.py b/04-verl训推单副本-优化代码文档/code/verl/tests/utils/test_bucketed_weight_transfer.py
 index ff94568881abb687ddda9221dc1de52f0188ba26..dc358b8f8fac2b97c808ad7033fcd3b701aa7323 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/utils/test_bucketed_weight_transfer.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/utils/test_bucketed_weight_transfer.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/tests/utils/test_bucketed_weight_transfer.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/utils/test_bucketed_weight_transfer.py
 @@ -69,6 +69,22 @@ class _FakeSocket:
          return b""
  
@@ -239,11 +239,11 @@ index ff94568881abb687ddda9221dc1de52f0188ba26..dc358b8f8fac2b97c808ad7033fcd3b7
  # ---------------------------------------------------------------------------
  # Process entry points (must be module-level for pickling with spawn)
  # ---------------------------------------------------------------------------
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..82d8ce851c524f3140fc23941bcc351d11a71b0f
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/config/test_megatron_base_rollout_config_on_cpu.py
 @@ -0,0 +1,38 @@
 +# Copyright 2026 Bytedance Ltd. and/or its affiliates
 +#
@@ -283,10 +283,10 @@ index 0000000000000000000000000000000000000000..82d8ce851c524f3140fc23941bcc351d
 +
 +def test_shared_base_allows_eager_without_graph_config():
 +    _config("", enforce_eager=True)
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_rollout_config_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_rollout_config_on_cpu.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/config/test_rollout_config_on_cpu.py b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/config/test_rollout_config_on_cpu.py
 index bb8fcfabab84d9abc5372c799cdfafe99eee7fd6..3a34abeeb53b04823fed5dd063f0862250c132ff 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_rollout_config_on_cpu.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/config/test_rollout_config_on_cpu.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/config/test_rollout_config_on_cpu.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/config/test_rollout_config_on_cpu.py
 @@ -34,3 +34,25 @@ def test_prompt_length_must_be_positive():
      # default and a sane value remain valid
      assert RolloutConfig().prompt_length == 512
@@ -313,11 +313,11 @@ index bb8fcfabab84d9abc5372c799cdfafe99eee7fd6..3a34abeeb53b04823fed5dd063f08622
 +        RolloutConfig(name="vllm", mode="sync", pipeline_model_parallel_size=3)
 +    with pytest.raises(NotImplementedError, match="data_parallel_size=1"):
 +        RolloutConfig(name="vllm", mode="async", pipeline_model_parallel_size=3, data_parallel_size=2)
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..1bb9a6f8244072674f866e7811f3b291886b05ea
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_base_share_on_cpu.py
 @@ -0,0 +1,39 @@
 +# Copyright 2026 Bytedance Ltd. and/or its affiliates
 +#
@@ -358,11 +358,11 @@ index 0000000000000000000000000000000000000000..1bb9a6f8244072674f866e7811f3b291
 +
 +    with pytest.raises(TypeError, match="computed/merged tensors are forbidden"):
 +        _parameter(ComputedOnly(), "weight")
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..d5335a3f126b4947babc6b2d893f4c7c83000bcf
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_qkv_checkpoint_layout_on_cpu.py
 @@ -0,0 +1,40 @@
 +# Copyright 2026 Bytedance Ltd. and/or its affiliates
 +#
@@ -404,11 +404,11 @@ index 0000000000000000000000000000000000000000..d5335a3f126b4947babc6b2d893f4c7c
 +    monkeypatch.setenv("VERL_QKV_STORAGE_LAYOUT", current)
 +    with pytest.raises(ValueError, match="QKV checkpoint layout mismatch"):
 +        _validate_qkv_checkpoint_layout(str(tmp_path))
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..5659703cf97e98e81e42be523558d2186af0ffff
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py
 @@ -0,0 +1,90 @@
 +# Copyright 2026 Bytedance Ltd. and/or its affiliates
 +#
@@ -500,10 +500,10 @@ index 0000000000000000000000000000000000000000..5659703cf97e98e81e42be523558d218
 +        torch.cat((q_weight.grad, k_weight.grad, v_weight.grad)),
 +    )
 +    torch.testing.assert_close(attention.linear_qkv.bias.grad, torch.cat((q_bias.grad, k_bias.grad, v_bias.grad)))
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py
 index 39f322aedef8440129521ff80eb19d99b009e59e..e459e8c45b531e1787e6a21841db3be7e5e19405 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py
 @@ -201,6 +201,15 @@ class TestCliArgsVllmParserRoundTrip:
              cmd.subparser_init(subparsers).set_defaults(dispatch_function=cmd.cmd)
          return parser
@@ -534,11 +534,11 @@ index 39f322aedef8440129521ff80eb19d99b009e59e..e459e8c45b531e1787e6a21841db3be7
      )
      def test_rejects_managed_arg(self, key, points_to):
          with pytest.raises(ValueError, match=points_to):
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..b6c5f7ef553e42121ca959c7df130301ec6bbdf9
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py
 @@ -0,0 +1,30 @@
 +from types import SimpleNamespace
 +
@@ -570,10 +570,10 @@ index 0000000000000000000000000000000000000000..b6c5f7ef553e42121ca959c7df130301
 +def test_pp_cumem_override_rejects_invalid_value(monkeypatch):
 +    with pytest.raises(ValueError, match="must be '0' or '1'"):
 +        _server_env(monkeypatch, pp=3, override="auto")
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py
 index 6d28483d1c757d653a447ec97732baf52a364e7d..7845b4af92ac69d72037d21772bcc32b8983d61b 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py
 @@ -316,6 +316,25 @@ def test_vllm_update_weights_syncs_buffers_to_mtp_drafter(owner_attr):
      torch.testing.assert_close(drafter_model.model.layers[0].e_score_correction_bias, expected)
  
@@ -600,10 +600,10 @@ index 6d28483d1c757d653a447ec97732baf52a364e7d..7845b4af92ac69d72037d21772bcc32b
  @pytest.mark.parametrize("fail_receive", [False, True])
  def test_bucketed_transfer_is_bracketed_by_vllm_reload(monkeypatch, fail_receive):
      events = []
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/config/rollout/rollout.yaml" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/config/rollout/rollout.yaml"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/trainer/config/rollout/rollout.yaml b/04-verl训推单副本-优化代码文档/code/verl/verl/trainer/config/rollout/rollout.yaml
 index 37c36056643f12aba088a98ccf644b8f089eaef4..7448a3a8fb9c9912fe0cdcd77e43c1df91f5ea14 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/config/rollout/rollout.yaml"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/config/rollout/rollout.yaml"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/trainer/config/rollout/rollout.yaml
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/trainer/config/rollout/rollout.yaml
 @@ -54,6 +54,9 @@ ignore_eos: False
  # Whether to disable CUDA graph. Default False to best performance.
  enforce_eager: False
@@ -614,10 +614,10 @@ index 37c36056643f12aba088a98ccf644b8f089eaef4..7448a3a8fb9c9912fe0cdcd77e43c1df
  # batch size of cudagraph to capture. Require enforce_eager: False to use this option
  # Since cudagraph in inference engine can not be offloaded during update policy,
  # you can use smaller batch size to save memory used in cuda graph, eg: [1 ,2, 4, 8, 16, 32]
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/ppo/v1/trainer_base.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/ppo/v1/trainer_base.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/trainer/ppo/v1/trainer_base.py b/04-verl训推单副本-优化代码文档/code/verl/verl/trainer/ppo/v1/trainer_base.py
 index 0972bc4070d8b245a87c9a67217b8d814d44fe58..302d306bc6e70c0325813947df745cb6e1ac65f0 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/ppo/v1/trainer_base.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/trainer/ppo/v1/trainer_base.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/trainer/ppo/v1/trainer_base.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/trainer/ppo/v1/trainer_base.py
 @@ -310,6 +310,8 @@ class PPOTrainer(ABC):
  
          rollout_preinitialized = self.config.trainer.get("v1", {}).get("init_rollout_before_actor", False)
@@ -627,10 +627,10 @@ index 0972bc4070d8b245a87c9a67217b8d814d44fe58..302d306bc6e70c0325813947df745cb6
              if not getattr(self, "_enable_hybrid_replicas", True):
                  raise ValueError("trainer.v1.init_rollout_before_actor requires hybrid rollout replicas")
              # Loading rollout first avoids overlapping the actor-construction peak with
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/config/rollout.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/config/rollout.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/config/rollout.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/config/rollout.py
 index 5f58c60143ccd658be468791c45c3c92ea6d8d13..4b24957957068be837cda7f5a2e28c186ad8e56e 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/config/rollout.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/config/rollout.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/config/rollout.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/config/rollout.py
 @@ -311,6 +311,8 @@ class RolloutConfig(BaseConfig):
      standalone_gpu_memory_utilization: Optional[float] = None
      ignore_eos: bool = False
@@ -678,10 +678,10 @@ index 5f58c60143ccd658be468791c45c3c92ea6d8d13..4b24957957068be837cda7f5a2e28c18
                  )
  
          # Hydra passes this as dict/DictConfig; coerce to dataclass so
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/transformer_impl.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/transformer_impl.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/transformer_impl.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/transformer_impl.py
 index 5c94d0a97599da21e21efc0947e6a7b30f55812e..ba93e0e5d9d52050718a13b069829ea88f1a18e5 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/transformer_impl.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/transformer_impl.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/transformer_impl.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/transformer_impl.py
 @@ -92,6 +92,11 @@ logger = logging.getLogger(__file__)
  logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
  
@@ -783,11 +783,11 @@ index 5c94d0a97599da21e21efc0947e6a7b30f55812e..ba93e0e5d9d52050718a13b069829ea8
  
          full_reshardable = self.engine_config.dist_ckpt_optim_fully_reshardable
          mem_eff = self.engine_config.distrib_optim_fully_reshardable_mem_efficient
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/base_share.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/base_share.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/base_share.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/base_share.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..b2453134ef850f92655b3759c220f1c9ee9cb117
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/base_share.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/base_share.py
 @@ -0,0 +1,92 @@
 +# Copyright 2026 Bytedance Ltd. and/or its affiliates
 +#
@@ -881,10 +881,10 @@ index 0000000000000000000000000000000000000000..b2453134ef850f92655b3759c220f1c9
 +    if len(names) != len(set(names)):
 +        raise ValueError("Duplicate Qwen2 base export names")
 +    return weights
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py
 index 99d090c4d81ff8588f6ae185b16efd4d96347105..e7f2b8e301feb9c85d66f761e7c63fa94e25c8c2 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/checkpoint_manager.py
 @@ -43,6 +43,7 @@ from verl.workers.engine.megatron.utils.megatron_utils import (
      get_optimizer_dist_checkpoint_path,
      get_transformer_config_checkpoint_path,
@@ -930,11 +930,11 @@ index 99d090c4d81ff8588f6ae185b16efd4d96347105..e7f2b8e301feb9c85d66f761e7c63fa9
  
          try:
              import transformer_engine
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..7c8ed6b2217ae299c545d883717fbabaa0b25a6f
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine/megatron/utils/qkv_contiguous.py
 @@ -0,0 +1,128 @@
 +# Copyright 2026 Bytedance Ltd. and/or its affiliates
 +#
@@ -1064,10 +1064,10 @@ index 0000000000000000000000000000000000000000..7c8ed6b2217ae299c545d883717fbaba
 +
 +    SelfAttention.get_query_key_value_tensors = get_contiguous_qkv
 +    _applied = True
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine_workers.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine_workers.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine_workers.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine_workers.py
 index a0993777d43caf5a31364d4852d7f4d478326e4f..eedb311c08db214b7663036c1cdb1fe895958a5f 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine_workers.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/engine_workers.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine_workers.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/engine_workers.py
 @@ -709,6 +709,35 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
              )
              self.set_dispatch_collect(mesh_name="actor", **self.actor.get_dispatch_collect())
@@ -1104,10 +1104,10 @@ index a0993777d43caf5a31364d4852d7f4d478326e4f..eedb311c08db214b7663036c1cdb1fe8
          # 3. build rollout engine
          if "rollout" in self.role:
              rollout_config: RolloutConfig = omega_conf_to_dataclass(self.config.rollout)
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py
 index a0df98b2fae38ac1ba35da56390aa8c01e4ea093..5867e994dbf21ea7756ad3e364d09def4941a391 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/bucketed_weight_transfer.py
 @@ -81,6 +81,7 @@ class BucketedWeightSender:
          zmq_handle: ZMQ IPC socket path (e.g., "ipc:///tmp/rl-colocate-zmq-<uuid>.sock")
          bucket_size_mb: Communication buffer size in MB
@@ -1216,11 +1216,11 @@ index a0df98b2fae38ac1ba35da56390aa8c01e4ea093..5867e994dbf21ea7756ad3e364d09def
          buffer, shm = None, None
          if not self.use_shm:
              handle = comm_metadata
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..d10954787852aea2f676ad7634d6a915d378b1c3
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py
 @@ -0,0 +1,75 @@
 +# Copyright 2026 Bytedance Ltd. and/or its affiliates
 +#
@@ -1297,11 +1297,11 @@ index 0000000000000000000000000000000000000000..d10954787852aea2f676ad7634d6a915
 +        return response["tensors"]
 +    finally:
 +        socket.close(0)
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..a582917fe4b33ecad6f516102c7f20293d06e1b1
 --- /dev/null
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py"
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py
 @@ -0,0 +1,171 @@
 +# Copyright 2026 Bytedance Ltd. and/or its affiliates
 +#
@@ -1474,10 +1474,10 @@ index 0000000000000000000000000000000000000000..a582917fe4b33ecad6f516102c7f2029
 +@register_model_loader("megatron_ipc")
 +class _RegisteredMegatronIPCModelLoader(MegatronIPCModelLoader):
 +    pass
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py
 index 7d75cef7ed110d3cb52ce9710138b5027c84827d..8f9ffd134acde39a3c0552feef57f86a2d1ad60a 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py
 @@ -62,6 +62,10 @@ from verl.workers.rollout.vllm.utils.weight_update_utils import (
      split_buffer_updates,
  )
@@ -1559,10 +1559,10 @@ index 7d75cef7ed110d3cb52ce9710138b5027c84827d..8f9ffd134acde39a3c0552feef57f86a
              logger.info(f"vLLM load weights, loaded_params: {len(weights)}")
          else:
              param_updates, buffer_updates, named_buffers = split_buffer_updates(self.model_runner.model, weights)
-diff --git "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/vllm_async_server.py" "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/vllm_async_server.py"
+diff --git a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/vllm_async_server.py b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/vllm_async_server.py
 index b4bcc31ac8d8c43e126f1d193f1254c0b76cfa8f..d6d3f6e352db3fac68593a53185fc9aafb869f6b 100644
---- "a/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/vllm_async_server.py"
-+++ "b/04-PP3\346\235\203\351\207\215\345\220\210\344\270\200\344\270\216\345\206\205\345\255\230\344\274\230\345\214\226/code/verl/verl/workers/rollout/vllm/vllm_async_server.py"
+--- a/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/vllm_async_server.py
++++ b/04-verl训推单副本-优化代码文档/code/verl/verl/workers/rollout/vllm/vllm_async_server.py
 @@ -91,6 +91,7 @@ _VLLM_VERSION = version.parse(vllm.__version__)
  # rollout.engine_kwargs.vllm passes everything else through but may not set these.
  _VERL_MANAGED_VLLM_ARGS = {

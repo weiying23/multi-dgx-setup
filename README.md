@@ -10,7 +10,7 @@
 | [01-集群组建与网络.md](01-集群组建与网络.md) | 硬件/拓扑/SSH/Docker/NCCL/Ray/监控 | NCCL ≥20GB/s, Ray 3/3 |
 | [02-vllm三机推理.md](02-vllm三机推理.md) | 容器/权重/三档位/关停纪律/性能表/坑 | 服务健康 + 性能复现 ±5% |
 | [03-ms-swift三机训练.md](03-ms-swift三机训练.md) | swift vs Megatron 选型决策(8维度) + 训练底座 + Qwen3.8-27B-FP8 LoRA 全流程(✅已通) + V4-Flash 封存档案 + 15 坑总表 | 双模型 API 出话 + loss 收敛 |
-| [04-PP3权重合一与内存优化](04-PP3权重合一与内存优化/README.md) | 三份 rollout 权重合一 + RL/rollout 共享基座 + NCCL/KV/历史进程内存清理，附单份 veRL 源码、原始→改进提交历史和 diff | 3B 四步训练、零拷贝、greedy 对照与内存审计通过 |
+| [04-verl训推单副本-优化代码文档](04-verl训推单副本-优化代码文档/README.md) | 三份 rollout 权重合一 + RL/rollout 共享基座 + NCCL/KV/历史进程内存清理，附单份 veRL 源码、原始→改进提交历史和 diff | 3B 四步训练、零拷贝、greedy 对照与内存审计通过 |
 
 **阅读顺序**: 01 是底座 (推理训练都依赖), 02/03 可按需求独立看；04 是隔离 veRL 副本上的 PP3 RL 实验，不改写 01–03 的历史结论。
 
@@ -22,7 +22,7 @@ multi-dgx-setup/
 ├── 01-集群组建与网络.md               # 硬件、网络、SSH、Docker、NCCL、Ray 与监控
 ├── 02-vllm三机推理.md                 # vLLM 三机部署、并行档位、性能与排障
 ├── 03-ms-swift三机训练.md             # ms-swift/Megatron 选型、训练复现与实验记录
-└── 04-PP3权重合一与内存优化/
+└── 04-verl训推单副本-优化代码文档/
     ├── README.md                     # 04 归档总入口、结论边界与验证范围
     ├── 01-三份rollout权重合一.md      # 单个 PP3 rollout 引擎的过程、结果与分析
     ├── 02-RL与rollout权重合一.md      # Megatron/vLLM CUDA IPC 零拷贝共享

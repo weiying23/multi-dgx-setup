@@ -1,0 +1,23 @@
+ .../code/verl/tests/utils/test_bucketed_weight_transfer.py | 216 +++++++++++++++++++++
+ .../config/test_megatron_base_rollout_config_on_cpu.py |  38 ++++
+ .../verl/tests/workers/config/test_rollout_config_on_cpu.py |  22 +++
+ .../tests/workers/engine/megatron/test_base_share_on_cpu.py |  39 ++++
+ .../engine/megatron/test_qkv_checkpoint_layout_on_cpu.py |  40 ++++
+ .../workers/engine/megatron/test_qkv_contiguous_on_cpu.py |  90 +++++++++
+ .../verl/tests/workers/rollout/test_vllm_cli_args_on_cpu.py |  13 +-
+ .../verl/tests/workers/rollout/test_vllm_pp_cumem_on_cpu.py |  30 +++
+ .../workers/rollout/test_vllm_weight_update_utils_on_cpu.py |  19 ++
+ .../code/verl/verl/trainer/config/rollout/rollout.yaml |   3 +
+ .../code/verl/verl/trainer/ppo/v1/trainer_base.py  |   2 +
+ .../code/verl/verl/workers/config/rollout.py       |  32 ++-
+ .../verl/verl/workers/engine/megatron/transformer_impl.py |  50 +++--
+ .../verl/verl/workers/engine/megatron/utils/base_share.py |  92 +++++++++
+ .../workers/engine/megatron/utils/checkpoint_manager.py |  17 ++
+ .../verl/workers/engine/megatron/utils/qkv_contiguous.py | 128 ++++++++++++
+ .../code/verl/verl/workers/engine_workers.py       |  29 +++
+ .../workers/rollout/vllm/utils/bucketed_weight_transfer.py |  34 +++-
+ .../verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py |  75 +++++++
+ .../verl/workers/rollout/vllm/utils/megatron_ipc_loader.py | 171 ++++++++++++++++
+ .../code/verl/verl/workers/rollout/vllm/utils/vllm_utils.py |  39 +++-
+ .../verl/verl/workers/rollout/vllm/vllm_async_server.py |  27 ++-
+ 22 files changed, 1186 insertions(+), 20 deletions(-)

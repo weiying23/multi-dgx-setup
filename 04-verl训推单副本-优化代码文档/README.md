@@ -1,4 +1,4 @@
-# PP3 权重合一与内存优化归档
+# veRL 训推单副本：优化代码与文档归档
 
 日期：2026-12-16。实验模型为 Qwen2.5-3B-Instruct BF16，硬件为 3×DGX Spark，Megatron PP3/TP1，冻结未合并 LoRA 基座。本目录只归档源码、脚本和分析文档，不包含模型权重、运行响应或大型日志。
 
@@ -27,7 +27,7 @@
 查看同一路径上的原始→改进差异：
 
 ```bash
-git diff d591f75..HEAD -- 04-PP3权重合一与内存优化/code/verl
+git show --stat b591ceb
 ```
 
 已生成的组合差异：
