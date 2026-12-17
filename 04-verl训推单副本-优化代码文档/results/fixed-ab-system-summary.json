@@ -1,0 +1,143 @@
+[
+  {
+    "log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/logs/q25-3b-fixed-three-tp1-offload-on-v1.system.jsonl",
+    "nodes": {
+      "node1": {
+        "samples": 25,
+        "start_time": 1797349472.9020195,
+        "end_time": 1797349722.1912131,
+        "used_from_mem_available_gib": {
+          "min": 17.662860870361328,
+          "median": 56.71943283081055,
+          "max": 63.370819091796875,
+          "last": 36.498809814453125,
+          "peak_above_run_min": 45.70795822143555
+        },
+        "swap_used_gib_max": 1.4045257568359375,
+        "gpu_utilization_percent_max": 96
+      },
+      "node2": {
+        "samples": 25,
+        "start_time": 1797349473.0416021,
+        "end_time": 1797349722.3347762,
+        "used_from_mem_available_gib": {
+          "min": 6.057590484619141,
+          "median": 42.354034423828125,
+          "max": 47.567344665527344,
+          "last": 6.1293792724609375,
+          "peak_above_run_min": 41.5097541809082
+        },
+        "swap_used_gib_max": 0.6505928039550781,
+        "gpu_utilization_percent_max": 96
+      },
+      "node3": {
+        "samples": 25,
+        "start_time": 1797349473.058142,
+        "end_time": 1797349722.4054394,
+        "used_from_mem_available_gib": {
+          "min": 5.513439178466797,
+          "median": 46.22464370727539,
+          "max": 54.212623596191406,
+          "last": 9.5322265625,
+          "peak_above_run_min": 48.69918441772461
+        },
+        "swap_used_gib_max": 0.28356170654296875,
+        "gpu_utilization_percent_max": 96
+      }
+    }
+  },
+  {
+    "log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/logs/q25-3b-fixed-three-tp1-offload-off-v1.system.jsonl",
+    "nodes": {
+      "node1": {
+        "samples": 25,
+        "start_time": 1797349727.8876982,
+        "end_time": 1797349977.3988266,
+        "used_from_mem_available_gib": {
+          "min": 17.688732147216797,
+          "median": 55.56476974487305,
+          "max": 59.750457763671875,
+          "last": 17.808433532714844,
+          "peak_above_run_min": 42.06172561645508
+        },
+        "swap_used_gib_max": 1.4043998718261719,
+        "gpu_utilization_percent_max": 96
+      },
+      "node2": {
+        "samples": 25,
+        "start_time": 1797349728.0480664,
+        "end_time": 1797349977.5733566,
+        "used_from_mem_available_gib": {
+          "min": 6.080223083496094,
+          "median": 40.82557678222656,
+          "max": 44.03681182861328,
+          "last": 6.086479187011719,
+          "peak_above_run_min": 37.95658874511719
+        },
+        "swap_used_gib_max": 0.6505851745605469,
+        "gpu_utilization_percent_max": 96
+      },
+      "node3": {
+        "samples": 25,
+        "start_time": 1797349728.0888822,
+        "end_time": 1797349977.5842502,
+        "used_from_mem_available_gib": {
+          "min": 5.511478424072266,
+          "median": 45.94580078125,
+          "max": 51.75300598144531,
+          "last": 5.516700744628906,
+          "peak_above_run_min": 46.24152755737305
+        },
+        "swap_used_gib_max": 0.2835502624511719,
+        "gpu_utilization_percent_max": 96
+      }
+    }
+  },
+  {
+    "log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/logs/q25-3b-fixed-single-pp3-offload-off-v1.system.jsonl",
+    "nodes": {
+      "node1": {
+        "samples": 29,
+        "start_time": 1797349978.7961316,
+        "end_time": 1797350269.1827688,
+        "used_from_mem_available_gib": {
+          "min": 17.700801849365234,
+          "median": 62.45743942260742,
+          "max": 66.59534072875977,
+          "last": 31.620033264160156,
+          "peak_above_run_min": 48.89453887939453
+        },
+        "swap_used_gib_max": 1.4042015075683594,
+        "gpu_utilization_percent_max": 96
+      },
+      "node2": {
+        "samples": 29,
+        "start_time": 1797349978.9522924,
+        "end_time": 1797350269.327438,
+        "used_from_mem_available_gib": {
+          "min": 6.082679748535156,
+          "median": 45.349769592285156,
+          "max": 48.2277946472168,
+          "last": 6.096164703369141,
+          "peak_above_run_min": 42.14511489868164
+        },
+        "swap_used_gib_max": 0.65057373046875,
+        "gpu_utilization_percent_max": 94
+      },
+      "node3": {
+        "samples": 29,
+        "start_time": 1797349978.9619646,
+        "end_time": 1797350269.3038306,
+        "used_from_mem_available_gib": {
+          "min": 5.524059295654297,
+          "median": 48.22498321533203,
+          "max": 52.29887390136719,
+          "last": 5.526470184326172,
+          "peak_above_run_min": 46.77481460571289
+        },
+        "swap_used_gib_max": 0.2835350036621094,
+        "gpu_utilization_percent_max": 90
+      }
+    }
+  }
+]

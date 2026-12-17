@@ -1,0 +1,37 @@
+[
+  {
+    "run_log": "logs/baseline-pss-v11.log",
+    "monitor_log": "logs/baseline-pss-v11.system.jsonl",
+    "window_start": 1797351330.0,
+    "window_end": 1797351373.0,
+    "nodes": {
+      "node1": {
+        "samples": 4,
+        "used_gib": {
+          "min": 55.55925750732422,
+          "median": 55.64304542541504,
+          "max": 56.87031555175781,
+          "last": 56.87031555175781
+        }
+      },
+      "node2": {
+        "samples": 4,
+        "used_gib": {
+          "min": 42.998809814453125,
+          "median": 43.17831993103027,
+          "max": 44.557350158691406,
+          "last": 44.557350158691406
+        }
+      },
+      "node3": {
+        "samples": 4,
+        "used_gib": {
+          "min": 43.720802307128906,
+          "median": 43.8217658996582,
+          "max": 45.67788314819336,
+          "last": 45.67788314819336
+        }
+      }
+    }
+  }
+]

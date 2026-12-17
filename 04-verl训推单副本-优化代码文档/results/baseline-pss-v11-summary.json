@@ -1,0 +1,59 @@
+[
+  {
+    "log": "logs/baseline-pss-v11.log",
+    "job_id": "raysubmit_MkzjYLbq5ktHeaTD",
+    "succeeded": true,
+    "failed": false,
+    "config": {
+      "actor_rollout_ref.rollout.pipeline_model_parallel_size": "1",
+      "actor_rollout_ref.rollout.agent.num_workers": "3",
+      "actor_rollout_ref.actor.megatron.param_offload": "false",
+      "actor_rollout_ref.actor.megatron.optimizer_offload": "false",
+      "actor_rollout_ref.rollout.engine_kwargs.vllm.kv_cache_memory": "8589934592",
+      "actor_rollout_ref.rollout.ignore_eos": "true",
+      "algorithm.filter_groups.enable": "false"
+    },
+    "steps": {
+      "1": {
+        "training/rollout_probs_diff_max": 0.159953773021698,
+        "training/rollout_probs_diff_mean": 0.005025091581046581,
+        "rollout_corr/log_ppl_diff_max": 0.005913734436035156,
+        "actor/grad_norm": 0.5080446600914001,
+        "actor/perf/max_memory_allocated_gb": 3.837860107421875,
+        "actor/perf/max_memory_reserved_gb": 4.345703125,
+        "actor/perf/cpu_memory_used_gb": 49.562782287597656,
+        "timing_s/gen": 36.382565435022116,
+        "timing_s/old_log_prob": 2.9474016460590065,
+        "timing_s/update_actor": 2.9328417440410703,
+        "timing_s/update_weights": 0.667792882071808,
+        "timing_s/step": 42.9533968239557,
+        "perf/total_num_tokens": 2556.0,
+        "perf/throughput": 19.835451046908307
+      }
+    },
+    "update_weights_seconds": [
+      1.9,
+      0.65
+    ],
+    "vllm_model_weights_gib": [
+      5.82,
+      5.82,
+      5.82
+    ],
+    "vllm_model_weights_by_pp_gib": {},
+    "vllm_available_kv_cache_gib": [
+      8.0,
+      8.0,
+      8.0
+    ],
+    "lora_loaded_tensor_counts": [
+      504,
+      504,
+      504,
+      504,
+      504,
+      504
+    ],
+    "error_lines": []
+  }
+]

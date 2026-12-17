@@ -111,18 +111,31 @@ def _config_to_shallow_dict(config):
     return vars(config)
 
 
-def _validate_qkv_checkpoint_layout(local_path: str) -> None:
-    """Reject ambiguous or mismatched fused-QKV checkpoint layouts before loading."""
-    current = current_qkv_storage_layout()
+def _read_qkv_checkpoint_layout(local_path: str) -> str | None:
     manifest_path = get_checkpoint_contents_manifest_path(local_path)
     if not os.path.exists(manifest_path):
+        actor_manifest_path = get_checkpoint_contents_manifest_path(os.path.join(local_path, "actor"))
+        if os.path.exists(actor_manifest_path):
+            manifest_path = actor_manifest_path
+    if not os.path.exists(manifest_path):
+        return None
+    with open(manifest_path, encoding="utf-8") as handle:
+        return json.load(handle).get("qkv_storage_layout", "gqa_interleaved")
+
+
+def _validate_qkv_checkpoint_layout_value(saved: str | None) -> None:
+    current = current_qkv_storage_layout()
+    if saved is None:
         if current == "projection_contiguous":
             raise ValueError("Projection-contiguous QKV cannot resume from a checkpoint without layout metadata")
         return
-    with open(manifest_path, encoding="utf-8") as handle:
-        saved = json.load(handle).get("qkv_storage_layout", "gqa_interleaved")
     if saved != current:
         raise ValueError(f"QKV checkpoint layout mismatch: saved={saved}, current={current}")
+
+
+def _validate_qkv_checkpoint_layout(local_path: str) -> None:
+    """Reject ambiguous or mismatched fused-QKV checkpoint layouts before loading."""
+    _validate_qkv_checkpoint_layout_value(_read_qkv_checkpoint_layout(local_path))
 
 
 class MegatronCheckpointManager(BaseCheckpointManager):
@@ -876,7 +889,17 @@ class MegatronCheckpointManager(BaseCheckpointManager):
             assert os.path.exists(local_path), f"Checkpoint path {local_path} does not exist."
 
         self._raise_for_old_layout(local_path)
-        _validate_qkv_checkpoint_layout(local_path)
+        layout_result = [None]
+        if self.rank == 0:
+            try:
+                layout_result[0] = ("layout", _read_qkv_checkpoint_layout(local_path))
+            except Exception as error:
+                layout_result[0] = ("error", f"{type(error).__name__}: {error}")
+        torch.distributed.broadcast_object_list(layout_result, src=0)
+        status, payload = layout_result[0]
+        if status == "error":
+            raise ValueError(f"QKV checkpoint layout validation failed on rank 0: {payload}")
+        _validate_qkv_checkpoint_layout_value(payload)
 
         try:
             import transformer_engine
@@ -899,14 +922,24 @@ class MegatronCheckpointManager(BaseCheckpointManager):
 
         self._raise_for_unsupported_peft_checkpoint_layout(local_path, model_dist_path)
 
-        # Pick metadata from the first subtree that actually exists; all
-        # three trees are written with the same content_metadata and we
-        # need a single consistent value for composing sharded state dicts.
-        metadata_source = next(
-            (p for p in (model_dist_path, optim_dist_path, extra_dist_path) if self._has_checkpoint_files(p)),
-            model_dist_path,
-        )
-        metadata = self._load_content_metadata(metadata_source)
+        # Pick metadata from the first subtree that actually exists on global
+        # rank 0. With node-local checkpoint storage, only rank 0 has the
+        # common ``.metadata`` file; every rank still loads its own shards.
+        metadata_result = [None]
+        if self.rank == 0:
+            try:
+                metadata_source = next(
+                    (p for p in (model_dist_path, optim_dist_path, extra_dist_path) if self._has_checkpoint_files(p)),
+                    model_dist_path,
+                )
+                metadata_result[0] = ("metadata", self._load_content_metadata(metadata_source))
+            except Exception as error:
+                metadata_result[0] = ("error", f"{type(error).__name__}: {error}")
+        torch.distributed.broadcast_object_list(metadata_result, src=0)
+        status, payload = metadata_result[0]
+        if status == "error":
+            raise ValueError(f"Checkpoint content metadata validation failed on rank 0: {payload}")
+        metadata = payload
 
         # Model sharded state dict is shared across the model-load and
         # optimizer-load metadata inputs, so build it once when either path

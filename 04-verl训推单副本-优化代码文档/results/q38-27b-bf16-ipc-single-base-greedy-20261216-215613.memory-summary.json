@@ -1,0 +1,394 @@
+{
+  "input": "logs/q38-27b-bf16-ipc-single-base-greedy-20261216-215613.memory-detail.jsonl",
+  "nodes": {
+    "node1": {
+      "samples": 93,
+      "initial": {
+        "time": 1797486973.6840441,
+        "used_gib": 9.683666229248047,
+        "available_gib": 112.00374984741211,
+        "gpu_processes": "",
+        "top_processes": [
+          {
+            "pid": 481579,
+            "name": "gcs_server",
+            "rss_gib": 0.4683189392089844,
+            "pss_gib": 0.4660787582397461,
+            "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs --config_list=eyJhdXRvbWF0aWNfb2JqZWN0X3NwaWxsa"
+          },
+          {
+            "pid": 482275,
+            "name": "ray::DashboardA",
+            "rss_gib": 0.20702743530273438,
+            "pss_gib": 0.18271923065185547,
+            "cmd": "ray::DashboardAgent                                                                                                                                                                                                                             "
+          },
+          {
+            "pid": 481820,
+            "name": "ray-dashboard-N",
+            "rss_gib": 0.10160446166992188,
+            "pss_gib": 0.07299041748046875,
+            "cmd": "ray-dashboard-NodeHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.mo"
+          },
+          {
+            "pid": 482231,
+            "name": "raylet",
+            "rss_gib": 0.07960128784179688,
+            "pss_gib": 0.07716083526611328,
+            "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/sockets/raylet --store_socket_name=/worksp"
+          },
+          {
+            "pid": 699653,
+            "name": "ray::IDLE",
+            "rss_gib": 0.07802963256835938,
+            "pss_gib": 0.04427337646484375,
+            "cmd": "ray::IDLE                                                                                                                                                                                                                                       "
+          },
+          {
+            "pid": 699656,
+            "name": "ray::IDLE",
+            "rss_gib": 0.0779876708984375,
+            "pss_gib": 0.044239044189453125,
+            "cmd": "ray::IDLE                                                                                                                                                                                                                                       "
+          },
+          {
+            "pid": 699659,
+            "name": "ray::IDLE",
+            "rss_gib": 0.077972412109375,
+            "pss_gib": 0.044216156005859375,
+            "cmd": "ray::IDLE                                                                                                                                                                                                                                       "
+          },
+          {
+            "pid": 699639,
+            "name": "ray::IDLE",
+            "rss_gib": 0.07795333862304688,
+            "pss_gib": 0.0441741943359375,
+            "cmd": "ray::IDLE                                                                                                                                                                                                                                       "
+          }
+        ]
+      },
+      "peak": {
+        "time": 1797487220.8841743,
+        "used_gib": 47.560787200927734,
+        "available_gib": 74.12662887573242,
+        "gpu_processes": "3586558, 20667\n3587537, 1337",
+        "top_processes": [
+          {
+            "pid": 3586558,
+            "name": "ray::WorkerDict",
+            "rss_gib": 4.357273101806641,
+            "pss_gib": 3.8034496307373047,
+            "cmd": "ray::WorkerDict.actor_rollout_update_weights                                                                                                                                                                                                    "
+          },
+          {
+            "pid": 3587537,
+            "name": "VLLM::Worker_PP",
+            "rss_gib": 4.248294830322266,
+            "pss_gib": 3.7720890045166016,
+            "cmd": "VLLM::Worker_PP0                                                                                                                                                         "
+          },
+          {
+            "pid": 3587225,
+            "name": "ray::vLLMHttpSe",
+            "rss_gib": 3.1662635803222656,
+            "pss_gib": 2.719954490661621,
+            "cmd": "ray::vLLMHttpServer.collective_rpc                                                                                                                                                                                                              "
+          },
+          {
+            "pid": 3587489,
+            "name": "VLLM::EngineCor",
+            "rss_gib": 1.7085037231445312,
+            "pss_gib": 1.3444690704345703,
+            "cmd": "VLLM::EngineCore                                                                                                                                                         "
+          },
+          {
+            "pid": 3586229,
+            "name": "ray::StreamingD",
+            "rss_gib": 1.5126762390136719,
+            "pss_gib": 0.20432090759277344,
+            "cmd": "ray::StreamingDataloader                                                                                                                                                                                                                        "
+          },
+          {
+            "pid": 3585843,
+            "name": "ray::TaskRunner",
+            "rss_gib": 1.4047431945800781,
+            "pss_gib": 1.0480623245239258,
+            "cmd": "ray::TaskRunnerV1.run                                                                                                                                                                                                                           "
+          },
+          {
+            "pid": 3588554,
+            "name": "ray::IDLE",
+            "rss_gib": 1.1318550109863281,
+            "pss_gib": 0.14293766021728516,
+            "cmd": "ray::StreamingDataloader.sample                                                                                                                                                                                                                 "
+          },
+          {
+            "pid": 3588555,
+            "name": "ray::IDLE",
+            "rss_gib": 1.1318550109863281,
+            "pss_gib": 0.1428070068359375,
+            "cmd": "ray::StreamingDataloader.sample                                                                                                                                                                                                                 "
+          }
+        ]
+      },
+      "peak_minus_initial_gib": 37.87712097167969
+    },
+    "node2": {
+      "samples": 93,
+      "initial": {
+        "time": 1797486973.8646607,
+        "used_gib": 6.175266265869141,
+        "available_gib": 115.5124626159668,
+        "gpu_processes": "",
+        "top_processes": [
+          {
+            "pid": 166891,
+            "name": "ray::DashboardA",
+            "rss_gib": 0.17992782592773438,
+            "pss_gib": 0.1575174331665039,
+            "cmd": "ray::DashboardAgent                                                                                                                                                                                                                             "
+          },
+          {
+            "pid": 166847,
+            "name": "raylet",
+            "rss_gib": 0.0797271728515625,
+            "pss_gib": 0.0768880844116211,
+            "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/workspace/learning/logs/verl/ray-worker/session_2026-12-13_13-35-57_197218_481554/sockets/raylet --store_socket_name=/work"
+          },
+          {
+            "pid": 166846,
+            "name": "python",
+            "rss_gib": 0.06290054321289062,
+            "pss_gib": 0.04067420959472656,
+            "cmd": "/workspace/learning/verl/.venv-gb10/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/log_monitor.py --session-dir=/workspace/learning/logs/verl/ray-worker/session_2026-12-13_13-35-57_197218_481554 "
+          },
+          {
+            "pid": 166893,
+            "name": "ray::RuntimeEnv",
+            "rss_gib": 0.043247222900390625,
+            "pss_gib": 0.02146434783935547,
+            "cmd": "ray::RuntimeEnvAgent                                                                                                                                                                                                                            "
+          },
+          {
+            "pid": 393592,
+            "name": "python3",
+            "rss_gib": 0.010707855224609375,
+            "pss_gib": 0.006375312805175781,
+            "cmd": "python3 -c import glob\nimport json\nimport os\nimport subprocess\nimport time\n\nMEMINFO_KEYS = {\n    \"MemTotal\", \"MemAvailable\", \"MemFree\", \"Buffers\", \"Cached\", \"SwapCached\",\n    \"Active\", \"Inactive\", \"AnonPages\", \"Mapped\", \"Shmem\", \"KReclaimab"
+          },
+          {
+            "pid": 130862,
+            "name": "bash",
+            "rss_gib": 1.52587890625e-05,
+            "pss_gib": 7.62939453125e-06,
+            "cmd": "bash -lc \nset -euo pipefail\nROOT=/workspace/learning\nADAPTER=$ROOT/rsi-q38/eval-adapters/R1-ckpt300\npython3 $ROOT/RSI-agent/lockbox/q38_eval.py --input $ROOT/rsi-q38/promo90.jsonl --grader numeric \\\n --model $ROOT/models/Qwen2.5-3B-Instruct"
+          },
+          {
+            "pid": 1,
+            "name": "sleep",
+            "rss_gib": 1.1444091796875e-05,
+            "pss_gib": 3.814697265625e-06,
+            "cmd": "sleep infinity "
+          }
+        ]
+      },
+      "peak": {
+        "time": 1797487221.1532276,
+        "used_gib": 35.140037536621094,
+        "available_gib": 86.54769134521484,
+        "gpu_processes": "393830, 17897\n394416, 1371",
+        "top_processes": [
+          {
+            "pid": 394416,
+            "name": "VLLM::Worker_PP",
+            "rss_gib": 4.3466033935546875,
+            "pss_gib": 3.8608341217041016,
+            "cmd": "VLLM::Worker_PP1                                                                                                                                                         "
+          },
+          {
+            "pid": 393830,
+            "name": "ray::WorkerDict",
+            "rss_gib": 4.296241760253906,
+            "pss_gib": 3.807422637939453,
+            "cmd": "ray::WorkerDict.actor_rollout_update_weights                                                                                                                                                                                                    "
+          },
+          {
+            "pid": 394257,
+            "name": "ray::vLLMHttpSe",
+            "rss_gib": 1.8871917724609375,
+            "pss_gib": 1.4984245300292969,
+            "cmd": "ray::vLLMHttpServer                                                                                                                                                                                                                             "
+          },
+          {
+            "pid": 393673,
+            "name": "ray::SimpleStor",
+            "rss_gib": 0.6947669982910156,
+            "pss_gib": 0.47443199157714844,
+            "cmd": "ray::SimpleStorageUnit                                                                                                                                                                                                                          "
+          },
+          {
+            "pid": 395164,
+            "name": "python",
+            "rss_gib": 0.64788818359375,
+            "pss_gib": 0.08380603790283203,
+            "cmd": "/workspace/learning/pp3-single-opt/.venv/bin/python /usr/local/lib/python3.12/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=20 --parent=39"
+          },
+          {
+            "pid": 395222,
+            "name": "python",
+            "rss_gib": 0.4931793212890625,
+            "pss_gib": 0.059294700622558594,
+            "cmd": "/workspace/learning/pp3-single-opt/.venv/bin/python /usr/local/lib/python3.12/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=20 --parent=39"
+          },
+          {
+            "pid": 395226,
+            "name": "python",
+            "rss_gib": 0.4926795959472656,
+            "pss_gib": 0.05913352966308594,
+            "cmd": "/workspace/learning/pp3-single-opt/.venv/bin/python /usr/local/lib/python3.12/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=20 --parent=39"
+          },
+          {
+            "pid": 395236,
+            "name": "python",
+            "rss_gib": 0.4924812316894531,
+            "pss_gib": 0.05877399444580078,
+            "cmd": "/workspace/learning/pp3-single-opt/.venv/bin/python /usr/local/lib/python3.12/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=20 --parent=39"
+          }
+        ]
+      },
+      "peak_minus_initial_gib": 28.964771270751953
+    },
+    "node3": {
+      "samples": 93,
+      "initial": {
+        "time": 1797486974.0516613,
+        "used_gib": 5.6297149658203125,
+        "available_gib": 116.05801391601562,
+        "gpu_processes": "",
+        "top_processes": [
+          {
+            "pid": 144653,
+            "name": "ray::DashboardA",
+            "rss_gib": 0.17632293701171875,
+            "pss_gib": 0.15685081481933594,
+            "cmd": "ray::DashboardAgent                                                                                                                                                                                                                             "
+          },
+          {
+            "pid": 144609,
+            "name": "raylet",
+            "rss_gib": 0.07423019409179688,
+            "pss_gib": 0.07149600982666016,
+            "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/workspace/learning/logs/verl/ray-worker/session_2026-12-13_13-35-57_197218_481554/sockets/raylet --store_socket_name=/work"
+          },
+          {
+            "pid": 144608,
+            "name": "python",
+            "rss_gib": 0.05306243896484375,
+            "pss_gib": 0.033949851989746094,
+            "cmd": "/workspace/learning/verl/.venv-gb10/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/log_monitor.py --session-dir=/workspace/learning/logs/verl/ray-worker/session_2026-12-13_13-35-57_197218_481554 "
+          },
+          {
+            "pid": 144655,
+            "name": "ray::RuntimeEnv",
+            "rss_gib": 0.036464691162109375,
+            "pss_gib": 0.017610549926757812,
+            "cmd": "ray::RuntimeEnvAgent                                                                                                                                                                                                                            "
+          },
+          {
+            "pid": 385674,
+            "name": "python3",
+            "rss_gib": 0.010845184326171875,
+            "pss_gib": 0.006726264953613281,
+            "cmd": "python3 -c import glob\nimport json\nimport os\nimport subprocess\nimport time\n\nMEMINFO_KEYS = {\n    \"MemTotal\", \"MemAvailable\", \"MemFree\", \"Buffers\", \"Cached\", \"SwapCached\",\n    \"Active\", \"Inactive\", \"AnonPages\", \"Mapped\", \"Shmem\", \"KReclaimab"
+          },
+          {
+            "pid": 1,
+            "name": "sleep",
+            "rss_gib": 0.000843048095703125,
+            "pss_gib": 0.00014209747314453125,
+            "cmd": "sleep infinity "
+          }
+        ]
+      },
+      "peak": {
+        "time": 1797487089.7810946,
+        "used_gib": 40.34719467163086,
+        "available_gib": 81.34053421020508,
+        "gpu_processes": "386019, 18494\n386691, 8774",
+        "top_processes": [
+          {
+            "pid": 386019,
+            "name": "ray::WorkerDict",
+            "rss_gib": 3.0055313110351562,
+            "pss_gib": 2.6233034133911133,
+            "cmd": "ray::WorkerDict                                                                                                                                                                                                                                 "
+          },
+          {
+            "pid": 386691,
+            "name": "VLLM::Worker_PP",
+            "rss_gib": 2.397552490234375,
+            "pss_gib": 2.04439640045166,
+            "cmd": "VLLM::Worker_PP2                                                                                                                                                         "
+          },
+          {
+            "pid": 386463,
+            "name": "ray::vLLMHttpSe",
+            "rss_gib": 1.7598724365234375,
+            "pss_gib": 1.4038372039794922,
+            "cmd": "ray::vLLMHttpServer                                                                                                                                                                                                                             "
+          },
+          {
+            "pid": 385879,
+            "name": "ray::LLMServerM",
+            "rss_gib": 1.2353668212890625,
+            "pss_gib": 0.880894660949707,
+            "cmd": "ray::LLMServerManager.init_hybrid_pool                                                                                                                                                                                                          "
+          },
+          {
+            "pid": 386460,
+            "name": "ray::RewardLoop",
+            "rss_gib": 0.9817085266113281,
+            "pss_gib": 0.7218704223632812,
+            "cmd": "ray::RewardLoopWorker                                                                                                                                                                                                                           "
+          },
+          {
+            "pid": 385752,
+            "name": "ray::SimpleStor",
+            "rss_gib": 0.6899223327636719,
+            "pss_gib": 0.46809959411621094,
+            "cmd": "ray::SimpleStorageUnit                                                                                                                                                                                                                          "
+          },
+          {
+            "pid": 144653,
+            "name": "ray::DashboardA",
+            "rss_gib": 0.17658233642578125,
+            "pss_gib": 0.14377880096435547,
+            "cmd": "ray::DashboardAgent                                                                                                                                                                                                                             "
+          },
+          {
+            "pid": 144609,
+            "name": "raylet",
+            "rss_gib": 0.07450103759765625,
+            "pss_gib": 0.07110977172851562,
+            "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/workspace/learning/logs/verl/ray-worker/session_2026-12-13_13-35-57_197218_481554/sockets/raylet --store_socket_name=/work"
+          }
+        ]
+      },
+      "peak_minus_initial_gib": 34.71747970581055
+    }
+  },
+  "simultaneous_cluster": {
+    "samples": 93,
+    "peak_total_gib": 121.57612991333008,
+    "times": [
+      1797487220.8841743,
+      1797487221.1532276,
+      1797487221.4718914
+    ],
+    "node_used_gib": {
+      "node1": 47.560787200927734,
+      "node2": 35.140037536621094,
+      "node3": 38.87530517578125
+    }
+  }
+}

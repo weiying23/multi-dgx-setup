@@ -1,0 +1,37 @@
+[
+  {
+    "run_log": "logs/q25-3b-pp3-cumem1-smoke-v1.log",
+    "monitor_log": "logs/q25-3b-pp3-cumem1-smoke-v1.system.jsonl",
+    "window_start": 1797393018.0,
+    "window_end": 1797393115.0,
+    "nodes": {
+      "node1": {
+        "samples": 18,
+        "used_gib": {
+          "min": 52.34248733520508,
+          "median": 54.74912071228027,
+          "max": 58.26713180541992,
+          "last": 58.26713180541992
+        }
+      },
+      "node2": {
+        "samples": 18,
+        "used_gib": {
+          "min": 33.77706527709961,
+          "median": 36.02713584899902,
+          "max": 38.45982360839844,
+          "last": 38.45982360839844
+        }
+      },
+      "node3": {
+        "samples": 19,
+        "used_gib": {
+          "min": 36.5998649597168,
+          "median": 38.308528900146484,
+          "max": 43.76179885864258,
+          "last": 43.76179885864258
+        }
+      }
+    }
+  }
+]

@@ -12,6 +12,8 @@ import torch
 import zmq
 from torch.multiprocessing.reductions import reduce_tensor
 
+from verl.workers.rollout.vllm.utils.megatron_ipc_common import build_ipc_payload
+
 logger = logging.getLogger(__name__)
 logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "INFO"))
 
@@ -23,7 +25,7 @@ def base_ipc_endpoint(job_id: str, pp_rank: int) -> str:
 class MegatronBaseIPCServer:
     """Retain source tensors and serve their direct CUDA IPC handles once."""
 
-    def __init__(self, weights: list[tuple[str, torch.Tensor]], endpoint: str):
+    def __init__(self, weights: list[tuple], endpoint: str):
         if not weights:
             raise ValueError("Cannot export an empty Megatron base stage")
         self.weights = weights
@@ -34,12 +36,11 @@ class MegatronBaseIPCServer:
         # CUDA IPC exports storage handles, not stream-ordered values. Finish all
         # producer-side checkpoint copies before another process can read them.
         torch.cuda.synchronize()
-        payload = []
-        for name, tensor in weights:
-            if not tensor.is_cuda or not tensor.is_contiguous() or tensor.requires_grad:
+        for entry in weights:
+            name, tensor = entry[:2]
+            if not tensor.is_cuda or tensor.requires_grad or type(tensor.detach()) is not torch.Tensor:
                 raise ValueError(f"Invalid direct base IPC source: {name}")
-            payload.append({"name": name, "handle": reduce_tensor(tensor)})
-        self._payload = payload
+        self._payload = build_ipc_payload(weights, reduce_tensor)
         self._thread = threading.Thread(target=self._serve_once, name="megatron-base-ipc", daemon=True)
 
     def start(self) -> None:
@@ -51,7 +52,7 @@ class MegatronBaseIPCServer:
             request = self.socket.recv_json()
             if request.get("op") != "bind_base":
                 raise ValueError(f"Unknown base IPC request: {request}")
-            self.socket.send_pyobj({"tensors": self._payload})
+            self.socket.send_pyobj({"payload": self._payload})
             logger.info("Megatron base IPC handles delivered at %s", self.endpoint)
         except Exception:
             logger.exception("Megatron base IPC server failed at %s", self.endpoint)
@@ -70,6 +71,6 @@ def request_base_ipc(endpoint: str, pp_rank: int, timeout_ms: int = 300_000):
         socket.connect(endpoint)
         socket.send_json({"op": "bind_base", "pp_rank": pp_rank})
         response = socket.recv_pyobj()
-        return response["tensors"]
+        return response["payload"]
     finally:
         socket.close(0)

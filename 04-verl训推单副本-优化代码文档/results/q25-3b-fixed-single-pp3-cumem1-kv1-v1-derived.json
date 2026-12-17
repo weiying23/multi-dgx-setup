@@ -1,0 +1,56 @@
+{
+  "run": "q25-3b-fixed-single-pp3-cumem1-kv1-v1",
+  "ray_job": "raysubmit_wQHSBCpucucX8G35",
+  "tokens": [
+    2556.0,
+    2574.0,
+    2619.0,
+    2556.0
+  ],
+  "step_seconds": [
+    101.44246413302608,
+    41.83307570288889,
+    41.70689958403818,
+    43.63236702722497
+  ],
+  "steady_step_2_to_4_seconds": 42.390780771384016,
+  "gen_seconds": [
+    94.69786321790889,
+    38.19961031805724,
+    38.19827255490236,
+    40.221898979041725
+  ],
+  "steady_gen_2_to_4_seconds": 38.87326061733378,
+  "system_median_gib": {
+    "node1": 54.4340877532959,
+    "node2": 35.83250427246094,
+    "node3": 43.44219970703125
+  },
+  "system_median_sum_gib": 133.7087917327881,
+  "three_tp1_kv1_median_gib": {
+    "node1": 50.241384506225586,
+    "node2": 36.075923919677734,
+    "node3": 38.66183280944824
+  },
+  "three_tp1_kv1_median_sum_gib": 124.97914123535156,
+  "delta_from_three_tp1_gib": {
+    "node1": 4.1927032470703125,
+    "node2": -0.24341964721679688,
+    "node3": 4.780366897583008
+  },
+  "delta_from_three_tp1_sum_gib": 8.729650497436523,
+  "pp3_cumem0_median_gib": {
+    "node1": 54.511409759521484,
+    "node2": 42.839473724365234,
+    "node3": 43.302181243896484
+  },
+  "pp3_cumem0_median_sum_gib": 140.6530647277832,
+  "reduction_from_pp3_cumem0_gib": {
+    "node1": 0.07732200622558594,
+    "node2": 7.006969451904297,
+    "node3": -0.14001846313476562
+  },
+  "reduction_from_pp3_cumem0_sum_gib": 6.944272994995117,
+  "lora_loaded_tensor_records": 15,
+  "memory_acceptance_passed": false
+}

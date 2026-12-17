@@ -491,6 +491,10 @@ class RolloutConfig(BaseConfig):
                     "share_megatron_base currently requires compilation_config.cudagraph_mode=PIECEWISE; "
                     "FULL graphs produced incorrect logits in the Qwen2 IPC validation"
                 )
+        if self.share_megatron_base and self.dtype != "bfloat16":
+            raise NotImplementedError("share_megatron_base requires rollout.dtype=bfloat16")
+        if self.share_megatron_base and self.quantization.enabled:
+            raise NotImplementedError("share_megatron_base disables rollout quantization and shares the BF16 base")
 
         # Hydra passes this as dict/DictConfig; coerce to dataclass so
         # downstream .enabled etc. work. BaseConfig is frozen, hence object.__setattr__.

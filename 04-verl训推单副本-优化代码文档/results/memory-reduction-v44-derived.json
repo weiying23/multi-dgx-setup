@@ -1,0 +1,260 @@
+{
+  "q25-3b-meta-memory-stages-v40": {
+    "nodes": {
+      "node1": {
+        "initial_used_gib": 18.310836791992188,
+        "peak_used_gib": 50.98080825805664,
+        "steady_last20_median_gib": 50.449466705322266,
+        "peak_gpu_processes": [
+          {
+            "pid": 3281956,
+            "used_gib": 12.2490234375
+          },
+          {
+            "pid": 3283078,
+            "used_gib": 2.7685546875
+          }
+        ],
+        "peak_gpu_sum_gib": 15.017578125,
+        "peak_top30_pss_gib": 24.42198657989502
+      },
+      "node2": {
+        "initial_used_gib": 6.141590118408203,
+        "peak_used_gib": 35.35848617553711,
+        "steady_last20_median_gib": 34.80346488952637,
+        "peak_gpu_processes": [
+          {
+            "pid": 333819,
+            "used_gib": 10.9716796875
+          },
+          {
+            "pid": 334388,
+            "used_gib": 3.1396484375
+          }
+        ],
+        "peak_gpu_sum_gib": 14.111328125,
+        "peak_top30_pss_gib": 15.658245086669922
+      },
+      "node3": {
+        "initial_used_gib": 5.598781585693359,
+        "peak_used_gib": 37.46279525756836,
+        "steady_last20_median_gib": 36.928232192993164,
+        "peak_gpu_processes": [
+          {
+            "pid": 322823,
+            "used_gib": 11.3935546875
+          },
+          {
+            "pid": 323443,
+            "used_gib": 2.7255859375
+          }
+        ],
+        "peak_gpu_sum_gib": 14.119140625,
+        "peak_top30_pss_gib": 17.620394706726074
+      }
+    },
+    "initial_used_sum_gib": 30.05120849609375,
+    "peak_used_sum_gib": 123.80208969116211,
+    "steady_last20_median_sum_gib": 122.1811637878418,
+    "peak_gpu_sum_gib": 43.248046875,
+    "peak_increment_over_initial_gib": 93.75088119506836
+  },
+  "q25-3b-nccl-ch1-4step-v42": {
+    "nodes": {
+      "node1": {
+        "initial_used_gib": 18.271041870117188,
+        "peak_used_gib": 33.319915771484375,
+        "steady_last20_median_gib": 32.8028678894043,
+        "peak_gpu_processes": [
+          {
+            "pid": 3292323,
+            "used_gib": 3.7587890625
+          },
+          {
+            "pid": 3293362,
+            "used_gib": 1.6630859375
+          }
+        ],
+        "peak_gpu_sum_gib": 5.421875,
+        "peak_top30_pss_gib": 16.83081340789795
+      },
+      "node2": {
+        "initial_used_gib": 6.156635284423828,
+        "peak_used_gib": 17.911876678466797,
+        "steady_last20_median_gib": 17.397136688232422,
+        "peak_gpu_processes": [
+          {
+            "pid": 336891,
+            "used_gib": 3.2197265625
+          },
+          {
+            "pid": 337411,
+            "used_gib": 1.6630859375
+          }
+        ],
+        "peak_gpu_sum_gib": 4.8828125,
+        "peak_top30_pss_gib": 7.906229019165039
+      },
+      "node3": {
+        "initial_used_gib": 5.641334533691406,
+        "peak_used_gib": 23.774402618408203,
+        "steady_last20_median_gib": 21.759559631347656,
+        "peak_gpu_processes": [
+          {
+            "pid": 326511,
+            "used_gib": 5.1650390625
+          },
+          {
+            "pid": 327048,
+            "used_gib": 1.6865234375
+          }
+        ],
+        "peak_gpu_sum_gib": 6.8515625,
+        "peak_top30_pss_gib": 11.816413879394531
+      }
+    },
+    "initial_used_sum_gib": 30.069011688232422,
+    "peak_used_sum_gib": 75.00619506835938,
+    "steady_last20_median_sum_gib": 71.95956420898438,
+    "peak_gpu_sum_gib": 17.15625,
+    "peak_increment_over_initial_gib": 44.93718338012695
+  },
+  "q25-3b-nccl-ch1-kv64m-4step-v43": {
+    "nodes": {
+      "node1": {
+        "initial_used_gib": 18.28842544555664,
+        "peak_used_gib": 33.72191619873047,
+        "steady_last20_median_gib": 33.1883602142334,
+        "peak_gpu_processes": [
+          {
+            "pid": 3298349,
+            "used_gib": 3.2587890625
+          },
+          {
+            "pid": 3299318,
+            "used_gib": 0.6552734375
+          }
+        ],
+        "peak_gpu_sum_gib": 3.9140625,
+        "peak_top30_pss_gib": 17.155226707458496
+      },
+      "node2": {
+        "initial_used_gib": 6.154182434082031,
+        "peak_used_gib": 17.767230987548828,
+        "steady_last20_median_gib": 17.25634765625,
+        "peak_gpu_processes": [
+          {
+            "pid": 338615,
+            "used_gib": 3.2197265625
+          },
+          {
+            "pid": 339130,
+            "used_gib": 0.7255859375
+          }
+        ],
+        "peak_gpu_sum_gib": 3.9453125,
+        "peak_top30_pss_gib": 8.700207710266113
+      },
+      "node3": {
+        "initial_used_gib": 5.613212585449219,
+        "peak_used_gib": 20.499462127685547,
+        "steady_last20_median_gib": 18.6174373626709,
+        "peak_gpu_processes": [
+          {
+            "pid": 328536,
+            "used_gib": 5.1650390625
+          },
+          {
+            "pid": 329113,
+            "used_gib": 0.7177734375
+          }
+        ],
+        "peak_gpu_sum_gib": 5.8828125,
+        "peak_top30_pss_gib": 10.008482933044434
+      }
+    },
+    "initial_used_sum_gib": 30.05582046508789,
+    "peak_used_sum_gib": 71.98860931396484,
+    "steady_last20_median_sum_gib": 69.0621452331543,
+    "peak_gpu_sum_gib": 13.7421875,
+    "peak_increment_over_initial_gib": 41.93278884887695
+  },
+  "q25-3b-nccl-ch1-kv64m-greedy-v44": {
+    "nodes": {
+      "node1": {
+        "initial_used_gib": 9.770915985107422,
+        "peak_used_gib": 23.75884246826172,
+        "steady_last20_median_gib": 22.364896774291992,
+        "peak_gpu_processes": [
+          {
+            "pid": 3309213,
+            "used_gib": 3.314453125
+          },
+          {
+            "pid": 3309976,
+            "used_gib": 1.1787109375
+          }
+        ],
+        "peak_gpu_sum_gib": 4.4931640625,
+        "peak_top30_pss_gib": 11.858135223388672
+      },
+      "node2": {
+        "initial_used_gib": 6.144256591796875,
+        "peak_used_gib": 16.458911895751953,
+        "steady_last20_median_gib": 15.138572692871094,
+        "peak_gpu_processes": [
+          {
+            "pid": 340572,
+            "used_gib": 3.1572265625
+          },
+          {
+            "pid": 341087,
+            "used_gib": 0.7255859375
+          }
+        ],
+        "peak_gpu_sum_gib": 3.8828125,
+        "peak_top30_pss_gib": 8.042176246643066
+      },
+      "node3": {
+        "initial_used_gib": 5.602928161621094,
+        "peak_used_gib": 21.40264892578125,
+        "steady_last20_median_gib": 17.98995018005371,
+        "peak_gpu_processes": [
+          {
+            "pid": 331107,
+            "used_gib": 3.7490234375
+          },
+          {
+            "pid": 331649,
+            "used_gib": 0.7177734375
+          }
+        ],
+        "peak_gpu_sum_gib": 4.466796875,
+        "peak_top30_pss_gib": 12.329401969909668
+      }
+    },
+    "initial_used_sum_gib": 21.51810073852539,
+    "peak_used_sum_gib": 61.62040328979492,
+    "steady_last20_median_sum_gib": 55.4934196472168,
+    "peak_gpu_sum_gib": 12.8427734375,
+    "peak_increment_over_initial_gib": 40.10230255126953
+  },
+  "greedy_outputs": {
+    "q25-3b-ab-baseline-greedy": {
+      "sha256": "fc553ef13ad7a9c0ee7fe8c87d84709051e631764a7124dc9bba4b62bafc5689",
+      "count": 3
+    },
+    "q25-3b-clean-eager-v31": {
+      "sha256": "fc553ef13ad7a9c0ee7fe8c87d84709051e631764a7124dc9bba4b62bafc5689",
+      "count": 3
+    },
+    "q25-3b-piecewise-v33": {
+      "sha256": "fc553ef13ad7a9c0ee7fe8c87d84709051e631764a7124dc9bba4b62bafc5689",
+      "count": 3
+    },
+    "q25-3b-nccl-ch1-kv64m-greedy-v44": {
+      "sha256": "fc553ef13ad7a9c0ee7fe8c87d84709051e631764a7124dc9bba4b62bafc5689",
+      "count": 3
+    }
+  }
+}

@@ -16,6 +16,7 @@ import json
 import logging
 import math
 import os
+import time
 import uuid
 from abc import ABC, abstractmethod
 from collections import defaultdict
@@ -693,9 +694,15 @@ class PPOTrainer(ABC):
         metrics.update(metrics_aggregator.get_aggregated_metrics())
         return KVBatchMeta(partition_id=combined_partition_id, keys=combined_keys, tags=combined_tags)
 
+    def _memory_phase_marker(self, phase: str, event: str) -> None:
+        if os.getenv("VERL_MEMORY_PHASE_MARKERS") == "1":
+            marker = {"phase": phase, "event": event, "time": time.time(), "step": self.global_steps}
+            logger.info("MEMORY_PHASE %s", json.dumps(marker, sort_keys=True))
+
     def _step_once(self, metrics: dict, timing_raw: dict, sample_batch_size: int) -> KVBatchMeta:
         """Run a single local update: sample one mini-batch and perform the full PPO pipeline once."""
         # 1. sample batch from replay buffer
+        self._memory_phase_marker("rollout", "start")
         with marked_timer("gen", timing_raw, color="red"):
             self.on_sample_begin()
             batch, off_policy_metrics, _ = self._sample_replay(
@@ -706,6 +713,7 @@ class PPOTrainer(ABC):
             metrics.update(off_policy_metrics)
             batch.extra_info["temperature"] = self.config.actor_rollout_ref.rollout.temperature
             self.on_sample_end()
+        self._memory_phase_marker("rollout", "end")
 
         # 2. [OPTIONAL] compute reward score with colocated reward model
         if self.reward_loop_manager.reward_loop_worker_handles is None:
@@ -740,8 +748,10 @@ class PPOTrainer(ABC):
 
         # 9. update actor
         if self.config.trainer.critic_warmup <= self.global_steps:
+            self._memory_phase_marker("update_actor", "start")
             with marked_timer("update_actor", timing_raw, color="red"):
                 batch = self._update_actor(batch, metrics=metrics)
+            self._memory_phase_marker("update_actor", "end")
 
         return batch
 

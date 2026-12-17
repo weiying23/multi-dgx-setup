@@ -1,0 +1,107 @@
+[
+  {
+    "run_log": "logs/q25-3b-fixed-three-tp1-offload-on-v1.log",
+    "monitor_log": "logs/q25-3b-fixed-three-tp1-offload-on-v1.system.jsonl",
+    "window_start": 1797349570.0,
+    "window_end": 1797349720.0,
+    "nodes": {
+      "node1": {
+        "samples": 14,
+        "used_gib": {
+          "min": 56.56288146972656,
+          "median": 60.30146408081055,
+          "max": 63.370819091796875,
+          "last": 60.308475494384766
+        }
+      },
+      "node2": {
+        "samples": 14,
+        "used_gib": {
+          "min": 42.310089111328125,
+          "median": 45.31243896484375,
+          "max": 47.567344665527344,
+          "last": 45.403236389160156
+        }
+      },
+      "node3": {
+        "samples": 14,
+        "used_gib": {
+          "min": 46.097896575927734,
+          "median": 50.25327682495117,
+          "max": 54.212623596191406,
+          "last": 50.26121520996094
+        }
+      }
+    }
+  },
+  {
+    "run_log": "logs/q25-3b-fixed-three-tp1-offload-off-v1.log",
+    "monitor_log": "logs/q25-3b-fixed-three-tp1-offload-off-v1.system.jsonl",
+    "window_start": 1797349824.0,
+    "window_end": 1797349972.0,
+    "nodes": {
+      "node1": {
+        "samples": 14,
+        "used_gib": {
+          "min": 55.54268264770508,
+          "median": 59.10647010803223,
+          "max": 59.750457763671875,
+          "last": 59.100341796875
+        }
+      },
+      "node2": {
+        "samples": 14,
+        "used_gib": {
+          "min": 40.79439926147461,
+          "median": 43.69020462036133,
+          "max": 44.03681182861328,
+          "last": 43.799415588378906
+        }
+      },
+      "node3": {
+        "samples": 14,
+        "used_gib": {
+          "min": 45.79982376098633,
+          "median": 49.84577941894531,
+          "max": 51.75300598144531,
+          "last": 49.80107116699219
+        }
+      }
+    }
+  },
+  {
+    "run_log": "logs/q25-3b-fixed-single-pp3-offload-off-v1.log",
+    "monitor_log": "logs/q25-3b-fixed-single-pp3-offload-off-v1.system.jsonl",
+    "window_start": 1797350084.0,
+    "window_end": 1797350265.0,
+    "nodes": {
+      "node1": {
+        "samples": 17,
+        "used_gib": {
+          "min": 62.45249938964844,
+          "median": 65.89303970336914,
+          "max": 66.59534072875977,
+          "last": 65.90008926391602
+        }
+      },
+      "node2": {
+        "samples": 17,
+        "used_gib": {
+          "min": 45.32439041137695,
+          "median": 48.17192840576172,
+          "max": 48.2277946472168,
+          "last": 48.15132522583008
+        }
+      },
+      "node3": {
+        "samples": 17,
+        "used_gib": {
+          "min": 48.17115020751953,
+          "median": 52.158023834228516,
+          "max": 52.29887390136719,
+          "last": 52.158023834228516
+        }
+      }
+    }
+  }
+]

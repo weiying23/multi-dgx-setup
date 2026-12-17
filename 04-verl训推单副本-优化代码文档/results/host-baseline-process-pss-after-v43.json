@@ -1,0 +1,1722 @@
+{
+  "container_total_pss_gib": 10.856926918029785,
+  "groups": {
+    "pytest_A_and_temporary_ray": {
+      "processes": 38,
+      "pss_gib": 3.6585493087768555,
+      "rss_gib": 6.246143341064453,
+      "members": [
+        {
+          "pid": 687131,
+          "ppid": 0,
+          "pss": 757159936,
+          "rss": 1066409984,
+          "anon": 704606208,
+          "cmd": "python -m pytest -q -p no:cacheprovider tests/trainer/ppo/v1/test_streaming_dataloader_sampling_on_cpu.py tests/trainer/ppo/v1/test_streaming_dataloader_actor_on_cpu.py tests/trainer/ppo/v1/test_trainer_base_on_cpu.py"
+        },
+        {
+          "pid": 688291,
+          "ppid": 688015,
+          "pss": 485358592,
+          "rss": 759803904,
+          "anon": 460496896,
+          "cmd": "ray::TransferQueueController"
+        },
+        {
+          "pid": 688297,
+          "ppid": 688015,
+          "pss": 481046528,
+          "rss": 754470912,
+          "anon": 457129984,
+          "cmd": "ray::SimpleStorageUnit"
+        },
+        {
+          "pid": 688287,
+          "ppid": 688015,
+          "pss": 481042432,
+          "rss": 754462720,
+          "anon": 457125888,
+          "cmd": "ray::SimpleStorageUnit"
+        },
+        {
+          "pid": 687428,
+          "ppid": 687131,
+          "pss": 150754304,
+          "rss": 165879808,
+          "anon": 143618048,
+          "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --config_list=eyJhdXRvbWF0aWNfb2JqZWN0X3NwaWxsaW5nX2VuYWJsZWQiOiB0cnVlLCAib2JqZWN0X3NwaWxsaW5nX2NvbmZpZyI6ICJ7XCJ0eXBlXCI6IFwiZmlsZXN5c3RlbVwiLCBcInBhcmFtc1wiOiB7XCJkaXJlY3RvcnlfcGF0aFwiOiBcIi90bXAvcmF5L3Nlc3Npb25fMjAyNi0xMi0xM18xNy0xNS0zMF82Mzg4NTJfNjg3MTMxXCJ9fSIsICJpc19leHRlcm5hbF9zdG9yYWdlX3R5cGVfZnMiOiB0cnVlfQ== --gcs_server_port=0 --metrics-agent-port=0 --node-ip-address=7.249.231.149 --session-name=session_2026-12-13_17-15-30_638852_687131 --ray-commit=57eb4449db0fd947ffd304817e4e063bcf7adeb3 --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --node-id=216cd10128573be1fc6dc15262ea780c9cc1182ecb18f26ad856dff2 --stdout_filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/gcs_server.out --stderr_filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/gcs_server.err"
+        },
+        {
+          "pid": 688059,
+          "ppid": 688015,
+          "pss": 103636992,
+          "rss": 156217344,
+          "anon": 101539840,
+          "cmd": "ray::DashboardAgent"
+        },
+        {
+          "pid": 687503,
+          "ppid": 687131,
+          "pss": 99515392,
+          "rss": 147554304,
+          "anon": 98283520,
+          "cmd": "/usr/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/dashboard.py --host=127.0.0.1 --port=8265 --port-retries=50 --temp-dir=/tmp/ray --log-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=7.249.231.149:33489 --cluster-id-hex=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 --node-ip-address=7.249.231.149 --proxy-server-url= --tracing-startup-hook= --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/dashboard.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/dashboard.err"
+        },
+        {
+          "pid": 687502,
+          "ppid": 687131,
+          "pss": 80103424,
+          "rss": 116289536,
+          "anon": 79388672,
+          "cmd": "/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=7.249.231.149:33489 --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/monitor.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/monitor.err --monitor-ip=7.249.231.149"
+        },
+        {
+          "pid": 687572,
+          "ppid": 687564,
+          "pss": 71624704,
+          "rss": 132972544,
+          "anon": 102703104,
+          "cmd": "ray-dashboard-NodeHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 688014,
+          "ppid": 687131,
+          "pss": 65590272,
+          "rss": 101273600,
+          "anon": 65167360,
+          "cmd": "/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --logs-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --gcs-address=7.249.231.149:33489 --node-ip-address=7.249.231.149 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/log_monitor.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/log_monitor.err"
+        },
+        {
+          "pid": 688015,
+          "ppid": 687131,
+          "pss": 59195392,
+          "rss": 73449472,
+          "anon": 53055488,
+          "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/raylet --store_socket_name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/plasma_store --object_manager_port=0 --min_worker_port=0 --max_worker_port=0 --node_manager_port=0 --node_id=216cd10128573be1fc6dc15262ea780c9cc1182ecb18f26ad856dff2 --node_ip_address=7.249.231.149 --maximum_startup_concurrency=20 --static_resource_list=node:7.249.231.149,1.0,node:__internal_head__,1.0,CPU,20,memory,86507911168,object_store_memory,37074819072 --python_worker_command=/usr/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/setup_worker.py /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/default_worker.py --node-ip-address=7.249.231.149 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/plasma_store --raylet-name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/raylet --redis-address=None --metrics-agent-port=0 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --runtime-env-agent-port=0 --gcs-address=7.249.231.149:33489 --session-name=session_2026-12-13_17-15-30_638852_687131 --temp-dir=/tmp/ray --webui=127.0.0.1:8266 --cluster-id=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 RAY_WORKER_DYNAMIC_OPTION_PLACEHOLDER --java_worker_command= --cpp_worker_command= --native_library_path=/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/cpp/lib --temp_dir=/tmp/ray --session_dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --log_dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --resource_dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/runtime_resources --metrics-agent-port=0 --metrics_export_port=0 --runtime_env_agent_port=0 --object_store_memory=37074819072 --plasma_directory=/dev/shm --fallback_directory=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --ray-debugger-external=0 --gcs-address=7.249.231.149:33489 --session-name=session_2026-12-13_17-15-30_638852_687131 --labels= --cluster-id=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 --stdout_filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/raylet.out --stderr_filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/raylet.err --head --num_prestart_python_workers=20 --dashboard_agent_command=/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/agent.py --node-id=216cd10128573be1fc6dc15262ea780c9cc1182ecb18f26ad856dff2 --node-ip-address=7.249.231.149 --metrics-export-port=0 --grpc-port=0 --listen-port=52365 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/plasma_store --raylet-name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/raylet --temp-dir=/tmp/ray --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --log-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --session-name=session_2026-12-13_17-15-30_638852_687131 --gcs-address=7.249.231.149:33489 --cluster-id-hex=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/dashboard_agent.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/dashboard_agent.err --logging-filename=dashboard_agent.log --head --runtime_env_agent_command=/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/runtime_env/agent/main.py --node-id=216cd10128573be1fc6dc15262ea780c9cc1182ecb18f26ad856dff2 --node-ip-address=7.249.231.149 --runtime-env-agent-port=0 --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --gcs-address=7.249.231.149:33489 --cluster-id-hex=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 --runtime-env-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/runtime_resources --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --log-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --temp-dir=/tmp/ray --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/runtime_env_agent.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/runtime_env_agent.err --logging-filename=runtime_env_agent.log"
+        },
+        {
+          "pid": 688061,
+          "ppid": 688015,
+          "pss": 52015104,
+          "rss": 86925312,
+          "anon": 51187712,
+          "cmd": "ray::RuntimeEnvAgent"
+        },
+        {
+          "pid": 687573,
+          "ppid": 687564,
+          "pss": 49764352,
+          "rss": 129601536,
+          "anon": 103055360,
+          "cmd": "ray-dashboard-ReportHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 688290,
+          "ppid": 688015,
+          "pss": 45152256,
+          "rss": 82608128,
+          "anon": 44724224,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688286,
+          "ppid": 688015,
+          "pss": 45144064,
+          "rss": 82599936,
+          "anon": 44716032,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688301,
+          "ppid": 688015,
+          "pss": 45135872,
+          "rss": 82591744,
+          "anon": 44707840,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688299,
+          "ppid": 688015,
+          "pss": 45131776,
+          "rss": 82587648,
+          "anon": 44703744,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688296,
+          "ppid": 688015,
+          "pss": 45119488,
+          "rss": 82575360,
+          "anon": 44691456,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688294,
+          "ppid": 688015,
+          "pss": 45103104,
+          "rss": 82554880,
+          "anon": 44675072,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688295,
+          "ppid": 688015,
+          "pss": 45099008,
+          "rss": 82554880,
+          "anon": 44670976,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688303,
+          "ppid": 688015,
+          "pss": 45093888,
+          "rss": 82526208,
+          "anon": 44666880,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688302,
+          "ppid": 688015,
+          "pss": 45093888,
+          "rss": 82546688,
+          "anon": 44666880,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688288,
+          "ppid": 688015,
+          "pss": 45090816,
+          "rss": 82546688,
+          "anon": 44662784,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688293,
+          "ppid": 688015,
+          "pss": 45082624,
+          "rss": 82538496,
+          "anon": 44654592,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688298,
+          "ppid": 688015,
+          "pss": 45066240,
+          "rss": 82522112,
+          "anon": 44638208,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688300,
+          "ppid": 688015,
+          "pss": 45061120,
+          "rss": 82497536,
+          "anon": 44634112,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688289,
+          "ppid": 688015,
+          "pss": 45058048,
+          "rss": 82513920,
+          "anon": 44630016,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688304,
+          "ppid": 688015,
+          "pss": 45057024,
+          "rss": 82427904,
+          "anon": 44625920,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688305,
+          "ppid": 688015,
+          "pss": 45029376,
+          "rss": 82485248,
+          "anon": 44601344,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 688292,
+          "ppid": 688015,
+          "pss": 45021184,
+          "rss": 82477056,
+          "anon": 44593152,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 687568,
+          "ppid": 687564,
+          "pss": 32136192,
+          "rss": 107524096,
+          "anon": 83574784,
+          "cmd": "ray-dashboard-MetricsHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 687570,
+          "ppid": 687564,
+          "pss": 29072384,
+          "rss": 105811968,
+          "anon": 82399232,
+          "cmd": "ray-dashboard-EventHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 687583,
+          "ppid": 687564,
+          "pss": 28748800,
+          "rss": 106008576,
+          "anon": 82165760,
+          "cmd": "ray-dashboard-StateHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 687571,
+          "ppid": 687564,
+          "pss": 28555264,
+          "rss": 105975808,
+          "anon": 82190336,
+          "cmd": "ray-dashboard-JobHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 687569,
+          "ppid": 687564,
+          "pss": 28513280,
+          "rss": 105689088,
+          "anon": 82173952,
+          "cmd": "ray-dashboard-DataHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 687574,
+          "ppid": 687564,
+          "pss": 28453888,
+          "rss": 105689088,
+          "anon": 82223104,
+          "cmd": "ray-dashboard-ServeHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 687584,
+          "ppid": 687564,
+          "pss": 28320768,
+          "rss": 105754624,
+          "anon": 81952768,
+          "cmd": "ray-dashboard-TrainHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 687564,
+          "ppid": 687503,
+          "pss": 21189632,
+          "rss": 115826688,
+          "anon": 74817536,
+          "cmd": "/usr/bin/python -B -c from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})"
+        }
+      ]
+    },
+    "pytest_B_and_temporary_ray": {
+      "processes": 38,
+      "pss_gib": 3.6534366607666016,
+      "rss_gib": 6.242271423339844,
+      "members": [
+        {
+          "pid": 693658,
+          "ppid": 0,
+          "pss": 749839360,
+          "rss": 1059045376,
+          "anon": 698683392,
+          "cmd": "python -m pytest -vv -p no:cacheprovider tests/trainer/ppo/v1/test_streaming_dataloader_sampling_on_cpu.py -k bounded_sync_dapo or default_sync_dapo_remains"
+        },
+        {
+          "pid": 694801,
+          "ppid": 694499,
+          "pss": 485108736,
+          "rss": 759554048,
+          "anon": 460247040,
+          "cmd": "ray::TransferQueueController"
+        },
+        {
+          "pid": 694810,
+          "ppid": 694499,
+          "pss": 480918528,
+          "rss": 754040832,
+          "anon": 457039872,
+          "cmd": "ray::SimpleStorageUnit"
+        },
+        {
+          "pid": 694813,
+          "ppid": 694499,
+          "pss": 480885760,
+          "rss": 754044928,
+          "anon": 457003008,
+          "cmd": "ray::SimpleStorageUnit"
+        },
+        {
+          "pid": 693878,
+          "ppid": 693658,
+          "pss": 154104832,
+          "rss": 169222144,
+          "anon": 146968576,
+          "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --config_list=eyJhdXRvbWF0aWNfb2JqZWN0X3NwaWxsaW5nX2VuYWJsZWQiOiB0cnVlLCAib2JqZWN0X3NwaWxsaW5nX2NvbmZpZyI6ICJ7XCJ0eXBlXCI6IFwiZmlsZXN5c3RlbVwiLCBcInBhcmFtc1wiOiB7XCJkaXJlY3RvcnlfcGF0aFwiOiBcIi90bXAvcmF5L3Nlc3Npb25fMjAyNi0xMi0xM18xNy0xOC0yM185MTIxNDFfNjkzNjU4XCJ9fSIsICJpc19leHRlcm5hbF9zdG9yYWdlX3R5cGVfZnMiOiB0cnVlfQ== --gcs_server_port=0 --metrics-agent-port=0 --node-ip-address=7.249.231.149 --session-name=session_2026-12-13_17-18-23_912141_693658 --ray-commit=57eb4449db0fd947ffd304817e4e063bcf7adeb3 --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --node-id=dea8101e9acffd8da5bc01a866bc375d0e8b5e857be9360918e0d94d --stdout_filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/gcs_server.out --stderr_filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/gcs_server.err"
+        },
+        {
+          "pid": 694543,
+          "ppid": 694499,
+          "pss": 103871488,
+          "rss": 156495872,
+          "anon": 101769216,
+          "cmd": "ray::DashboardAgent"
+        },
+        {
+          "pid": 693954,
+          "ppid": 693658,
+          "pss": 98917376,
+          "rss": 146944000,
+          "anon": 97685504,
+          "cmd": "/usr/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/dashboard.py --host=127.0.0.1 --port=8265 --port-retries=50 --temp-dir=/tmp/ray --log-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=7.249.231.149:44913 --cluster-id-hex=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 --node-ip-address=7.249.231.149 --proxy-server-url= --tracing-startup-hook= --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/dashboard.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/dashboard.err"
+        },
+        {
+          "pid": 693952,
+          "ppid": 693658,
+          "pss": 80173056,
+          "rss": 116375552,
+          "anon": 79458304,
+          "cmd": "/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=7.249.231.149:44913 --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/monitor.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/monitor.err --monitor-ip=7.249.231.149"
+        },
+        {
+          "pid": 694062,
+          "ppid": 694057,
+          "pss": 71766016,
+          "rss": 133111808,
+          "anon": 102850560,
+          "cmd": "ray-dashboard-NodeHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694498,
+          "ppid": 693658,
+          "pss": 65627136,
+          "rss": 101310464,
+          "anon": 65204224,
+          "cmd": "/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --logs-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --gcs-address=7.249.231.149:44913 --node-ip-address=7.249.231.149 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/log_monitor.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/log_monitor.err"
+        },
+        {
+          "pid": 694499,
+          "ppid": 693658,
+          "pss": 59609088,
+          "rss": 73867264,
+          "anon": 53469184,
+          "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/raylet --store_socket_name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/plasma_store --object_manager_port=0 --min_worker_port=0 --max_worker_port=0 --node_manager_port=0 --node_id=dea8101e9acffd8da5bc01a866bc375d0e8b5e857be9360918e0d94d --node_ip_address=7.249.231.149 --maximum_startup_concurrency=20 --static_resource_list=node:7.249.231.149,1.0,node:__internal_head__,1.0,CPU,20,memory,70037888615,object_store_memory,30016237977 --python_worker_command=/usr/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/setup_worker.py /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/default_worker.py --node-ip-address=7.249.231.149 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/plasma_store --raylet-name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/raylet --redis-address=None --metrics-agent-port=0 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --runtime-env-agent-port=0 --gcs-address=7.249.231.149:44913 --session-name=session_2026-12-13_17-18-23_912141_693658 --temp-dir=/tmp/ray --webui=127.0.0.1:8267 --cluster-id=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 RAY_WORKER_DYNAMIC_OPTION_PLACEHOLDER --java_worker_command= --cpp_worker_command= --native_library_path=/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/cpp/lib --temp_dir=/tmp/ray --session_dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --log_dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --resource_dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/runtime_resources --metrics-agent-port=0 --metrics_export_port=0 --runtime_env_agent_port=0 --object_store_memory=30016237977 --plasma_directory=/dev/shm --fallback_directory=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --ray-debugger-external=0 --gcs-address=7.249.231.149:44913 --session-name=session_2026-12-13_17-18-23_912141_693658 --labels= --cluster-id=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 --stdout_filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/raylet.out --stderr_filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/raylet.err --head --num_prestart_python_workers=20 --dashboard_agent_command=/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/agent.py --node-id=dea8101e9acffd8da5bc01a866bc375d0e8b5e857be9360918e0d94d --node-ip-address=7.249.231.149 --metrics-export-port=0 --grpc-port=0 --listen-port=52365 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/plasma_store --raylet-name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/raylet --temp-dir=/tmp/ray --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --log-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --session-name=session_2026-12-13_17-18-23_912141_693658 --gcs-address=7.249.231.149:44913 --cluster-id-hex=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/dashboard_agent.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/dashboard_agent.err --logging-filename=dashboard_agent.log --head --runtime_env_agent_command=/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/runtime_env/agent/main.py --node-id=dea8101e9acffd8da5bc01a866bc375d0e8b5e857be9360918e0d94d --node-ip-address=7.249.231.149 --runtime-env-agent-port=0 --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --gcs-address=7.249.231.149:44913 --cluster-id-hex=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 --runtime-env-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/runtime_resources --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --log-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --temp-dir=/tmp/ray --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/runtime_env_agent.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/runtime_env_agent.err --logging-filename=runtime_env_agent.log"
+        },
+        {
+          "pid": 694545,
+          "ppid": 694499,
+          "pss": 51990528,
+          "rss": 86892544,
+          "anon": 51163136,
+          "cmd": "ray::RuntimeEnvAgent"
+        },
+        {
+          "pid": 694063,
+          "ppid": 694057,
+          "pss": 49831936,
+          "rss": 129847296,
+          "anon": 103309312,
+          "cmd": "ray-dashboard-ReportHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694817,
+          "ppid": 694499,
+          "pss": 45172736,
+          "rss": 82628608,
+          "anon": 44744704,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694812,
+          "ppid": 694499,
+          "pss": 45131776,
+          "rss": 82587648,
+          "anon": 44703744,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694800,
+          "ppid": 694499,
+          "pss": 45131776,
+          "rss": 82587648,
+          "anon": 44703744,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694808,
+          "ppid": 694499,
+          "pss": 45127680,
+          "rss": 82583552,
+          "anon": 44699648,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694804,
+          "ppid": 694499,
+          "pss": 45106176,
+          "rss": 82546688,
+          "anon": 44679168,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694807,
+          "ppid": 694499,
+          "pss": 45103104,
+          "rss": 82558976,
+          "anon": 44675072,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694818,
+          "ppid": 694499,
+          "pss": 45099008,
+          "rss": 82554880,
+          "anon": 44670976,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694806,
+          "ppid": 694499,
+          "pss": 45099008,
+          "rss": 82579456,
+          "anon": 44666880,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694816,
+          "ppid": 694499,
+          "pss": 45094912,
+          "rss": 82550784,
+          "anon": 44666880,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694809,
+          "ppid": 694499,
+          "pss": 45082624,
+          "rss": 82538496,
+          "anon": 44654592,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694799,
+          "ppid": 694499,
+          "pss": 45081600,
+          "rss": 82526208,
+          "anon": 44654592,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694814,
+          "ppid": 694499,
+          "pss": 45077504,
+          "rss": 82530304,
+          "anon": 44650496,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694802,
+          "ppid": 694499,
+          "pss": 45069312,
+          "rss": 82518016,
+          "anon": 44642304,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694811,
+          "ppid": 694499,
+          "pss": 45066240,
+          "rss": 82522112,
+          "anon": 44638208,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694803,
+          "ppid": 694499,
+          "pss": 45025280,
+          "rss": 82481152,
+          "anon": 44597248,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694815,
+          "ppid": 694499,
+          "pss": 45021184,
+          "rss": 82477056,
+          "anon": 44593152,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694805,
+          "ppid": 694499,
+          "pss": 45011968,
+          "rss": 82452480,
+          "anon": 44584960,
+          "cmd": "ray::IDLE"
+        },
+        {
+          "pid": 694058,
+          "ppid": 694057,
+          "pss": 32109568,
+          "rss": 107659264,
+          "anon": 83664896,
+          "cmd": "ray-dashboard-MetricsHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694060,
+          "ppid": 694057,
+          "pss": 28989440,
+          "rss": 105975808,
+          "anon": 82485248,
+          "cmd": "ray-dashboard-EventHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694065,
+          "ppid": 694057,
+          "pss": 28509184,
+          "rss": 105922560,
+          "anon": 82087936,
+          "cmd": "ray-dashboard-StateHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694061,
+          "ppid": 694057,
+          "pss": 28408832,
+          "rss": 106024960,
+          "anon": 82206720,
+          "cmd": "ray-dashboard-JobHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694059,
+          "ppid": 694057,
+          "pss": 28366848,
+          "rss": 105689088,
+          "anon": 82161664,
+          "cmd": "ray-dashboard-DataHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694064,
+          "ppid": 694057,
+          "pss": 28284928,
+          "rss": 105684992,
+          "anon": 82194432,
+          "cmd": "ray-dashboard-ServeHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694066,
+          "ppid": 694057,
+          "pss": 28246016,
+          "rss": 105918464,
+          "anon": 82116608,
+          "cmd": "ray-dashboard-TrainHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+        },
+        {
+          "pid": 694057,
+          "ppid": 693954,
+          "pss": 20787200,
+          "rss": 115736576,
+          "anon": 74735616,
+          "cmd": "/usr/bin/python -B -c from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})"
+        }
+      ]
+    },
+    "old_main_cluster_transfer_and_storage_699": {
+      "processes": 1,
+      "pss_gib": 0.44936561584472656,
+      "rss_gib": 0.7037696838378906,
+      "members": [
+        {
+          "pid": 699643,
+          "ppid": 1,
+          "pss": 482502656,
+          "rss": 755666944,
+          "anon": 458625024,
+          "cmd": "ray::TransferQueueController"
+        }
+      ]
+    },
+    "old_main_cluster_storage_699641": {
+      "processes": 1,
+      "pss_gib": 0.4487428665161133,
+      "rss_gib": 0.703125,
+      "members": [
+        {
+          "pid": 699641,
+          "ppid": 1,
+          "pss": 481833984,
+          "rss": 754974720,
+          "anon": 457957376,
+          "cmd": "ray::SimpleStorageUnit"
+        }
+      ]
+    },
+    "old_main_cluster_storage_699644": {
+      "processes": 1,
+      "pss_gib": 0.4487323760986328,
+      "rss_gib": 0.7031364440917969,
+      "members": [
+        {
+          "pid": 699644,
+          "ppid": 1,
+          "pss": 481822720,
+          "rss": 754987008,
+          "anon": 457945088,
+          "cmd": "ray::SimpleStorageUnit"
+        }
+      ]
+    }
+  },
+  "all_processes": [
+    {
+      "pid": 1,
+      "ppid": 0,
+      "pss": 12288,
+      "rss": 647168,
+      "anon": 4096,
+      "cmd": "sleep infinity"
+    },
+    {
+      "pid": 82268,
+      "ppid": 0,
+      "pss": 13312,
+      "rss": 753664,
+      "anon": 8192,
+      "cmd": "bash -lc \nset -euo pipefail\nROOT=/workspace/learning\nFILTER=$ROOT/output/q38-mg-q25-grpo-rsi-r1-filter631-ds300-20261211-232348/v0-20261212-072439/checkpoint-300\nR1=$ROOT/output/q38-mg-q25-grpo-rsi-r1-C1-pool1410-ds500-20261210-083728/v0-20261210-163824/checkpoint-300\nrun_eval() {\n  local split=$1 arm=$2 adapter=$3\n  local out=$ROOT/rsi-q38/eval/${split}-q25-${arm}-h0core-k3\n  if [[ -f $out/summary.json ]]; then echo \"SKIP $out\"; return; fi\n  echo \"START $(date -Is) $split $arm\"\n  python3 $ROOT/RSI-agent/lockbox/q38_eval.py \\\n    --split \"$split\" --model $ROOT/models/Qwen2.5-3B-Instruct \\\n    --model_type qwen2 --template qwen2_5 --adapter \"$adapter\" \\\n    --output_dir \"$out\" --reps 3 --max_new_tokens 768 \\\n    --max_length 1024 --vllm_max_model_len 1024 \\\n    > $ROOT/logs/eval-${split}-${arm}.log 2>&1\n  echo \"DONE $(date -Is) $split $arm\"\n}\nrun_eval promo90 filter631-ckpt300 \"$FILTER\"\nrun_eval promo90 R1-ckpt300 \"$R1\"\nrun_eval heldout filter631-ckpt300 \"$FILTER\"\nrun_eval heldout R1-ckpt300 \"$R1\"\necho FILTER_AND_R1_EVAL_ALL_DONE"
+    },
+    {
+      "pid": 481579,
+      "ppid": 1,
+      "pss": 475596800,
+      "rss": 486129664,
+      "anon": 471531520,
+      "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs --config_list=eyJhdXRvbWF0aWNfb2JqZWN0X3NwaWxsaW5nX2VuYWJsZWQiOiB0cnVlLCAib2JqZWN0X3NwaWxsaW5nX2NvbmZpZyI6ICJ7XCJ0eXBlXCI6IFwiZmlsZXN5c3RlbVwiLCBcInBhcmFtc1wiOiB7XCJkaXJlY3RvcnlfcGF0aFwiOiBcIi93b3Jrc3BhY2UvbGVhcm5pbmcvbG9ncy92ZXJsL3JheS1oZWFkL3Nlc3Npb25fMjAyNi0xMi0xM18xMy0zNS01N18xOTcyMThfNDgxNTU0XCJ9fSIsICJpc19leHRlcm5hbF9zdG9yYWdlX3R5cGVfZnMiOiB0cnVlfQ== --gcs_server_port=6379 --metrics-agent-port=0 --node-ip-address=192.168.0.1 --session-name=session_2026-12-13_13-35-57_197218_481554 --ray-commit=57eb4449db0fd947ffd304817e4e063bcf7adeb3 --session-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554 --node-id=9599c622b7ae085760aa7e6f47ca6f1e8e0ae667632a88878bc2dd7a --stdout_filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/gcs_server.out --stderr_filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/gcs_server.err"
+    },
+    {
+      "pid": 481653,
+      "ppid": 1,
+      "pss": 42436608,
+      "rss": 57806848,
+      "anon": 42278912,
+      "cmd": "/workspace/learning/verl/.venv-gb10/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=192.168.0.1:6379 --stdout-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/monitor.out --stderr-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/monitor.err --monitor-ip=192.168.0.1"
+    },
+    {
+      "pid": 481654,
+      "ppid": 1,
+      "pss": 19340288,
+      "rss": 33226752,
+      "anon": 19161088,
+      "cmd": "/workspace/learning/verl/.venv-gb10/bin/python -m ray.util.client.server --address=192.168.0.1:6379 --host=192.168.0.1 --port=10001 --mode=proxy --runtime-env-agent-address=http://192.168.0.1:0 --node-id=9599c622b7ae085760aa7e6f47ca6f1e8e0ae667632a88878bc2dd7a"
+    },
+    {
+      "pid": 481655,
+      "ppid": 1,
+      "pss": 33657856,
+      "rss": 50163712,
+      "anon": 33439744,
+      "cmd": "/workspace/learning/verl/.venv-gb10/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/dashboard.py --host=0.0.0.0 --port=8265 --port-retries=0 --temp-dir=/workspace/learning/logs/verl/ray-head --log-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs --session-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=192.168.0.1:6379 --cluster-id-hex=ea4986ba4a2427115a8a1de37595aae8441db5689cb9718248c83ed8 --node-ip-address=192.168.0.1 --proxy-server-url= --tracing-startup-hook= --stdout-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/dashboard.out --stderr-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/dashboard.err"
+    },
+    {
+      "pid": 481781,
+      "ppid": 481655,
+      "pss": 1099776,
+      "rss": 17399808,
+      "anon": 8912896,
+      "cmd": "/workspace/learning/verl/.venv-gb10/bin/python -B -c from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})"
+    },
+    {
+      "pid": 481782,
+      "ppid": 481781,
+      "pss": 7099392,
+      "rss": 26705920,
+      "anon": 14569472,
+      "cmd": "ray-dashboard-MetricsHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 481783,
+      "ppid": 481781,
+      "pss": 7088128,
+      "rss": 27033600,
+      "anon": 14839808,
+      "cmd": "ray-dashboard-DataHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 481784,
+      "ppid": 481781,
+      "pss": 49312768,
+      "rss": 76562432,
+      "anon": 62345216,
+      "cmd": "ray-dashboard-EventHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 481789,
+      "ppid": 481781,
+      "pss": 32583680,
+      "rss": 60190720,
+      "anon": 39858176,
+      "cmd": "ray-dashboard-JobHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 481820,
+      "ppid": 481781,
+      "pss": 74357760,
+      "rss": 107515904,
+      "anon": 86933504,
+      "cmd": "ray-dashboard-NodeHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 481838,
+      "ppid": 481781,
+      "pss": 31257600,
+      "rss": 56459264,
+      "anon": 38887424,
+      "cmd": "ray-dashboard-ReportHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 481878,
+      "ppid": 481781,
+      "pss": 7106560,
+      "rss": 27033600,
+      "anon": 14839808,
+      "cmd": "ray-dashboard-ServeHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 481883,
+      "ppid": 481781,
+      "pss": 6946816,
+      "rss": 26828800,
+      "anon": 14643200,
+      "cmd": "ray-dashboard-StateHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 481906,
+      "ppid": 481781,
+      "pss": 7148544,
+      "rss": 27086848,
+      "anon": 14897152,
+      "cmd": "ray-dashboard-TrainHead-0 (/workspace/learning/verl/.venv-gb10/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/workspace/learning/Megatron-Bridge/src', '/workspace/learning/Megatron-LM', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 482230,
+      "ppid": 1,
+      "pss": 27646976,
+      "rss": 40861696,
+      "anon": 27508736,
+      "cmd": "/workspace/learning/verl/.venv-gb10/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/log_monitor.py --session-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554 --logs-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs --gcs-address=192.168.0.1:6379 --node-ip-address=192.168.0.1 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --stdout-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/log_monitor.out --stderr-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/log_monitor.err"
+    },
+    {
+      "pid": 482231,
+      "ppid": 1,
+      "pss": 73606144,
+      "rss": 84615168,
+      "anon": 67448832,
+      "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/sockets/raylet --store_socket_name=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/sockets/plasma_store --object_manager_port=0 --min_worker_port=10002 --max_worker_port=19999 --node_manager_port=0 --node_id=9599c622b7ae085760aa7e6f47ca6f1e8e0ae667632a88878bc2dd7a --node_ip_address=192.168.0.1 --maximum_startup_concurrency=20 --static_resource_list=node:192.168.0.1,1.0,node:__internal_head__,1.0,accelerator_type:GB10,1,CPU,20,GPU,1,memory,89801555968,object_store_memory,40000000000 --python_worker_command=/workspace/learning/verl/.venv-gb10/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/setup_worker.py /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/default_worker.py --node-ip-address=192.168.0.1 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/sockets/plasma_store --raylet-name=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/sockets/raylet --redis-address=None --metrics-agent-port=0 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --runtime-env-agent-port=0 --gcs-address=192.168.0.1:6379 --session-name=session_2026-12-13_13-35-57_197218_481554 --temp-dir=/workspace/learning/logs/verl/ray-head --webui=192.168.0.1:8265 --cluster-id=ea4986ba4a2427115a8a1de37595aae8441db5689cb9718248c83ed8 RAY_WORKER_DYNAMIC_OPTION_PLACEHOLDER --java_worker_command= --cpp_worker_command= --native_library_path=/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/cpp/lib --temp_dir=/workspace/learning/logs/verl/ray-head --session_dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554 --log_dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs --resource_dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/runtime_resources --metrics-agent-port=0 --metrics_export_port=0 --runtime_env_agent_port=0 --object_store_memory=40000000000 --plasma_directory=/dev/shm --fallback_directory=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554 --ray-debugger-external=0 --gcs-address=192.168.0.1:6379 --session-name=session_2026-12-13_13-35-57_197218_481554 --labels={\"ray.io/accelerator-type\": \"GB10\"} --cluster-id=ea4986ba4a2427115a8a1de37595aae8441db5689cb9718248c83ed8 --stdout_filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/raylet.out --stderr_filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/raylet.err --head --num_prestart_python_workers=20 --dashboard_agent_command=/workspace/learning/verl/.venv-gb10/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/agent.py --node-id=9599c622b7ae085760aa7e6f47ca6f1e8e0ae667632a88878bc2dd7a --node-ip-address=192.168.0.1 --metrics-export-port=0 --grpc-port=0 --listen-port=52365 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/sockets/plasma_store --raylet-name=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/sockets/raylet --temp-dir=/workspace/learning/logs/verl/ray-head --session-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554 --log-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --session-name=session_2026-12-13_13-35-57_197218_481554 --gcs-address=192.168.0.1:6379 --cluster-id-hex=ea4986ba4a2427115a8a1de37595aae8441db5689cb9718248c83ed8 --stdout-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/dashboard_agent.out --stderr-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/dashboard_agent.err --logging-filename=dashboard_agent.log --head --runtime_env_agent_command=/workspace/learning/verl/.venv-gb10/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/runtime_env/agent/main.py --node-id=9599c622b7ae085760aa7e6f47ca6f1e8e0ae667632a88878bc2dd7a --node-ip-address=192.168.0.1 --runtime-env-agent-port=0 --session-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554 --gcs-address=192.168.0.1:6379 --cluster-id-hex=ea4986ba4a2427115a8a1de37595aae8441db5689cb9718248c83ed8 --runtime-env-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/runtime_resources --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --log-dir=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs --temp-dir=/workspace/learning/logs/verl/ray-head --stdout-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/runtime_env_agent.out --stderr-filepath=/workspace/learning/logs/verl/ray-head/session_2026-12-13_13-35-57_197218_481554/logs/runtime_env_agent.err --logging-filename=runtime_env_agent.log --node-name=192.168.0.1"
+    },
+    {
+      "pid": 482275,
+      "ppid": 482231,
+      "pss": 175316992,
+      "rss": 207142912,
+      "anon": 173862912,
+      "cmd": "ray::DashboardAgent"
+    },
+    {
+      "pid": 482277,
+      "ppid": 482231,
+      "pss": 9622528,
+      "rss": 21454848,
+      "anon": 9211904,
+      "cmd": "ray::RuntimeEnvAgent"
+    },
+    {
+      "pid": 482850,
+      "ppid": 482231,
+      "pss": 34868224,
+      "rss": 50876416,
+      "anon": 34721792,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482851,
+      "ppid": 482231,
+      "pss": 34827264,
+      "rss": 50769920,
+      "anon": 34680832,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482853,
+      "ppid": 482231,
+      "pss": 34831360,
+      "rss": 50839552,
+      "anon": 34684928,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482855,
+      "ppid": 482231,
+      "pss": 34876416,
+      "rss": 50814976,
+      "anon": 34729984,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482856,
+      "ppid": 482231,
+      "pss": 34941952,
+      "rss": 50950144,
+      "anon": 34795520,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482857,
+      "ppid": 482231,
+      "pss": 34933760,
+      "rss": 50941952,
+      "anon": 34787328,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482858,
+      "ppid": 482231,
+      "pss": 34855936,
+      "rss": 50798592,
+      "anon": 34709504,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482861,
+      "ppid": 482231,
+      "pss": 34831360,
+      "rss": 50839552,
+      "anon": 34684928,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482862,
+      "ppid": 482231,
+      "pss": 34896896,
+      "rss": 50839552,
+      "anon": 34750464,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482863,
+      "ppid": 482231,
+      "pss": 34946048,
+      "rss": 50954240,
+      "anon": 34799616,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482864,
+      "ppid": 482231,
+      "pss": 34958336,
+      "rss": 50966528,
+      "anon": 34811904,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482865,
+      "ppid": 482231,
+      "pss": 35015680,
+      "rss": 51019776,
+      "anon": 34869248,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482867,
+      "ppid": 482231,
+      "pss": 34981888,
+      "rss": 50864128,
+      "anon": 34836480,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 482869,
+      "ppid": 482231,
+      "pss": 34913280,
+      "rss": 50855936,
+      "anon": 34766848,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 687131,
+      "ppid": 0,
+      "pss": 757159936,
+      "rss": 1066409984,
+      "anon": 704606208,
+      "cmd": "python -m pytest -q -p no:cacheprovider tests/trainer/ppo/v1/test_streaming_dataloader_sampling_on_cpu.py tests/trainer/ppo/v1/test_streaming_dataloader_actor_on_cpu.py tests/trainer/ppo/v1/test_trainer_base_on_cpu.py"
+    },
+    {
+      "pid": 687428,
+      "ppid": 687131,
+      "pss": 150754304,
+      "rss": 165879808,
+      "anon": 143618048,
+      "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --config_list=eyJhdXRvbWF0aWNfb2JqZWN0X3NwaWxsaW5nX2VuYWJsZWQiOiB0cnVlLCAib2JqZWN0X3NwaWxsaW5nX2NvbmZpZyI6ICJ7XCJ0eXBlXCI6IFwiZmlsZXN5c3RlbVwiLCBcInBhcmFtc1wiOiB7XCJkaXJlY3RvcnlfcGF0aFwiOiBcIi90bXAvcmF5L3Nlc3Npb25fMjAyNi0xMi0xM18xNy0xNS0zMF82Mzg4NTJfNjg3MTMxXCJ9fSIsICJpc19leHRlcm5hbF9zdG9yYWdlX3R5cGVfZnMiOiB0cnVlfQ== --gcs_server_port=0 --metrics-agent-port=0 --node-ip-address=7.249.231.149 --session-name=session_2026-12-13_17-15-30_638852_687131 --ray-commit=57eb4449db0fd947ffd304817e4e063bcf7adeb3 --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --node-id=216cd10128573be1fc6dc15262ea780c9cc1182ecb18f26ad856dff2 --stdout_filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/gcs_server.out --stderr_filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/gcs_server.err"
+    },
+    {
+      "pid": 687502,
+      "ppid": 687131,
+      "pss": 80103424,
+      "rss": 116289536,
+      "anon": 79388672,
+      "cmd": "/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=7.249.231.149:33489 --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/monitor.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/monitor.err --monitor-ip=7.249.231.149"
+    },
+    {
+      "pid": 687503,
+      "ppid": 687131,
+      "pss": 99515392,
+      "rss": 147554304,
+      "anon": 98283520,
+      "cmd": "/usr/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/dashboard.py --host=127.0.0.1 --port=8265 --port-retries=50 --temp-dir=/tmp/ray --log-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=7.249.231.149:33489 --cluster-id-hex=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 --node-ip-address=7.249.231.149 --proxy-server-url= --tracing-startup-hook= --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/dashboard.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/dashboard.err"
+    },
+    {
+      "pid": 687564,
+      "ppid": 687503,
+      "pss": 21189632,
+      "rss": 115826688,
+      "anon": 74817536,
+      "cmd": "/usr/bin/python -B -c from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})"
+    },
+    {
+      "pid": 687568,
+      "ppid": 687564,
+      "pss": 32136192,
+      "rss": 107524096,
+      "anon": 83574784,
+      "cmd": "ray-dashboard-MetricsHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 687569,
+      "ppid": 687564,
+      "pss": 28513280,
+      "rss": 105689088,
+      "anon": 82173952,
+      "cmd": "ray-dashboard-DataHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 687570,
+      "ppid": 687564,
+      "pss": 29072384,
+      "rss": 105811968,
+      "anon": 82399232,
+      "cmd": "ray-dashboard-EventHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 687571,
+      "ppid": 687564,
+      "pss": 28555264,
+      "rss": 105975808,
+      "anon": 82190336,
+      "cmd": "ray-dashboard-JobHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 687572,
+      "ppid": 687564,
+      "pss": 71624704,
+      "rss": 132972544,
+      "anon": 102703104,
+      "cmd": "ray-dashboard-NodeHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 687573,
+      "ppid": 687564,
+      "pss": 49764352,
+      "rss": 129601536,
+      "anon": 103055360,
+      "cmd": "ray-dashboard-ReportHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 687574,
+      "ppid": 687564,
+      "pss": 28453888,
+      "rss": 105689088,
+      "anon": 82223104,
+      "cmd": "ray-dashboard-ServeHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 687583,
+      "ppid": 687564,
+      "pss": 28748800,
+      "rss": 106008576,
+      "anon": 82165760,
+      "cmd": "ray-dashboard-StateHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 687584,
+      "ppid": 687564,
+      "pss": 28320768,
+      "rss": 105754624,
+      "anon": 81952768,
+      "cmd": "ray-dashboard-TrainHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 688014,
+      "ppid": 687131,
+      "pss": 65590272,
+      "rss": 101273600,
+      "anon": 65167360,
+      "cmd": "/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --logs-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --gcs-address=7.249.231.149:33489 --node-ip-address=7.249.231.149 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/log_monitor.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/log_monitor.err"
+    },
+    {
+      "pid": 688015,
+      "ppid": 687131,
+      "pss": 59195392,
+      "rss": 73449472,
+      "anon": 53055488,
+      "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/raylet --store_socket_name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/plasma_store --object_manager_port=0 --min_worker_port=0 --max_worker_port=0 --node_manager_port=0 --node_id=216cd10128573be1fc6dc15262ea780c9cc1182ecb18f26ad856dff2 --node_ip_address=7.249.231.149 --maximum_startup_concurrency=20 --static_resource_list=node:7.249.231.149,1.0,node:__internal_head__,1.0,CPU,20,memory,86507911168,object_store_memory,37074819072 --python_worker_command=/usr/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/setup_worker.py /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/default_worker.py --node-ip-address=7.249.231.149 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/plasma_store --raylet-name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/raylet --redis-address=None --metrics-agent-port=0 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --runtime-env-agent-port=0 --gcs-address=7.249.231.149:33489 --session-name=session_2026-12-13_17-15-30_638852_687131 --temp-dir=/tmp/ray --webui=127.0.0.1:8266 --cluster-id=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 RAY_WORKER_DYNAMIC_OPTION_PLACEHOLDER --java_worker_command= --cpp_worker_command= --native_library_path=/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/cpp/lib --temp_dir=/tmp/ray --session_dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --log_dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --resource_dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/runtime_resources --metrics-agent-port=0 --metrics_export_port=0 --runtime_env_agent_port=0 --object_store_memory=37074819072 --plasma_directory=/dev/shm --fallback_directory=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --ray-debugger-external=0 --gcs-address=7.249.231.149:33489 --session-name=session_2026-12-13_17-15-30_638852_687131 --labels= --cluster-id=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 --stdout_filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/raylet.out --stderr_filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/raylet.err --head --num_prestart_python_workers=20 --dashboard_agent_command=/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/agent.py --node-id=216cd10128573be1fc6dc15262ea780c9cc1182ecb18f26ad856dff2 --node-ip-address=7.249.231.149 --metrics-export-port=0 --grpc-port=0 --listen-port=52365 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/plasma_store --raylet-name=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/sockets/raylet --temp-dir=/tmp/ray --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --log-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --session-name=session_2026-12-13_17-15-30_638852_687131 --gcs-address=7.249.231.149:33489 --cluster-id-hex=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/dashboard_agent.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/dashboard_agent.err --logging-filename=dashboard_agent.log --head --runtime_env_agent_command=/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/runtime_env/agent/main.py --node-id=216cd10128573be1fc6dc15262ea780c9cc1182ecb18f26ad856dff2 --node-ip-address=7.249.231.149 --runtime-env-agent-port=0 --session-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131 --gcs-address=7.249.231.149:33489 --cluster-id-hex=bc59e65bd4ce2d1ef761eed815ad54b4347fe36903e429b1c3170bb8 --runtime-env-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/runtime_resources --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --log-dir=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs --temp-dir=/tmp/ray --stdout-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/runtime_env_agent.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-15-30_638852_687131/logs/runtime_env_agent.err --logging-filename=runtime_env_agent.log"
+    },
+    {
+      "pid": 688059,
+      "ppid": 688015,
+      "pss": 103636992,
+      "rss": 156217344,
+      "anon": 101539840,
+      "cmd": "ray::DashboardAgent"
+    },
+    {
+      "pid": 688061,
+      "ppid": 688015,
+      "pss": 52015104,
+      "rss": 86925312,
+      "anon": 51187712,
+      "cmd": "ray::RuntimeEnvAgent"
+    },
+    {
+      "pid": 688286,
+      "ppid": 688015,
+      "pss": 45144064,
+      "rss": 82599936,
+      "anon": 44716032,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688287,
+      "ppid": 688015,
+      "pss": 481042432,
+      "rss": 754462720,
+      "anon": 457125888,
+      "cmd": "ray::SimpleStorageUnit"
+    },
+    {
+      "pid": 688288,
+      "ppid": 688015,
+      "pss": 45090816,
+      "rss": 82546688,
+      "anon": 44662784,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688289,
+      "ppid": 688015,
+      "pss": 45058048,
+      "rss": 82513920,
+      "anon": 44630016,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688290,
+      "ppid": 688015,
+      "pss": 45152256,
+      "rss": 82608128,
+      "anon": 44724224,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688291,
+      "ppid": 688015,
+      "pss": 485358592,
+      "rss": 759803904,
+      "anon": 460496896,
+      "cmd": "ray::TransferQueueController"
+    },
+    {
+      "pid": 688292,
+      "ppid": 688015,
+      "pss": 45021184,
+      "rss": 82477056,
+      "anon": 44593152,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688293,
+      "ppid": 688015,
+      "pss": 45082624,
+      "rss": 82538496,
+      "anon": 44654592,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688294,
+      "ppid": 688015,
+      "pss": 45103104,
+      "rss": 82554880,
+      "anon": 44675072,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688295,
+      "ppid": 688015,
+      "pss": 45099008,
+      "rss": 82554880,
+      "anon": 44670976,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688296,
+      "ppid": 688015,
+      "pss": 45119488,
+      "rss": 82575360,
+      "anon": 44691456,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688297,
+      "ppid": 688015,
+      "pss": 481046528,
+      "rss": 754470912,
+      "anon": 457129984,
+      "cmd": "ray::SimpleStorageUnit"
+    },
+    {
+      "pid": 688298,
+      "ppid": 688015,
+      "pss": 45066240,
+      "rss": 82522112,
+      "anon": 44638208,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688299,
+      "ppid": 688015,
+      "pss": 45131776,
+      "rss": 82587648,
+      "anon": 44703744,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688300,
+      "ppid": 688015,
+      "pss": 45061120,
+      "rss": 82497536,
+      "anon": 44634112,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688301,
+      "ppid": 688015,
+      "pss": 45135872,
+      "rss": 82591744,
+      "anon": 44707840,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688302,
+      "ppid": 688015,
+      "pss": 45093888,
+      "rss": 82546688,
+      "anon": 44666880,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688303,
+      "ppid": 688015,
+      "pss": 45093888,
+      "rss": 82526208,
+      "anon": 44666880,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688304,
+      "ppid": 688015,
+      "pss": 45057024,
+      "rss": 82427904,
+      "anon": 44625920,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 688305,
+      "ppid": 688015,
+      "pss": 45029376,
+      "rss": 82485248,
+      "anon": 44601344,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 693658,
+      "ppid": 0,
+      "pss": 749839360,
+      "rss": 1059045376,
+      "anon": 698683392,
+      "cmd": "python -m pytest -vv -p no:cacheprovider tests/trainer/ppo/v1/test_streaming_dataloader_sampling_on_cpu.py -k bounded_sync_dapo or default_sync_dapo_remains"
+    },
+    {
+      "pid": 693878,
+      "ppid": 693658,
+      "pss": 154104832,
+      "rss": 169222144,
+      "anon": 146968576,
+      "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/gcs/gcs_server --log_dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --config_list=eyJhdXRvbWF0aWNfb2JqZWN0X3NwaWxsaW5nX2VuYWJsZWQiOiB0cnVlLCAib2JqZWN0X3NwaWxsaW5nX2NvbmZpZyI6ICJ7XCJ0eXBlXCI6IFwiZmlsZXN5c3RlbVwiLCBcInBhcmFtc1wiOiB7XCJkaXJlY3RvcnlfcGF0aFwiOiBcIi90bXAvcmF5L3Nlc3Npb25fMjAyNi0xMi0xM18xNy0xOC0yM185MTIxNDFfNjkzNjU4XCJ9fSIsICJpc19leHRlcm5hbF9zdG9yYWdlX3R5cGVfZnMiOiB0cnVlfQ== --gcs_server_port=0 --metrics-agent-port=0 --node-ip-address=7.249.231.149 --session-name=session_2026-12-13_17-18-23_912141_693658 --ray-commit=57eb4449db0fd947ffd304817e4e063bcf7adeb3 --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --node-id=dea8101e9acffd8da5bc01a866bc375d0e8b5e857be9360918e0d94d --stdout_filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/gcs_server.out --stderr_filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/gcs_server.err"
+    },
+    {
+      "pid": 693952,
+      "ppid": 693658,
+      "pss": 80173056,
+      "rss": 116375552,
+      "anon": 79458304,
+      "cmd": "/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/autoscaler/_private/monitor.py --logs-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=7.249.231.149:44913 --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/monitor.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/monitor.err --monitor-ip=7.249.231.149"
+    },
+    {
+      "pid": 693954,
+      "ppid": 693658,
+      "pss": 98917376,
+      "rss": 146944000,
+      "anon": 97685504,
+      "cmd": "/usr/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/dashboard.py --host=127.0.0.1 --port=8265 --port-retries=50 --temp-dir=/tmp/ray --log-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --gcs-address=7.249.231.149:44913 --cluster-id-hex=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 --node-ip-address=7.249.231.149 --proxy-server-url= --tracing-startup-hook= --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/dashboard.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/dashboard.err"
+    },
+    {
+      "pid": 694057,
+      "ppid": 693954,
+      "pss": 20787200,
+      "rss": 115736576,
+      "anon": 74735616,
+      "cmd": "/usr/bin/python -B -c from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})"
+    },
+    {
+      "pid": 694058,
+      "ppid": 694057,
+      "pss": 32109568,
+      "rss": 107659264,
+      "anon": 83664896,
+      "cmd": "ray-dashboard-MetricsHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694059,
+      "ppid": 694057,
+      "pss": 28366848,
+      "rss": 105689088,
+      "anon": 82161664,
+      "cmd": "ray-dashboard-DataHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694060,
+      "ppid": 694057,
+      "pss": 28989440,
+      "rss": 105975808,
+      "anon": 82485248,
+      "cmd": "ray-dashboard-EventHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694061,
+      "ppid": 694057,
+      "pss": 28408832,
+      "rss": 106024960,
+      "anon": 82206720,
+      "cmd": "ray-dashboard-JobHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694062,
+      "ppid": 694057,
+      "pss": 71766016,
+      "rss": 133111808,
+      "anon": 102850560,
+      "cmd": "ray-dashboard-NodeHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694063,
+      "ppid": 694057,
+      "pss": 49831936,
+      "rss": 129847296,
+      "anon": 103309312,
+      "cmd": "ray-dashboard-ReportHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694064,
+      "ppid": 694057,
+      "pss": 28284928,
+      "rss": 105684992,
+      "anon": 82194432,
+      "cmd": "ray-dashboard-ServeHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694065,
+      "ppid": 694057,
+      "pss": 28509184,
+      "rss": 105922560,
+      "anon": 82087936,
+      "cmd": "ray-dashboard-StateHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694066,
+      "ppid": 694057,
+      "pss": 28246016,
+      "rss": 105918464,
+      "anon": 82116608,
+      "cmd": "ray-dashboard-TrainHead-0 (/usr/bin/python -B -c \"from multiprocessing.forkserver import main; main(25, 27, ['ray', 'ray.dashboard.subprocesses.module', 'ray.dashboard.modules.data.data_head', 'ray.dashboard.modules.event.event_head', 'ray.dashboard.modules.job.job_head', 'ray.dashboard.modules.metrics.metrics_head', 'ray.dashboard.modules.node.node_head', 'ray.dashboard.modules.reporter.reporter_head', 'ray.dashboard.modules.serve.serve_head', 'ray.dashboard.modules.state.state_head', 'ray.dashboard.modules.train.train_head'], **{'sys_path': ['/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/thirdparty_files', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard', '/usr/local/lib/python3.12/dist-packages/nvidia_cutlass_dsl/dsl_packages', '/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages', '/workspace/learning/verl', '/usr/lib/python312.zip', '/usr/lib/python3.12', '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages', '/workspace/learning/ms-swift-main', '/usr/lib/python3/dist-packages']})\")"
+    },
+    {
+      "pid": 694498,
+      "ppid": 693658,
+      "pss": 65627136,
+      "rss": 101310464,
+      "anon": 65204224,
+      "cmd": "/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/log_monitor.py --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --logs-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --gcs-address=7.249.231.149:44913 --node-ip-address=7.249.231.149 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/log_monitor.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/log_monitor.err"
+    },
+    {
+      "pid": 694499,
+      "ppid": 693658,
+      "pss": 59609088,
+      "rss": 73867264,
+      "anon": 53469184,
+      "cmd": "/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/core/src/ray/raylet/raylet --raylet_socket_name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/raylet --store_socket_name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/plasma_store --object_manager_port=0 --min_worker_port=0 --max_worker_port=0 --node_manager_port=0 --node_id=dea8101e9acffd8da5bc01a866bc375d0e8b5e857be9360918e0d94d --node_ip_address=7.249.231.149 --maximum_startup_concurrency=20 --static_resource_list=node:7.249.231.149,1.0,node:__internal_head__,1.0,CPU,20,memory,70037888615,object_store_memory,30016237977 --python_worker_command=/usr/bin/python /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/setup_worker.py /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/workers/default_worker.py --node-ip-address=7.249.231.149 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/plasma_store --raylet-name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/raylet --redis-address=None --metrics-agent-port=0 --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --runtime-env-agent-port=0 --gcs-address=7.249.231.149:44913 --session-name=session_2026-12-13_17-18-23_912141_693658 --temp-dir=/tmp/ray --webui=127.0.0.1:8267 --cluster-id=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 RAY_WORKER_DYNAMIC_OPTION_PLACEHOLDER --java_worker_command= --cpp_worker_command= --native_library_path=/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/cpp/lib --temp_dir=/tmp/ray --session_dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --log_dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --resource_dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/runtime_resources --metrics-agent-port=0 --metrics_export_port=0 --runtime_env_agent_port=0 --object_store_memory=30016237977 --plasma_directory=/dev/shm --fallback_directory=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --ray-debugger-external=0 --gcs-address=7.249.231.149:44913 --session-name=session_2026-12-13_17-18-23_912141_693658 --labels= --cluster-id=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 --stdout_filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/raylet.out --stderr_filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/raylet.err --head --num_prestart_python_workers=20 --dashboard_agent_command=/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/dashboard/agent.py --node-id=dea8101e9acffd8da5bc01a866bc375d0e8b5e857be9360918e0d94d --node-ip-address=7.249.231.149 --metrics-export-port=0 --grpc-port=0 --listen-port=52365 --node-manager-port=RAY_NODE_MANAGER_PORT_PLACEHOLDER --object-store-name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/plasma_store --raylet-name=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/sockets/raylet --temp-dir=/tmp/ray --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --log-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --session-name=session_2026-12-13_17-18-23_912141_693658 --gcs-address=7.249.231.149:44913 --cluster-id-hex=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/dashboard_agent.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/dashboard_agent.err --logging-filename=dashboard_agent.log --head --runtime_env_agent_command=/usr/bin/python -u /workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/ray/_private/runtime_env/agent/main.py --node-id=dea8101e9acffd8da5bc01a866bc375d0e8b5e857be9360918e0d94d --node-ip-address=7.249.231.149 --runtime-env-agent-port=0 --session-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658 --gcs-address=7.249.231.149:44913 --cluster-id-hex=a9dc704171ddf87f33bc48f29d86d154106ff0ef59bca8f7c4dd8729 --runtime-env-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/runtime_resources --logging-rotate-bytes=536870912 --logging-rotate-backup-count=5 --log-dir=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs --temp-dir=/tmp/ray --stdout-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/runtime_env_agent.out --stderr-filepath=/tmp/ray/session_2026-12-13_17-18-23_912141_693658/logs/runtime_env_agent.err --logging-filename=runtime_env_agent.log"
+    },
+    {
+      "pid": 694543,
+      "ppid": 694499,
+      "pss": 103871488,
+      "rss": 156495872,
+      "anon": 101769216,
+      "cmd": "ray::DashboardAgent"
+    },
+    {
+      "pid": 694545,
+      "ppid": 694499,
+      "pss": 51990528,
+      "rss": 86892544,
+      "anon": 51163136,
+      "cmd": "ray::RuntimeEnvAgent"
+    },
+    {
+      "pid": 694799,
+      "ppid": 694499,
+      "pss": 45081600,
+      "rss": 82526208,
+      "anon": 44654592,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694800,
+      "ppid": 694499,
+      "pss": 45131776,
+      "rss": 82587648,
+      "anon": 44703744,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694801,
+      "ppid": 694499,
+      "pss": 485108736,
+      "rss": 759554048,
+      "anon": 460247040,
+      "cmd": "ray::TransferQueueController"
+    },
+    {
+      "pid": 694802,
+      "ppid": 694499,
+      "pss": 45069312,
+      "rss": 82518016,
+      "anon": 44642304,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694803,
+      "ppid": 694499,
+      "pss": 45025280,
+      "rss": 82481152,
+      "anon": 44597248,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694804,
+      "ppid": 694499,
+      "pss": 45106176,
+      "rss": 82546688,
+      "anon": 44679168,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694805,
+      "ppid": 694499,
+      "pss": 45011968,
+      "rss": 82452480,
+      "anon": 44584960,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694806,
+      "ppid": 694499,
+      "pss": 45099008,
+      "rss": 82579456,
+      "anon": 44666880,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694807,
+      "ppid": 694499,
+      "pss": 45103104,
+      "rss": 82558976,
+      "anon": 44675072,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694808,
+      "ppid": 694499,
+      "pss": 45127680,
+      "rss": 82583552,
+      "anon": 44699648,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694809,
+      "ppid": 694499,
+      "pss": 45082624,
+      "rss": 82538496,
+      "anon": 44654592,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694810,
+      "ppid": 694499,
+      "pss": 480918528,
+      "rss": 754040832,
+      "anon": 457039872,
+      "cmd": "ray::SimpleStorageUnit"
+    },
+    {
+      "pid": 694811,
+      "ppid": 694499,
+      "pss": 45066240,
+      "rss": 82522112,
+      "anon": 44638208,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694812,
+      "ppid": 694499,
+      "pss": 45131776,
+      "rss": 82587648,
+      "anon": 44703744,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694813,
+      "ppid": 694499,
+      "pss": 480885760,
+      "rss": 754044928,
+      "anon": 457003008,
+      "cmd": "ray::SimpleStorageUnit"
+    },
+    {
+      "pid": 694814,
+      "ppid": 694499,
+      "pss": 45077504,
+      "rss": 82530304,
+      "anon": 44650496,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694815,
+      "ppid": 694499,
+      "pss": 45021184,
+      "rss": 82477056,
+      "anon": 44593152,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694816,
+      "ppid": 694499,
+      "pss": 45094912,
+      "rss": 82550784,
+      "anon": 44666880,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694817,
+      "ppid": 694499,
+      "pss": 45172736,
+      "rss": 82628608,
+      "anon": 44744704,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 694818,
+      "ppid": 694499,
+      "pss": 45099008,
+      "rss": 82554880,
+      "anon": 44670976,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699639,
+      "ppid": 1,
+      "pss": 46245888,
+      "rss": 83697664,
+      "anon": 45813760,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699640,
+      "ppid": 1,
+      "pss": 46040064,
+      "rss": 83431424,
+      "anon": 45613056,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699641,
+      "ppid": 1,
+      "pss": 481833984,
+      "rss": 754974720,
+      "anon": 457957376,
+      "cmd": "ray::SimpleStorageUnit"
+    },
+    {
+      "pid": 699642,
+      "ppid": 1,
+      "pss": 46003200,
+      "rss": 83423232,
+      "anon": 45576192,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699643,
+      "ppid": 1,
+      "pss": 482502656,
+      "rss": 755666944,
+      "anon": 458625024,
+      "cmd": "ray::TransferQueueController"
+    },
+    {
+      "pid": 699644,
+      "ppid": 1,
+      "pss": 481822720,
+      "rss": 754987008,
+      "anon": 457945088,
+      "cmd": "ray::SimpleStorageUnit"
+    },
+    {
+      "pid": 699645,
+      "ppid": 1,
+      "pss": 46265344,
+      "rss": 83668992,
+      "anon": 45838336,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699646,
+      "ppid": 1,
+      "pss": 46243840,
+      "rss": 83615744,
+      "anon": 45817856,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699647,
+      "ppid": 1,
+      "pss": 46142464,
+      "rss": 83566592,
+      "anon": 45715456,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699648,
+      "ppid": 1,
+      "pss": 46044160,
+      "rss": 83468288,
+      "anon": 45617152,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699649,
+      "ppid": 1,
+      "pss": 46183424,
+      "rss": 83607552,
+      "anon": 45756416,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699650,
+      "ppid": 1,
+      "pss": 46064640,
+      "rss": 83488768,
+      "anon": 45637632,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699652,
+      "ppid": 1,
+      "pss": 46121984,
+      "rss": 83546112,
+      "anon": 45694976,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699653,
+      "ppid": 1,
+      "pss": 46359552,
+      "rss": 83783680,
+      "anon": 45932544,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699654,
+      "ppid": 1,
+      "pss": 46158848,
+      "rss": 83582976,
+      "anon": 45731840,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699655,
+      "ppid": 1,
+      "pss": 46134272,
+      "rss": 83558400,
+      "anon": 45707264,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699656,
+      "ppid": 1,
+      "pss": 46314496,
+      "rss": 83730432,
+      "anon": 45887488,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699657,
+      "ppid": 1,
+      "pss": 46187520,
+      "rss": 83611648,
+      "anon": 45760512,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699658,
+      "ppid": 1,
+      "pss": 45954048,
+      "rss": 83378176,
+      "anon": 45527040,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 699659,
+      "ppid": 1,
+      "pss": 46289920,
+      "rss": 83714048,
+      "anon": 45862912,
+      "cmd": "ray::IDLE"
+    },
+    {
+      "pid": 3307387,
+      "ppid": 0,
+      "pss": 5509120,
+      "rss": 11440128,
+      "anon": 5394432,
+      "cmd": "python3 -"
+    }
+  ]
+}

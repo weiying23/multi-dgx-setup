@@ -1,0 +1,844 @@
+{
+  "comparison": {
+    "metric_diffs": [
+      {
+        "abs_diff": 31.019153130425053,
+        "key": "timing_per_token_ms/gen",
+        "native": 171.07742482767208,
+        "shared": 140.05827169724702,
+        "step": 1
+      },
+      {
+        "abs_diff": 5.957406248897314,
+        "key": "perf/time_per_step",
+        "native": 46.44615901703946,
+        "shared": 40.48875276814215,
+        "step": 1
+      },
+      {
+        "abs_diff": 5.957406248897314,
+        "key": "timing_s/step",
+        "native": 46.44615901703946,
+        "shared": 40.48875276814215,
+        "step": 1
+      },
+      {
+        "abs_diff": 5.955677401041612,
+        "key": "timing_s/gen",
+        "native": 32.84686556691304,
+        "shared": 26.891188165871426,
+        "step": 1
+      },
+      {
+        "abs_diff": 2.747425079345703,
+        "key": "actor/perf/cpu_memory_used_gb",
+        "native": 61.451908111572266,
+        "shared": 58.70448303222656,
+        "step": 1
+      },
+      {
+        "abs_diff": 2.0,
+        "key": "training/rollout_logprobs_mismatch_count",
+        "native": 183.0,
+        "shared": 181.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.46251504985413927,
+        "key": "perf/throughput",
+        "native": 3.1434246251974836,
+        "shared": 3.605939675051623,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0805482268333435,
+        "key": "rollout_corr/chi2_seq",
+        "native": -0.24436670541763306,
+        "shared": -0.32491493225097656,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.059145499020814896,
+        "key": "timing_s/update_weights",
+        "native": 1.4076927150599658,
+        "shared": 1.4668382140807807,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.04557160125114024,
+        "key": "timing_s/old_log_prob",
+        "native": 6.883932571159676,
+        "shared": 6.8383609699085355,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.04241947829723358,
+        "key": "actor/entropy",
+        "native": 0.21628765761852264,
+        "shared": 0.2587071359157562,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.028445720672607422,
+        "key": "rollout_corr/training_ppl",
+        "native": 1.0985945463180542,
+        "shared": 1.1270402669906616,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.02753758430480957,
+        "key": "rollout_corr/rollout_ppl",
+        "native": 1.096028208732605,
+        "shared": 1.1235657930374146,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.02540268748998642,
+        "key": "rollout_corr/training_log_ppl",
+        "native": 0.0940316915512085,
+        "shared": 0.11943437904119492,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.02465156465768814,
+        "key": "rollout_corr/rollout_log_ppl",
+        "native": 0.09169178456068039,
+        "shared": 0.11634334921836853,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.012911294829356379,
+        "key": "timing_per_token_ms/update_actor",
+        "native": 12.031829461442587,
+        "shared": 12.018918166613231,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0128358810901914,
+        "key": "timing_per_token_ms/adv",
+        "native": 0.03971894522576027,
+        "shared": 0.02688306413556887,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.005655147135257721,
+        "key": "timing_s/update_actor",
+        "native": 5.269941304111853,
+        "shared": 5.2642861569765955,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.005622115917503834,
+        "key": "timing_s/adv",
+        "native": 0.017396898008883,
+        "shared": 0.011774782091379166,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.005162656307220459,
+        "key": "training/rollout_probs_diff_max",
+        "native": 0.04327183961868286,
+        "shared": 0.0381091833114624,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.004648983478546143,
+        "key": "training/rollout_logprobs_diff_max",
+        "native": 0.06646060943603516,
+        "shared": 0.061811625957489014,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.001925736665725708,
+        "key": "rollout_corr/log_ppl_diff_min",
+        "native": 0.00037154555320739746,
+        "shared": 0.0022972822189331055,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0018611808773130178,
+        "key": "timing_s/dump_rollout_generations",
+        "native": 0.0058388980105519295,
+        "shared": 0.003977717133238912,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0015043020248413086,
+        "key": "rollout_corr/chi2_token",
+        "native": -0.004347383975982666,
+        "shared": -0.005851686000823975,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0007522106170654297,
+        "key": "rollout_corr/ppl_ratio",
+        "native": 1.002343773841858,
+        "shared": 1.0030959844589233,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0007511305157095194,
+        "key": "rollout_corr/kl",
+        "native": 0.002339901402592659,
+        "shared": 0.0030910319183021784,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0007511202711611986,
+        "key": "rollout_corr/log_ppl_abs_diff",
+        "native": 0.002339909551665187,
+        "shared": 0.0030910298228263855,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0007511202711611986,
+        "key": "rollout_corr/log_ppl_diff",
+        "native": 0.002339909551665187,
+        "shared": 0.0030910298228263855,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0005571246147155762,
+        "key": "training/rollout_actor_probs_pearson_corr",
+        "native": 0.9984176754951477,
+        "shared": 0.9989748001098633,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0004633963108062744,
+        "key": "rollout_corr/log_ppl_diff_max",
+        "native": 0.004099041223526001,
+        "shared": 0.0036356449127197266,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0004536728374660015,
+        "key": "training/rollout_probs_diff_std",
+        "native": 0.007986518554389477,
+        "shared": 0.007532845716923475,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0001253494992852211,
+        "key": "training/rollout_logprobs_diff_mean",
+        "native": 0.004543375689536333,
+        "shared": 0.004668725188821554,
+        "step": 1
+      },
+      {
+        "abs_diff": 3.449548967182636e-05,
+        "key": "training/rollout_probs_diff_mean",
+        "native": 0.0031693645287305117,
+        "shared": 0.0031348690390586853,
+        "step": 1
+      },
+      {
+        "abs_diff": 3.43039573635906e-07,
+        "key": "rollout_corr/k3_kl",
+        "native": 8.377464109798893e-05,
+        "shared": 8.343160152435303e-05,
+        "step": 1
+      }
+    ],
+    "metric_fields_equal": 61,
+    "precision_metrics": [
+      {
+        "abs_diff": 0.04241947829723358,
+        "key": "actor/entropy",
+        "native": 0.21628765761852264,
+        "shared": 0.2587071359157562,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/grad_norm",
+        "native": 0.0,
+        "shared": 0.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/rewards/mean",
+        "native": 0.0,
+        "shared": 0.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/mean",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/max",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "global_seqlen/minmax_diff",
+        "native": 0.0,
+        "shared": 0.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.028445720672607422,
+        "key": "rollout_corr/training_ppl",
+        "native": 1.0985945463180542,
+        "shared": 1.1270402669906616,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.02540268748998642,
+        "key": "rollout_corr/training_log_ppl",
+        "native": 0.0940316915512085,
+        "shared": 0.11943437904119492,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.02753758430480957,
+        "key": "rollout_corr/rollout_ppl",
+        "native": 1.096028208732605,
+        "shared": 1.1235657930374146,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.02465156465768814,
+        "key": "rollout_corr/rollout_log_ppl",
+        "native": 0.09169178456068039,
+        "shared": 0.11634334921836853,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0007511202711611986,
+        "key": "rollout_corr/log_ppl_diff",
+        "native": 0.002339909551665187,
+        "shared": 0.0030910298228263855,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0007511202711611986,
+        "key": "rollout_corr/log_ppl_abs_diff",
+        "native": 0.002339909551665187,
+        "shared": 0.0030910298228263855,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0004633963108062744,
+        "key": "rollout_corr/log_ppl_diff_max",
+        "native": 0.004099041223526001,
+        "shared": 0.0036356449127197266,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.001925736665725708,
+        "key": "rollout_corr/log_ppl_diff_min",
+        "native": 0.00037154555320739746,
+        "shared": 0.0022972822189331055,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0007522106170654297,
+        "key": "rollout_corr/ppl_ratio",
+        "native": 1.002343773841858,
+        "shared": 1.0030959844589233,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0007511305157095194,
+        "key": "rollout_corr/kl",
+        "native": 0.002339901402592659,
+        "shared": 0.0030910319183021784,
+        "step": 1
+      },
+      {
+        "abs_diff": 3.43039573635906e-07,
+        "key": "rollout_corr/k3_kl",
+        "native": 8.377464109798893e-05,
+        "shared": 8.343160152435303e-05,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0015043020248413086,
+        "key": "rollout_corr/chi2_token",
+        "native": -0.004347383975982666,
+        "shared": -0.005851686000823975,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0805482268333435,
+        "key": "rollout_corr/chi2_seq",
+        "native": -0.24436670541763306,
+        "shared": -0.32491493225097656,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "training/rollout_probs_diff_valid",
+        "native": 1.0,
+        "shared": 1.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.005162656307220459,
+        "key": "training/rollout_probs_diff_max",
+        "native": 0.04327183961868286,
+        "shared": 0.0381091833114624,
+        "step": 1
+      },
+      {
+        "abs_diff": 3.449548967182636e-05,
+        "key": "training/rollout_probs_diff_mean",
+        "native": 0.0031693645287305117,
+        "shared": 0.0031348690390586853,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0004536728374660015,
+        "key": "training/rollout_probs_diff_std",
+        "native": 0.007986518554389477,
+        "shared": 0.007532845716923475,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0005571246147155762,
+        "key": "training/rollout_actor_probs_pearson_corr",
+        "native": 0.9984176754951477,
+        "shared": 0.9989748001098633,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.004648983478546143,
+        "key": "training/rollout_logprobs_diff_max",
+        "native": 0.06646060943603516,
+        "shared": 0.061811625957489014,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0001253494992852211,
+        "key": "training/rollout_logprobs_diff_mean",
+        "native": 0.004543375689536333,
+        "shared": 0.004668725188821554,
+        "step": 1
+      },
+      {
+        "abs_diff": 2.0,
+        "key": "training/rollout_logprobs_mismatch_count",
+        "native": 183.0,
+        "shared": 181.0,
+        "step": 1
+      }
+    ],
+    "rollout_full_sha_equal": false,
+    "rollout_output_sha_equal": false,
+    "rollout_record_mismatches": [
+      {
+        "index": 0,
+        "output_equal": false,
+        "score_native": 0.0,
+        "score_shared": 0.0,
+        "uid_native": "224716a4-8809-4fa0-b068-957dffd858ac_0_0",
+        "uid_shared": "088d90f1-9b9c-4994-998d-fccb6441b08d_0_0"
+      },
+      {
+        "index": 1,
+        "output_equal": false,
+        "score_native": 0.0,
+        "score_shared": 0.0,
+        "uid_native": "224716a4-8809-4fa0-b068-957dffd858ac_1_0",
+        "uid_shared": "088d90f1-9b9c-4994-998d-fccb6441b08d_1_0"
+      }
+    ],
+    "rollout_records_equal": 1,
+    "steps_equal": true,
+    "steps_native": [
+      1
+    ],
+    "steps_shared": [
+      1
+    ]
+  },
+  "native": {
+    "audit_bad_count": 0,
+    "audit_ok": [],
+    "bindings": [],
+    "exit_code": 0,
+    "model_loading_gib": [
+      20.65,
+      19.02,
+      18.3
+    ],
+    "nonfinite": [],
+    "precision_metrics": {
+      "1": {
+        "actor/entropy": 0.21628765761852264,
+        "actor/grad_norm": 0.0,
+        "critic/rewards/mean": 0.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "rollout_corr/chi2_seq": -0.24436670541763306,
+        "rollout_corr/chi2_token": -0.004347383975982666,
+        "rollout_corr/k3_kl": 8.377464109798893e-05,
+        "rollout_corr/kl": 0.002339901402592659,
+        "rollout_corr/log_ppl_abs_diff": 0.002339909551665187,
+        "rollout_corr/log_ppl_diff": 0.002339909551665187,
+        "rollout_corr/log_ppl_diff_max": 0.004099041223526001,
+        "rollout_corr/log_ppl_diff_min": 0.00037154555320739746,
+        "rollout_corr/ppl_ratio": 1.002343773841858,
+        "rollout_corr/rollout_log_ppl": 0.09169178456068039,
+        "rollout_corr/rollout_ppl": 1.096028208732605,
+        "rollout_corr/training_log_ppl": 0.0940316915512085,
+        "rollout_corr/training_ppl": 1.0985945463180542,
+        "training/rollout_actor_probs_pearson_corr": 0.9984176754951477,
+        "training/rollout_logprobs_diff_max": 0.06646060943603516,
+        "training/rollout_logprobs_diff_mean": 0.004543375689536333,
+        "training/rollout_logprobs_mismatch_count": 183.0,
+        "training/rollout_probs_diff_max": 0.04327183961868286,
+        "training/rollout_probs_diff_mean": 0.0031693645287305117,
+        "training/rollout_probs_diff_std": 0.007986518554389477,
+        "training/rollout_probs_diff_valid": 1.0
+      }
+    },
+    "rollout": {
+      "file_sha256": {
+        "1.jsonl": "5f5d7ab92b0d9a9322d9782a243fd4a530ef3f66909b6f380f77f17d7122f741"
+      },
+      "files": [
+        "output/prec-27b-native-20261217-a-rollout/1.jsonl"
+      ],
+      "full_sha256": "98151e6180e4af9f8ddd74f94e120ab6ec79e12866317b69c1f1726be2289e3b",
+      "output_sha256": "5f5d7ab92b0d9a9322d9782a243fd4a530ef3f66909b6f380f77f17d7122f741",
+      "records": 3,
+      "records_detail": [
+        {
+          "gts": "440",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打四五折后的售价是 198 元，它的原价是多少元？\nassistant\n<think>\n\n</think>\n\n",
+          "output": "**1. 理解题意与定义变量**\n\n*   **已知条件**：\n    *   商品打折后的售价（现价）为 198 元。\n    *   折扣率为“四五折”。\n*   **求解目标**：\n    *   商品的原价",
+          "score": 0.0,
+          "step": 1,
+          "uid": "224716a4-8809-4fa0-b068-957dffd858ac_0_0"
+        },
+        {
+          "gts": "440",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打四五折后的售价是 198 元，它的原价是多少元？\nassistant\n<think>\n\n</think>\n\n",
+          "output": "**1. 理解题意与定义变量**\n\n*   **已知条件**：\n    *   商品打折后的售价（现价）为 198 元。\n    *   折扣率为“四五折”。\n*   **求解目标**：\n    *   商品的原价",
+          "score": 0.0,
+          "step": 1,
+          "uid": "224716a4-8809-4fa0-b068-957dffd858ac_1_0"
+        },
+        {
+          "gts": "440",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打四五折后的售价是 198 元，它的原价是多少元？\nassistant\n<think>\n\n</think>\n\n",
+          "output": "**1. 理解题意与定义变量**\n\n*   **已知条件**：\n    *   商品打折后的售价（现价）为 198 元。\n    *   折扣率为“四五折”。\n*   **求解目标**：\n    *   商品的原价",
+          "score": 0.0,
+          "step": 1,
+          "uid": "224716a4-8809-4fa0-b068-957dffd858ac_2_0"
+        }
+      ],
+      "response_chars": [
+        107,
+        107,
+        107
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "run": "prec-27b-native-20261217-a",
+    "steps": {
+      "1": {
+        "actor/entropy": 0.21628765761852264,
+        "actor/grad_norm": 0.0,
+        "actor/loss": 0.0,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 61.451908111572266,
+        "actor/perf/max_memory_allocated_gb": 17.926384925842285,
+        "actor/perf/max_memory_reserved_gb": 18.068359375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 0.0,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 0.0,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": 0.0,
+        "critic/returns/max": 0.0,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": 0.0,
+        "critic/rewards/max": 0.0,
+        "critic/rewards/mean": 0.0,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 0.0,
+        "critic/score/mean": 0.0,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 438.0,
+        "global_seqlen/balanced_min": 438.0,
+        "global_seqlen/max": 438.0,
+        "global_seqlen/mean": 438.0,
+        "global_seqlen/min": 438.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 3.1434246251974836,
+        "perf/time_per_step": 46.44615901703946,
+        "perf/total_num_tokens": 438.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 82.0,
+        "prompt_length/mean": 82.0,
+        "prompt_length/min": 82.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "rollout_corr/chi2_seq": -0.24436670541763306,
+        "rollout_corr/chi2_token": -0.004347383975982666,
+        "rollout_corr/k3_kl": 8.377464109798893e-05,
+        "rollout_corr/kl": 0.002339901402592659,
+        "rollout_corr/log_ppl_abs_diff": 0.002339909551665187,
+        "rollout_corr/log_ppl_diff": 0.002339909551665187,
+        "rollout_corr/log_ppl_diff_max": 0.004099041223526001,
+        "rollout_corr/log_ppl_diff_min": 0.00037154555320739746,
+        "rollout_corr/ppl_ratio": 1.002343773841858,
+        "rollout_corr/rollout_log_ppl": 0.09169178456068039,
+        "rollout_corr/rollout_ppl": 1.096028208732605,
+        "rollout_corr/training_log_ppl": 0.0940316915512085,
+        "rollout_corr/training_ppl": 1.0985945463180542,
+        "timing_per_token_ms/adv": 0.03971894522576027,
+        "timing_per_token_ms/gen": 171.07742482767208,
+        "timing_per_token_ms/update_actor": 12.031829461442587,
+        "timing_s/adv": 0.017396898008883,
+        "timing_s/dump_rollout_generations": 0.0058388980105519295,
+        "timing_s/gen": 32.84686556691304,
+        "timing_s/old_log_prob": 6.883932571159676,
+        "timing_s/step": 46.44615901703946,
+        "timing_s/update_actor": 5.269941304111853,
+        "timing_s/update_weights": 1.4076927150599658,
+        "training/epoch": 0.0,
+        "training/global_step": 1.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)",
+        "training/rollout_actor_probs_pearson_corr": 0.9984176754951477,
+        "training/rollout_logprobs_diff_max": 0.06646060943603516,
+        "training/rollout_logprobs_diff_mean": 0.004543375689536333,
+        "training/rollout_logprobs_mismatch_count": 183.0,
+        "training/rollout_probs_diff_max": 0.04327183961868286,
+        "training/rollout_probs_diff_mean": 0.0031693645287305117,
+        "training/rollout_probs_diff_std": 0.007986518554389477,
+        "training/rollout_probs_diff_valid": 1.0
+      }
+    }
+  },
+  "shared": {
+    "audit_bad_count": 0,
+    "audit_ok": [],
+    "bindings": [],
+    "exit_code": 0,
+    "model_loading_gib": [
+      20.65,
+      19.02,
+      18.3
+    ],
+    "nonfinite": [],
+    "precision_metrics": {
+      "1": {
+        "actor/entropy": 0.2587071359157562,
+        "actor/grad_norm": 0.0,
+        "critic/rewards/mean": 0.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "rollout_corr/chi2_seq": -0.32491493225097656,
+        "rollout_corr/chi2_token": -0.005851686000823975,
+        "rollout_corr/k3_kl": 8.343160152435303e-05,
+        "rollout_corr/kl": 0.0030910319183021784,
+        "rollout_corr/log_ppl_abs_diff": 0.0030910298228263855,
+        "rollout_corr/log_ppl_diff": 0.0030910298228263855,
+        "rollout_corr/log_ppl_diff_max": 0.0036356449127197266,
+        "rollout_corr/log_ppl_diff_min": 0.0022972822189331055,
+        "rollout_corr/ppl_ratio": 1.0030959844589233,
+        "rollout_corr/rollout_log_ppl": 0.11634334921836853,
+        "rollout_corr/rollout_ppl": 1.1235657930374146,
+        "rollout_corr/training_log_ppl": 0.11943437904119492,
+        "rollout_corr/training_ppl": 1.1270402669906616,
+        "training/rollout_actor_probs_pearson_corr": 0.9989748001098633,
+        "training/rollout_logprobs_diff_max": 0.061811625957489014,
+        "training/rollout_logprobs_diff_mean": 0.004668725188821554,
+        "training/rollout_logprobs_mismatch_count": 181.0,
+        "training/rollout_probs_diff_max": 0.0381091833114624,
+        "training/rollout_probs_diff_mean": 0.0031348690390586853,
+        "training/rollout_probs_diff_std": 0.007532845716923475,
+        "training/rollout_probs_diff_valid": 1.0
+      }
+    },
+    "rollout": {
+      "file_sha256": {
+        "1.jsonl": "fc7b3e4370f4ed652c6c157587f96b8d2e49059cc0aeffcea513e28aa060e2c0"
+      },
+      "files": [
+        "output/prec-27b-native-20261217-b-rollout/1.jsonl"
+      ],
+      "full_sha256": "c8280a8058926be65c48ee621f6c05eb330ff55147455b17b20bfeb95af667e7",
+      "output_sha256": "fc7b3e4370f4ed652c6c157587f96b8d2e49059cc0aeffcea513e28aa060e2c0",
+      "records": 3,
+      "records_detail": [
+        {
+          "gts": "440",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打四五折后的售价是 198 元，它的原价是多少元？\nassistant\n<think>\n\n</think>\n\n",
+          "output": "**1. 理解题意与定义变量**\n\n*   **已知条件**：\n    *   商品打折后的售价（现价）为 198 元。\n    *   折扣率为“四五折”。在中文语境中，“四五折”意味着按原价的 45",
+          "score": 0.0,
+          "step": 1,
+          "uid": "088d90f1-9b9c-4994-998d-fccb6441b08d_0_0"
+        },
+        {
+          "gts": "440",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打四五折后的售价是 198 元，它的原价是多少元？\nassistant\n<think>\n\n</think>\n\n",
+          "output": "**1. 理解题意与定义变量**\n\n*   **已知条件**：\n    *   商品打折后的售价（现价）为 198 元。\n    *   折扣率为“四五折”。在中文语境中，“四五折”意味着按原价的 45",
+          "score": 0.0,
+          "step": 1,
+          "uid": "088d90f1-9b9c-4994-998d-fccb6441b08d_1_0"
+        },
+        {
+          "gts": "440",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打四五折后的售价是 198 元，它的原价是多少元？\nassistant\n<think>\n\n</think>\n\n",
+          "output": "**1. 理解题意与定义变量**\n\n*   **已知条件**：\n    *   商品打折后的售价（现价）为 198 元。\n    *   折扣率为“四五折”。\n*   **求解目标**：\n    *   商品的原价",
+          "score": 0.0,
+          "step": 1,
+          "uid": "088d90f1-9b9c-4994-998d-fccb6441b08d_2_0"
+        }
+      ],
+      "response_chars": [
+        101,
+        101,
+        107
+      ],
+      "scores": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "run": "prec-27b-native-20261217-b",
+    "steps": {
+      "1": {
+        "actor/entropy": 0.2587071359157562,
+        "actor/grad_norm": 0.0,
+        "actor/loss": 0.0,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 58.70448303222656,
+        "actor/perf/max_memory_allocated_gb": 17.926384925842285,
+        "actor/perf/max_memory_reserved_gb": 18.068359375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 0.0,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 0.0,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": 0.0,
+        "critic/returns/max": 0.0,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": 0.0,
+        "critic/rewards/max": 0.0,
+        "critic/rewards/mean": 0.0,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 0.0,
+        "critic/score/mean": 0.0,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 438.0,
+        "global_seqlen/balanced_min": 438.0,
+        "global_seqlen/max": 438.0,
+        "global_seqlen/mean": 438.0,
+        "global_seqlen/min": 438.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 3.605939675051623,
+        "perf/time_per_step": 40.48875276814215,
+        "perf/total_num_tokens": 438.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 82.0,
+        "prompt_length/mean": 82.0,
+        "prompt_length/min": 82.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "rollout_corr/chi2_seq": -0.32491493225097656,
+        "rollout_corr/chi2_token": -0.005851686000823975,
+        "rollout_corr/k3_kl": 8.343160152435303e-05,
+        "rollout_corr/kl": 0.0030910319183021784,
+        "rollout_corr/log_ppl_abs_diff": 0.0030910298228263855,
+        "rollout_corr/log_ppl_diff": 0.0030910298228263855,
+        "rollout_corr/log_ppl_diff_max": 0.0036356449127197266,
+        "rollout_corr/log_ppl_diff_min": 0.0022972822189331055,
+        "rollout_corr/ppl_ratio": 1.0030959844589233,
+        "rollout_corr/rollout_log_ppl": 0.11634334921836853,
+        "rollout_corr/rollout_ppl": 1.1235657930374146,
+        "rollout_corr/training_log_ppl": 0.11943437904119492,
+        "rollout_corr/training_ppl": 1.1270402669906616,
+        "timing_per_token_ms/adv": 0.02688306413556887,
+        "timing_per_token_ms/gen": 140.05827169724702,
+        "timing_per_token_ms/update_actor": 12.018918166613231,
+        "timing_s/adv": 0.011774782091379166,
+        "timing_s/dump_rollout_generations": 0.003977717133238912,
+        "timing_s/gen": 26.891188165871426,
+        "timing_s/old_log_prob": 6.8383609699085355,
+        "timing_s/step": 40.48875276814215,
+        "timing_s/update_actor": 5.2642861569765955,
+        "timing_s/update_weights": 1.4668382140807807,
+        "training/epoch": 0.0,
+        "training/global_step": 1.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)",
+        "training/rollout_actor_probs_pearson_corr": 0.9989748001098633,
+        "training/rollout_logprobs_diff_max": 0.061811625957489014,
+        "training/rollout_logprobs_diff_mean": 0.004668725188821554,
+        "training/rollout_logprobs_mismatch_count": 181.0,
+        "training/rollout_probs_diff_max": 0.0381091833114624,
+        "training/rollout_probs_diff_mean": 0.0031348690390586853,
+        "training/rollout_probs_diff_std": 0.007532845716923475,
+        "training/rollout_probs_diff_valid": 1.0
+      }
+    }
+  }
+}

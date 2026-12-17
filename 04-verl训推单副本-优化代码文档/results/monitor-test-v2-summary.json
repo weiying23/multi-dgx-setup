@@ -1,0 +1,46 @@
+[
+  {
+    "log": "logs/monitor-test-v2.jsonl",
+    "nodes": {
+      "node1": {
+        "samples": 6,
+        "start_time": 1797349221.885209,
+        "end_time": 1797349233.5551126,
+        "used_from_mem_available_gib": {
+          "min": 69.38248825073242,
+          "median": 77.60715866088867,
+          "max": 81.8683853149414,
+          "last": 81.8683853149414
+        },
+        "swap_used_gib_max": 1.4046211242675781,
+        "gpu_utilization_percent_max": 96
+      },
+      "node2": {
+        "samples": 6,
+        "start_time": 1797349222.0257273,
+        "end_time": 1797349233.6956806,
+        "used_from_mem_available_gib": {
+          "min": 59.215309143066406,
+          "median": 66.56287002563477,
+          "max": 69.28243255615234,
+          "last": 69.28243255615234
+        },
+        "swap_used_gib_max": 0.6507644653320312,
+        "gpu_utilization_percent_max": 2
+      },
+      "node3": {
+        "samples": 6,
+        "start_time": 1797349222.040408,
+        "end_time": 1797349233.713065,
+        "used_from_mem_available_gib": {
+          "min": 54.60490798950195,
+          "median": 62.563825607299805,
+          "max": 66.86498260498047,
+          "last": 66.86498260498047
+        },
+        "swap_used_gib_max": 0.283599853515625,
+        "gpu_utilization_percent_max": 3
+      }
+    }
+  }
+]

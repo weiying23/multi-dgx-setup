@@ -8,13 +8,16 @@ EXPERIMENT_ROOT=$ROOT/pp3-single-opt
 VENV=$EXPERIMENT_ROOT/.venv/bin
 PYTHON=$VENV/python
 RAY=$VENV/ray
-MODEL=$ROOT/models/Qwen2.5-3B-Instruct
+MODEL=${MODEL:-$ROOT/models/Qwen2.5-3B-Instruct}
 ADAPTER=$ROOT/output/q38-mg-q25-sft-init-20261205-072637/v0-20261205-152647/checkpoint-1
 DATA=$ROOT/rsi-q38/verl/datasets/train-pool-v2.parquet
 TOTAL_STEPS=${TOTAL_STEPS:-2}
 SAVE_FREQ=${SAVE_FREQ:-2}
 MAX_RESPONSE_LENGTH=${MAX_RESPONSE_LENGTH:-768}
 TEMPERATURE=${TEMPERATURE:-1.0}
+TOP_K=${TOP_K:--1}
+LOGP_PROBS_MODE=${LOGP_PROBS_MODE:-processed_logprobs}
+FULL_DETERMINISM=${FULL_DETERMINISM:-false}
 ROLLOUT_DATA_DIR=${ROLLOUT_DATA_DIR:-}
 ROLLOUT_PP=${ROLLOUT_PP:-3}
 VLLM_PP_NCCL_CUMEM_ENABLE=${VLLM_PP_NCCL_CUMEM_ENABLE:-0}
@@ -32,8 +35,8 @@ ENFORCE_EAGER=${ENFORCE_EAGER:-false}
 VLLM_CUDAGRAPH_MODE=${VLLM_CUDAGRAPH_MODE:-}
 SHARE_MEGATRON_BASE=${SHARE_MEGATRON_BASE:-false}
 ROLLOUT_LOAD_FORMAT=auto
-INIT_ROLLOUT_BEFORE_ACTOR=true
-QKV_STORAGE_LAYOUT=gqa_interleaved
+INIT_ROLLOUT_BEFORE_ACTOR=${INIT_ROLLOUT_BEFORE_ACTOR:-true}
+QKV_STORAGE_LAYOUT=${QKV_STORAGE_LAYOUT:-gqa_interleaved}
 ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-}
 if [[ $SHARE_MEGATRON_BASE == true ]]; then
   [[ $PARAM_OFFLOAD == false ]] || { echo 'Shared base requires PARAM_OFFLOAD=false' >&2; exit 2; }
@@ -69,7 +72,7 @@ if [[ -n $RESUME_FROM_PATH ]]; then
 fi
 LAYOUT='Et*12|t*12|t*12L'
 TARGETS='["linear_qkv", "linear_proj", "linear_fc1", "linear_fc2"]'
-RUNTIME_ENV='{"env_vars":{"RAY_AUTH_MODE":"disabled","RAY_DEDUP_LOGS":"0","RAY_OVERRIDE_JOB_RUNTIME_ENV":"1","PYTHONPATH":"/workspace/learning/pp3-single-opt/verl:/workspace/learning/RSI-agent","VLLM_ALLOW_RUNTIME_LORA_UPDATING":"true","VLLM_LOGGING_LEVEL":"INFO","VERL_LOGGING_LEVEL":"INFO","VERL_MEMORY_TRACE":"'${VERL_MEMORY_TRACE:-0}'","NCCL_MIN_NCHANNELS":"'$NCCL_MIN_NCHANNELS'","NCCL_MAX_NCHANNELS":"'$NCCL_MAX_NCHANNELS'","CUDA_DEVICE_MAX_CONNECTIONS":"1","TOKENIZERS_PARALLELISM":"false","NVTE_DEBUG":"1","NVTE_DEBUG_LEVEL":"2","VERL_QKV_STORAGE_LAYOUT":"'$QKV_STORAGE_LAYOUT'","PYTORCH_CUDA_ALLOC_CONF":"'$ALLOC_CONF'"}}'
+RUNTIME_ENV='{"env_vars":{"RAY_AUTH_MODE":"disabled","RAY_DEDUP_LOGS":"0","RAY_OVERRIDE_JOB_RUNTIME_ENV":"1","PYTHONPATH":"/workspace/learning/pp3-single-opt/verl:/workspace/learning/RSI-agent","VLLM_ALLOW_RUNTIME_LORA_UPDATING":"true","VLLM_LOGGING_LEVEL":"INFO","VERL_LOGGING_LEVEL":"INFO","VERL_MEMORY_TRACE":"'${VERL_MEMORY_TRACE:-0}'","VERL_MEMORY_PHASE_MARKERS":"'${VERL_MEMORY_PHASE_MARKERS:-0}'","NCCL_MIN_NCHANNELS":"'$NCCL_MIN_NCHANNELS'","NCCL_MAX_NCHANNELS":"'$NCCL_MAX_NCHANNELS'","CUDA_DEVICE_MAX_CONNECTIONS":"1","TOKENIZERS_PARALLELISM":"false","NVTE_DEBUG":"1","NVTE_DEBUG_LEVEL":"2","VERL_QKV_STORAGE_LAYOUT":"'$QKV_STORAGE_LAYOUT'","PYTORCH_CUDA_ALLOC_CONF":"'$ALLOC_CONF'"}}'
 ARGS=(
   --config-path=$EXPERIMENT_ROOT/verl/verl/trainer/config --config-name=ppo_trainer model_engine=megatron
   algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=false algorithm.norm_adv_by_std_in_grpo=true
@@ -153,7 +156,9 @@ ARGS=(
   actor_rollout_ref.rollout.ignore_eos=$IGNORE_EOS
   actor_rollout_ref.rollout.agent.num_workers=$AGENT_WORKERS
   actor_rollout_ref.rollout.temperature=$TEMPERATURE actor_rollout_ref.rollout.top_p=1.0
-  actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.seed=42
+  actor_rollout_ref.rollout.top_k=$TOP_K actor_rollout_ref.rollout.seed=42
+  actor_rollout_ref.rollout.full_determinism=$FULL_DETERMINISM
+  actor_rollout_ref.rollout.logprobs_mode=$LOGP_PROBS_MODE
   actor_rollout_ref.rollout.calculate_log_probs=true
   actor_rollout_ref.rollout.gpu_memory_utilization=0.30
   actor_rollout_ref.rollout.max_model_len=1024 actor_rollout_ref.rollout.max_num_batched_tokens=1024
@@ -183,6 +188,7 @@ ARGS=(
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_VLLM_PP_NCCL_CUMEM_ENABLE='$VLLM_PP_NCCL_CUMEM_ENABLE'"
   +ray_kwargs.ray_init.runtime_env.env_vars.VERL_LOGGING_LEVEL=INFO
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_MEMORY_TRACE='${VERL_MEMORY_TRACE:-0}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_MEMORY_PHASE_MARKERS='${VERL_MEMORY_PHASE_MARKERS:-0}'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.NCCL_MIN_NCHANNELS='$NCCL_MIN_NCHANNELS'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.NCCL_MAX_NCHANNELS='$NCCL_MAX_NCHANNELS'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.CUDA_DEVICE_MAX_CONNECTIONS='1'"

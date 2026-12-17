@@ -1,0 +1,30 @@
+[
+  {
+    "log": "logs/resume-v5.log",
+    "job_id": "raysubmit_iBWePMxa7cFwVf2m",
+    "succeeded": false,
+    "failed": true,
+    "config": {
+      "actor_rollout_ref.rollout.pipeline_model_parallel_size": "3",
+      "actor_rollout_ref.rollout.agent.num_workers": "1",
+      "actor_rollout_ref.actor.megatron.param_offload": "false",
+      "actor_rollout_ref.actor.megatron.optimizer_offload": "false",
+      "actor_rollout_ref.rollout.ignore_eos": "false",
+      "algorithm.filter_groups.enable": "true"
+    },
+    "steps": {},
+    "update_weights_seconds": [],
+    "vllm_model_weights_gib": [
+      2.33,
+      2.33
+    ],
+    "vllm_available_kv_cache_gib": [
+      30.28,
+      31.08
+    ],
+    "lora_loaded_tensor_counts": [],
+    "error_lines": [
+      "Traceback (most recent call last):"
+    ]
+  }
+]

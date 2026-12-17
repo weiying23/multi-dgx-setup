@@ -2,7 +2,7 @@
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
-"""Export Qwen2 PP-local frozen base parameters without layout conversion."""
+"""Export PP-local frozen Megatron parameters as canonical HF storage views."""
 
 import torch
 
@@ -28,65 +28,140 @@ def _parameter(module, name: str, *, required: bool = True):
     return value.detach()
 
 
-def _check_frozen(name: str, tensor: torch.Tensor) -> torch.Tensor:
-    if not tensor.is_cuda or tensor.dtype != torch.bfloat16 or tensor.requires_grad:
-        raise ValueError(f"Shared base must be frozen CUDA BF16: {name}")
-    if not tensor.is_contiguous():
-        raise ValueError(f"Shared base must be contiguous: {name}, stride={tensor.stride()}")
+def _check_frozen(name: str, parameter: torch.nn.Parameter) -> torch.Tensor:
+    if not isinstance(parameter, torch.nn.Parameter) or parameter.requires_grad:
+        raise ValueError(f"Shared base must be a frozen raw Parameter: {name}")
+    tensor = parameter.detach()
+    if type(tensor) is not torch.Tensor or not tensor.is_cuda:
+        raise ValueError(f"Shared base must use plain dense CUDA storage: {name}")
+    if tensor.dtype not in (torch.bfloat16, torch.float32):
+        raise ValueError(f"Shared base only supports unquantized BF16/FP32 parameters: {name}, dtype={tensor.dtype}")
     return tensor
 
 
-def collect_qwen2_pp_base(model, *, first_stage: bool, last_stage: bool) -> list[tuple[str, torch.Tensor]]:
-    """Return vLLM-named views of the frozen fused Megatron tensors on one PP stage."""
-    weights: list[tuple[str, torch.Tensor]] = []
+def _check_view(name: str, source: torch.Tensor, view: torch.Tensor) -> tuple[str, torch.Tensor]:
+    if view.untyped_storage().data_ptr() != source.untyped_storage().data_ptr():
+        raise ValueError(f"Bridge local HF export allocated new storage for {name}")
+    return name, view
 
-    def add(name: str, tensor: torch.Tensor | None) -> None:
-        if tensor is not None:
-            weights.append((name, _check_frozen(name, tensor)))
 
-    if first_stage:
-        add("model.embed_tokens.weight", _parameter(model.embedding.word_embeddings, "weight"))
-    if last_stage:
-        # vLLM's last PP stage owns the tied embedding through lm_head.
-        add("model.embed_tokens.weight", _parameter(model.output_layer, "weight"))
-        add("model.norm.weight", _parameter(model.decoder.final_layernorm, "weight"))
+def _local_fallback_views(task, source: torch.Tensor) -> list[tuple[str, torch.Tensor]]:
+    from megatron.bridge.models.conversion.param_mapping import ChunkedMapping, ConcatenatedQKVMapping, QKVMapping
 
-    for layer in model.decoder.layers:
-        layer_index = int(layer.layer_number) - 1
-        prefix = f"model.layers.{layer_index}"
-        attention = layer.self_attention
-        qkv = _base_module(attention.linear_qkv)
-        fc1 = _base_module(layer.mlp.linear_fc1)
+    from verl.workers.engine.megatron.utils.qkv_contiguous import (
+        contiguous_qkv_enabled,
+        split_contiguous_qkv,
+    )
 
-        # Read the actual qualified parameter names as a fallback for wrappers
-        # that register fused-norm parameters without exposing matching attrs.
-        layer_parameters = {
-            name.replace(".base_layer", "").replace(".to_wrap", ""): parameter.detach()
-            for name, parameter in layer.named_parameters()
-        }
-        input_norm_weight = layer_parameters.get("input_layernorm.weight")
-        if input_norm_weight is None:
-            input_norm_weight = layer_parameters.get("self_attention.linear_qkv.layer_norm_weight")
-        if input_norm_weight is None:
-            raise ValueError(f"Missing input norm on Megatron layer {layer_index}; parameters={list(layer_parameters)}")
-        add(f"{prefix}.input_layernorm.weight", input_norm_weight)
+    if isinstance(task.mapping, ChunkedMapping) and isinstance(task.mapping.hf_param, str):
+        if task.mapping.tp_size != 1:
+            raise NotImplementedError(f"{task.global_param_name} requires a TP gather and cannot use local IPC views")
+        config = task.mapping._get_config(task.megatron_module)
+        shards = task.mapping.get_shard_idx(config, local_tp=True, device=source.device)
+        cursor = 0
+        for shard in shards:
+            if shard.ndim != 1:
+                raise NotImplementedError(f"{task.global_param_name} uses non-vector chunk indices")
+            expected = torch.arange(cursor, cursor + len(shard), device=shard.device)
+            if not torch.equal(shard, expected):
+                raise NotImplementedError(f"{task.global_param_name} uses non-contiguous or reordered chunk indices")
+            cursor += len(shard)
+        if cursor != source.shape[0]:
+            raise NotImplementedError(f"{task.global_param_name} chunks do not cover the complete local parameter")
+        return [_check_view(task.mapping.hf_param, source, source)]
 
-        add(f"{prefix}.self_attn.qkv_proj.weight", _parameter(qkv, "weight"))
-        add(f"{prefix}.self_attn.qkv_proj.bias", _parameter(qkv, "bias"))
-        add(f"{prefix}.self_attn.o_proj.weight", _parameter(attention.linear_proj, "weight"))
-        add(f"{prefix}.self_attn.q_norm.weight", _parameter(attention.q_layernorm, "weight", required=False))
-        add(f"{prefix}.self_attn.k_norm.weight", _parameter(attention.k_layernorm, "weight", required=False))
+    if not isinstance(task.mapping, (QKVMapping, ConcatenatedQKVMapping)):
+        raise NotImplementedError(
+            f"{task.global_param_name} has no zero-copy local HF views; "
+            "layout conversion, GDN regrouping, and zero-centered norm arithmetic cannot be hidden in IPC"
+        )
+    if not contiguous_qkv_enabled():
+        raise NotImplementedError(f"{task.global_param_name} requires projection-contiguous QKV for zero-copy IPC")
+    if isinstance(task.mapping, ConcatenatedQKVMapping):
+        return [_check_view(task.mapping.hf_param, source, source)]
+    config = task.mapping._get_config(task.megatron_module)
+    views = split_contiguous_qkv(config, source)
+    return [
+        _check_view(task.mapping.hf_param[key], source, view)
+        for key, view in zip(("q", "k", "v"), views, strict=True)
+    ]
 
-        post_norm_weight = layer_parameters.get("pre_mlp_layernorm.weight")
-        if post_norm_weight is None:
-            post_norm_weight = layer_parameters.get("mlp.linear_fc1.layer_norm_weight")
-        if post_norm_weight is None:
-            raise ValueError(f"Missing post-attention norm on Megatron layer {layer_index}")
-        add(f"{prefix}.post_attention_layernorm.weight", post_norm_weight)
-        add(f"{prefix}.mlp.gate_up_proj.weight", _parameter(fc1, "weight"))
-        add(f"{prefix}.mlp.down_proj.weight", _parameter(layer.mlp.linear_fc2, "weight"))
 
-    names = [name for name, _ in weights]
+def _tied_last_stage_embedding_view(tasks, model) -> tuple[str, torch.Tensor] | None:
+    """Export the last-stage tied output storage under Bridge's canonical HF name."""
+    from megatron.bridge.models.conversion.utils import unwrap_model
+
+    unwrapped = unwrap_model(model)
+    models = unwrapped if isinstance(unwrapped, list) else [unwrapped]
+    local_model = models[-1]
+    local_model = getattr(local_model, "language_model", local_model)
+    if any(task.global_param_name.endswith("output_layer.weight") for task in tasks):
+        return None
+    output_layer = getattr(local_model, "output_layer", None)
+    source = _parameter(output_layer, "weight", required=False) if output_layer is not None else None
+    if source is None:
+        return None
+    embedding_tasks = [
+        task
+        for task in tasks
+        if task.param_weight is None and task.global_param_name.endswith("embedding.word_embeddings.weight")
+    ]
+    if len(embedding_tasks) != 1:
+        raise ValueError("Tied last-stage output requires exactly one canonical embedding mapping")
+    task = embedding_tasks[0]
+    specs = task.local_hf_param_specs()
+    if len(specs) != 1 or specs[0].split_count != 1 or task.mapping.tp_size != 1:
+        raise NotImplementedError("Tied last-stage output requires a direct canonical HF view at TP1")
+    return _check_view(specs[0].name, source, specs[0].select(source))
+
+
+def collect_pp_base(bridge, model) -> list[tuple]:
+    """Use Bridge PP ownership and mapping-declared physical views without copying."""
+    tasks = bridge.get_conversion_tasks(model)
+    weights: list[tuple] = []
+    tied_embedding = _tied_last_stage_embedding_view(tasks, model)
+    if tied_embedding is not None:
+        weights.append(tied_embedding)
+    for task in tasks:
+        if task.param_weight is None:
+            continue
+        name = task.global_param_name
+        source = _check_frozen(name, task.param_weight)
+        physical_hook = getattr(task.mapping, "_local_conversion_params", None)
+        physical_params = (
+            physical_hook(
+                source,
+                global_param_name=name,
+                megatron_module=task.megatron_module,
+            )
+            if callable(physical_hook)
+            else None
+        )
+        if physical_params is not None:
+            for param in physical_params:
+                entry = _check_view(param.name, source, param.weight)
+                weights.append(entry + (dict(param.transform),) if param.transform is not None else entry)
+            continue
+        specs = task.local_hf_param_specs()
+        if not specs:
+            weights.extend(_local_fallback_views(task, source))
+            continue
+        if source.dtype == torch.bfloat16:
+            # Reuse Bridge's public validation for DTensor/FSDP/GTP, quantized
+            # tensors, TP shards, and non-view GLU layouts.
+            local_params = bridge.iter_local_hf_params([task])
+            weights.extend(_check_view(item.name, source, item.weight) for item in local_params)
+            continue
+        # Bridge's BF16-only public iterator intentionally rejects FP32. Some
+        # architectures keep scalar/state parameters such as A_log in FP32;
+        # preserve their dtype only for an unsplit direct view.
+        if len(specs) != 1 or specs[0].split_count != 1 or task.mapping.tp_size != 1:
+            raise NotImplementedError(f"FP32 shared base parameter requires a direct local HF view at TP1: {name}")
+        weights.append(_check_view(specs[0].name, source, specs[0].select(source)))
+
+    names = [entry[0] for entry in weights]
     if len(names) != len(set(names)):
-        raise ValueError("Duplicate Qwen2 base export names")
+        raise ValueError("Duplicate canonical HF base export names")
+    if not weights:
+        raise ValueError("Cannot export an empty PP-local Megatron base stage")
     return weights

@@ -210,7 +210,7 @@ class vLLMHttpServer:
         self.config = self._init_config(config)
         self.model_config = self._init_model_config(model_config)
         self._validate_configs()
-        if self.config.get("share_megatron_base", False):
+        if getattr(self.config, "share_megatron_base", False):
             os.environ["VERL_MEGATRON_BASE_SHARE"] = "1"
             # Registers the custom loader before vLLM creates worker processes.
             from verl.workers.rollout.vllm.utils import megatron_ipc_loader  # noqa: F401
@@ -412,9 +412,14 @@ class vLLMHttpServer:
 
             set_expandable_segments(True)
 
+        shared_megatron_base = getattr(self.config, "share_megatron_base", False)
+        if shared_megatron_base and engine_kwargs.get("quantization") is not None:
+            raise ValueError("share_megatron_base requires unquantized BF16 engine_kwargs")
         hf_overrides = self._apply_quantization()
         hf_quantization_config = getattr(self.model_config.hf_config, "quantization_config", None)
-        effective_quantization_config = hf_overrides.get("quantization_config") or hf_quantization_config
+        effective_quantization_config = (
+            None if shared_megatron_base else hf_overrides.get("quantization_config") or hf_quantization_config
+        )
         from verl.workers.rollout.vllm.patch.quant_patch import set_default_vllm_quantization_backends
 
         set_default_vllm_quantization_backends(
@@ -1641,10 +1646,16 @@ class vLLMHttpServer:
     def _apply_quantization(self) -> dict:
         """hf_overrides for a rollout quantization set in the rollout config.
 
-        Models shipping their own ``quantization_config`` need nothing here; either way the
-        workers install the refit patches from the resulting vLLM ``quant_config``.
+        Models shipping their own ``quantization_config`` need nothing here, except that
+        shared Megatron bases explicitly override it to disable quantization.
         """
         quantization = self.config.quantization
+        if getattr(self.config, "share_megatron_base", False):
+            if quantization.enabled:
+                raise ValueError("share_megatron_base requires quantization.enabled=false")
+            # Do not inherit an FP8 checkpoint's quantization_config: the
+            # Megatron actor owns the unquantized BF16 storage shared over IPC.
+            return {"quantization_config": None}
         if not quantization.enabled:
             return {}
 

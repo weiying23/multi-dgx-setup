@@ -717,20 +717,10 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
                 import ray
                 from megatron.core import mpu
 
-                from verl.workers.engine.megatron.utils.base_share import collect_qwen2_pp_base
-                from verl.workers.engine.megatron.utils.megatron_utils import unwrap_model
-                from verl.workers.engine.megatron.utils.qkv_contiguous import contiguous_qkv_enabled
-
-                if not contiguous_qkv_enabled():
-                    raise RuntimeError("Shared Qwen2 base requires projection-contiguous QKV in every Megatron actor")
+                from verl.workers.engine.megatron.utils.base_share import collect_pp_base
                 from verl.workers.rollout.vllm.utils.direct_base_ipc import MegatronBaseIPCServer, base_ipc_endpoint
 
-                unwrapped_model = unwrap_model(self.actor.engine.module[0])
-                weights = collect_qwen2_pp_base(
-                    unwrapped_model,
-                    first_stage=mpu.is_pipeline_first_stage(ignore_virtual=True),
-                    last_stage=mpu.is_pipeline_last_stage(ignore_virtual=True),
-                )
+                weights = collect_pp_base(self.actor.engine.bridge, self.actor.engine.module)
                 pp_rank = mpu.get_pipeline_model_parallel_rank()
                 job_id = ray.get_runtime_context().get_job_id()
                 self._megatron_base_ipc_server = MegatronBaseIPCServer(

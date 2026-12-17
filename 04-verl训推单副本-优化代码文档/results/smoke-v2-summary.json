@@ -1,0 +1,27 @@
+[
+  {
+    "log": "logs/smoke-v2.log",
+    "job_id": "raysubmit_kis15Jwa62CKUgQv",
+    "succeeded": false,
+    "failed": true,
+    "config": {
+      "actor_rollout_ref.rollout.pipeline_model_parallel_size": "3",
+      "actor_rollout_ref.rollout.agent.num_workers": "1",
+      "actor_rollout_ref.actor.megatron.param_offload": "false",
+      "actor_rollout_ref.actor.megatron.optimizer_offload": "false"
+    },
+    "steps": {},
+    "update_weights_seconds": [],
+    "vllm_model_weights_gib": [],
+    "lora_loaded_tensor_counts": [],
+    "error_lines": [
+      "(vLLMHttpServer pid=2461713) (Worker pid=2462003) ERROR 12-15 15:29:55 [multiproc_executor.py:948] Traceback (most recent call last):",
+      "(vLLMHttpServer pid=2461713) (Worker pid=2462003) ERROR 12-15 15:29:55 [multiproc_executor.py:948] RuntimeError: Gloo connectFullMesh failed with [/opt/pytorch/pytorch/third_party/gloo/gloo/transport/tcp/pair.cc:152] timed out connecting: SO_ERROR: Connection refused, remote=[127.0.0.1]:28044$0",
+      "(vLLMHttpServer pid=2461713) Traceback (most recent call last):",
+      "(vLLMHttpServer pid=2461713) (EngineCore pid=2461935) ERROR 12-15 15:29:57 [core.py:1449] Traceback (most recent call last):",
+      "Traceback (most recent call last):",
+      "RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}",
+      "RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}"
+    ]
+  }
+]

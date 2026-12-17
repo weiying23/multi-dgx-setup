@@ -1,0 +1,22 @@
+ .../test_megatron_base_rollout_config_on_cpu.py"   |  13 +-
+ .../engine/megatron/test_base_share_on_cpu.py"     |  88 +++-
+ .../test_dist_checkpointing_metadata_on_cpu.py"    |  42 ++
+ .../megatron/test_qkv_checkpoint_layout_on_cpu.py" |   8 +
+ .../engine/megatron/test_qkv_contiguous_on_cpu.py" |  62 ++-
+ .../rollout/test_megatron_ipc_common_on_cpu.py"    | 310 ++++++++++++++
+ .../rollout/test_megatron_ipc_loader_on_cpu.py"    | 149 +++++++
+ .../rollout/test_zero_centered_rms_norm_on_cpu.py" | 205 +++++++++
+ .../code/verl/verl/trainer/ppo/v1/trainer_base.py" |  10 +
+ .../code/verl/verl/workers/config/rollout.py"      |   4 +
+ .../workers/engine/megatron/utils/base_share.py"   | 191 ++++++---
+ .../engine/megatron/utils/checkpoint_manager.py"   |  61 ++-
+ .../engine/megatron/utils/dist_checkpointing.py"   |  35 ++
+ .../engine/megatron/utils/qkv_contiguous.py"       |  18 +-
+ .../code/verl/verl/workers/engine_workers.py"      |  14 +-
+ .../workers/rollout/vllm/utils/direct_base_ipc.py" |  17 +-
+ .../rollout/vllm/utils/megatron_ipc_common.py"     | 456 +++++++++++++++++++++
+ .../rollout/vllm/utils/megatron_ipc_loader.py"     | 183 +++++----
+ .../verl/workers/rollout/vllm/utils/vllm_utils.py" |   1 +
+ .../rollout/vllm/utils/zero_centered_norm.py"      | 143 +++++++
+ .../workers/rollout/vllm/vllm_async_server.py"     |  19 +-
+ 21 files changed, 1844 insertions(+), 185 deletions(-)

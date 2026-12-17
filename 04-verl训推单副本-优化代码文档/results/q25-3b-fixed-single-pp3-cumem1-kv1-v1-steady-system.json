@@ -1,0 +1,37 @@
+[
+  {
+    "run_log": "logs/q25-3b-fixed-single-pp3-cumem1-kv1-v1.log",
+    "monitor_log": "logs/q25-3b-fixed-single-pp3-cumem1-kv1-v1.system.jsonl",
+    "window_start": 1797393652.0,
+    "window_end": 1797393881.0,
+    "nodes": {
+      "node1": {
+        "samples": 22,
+        "used_gib": {
+          "min": 50.992759704589844,
+          "median": 54.4340877532959,
+          "max": 54.980655670166016,
+          "last": 54.66978073120117
+        }
+      },
+      "node2": {
+        "samples": 22,
+        "used_gib": {
+          "min": 32.990234375,
+          "median": 35.83250427246094,
+          "max": 36.36712646484375,
+          "last": 36.03060531616211
+        }
+      },
+      "node3": {
+        "samples": 22,
+        "used_gib": {
+          "min": 39.436336517333984,
+          "median": 43.44219970703125,
+          "max": 45.34278106689453,
+          "last": 45.34278106689453
+        }
+      }
+    }
+  }
+]

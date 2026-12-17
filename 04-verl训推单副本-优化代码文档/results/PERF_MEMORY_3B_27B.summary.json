@@ -1,0 +1,2202 @@
+{
+  "27B_native": {
+    "aggregate": {
+      "memory": {
+        "baseline_sum_gib": {
+          "max": 22.65406036376953,
+          "min": 21.824932098388672
+        },
+        "coincident_peak_sum_gib": {
+          "max": 178.2602653503418,
+          "min": 177.42572402954102
+        },
+        "mean_coincident_peak_sum_gib": 177.8429946899414,
+        "mean_peak_increment_gib": 155.6034984588623,
+        "model_loading_sum_gib": {
+          "max": 57.97,
+          "min": 57.97
+        },
+        "peak_increment_gib": {
+          "max": 155.60620498657227,
+          "min": 155.60079193115234
+        }
+      },
+      "numeric": {
+        "all_copied_base_bytes_zero": true,
+        "max_log_ppl_abs_diff_all_steps": 0.08393517136573792,
+        "max_logprob_diff_max_all_steps": 0.9423367381095886,
+        "rollout_shas": {
+          "perfmem-27b-native-20261217-a": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "perfmem-27b-native-20261217-b": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46"
+        },
+        "success_all": true,
+        "unique_rollout_shas": 1
+      },
+      "per_step_mean": {
+        "1": {
+          "perf/throughput": 3.1589090385025873,
+          "timing_s/gen": 32.75072085100692,
+          "timing_s/old_log_prob": 6.962128172046505,
+          "timing_s/step": 46.21852515346836,
+          "timing_s/update_actor": 5.216795459040441,
+          "timing_s/update_weights": 1.256628624512814
+        },
+        "2": {
+          "perf/throughput": 5.0217561818870005,
+          "timing_s/gen": 19.120721808983944,
+          "timing_s/old_log_prob": 4.413156184600666,
+          "timing_s/step": 30.505835694028065,
+          "timing_s/update_actor": 5.589331130497158,
+          "timing_s/update_weights": 1.3548127369722351
+        },
+        "3": {
+          "perf/throughput": 6.1159706855659,
+          "timing_s/gen": 22.13154635799583,
+          "timing_s/old_log_prob": 0.7570238184416667,
+          "timing_s/step": 26.161449136096053,
+          "timing_s/update_actor": 1.9235892203869298,
+          "timing_s/update_weights": 1.3199222820112482
+        },
+        "4": {
+          "perf/throughput": 5.598679082072877,
+          "timing_s/gen": 22.12783555907663,
+          "timing_s/old_log_prob": 0.7346176418941468,
+          "timing_s/step": 26.0776915110182,
+          "timing_s/update_actor": 1.8689980085473508,
+          "timing_s/update_weights": 1.318338506971486
+        }
+      },
+      "phase_max_gib": {
+        "rollout": {
+          "sum_peak_gib": [
+            176.7274169921875,
+            177.2190284729004
+          ]
+        },
+        "update_actor": {
+          "sum_peak_gib": [
+            177.3481216430664,
+            177.3171730041504
+          ]
+        }
+      },
+      "runs": [
+        "perfmem-27b-native-20261217-a",
+        "perfmem-27b-native-20261217-b"
+      ],
+      "timing_steady": {
+        "timing_s/gen": {
+          "all_values": [
+            22.13404770102352,
+            22.13207719195634,
+            22.129045014968142,
+            22.123593926196918
+          ],
+          "normal_max": 22.13404770102352,
+          "normal_median": 22.13056110346224,
+          "normal_min": 22.123593926196918,
+          "outliers_gt60": []
+        },
+        "timing_s/old_log_prob": {
+          "all_values": [
+            0.7735487769823521,
+            0.7308504148386419,
+            0.7404988599009812,
+            0.7383848689496517
+          ],
+          "normal_max": 0.7735487769823521,
+          "normal_median": 0.7394418644253165,
+          "normal_min": 0.7308504148386419,
+          "outliers_gt60": []
+        },
+        "timing_s/step": {
+          "all_values": [
+            26.268038265174255,
+            26.023694582050666,
+            26.05486000701785,
+            26.131688439985737
+          ],
+          "normal_max": 26.268038265174255,
+          "normal_median": 26.093274223501794,
+          "normal_min": 26.023694582050666,
+          "outliers_gt60": []
+        },
+        "timing_s/update_actor": {
+          "all_values": [
+            1.9358190950006247,
+            1.8697571740485728,
+            1.911359345773235,
+            1.8682388430461287
+          ],
+          "normal_max": 1.9358190950006247,
+          "normal_median": 1.8905582599109039,
+          "normal_min": 1.8682388430461287,
+          "outliers_gt60": []
+        },
+        "timing_s/update_weights": {
+          "all_values": [
+            1.3956230499316007,
+            1.264767152024433,
+            1.2442215140908957,
+            1.3719098619185388
+          ],
+          "normal_max": 1.3956230499316007,
+          "normal_median": 1.318338506971486,
+          "normal_min": 1.2442215140908957,
+          "outliers_gt60": []
+        }
+      }
+    },
+    "runs": {
+      "perfmem-27b-native-20261217-a": {
+        "baseline_sum_gib": 21.824932098388672,
+        "bindings": [],
+        "coincident_peak_sum_gib": 177.42572402954102,
+        "exit_code": 0,
+        "model_loading_gib": [
+          20.65,
+          18.3,
+          19.02
+        ],
+        "model_loading_sum_gib": 57.97,
+        "peak_increment_gib": 155.60079193115234,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 10.067237854003906,
+            "peak_used_gib": 62.89637756347656
+          },
+          "node2": {
+            "baseline_gib": 6.121334075927734,
+            "peak_used_gib": 55.857093811035156
+          },
+          "node3": {
+            "baseline_gib": 5.636360168457031,
+            "peak_used_gib": 58.91985321044922
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 62.84148025512695,
+              "node2": 55.510929107666016,
+              "node3": 58.37500762939453
+            },
+            "sum_peak_gib": 176.7274169921875
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 62.89637756347656,
+              "node2": 55.54456329345703,
+              "node3": 58.90718078613281
+            },
+            "sum_peak_gib": 177.3481216430664
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 17.926384925842285,
+            "actor/perf/max_memory_reserved_gb": 18.068359375,
+            "global_seqlen/mean": 438.0,
+            "perf/throughput": 3.161735099132345,
+            "perf/total_num_tokens": 438.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.08097276091575623,
+            "rollout_corr/log_ppl_diff_max": -0.08001156896352768,
+            "rollout_corr/ppl_ratio": 0.9222189784049988,
+            "rollout_corr/rollout_log_ppl": 0.0918031707406044,
+            "rollout_corr/rollout_ppl": 1.0961493253707886,
+            "rollout_corr/training_log_ppl": 0.010830424726009369,
+            "rollout_corr/training_ppl": 1.0108892917633057,
+            "timing_s/gen": 32.702883071033284,
+            "timing_s/old_log_prob": 6.909451507031918,
+            "timing_s/step": 46.177176588913426,
+            "timing_s/update_actor": 5.218675408046693,
+            "timing_s/update_weights": 1.3166416480671614,
+            "training/rollout_logprobs_diff_max": 0.9348081350326538,
+            "training/rollout_logprobs_diff_mean": 0.08097275346517563,
+            "training/rollout_logprobs_mismatch_count": 192.0,
+            "training/rollout_probs_diff_max": 0.6073387861251831,
+            "training/rollout_probs_diff_mean": 0.0644373819231987
+          },
+          "2": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.070889949798584,
+            "actor/perf/max_memory_reserved_gb": 18.16015625,
+            "global_seqlen/mean": 456.0,
+            "perf/throughput": 5.464887781532258,
+            "perf/total_num_tokens": 456.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.08353058248758316,
+            "rollout_corr/log_ppl_diff_max": -0.08158119022846222,
+            "rollout_corr/ppl_ratio": 0.9198641777038574,
+            "rollout_corr/rollout_log_ppl": 0.08353058248758316,
+            "rollout_corr/rollout_ppl": 1.0871200561523438,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 16.10178206395358,
+            "timing_s/old_log_prob": 4.65217126510106,
+            "timing_s/step": 27.813928863033652,
+            "timing_s/update_actor": 5.738715782994404,
+            "timing_s/update_weights": 1.2928294180892408,
+            "training/rollout_logprobs_diff_max": 0.6396068930625916,
+            "training/rollout_logprobs_diff_mean": 0.08353058248758316,
+            "training/rollout_logprobs_mismatch_count": 190.0,
+            "training/rollout_probs_diff_max": 0.4725002646446228,
+            "training/rollout_probs_diff_mean": 0.06842094659805298
+          },
+          "3": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.070889949798584,
+            "actor/perf/max_memory_reserved_gb": 18.2109375,
+            "global_seqlen/mean": 480.0,
+            "perf/throughput": 6.09105249447293,
+            "perf/total_num_tokens": 480.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.07927358895540237,
+            "rollout_corr/log_ppl_diff_max": -0.07919925451278687,
+            "rollout_corr/ppl_ratio": 0.9237871766090393,
+            "rollout_corr/rollout_log_ppl": 0.07927358895540237,
+            "rollout_corr/rollout_ppl": 1.0825004577636719,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.13404770102352,
+            "timing_s/old_log_prob": 0.7735487769823521,
+            "timing_s/step": 26.268038265174255,
+            "timing_s/update_actor": 1.9358190950006247,
+            "timing_s/update_weights": 1.3956230499316007,
+            "training/rollout_logprobs_diff_max": 0.894587516784668,
+            "training/rollout_logprobs_diff_mean": 0.07927358895540237,
+            "training/rollout_logprobs_mismatch_count": 186.0,
+            "training/rollout_probs_diff_max": 0.5912238359451294,
+            "training/rollout_probs_diff_mean": 0.0631042867898941
+          },
+          "4": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.070889949798584,
+            "actor/perf/max_memory_reserved_gb": 18.2109375,
+            "global_seqlen/mean": 438.0,
+            "perf/throughput": 5.610271805937218,
+            "perf/total_num_tokens": 438.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.06959638744592667,
+            "rollout_corr/log_ppl_diff_max": -0.06867346912622452,
+            "rollout_corr/ppl_ratio": 0.9327704906463623,
+            "rollout_corr/rollout_log_ppl": 0.06959638744592667,
+            "rollout_corr/rollout_ppl": 1.0720757246017456,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.13207719195634,
+            "timing_s/old_log_prob": 0.7308504148386419,
+            "timing_s/step": 26.023694582050666,
+            "timing_s/update_actor": 1.8697571740485728,
+            "timing_s/update_weights": 1.264767152024433,
+            "training/rollout_logprobs_diff_max": 0.6935135722160339,
+            "training/rollout_logprobs_diff_mean": 0.06959638744592667,
+            "training/rollout_logprobs_mismatch_count": 189.0,
+            "training/rollout_probs_diff_max": 0.5001831650733948,
+            "training/rollout_probs_diff_mean": 0.058670803904533386
+          }
+        },
+        "sum_of_per_node_peaks_gib": 177.67332458496094
+      },
+      "perfmem-27b-native-20261217-b": {
+        "baseline_sum_gib": 22.65406036376953,
+        "bindings": [],
+        "coincident_peak_sum_gib": 178.2602653503418,
+        "exit_code": 0,
+        "model_loading_gib": [
+          20.65,
+          18.3,
+          19.02
+        ],
+        "model_loading_sum_gib": 57.97,
+        "peak_increment_gib": 155.60620498657227,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 10.891986846923828,
+            "peak_used_gib": 63.45355987548828
+          },
+          "node2": {
+            "baseline_gib": 6.112831115722656,
+            "peak_used_gib": 53.22049331665039
+          },
+          "node3": {
+            "baseline_gib": 5.649242401123047,
+            "peak_used_gib": 61.64468002319336
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 62.92570495605469,
+              "node2": 52.70711135864258,
+              "node3": 61.586212158203125
+            },
+            "sum_peak_gib": 177.2190284729004
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 62.87689208984375,
+              "node2": 52.79560089111328,
+              "node3": 61.64468002319336
+            },
+            "sum_peak_gib": 177.3171730041504
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 17.926384925842285,
+            "actor/perf/max_memory_reserved_gb": 18.068359375,
+            "global_seqlen/mean": 438.0,
+            "perf/throughput": 3.156082977872829,
+            "perf/total_num_tokens": 438.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.08137383311986923,
+            "rollout_corr/log_ppl_diff_max": -0.07961076498031616,
+            "rollout_corr/ppl_ratio": 0.9218499064445496,
+            "rollout_corr/rollout_log_ppl": 0.092204250395298,
+            "rollout_corr/rollout_ppl": 1.0965896844863892,
+            "rollout_corr/training_log_ppl": 0.010830424726009369,
+            "rollout_corr/training_ppl": 1.0108892917633057,
+            "timing_s/gen": 32.79855863098055,
+            "timing_s/old_log_prob": 7.014804837061092,
+            "timing_s/step": 46.2598737180233,
+            "timing_s/update_actor": 5.214915510034189,
+            "timing_s/update_weights": 1.1966156009584665,
+            "training/rollout_logprobs_diff_max": 0.9423367381095886,
+            "training/rollout_logprobs_diff_mean": 0.08137383311986923,
+            "training/rollout_logprobs_mismatch_count": 192.0,
+            "training/rollout_probs_diff_max": 0.6102839112281799,
+            "training/rollout_probs_diff_mean": 0.06474311649799347
+          },
+          "2": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.070889949798584,
+            "actor/perf/max_memory_reserved_gb": 18.16015625,
+            "global_seqlen/mean": 456.0,
+            "perf/throughput": 4.578624582241743,
+            "perf/total_num_tokens": 456.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.08393517136573792,
+            "rollout_corr/log_ppl_diff_max": -0.08246242254972458,
+            "rollout_corr/ppl_ratio": 0.9194914698600769,
+            "rollout_corr/rollout_log_ppl": 0.08393517136573792,
+            "rollout_corr/rollout_ppl": 1.0875591039657593,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.13966155401431,
+            "timing_s/old_log_prob": 4.174141104100272,
+            "timing_s/step": 33.19774252502248,
+            "timing_s/update_actor": 5.439946477999911,
+            "timing_s/update_weights": 1.4167960558552295,
+            "training/rollout_logprobs_diff_max": 0.6490761041641235,
+            "training/rollout_logprobs_diff_mean": 0.08393516391515732,
+            "training/rollout_logprobs_mismatch_count": 192.0,
+            "training/rollout_probs_diff_max": 0.4774717092514038,
+            "training/rollout_probs_diff_mean": 0.06860163062810898
+          },
+          "3": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.070889949798584,
+            "actor/perf/max_memory_reserved_gb": 18.2109375,
+            "global_seqlen/mean": 480.0,
+            "perf/throughput": 6.140888876658871,
+            "perf/total_num_tokens": 480.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.07801281660795212,
+            "rollout_corr/log_ppl_diff_max": -0.0777309462428093,
+            "rollout_corr/ppl_ratio": 0.9249526858329773,
+            "rollout_corr/rollout_log_ppl": 0.07801281660795212,
+            "rollout_corr/rollout_ppl": 1.0811365842819214,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.129045014968142,
+            "timing_s/old_log_prob": 0.7404988599009812,
+            "timing_s/step": 26.05486000701785,
+            "timing_s/update_actor": 1.911359345773235,
+            "timing_s/update_weights": 1.2442215140908957,
+            "training/rollout_logprobs_diff_max": 0.9276437163352966,
+            "training/rollout_logprobs_diff_mean": 0.07801281660795212,
+            "training/rollout_logprobs_mismatch_count": 186.0,
+            "training/rollout_probs_diff_max": 0.604515552520752,
+            "training/rollout_probs_diff_mean": 0.062263425439596176
+          },
+          "4": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.070889949798584,
+            "actor/perf/max_memory_reserved_gb": 18.2109375,
+            "global_seqlen/mean": 438.0,
+            "perf/throughput": 5.587086358208536,
+            "perf/total_num_tokens": 438.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0691351667046547,
+            "rollout_corr/log_ppl_diff_max": -0.06821396946907043,
+            "rollout_corr/ppl_ratio": 0.9332006573677063,
+            "rollout_corr/rollout_log_ppl": 0.0691351667046547,
+            "rollout_corr/rollout_ppl": 1.071581244468689,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.123593926196918,
+            "timing_s/old_log_prob": 0.7383848689496517,
+            "timing_s/step": 26.131688439985737,
+            "timing_s/update_actor": 1.8682388430461287,
+            "timing_s/update_weights": 1.3719098619185388,
+            "training/rollout_logprobs_diff_max": 0.6329548954963684,
+            "training/rollout_logprobs_diff_mean": 0.06913517415523529,
+            "training/rollout_logprobs_mismatch_count": 189.0,
+            "training/rollout_probs_diff_max": 0.4689796566963196,
+            "training/rollout_probs_diff_mean": 0.058326344937086105
+          }
+        },
+        "sum_of_per_node_peaks_gib": 178.31873321533203
+      }
+    }
+  },
+  "27B_shared": {
+    "aggregate": {
+      "memory": {
+        "baseline_sum_gib": {
+          "max": 22.723670959472656,
+          "min": 22.660560607910156
+        },
+        "coincident_peak_sum_gib": {
+          "max": 119.06053924560547,
+          "min": 118.21064376831055
+        },
+        "mean_coincident_peak_sum_gib": 118.63559150695801,
+        "mean_peak_increment_gib": 95.9434757232666,
+        "model_loading_sum_gib": {
+          "max": 0.51,
+          "min": 0.51
+        },
+        "peak_increment_gib": {
+          "max": 96.39997863769531,
+          "min": 95.48697280883789
+        }
+      },
+      "numeric": {
+        "all_copied_base_bytes_zero": true,
+        "max_log_ppl_abs_diff_all_steps": 0.08332356810569763,
+        "max_logprob_diff_max_all_steps": 0.9752280116081238,
+        "rollout_shas": {
+          "perfmem-27b-shared-20261217-a": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "perfmem-27b-shared-20261217-b": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46"
+        },
+        "success_all": true,
+        "unique_rollout_shas": 1
+      },
+      "per_step_mean": {
+        "1": {
+          "perf/throughput": 3.142820448889854,
+          "timing_s/gen": 32.82092429196928,
+          "timing_s/old_log_prob": 6.952654937049374,
+          "timing_s/step": 46.455094467964955,
+          "timing_s/update_actor": 5.25600169156678,
+          "timing_s/update_weights": 1.390114811132662
+        },
+        "2": {
+          "perf/throughput": 4.547488003517954,
+          "timing_s/gen": 22.141439744620584,
+          "timing_s/old_log_prob": 4.2140650323126465,
+          "timing_s/step": 33.42506104463246,
+          "timing_s/update_actor": 5.611040750518441,
+          "timing_s/update_weights": 1.4276782653760165
+        },
+        "3": {
+          "perf/throughput": 6.084073680444504,
+          "timing_s/gen": 22.13703358999919,
+          "timing_s/old_log_prob": 0.7705052774399519,
+          "timing_s/step": 26.298169353511184,
+          "timing_s/update_actor": 1.9132727235555649,
+          "timing_s/update_weights": 1.4456835434539244
+        },
+        "4": {
+          "perf/throughput": 5.596663355409831,
+          "timing_s/gen": 22.133581012603827,
+          "timing_s/old_log_prob": 0.7216405869694427,
+          "timing_s/step": 26.087629685993306,
+          "timing_s/update_actor": 1.8954248963855207,
+          "timing_s/update_weights": 1.3104944779770449
+        }
+      },
+      "phase_max_gib": {
+        "rollout": {
+          "sum_peak_gib": [
+            118.11931991577148,
+            118.05546569824219
+          ]
+        },
+        "update_actor": {
+          "sum_peak_gib": [
+            118.32358169555664,
+            118.28832244873047
+          ]
+        }
+      },
+      "runs": [
+        "perfmem-27b-shared-20261217-a",
+        "perfmem-27b-shared-20261217-b"
+      ],
+      "timing_steady": {
+        "timing_s/gen": {
+          "all_values": [
+            22.141552994959056,
+            22.12408160814084,
+            22.132514185039327,
+            22.143080417066813
+          ],
+          "normal_max": 22.143080417066813,
+          "normal_median": 22.13703358999919,
+          "normal_min": 22.12408160814084,
+          "outliers_gt60": []
+        },
+        "timing_s/old_log_prob": {
+          "all_values": [
+            0.790129633853212,
+            0.7256744208279997,
+            0.7508809210266918,
+            0.7176067531108856
+          ],
+          "normal_max": 0.790129633853212,
+          "normal_median": 0.7382776709273458,
+          "normal_min": 0.7176067531108856,
+          "outliers_gt60": []
+        },
+        "timing_s/step": {
+          "all_values": [
+            26.298350238939747,
+            25.95663878810592,
+            26.29798846808262,
+            26.218620583880693
+          ],
+          "normal_max": 26.298350238939747,
+          "normal_median": 26.258304525981657,
+          "normal_min": 25.95663878810592,
+          "outliers_gt60": []
+        },
+        "timing_s/update_actor": {
+          "all_values": [
+            1.9184281979687512,
+            1.884941873839125,
+            1.9081172491423786,
+            1.9059079189319164
+          ],
+          "normal_max": 1.9184281979687512,
+          "normal_median": 1.9070125840371475,
+          "normal_min": 1.884941873839125,
+          "outliers_gt60": []
+        },
+        "timing_s/update_weights": {
+          "all_values": [
+            1.4194934389088303,
+            1.196943263988942,
+            1.4718736479990184,
+            1.4240456919651479
+          ],
+          "normal_max": 1.4718736479990184,
+          "normal_median": 1.421769565436989,
+          "normal_min": 1.196943263988942,
+          "outliers_gt60": []
+        }
+      }
+    },
+    "runs": {
+      "perfmem-27b-shared-20261217-a": {
+        "baseline_sum_gib": 22.660560607910156,
+        "bindings": [
+          {
+            "bound_bytes": 16753842208,
+            "bound_tensors": 227,
+            "copied_base_bytes": 0,
+            "pp_rank": 1
+          },
+          {
+            "bound_bytes": 18508066784,
+            "bound_tensors": 215,
+            "copied_base_bytes": 0,
+            "pp_rank": 2
+          },
+          {
+            "bound_bytes": 19451552736,
+            "bound_tensors": 550,
+            "copied_base_bytes": 0,
+            "pp_rank": 0
+          }
+        ],
+        "coincident_peak_sum_gib": 119.06053924560547,
+        "exit_code": 0,
+        "model_loading_gib": [
+          0.17,
+          0.17,
+          0.17
+        ],
+        "model_loading_sum_gib": 0.51,
+        "peak_increment_gib": 96.39997863769531,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 10.882579803466797,
+            "peak_used_gib": 51.67692565917969
+          },
+          "node2": {
+            "baseline_gib": 6.118915557861328,
+            "peak_used_gib": 36.74115753173828
+          },
+          "node3": {
+            "baseline_gib": 5.659065246582031,
+            "peak_used_gib": 37.65164566040039
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 44.27819061279297,
+              "node2": 36.74115753173828,
+              "node3": 37.099971771240234
+            },
+            "sum_peak_gib": 118.11931991577148
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 44.33327102661133,
+              "node2": 36.33866500854492,
+              "node3": 37.65164566040039
+            },
+            "sum_peak_gib": 118.32358169555664
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 17.926384925842285,
+            "actor/perf/max_memory_reserved_gb": 18.068359375,
+            "global_seqlen/mean": 438.0,
+            "perf/throughput": 3.144008092237608,
+            "perf/total_num_tokens": 438.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.07994652539491653,
+            "rollout_corr/log_ppl_diff_max": -0.07911738008260727,
+            "rollout_corr/ppl_ratio": 0.9231658577919006,
+            "rollout_corr/rollout_log_ppl": 0.0907769575715065,
+            "rollout_corr/rollout_ppl": 1.0950249433517456,
+            "rollout_corr/training_log_ppl": 0.010830424726009369,
+            "rollout_corr/training_ppl": 1.0108892917633057,
+            "timing_s/gen": 32.755335128866136,
+            "timing_s/old_log_prob": 6.968595015117899,
+            "timing_s/step": 46.43753950903192,
+            "timing_s/update_actor": 5.282036578981206,
+            "timing_s/update_weights": 1.400671014096588,
+            "training/rollout_logprobs_diff_max": 0.9752280116081238,
+            "training/rollout_logprobs_diff_mean": 0.07994652539491653,
+            "training/rollout_logprobs_mismatch_count": 192.0,
+            "training/rollout_probs_diff_max": 0.6228936314582825,
+            "training/rollout_probs_diff_mean": 0.06383033096790314
+          },
+          "2": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.071397304534912,
+            "actor/perf/max_memory_reserved_gb": 18.16015625,
+            "global_seqlen/mean": 456.0,
+            "perf/throughput": 4.550441506147742,
+            "perf/total_num_tokens": 456.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.08307120949029922,
+            "rollout_corr/log_ppl_diff_max": -0.08220067620277405,
+            "rollout_corr/ppl_ratio": 0.9202857613563538,
+            "rollout_corr/rollout_log_ppl": 0.08307120949029922,
+            "rollout_corr/rollout_ppl": 1.0866193771362305,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.150508479215205,
+            "timing_s/old_log_prob": 4.224244116805494,
+            "timing_s/step": 33.40335213509388,
+            "timing_s/update_actor": 5.634797926992178,
+            "timing_s/update_weights": 1.3630445189774036,
+            "training/rollout_logprobs_diff_max": 0.6651182770729065,
+            "training/rollout_logprobs_diff_mean": 0.08307120949029922,
+            "training/rollout_logprobs_mismatch_count": 192.0,
+            "training/rollout_probs_diff_max": 0.4857872724533081,
+            "training/rollout_probs_diff_mean": 0.06809396296739578
+          },
+          "3": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.071397304534912,
+            "actor/perf/max_memory_reserved_gb": 18.2109375,
+            "global_seqlen/mean": 480.0,
+            "perf/throughput": 6.084031832654253,
+            "perf/total_num_tokens": 480.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.07734062522649765,
+            "rollout_corr/log_ppl_diff_max": -0.07716476172208786,
+            "rollout_corr/ppl_ratio": 0.925574541091919,
+            "rollout_corr/rollout_log_ppl": 0.07734062522649765,
+            "rollout_corr/rollout_ppl": 1.0804100036621094,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.141552994959056,
+            "timing_s/old_log_prob": 0.790129633853212,
+            "timing_s/step": 26.298350238939747,
+            "timing_s/update_actor": 1.9184281979687512,
+            "timing_s/update_weights": 1.4194934389088303,
+            "training/rollout_logprobs_diff_max": 0.8934935927391052,
+            "training/rollout_logprobs_diff_mean": 0.07734062522649765,
+            "training/rollout_logprobs_mismatch_count": 186.0,
+            "training/rollout_probs_diff_max": 0.5907764434814453,
+            "training/rollout_probs_diff_mean": 0.061801012605428696
+          },
+          "4": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.071397304534912,
+            "actor/perf/max_memory_reserved_gb": 18.2109375,
+            "global_seqlen/mean": 438.0,
+            "perf/throughput": 5.6247652553111545,
+            "perf/total_num_tokens": 438.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.06890802085399628,
+            "rollout_corr/log_ppl_diff_max": -0.06861387938261032,
+            "rollout_corr/ppl_ratio": 0.9334125518798828,
+            "rollout_corr/rollout_log_ppl": 0.06890802085399628,
+            "rollout_corr/rollout_ppl": 1.0713378190994263,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.12408160814084,
+            "timing_s/old_log_prob": 0.7256744208279997,
+            "timing_s/step": 25.95663878810592,
+            "timing_s/update_actor": 1.884941873839125,
+            "timing_s/update_weights": 1.196943263988942,
+            "training/rollout_logprobs_diff_max": 0.6329432129859924,
+            "training/rollout_logprobs_diff_mean": 0.06890802085399628,
+            "training/rollout_logprobs_mismatch_count": 189.0,
+            "training/rollout_probs_diff_max": 0.46897339820861816,
+            "training/rollout_probs_diff_mean": 0.05829159542918205
+          }
+        },
+        "sum_of_per_node_peaks_gib": 126.06972885131836
+      },
+      "perfmem-27b-shared-20261217-b": {
+        "baseline_sum_gib": 22.723670959472656,
+        "bindings": [
+          {
+            "bound_bytes": 16753842208,
+            "bound_tensors": 227,
+            "copied_base_bytes": 0,
+            "pp_rank": 1
+          },
+          {
+            "bound_bytes": 18508066784,
+            "bound_tensors": 215,
+            "copied_base_bytes": 0,
+            "pp_rank": 2
+          },
+          {
+            "bound_bytes": 19451552736,
+            "bound_tensors": 550,
+            "copied_base_bytes": 0,
+            "pp_rank": 0
+          }
+        ],
+        "coincident_peak_sum_gib": 118.21064376831055,
+        "exit_code": 0,
+        "model_loading_gib": [
+          0.17,
+          0.17,
+          0.17
+        ],
+        "model_loading_sum_gib": 0.51,
+        "peak_increment_gib": 95.48697280883789,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 10.961044311523438,
+            "peak_used_gib": 47.52429962158203
+          },
+          "node2": {
+            "baseline_gib": 6.113269805908203,
+            "peak_used_gib": 33.507137298583984
+          },
+          "node3": {
+            "baseline_gib": 5.649356842041016,
+            "peak_used_gib": 37.64299011230469
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 47.48833084106445,
+              "node2": 33.46162796020508,
+              "node3": 37.105506896972656
+            },
+            "sum_peak_gib": 118.05546569824219
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 47.1381950378418,
+              "node2": 33.507137298583984,
+              "node3": 37.64299011230469
+            },
+            "sum_peak_gib": 118.28832244873047
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 17.926384925842285,
+            "actor/perf/max_memory_reserved_gb": 18.068359375,
+            "global_seqlen/mean": 438.0,
+            "perf/throughput": 3.1416328055421,
+            "perf/total_num_tokens": 438.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0802580937743187,
+            "rollout_corr/log_ppl_diff_max": -0.07987155765295029,
+            "rollout_corr/ppl_ratio": 0.9228782057762146,
+            "rollout_corr/rollout_log_ppl": 0.09108851104974747,
+            "rollout_corr/rollout_ppl": 1.0953660011291504,
+            "rollout_corr/training_log_ppl": 0.010830424726009369,
+            "rollout_corr/training_ppl": 1.0108892917633057,
+            "timing_s/gen": 32.88651345507242,
+            "timing_s/old_log_prob": 6.936714858980849,
+            "timing_s/step": 46.47264942689799,
+            "timing_s/update_actor": 5.229966804152355,
+            "timing_s/update_weights": 1.379558608168736,
+            "training/rollout_logprobs_diff_max": 0.9654232263565063,
+            "training/rollout_logprobs_diff_mean": 0.08032477647066116,
+            "training/rollout_logprobs_mismatch_count": 192.0,
+            "training/rollout_probs_diff_max": 0.6191779971122742,
+            "training/rollout_probs_diff_mean": 0.06417485326528549
+          },
+          "2": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.071397304534912,
+            "actor/perf/max_memory_reserved_gb": 18.16015625,
+            "global_seqlen/mean": 456.0,
+            "perf/throughput": 4.544534500888167,
+            "perf/total_num_tokens": 456.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.08332356810569763,
+            "rollout_corr/log_ppl_diff_max": -0.08183951675891876,
+            "rollout_corr/ppl_ratio": 0.920054018497467,
+            "rollout_corr/rollout_log_ppl": 0.08332356810569763,
+            "rollout_corr/rollout_ppl": 1.086894154548645,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.132371010025963,
+            "timing_s/old_log_prob": 4.203885947819799,
+            "timing_s/step": 33.44676995417103,
+            "timing_s/update_actor": 5.587283574044704,
+            "timing_s/update_weights": 1.4923120117746294,
+            "training/rollout_logprobs_diff_max": 0.6395531892776489,
+            "training/rollout_logprobs_diff_mean": 0.08332356810569763,
+            "training/rollout_logprobs_mismatch_count": 191.0,
+            "training/rollout_probs_diff_max": 0.4724719524383545,
+            "training/rollout_probs_diff_mean": 0.06823212653398514
+          },
+          "3": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.071397304534912,
+            "actor/perf/max_memory_reserved_gb": 18.2109375,
+            "global_seqlen/mean": 480.0,
+            "perf/throughput": 6.084115528234755,
+            "perf/total_num_tokens": 480.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0773848220705986,
+            "rollout_corr/log_ppl_diff_max": -0.07636706531047821,
+            "rollout_corr/ppl_ratio": 0.9255338311195374,
+            "rollout_corr/rollout_log_ppl": 0.0773848220705986,
+            "rollout_corr/rollout_ppl": 1.0804580450057983,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.132514185039327,
+            "timing_s/old_log_prob": 0.7508809210266918,
+            "timing_s/step": 26.29798846808262,
+            "timing_s/update_actor": 1.9081172491423786,
+            "timing_s/update_weights": 1.4718736479990184,
+            "training/rollout_logprobs_diff_max": 0.9276436567306519,
+            "training/rollout_logprobs_diff_mean": 0.07738480716943741,
+            "training/rollout_logprobs_mismatch_count": 186.0,
+            "training/rollout_probs_diff_max": 0.6045154929161072,
+            "training/rollout_probs_diff_mean": 0.06185005232691765
+          },
+          "4": {
+            "actor/entropy": 0.0,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 18.071397304534912,
+            "actor/perf/max_memory_reserved_gb": 18.2109375,
+            "global_seqlen/mean": 438.0,
+            "perf/throughput": 5.568561455508508,
+            "perf/total_num_tokens": 438.0,
+            "response_length/max": 64.0,
+            "response_length/mean": 64.0,
+            "rollout_corr/log_ppl_abs_diff": 0.06902755051851273,
+            "rollout_corr/log_ppl_diff_max": -0.06854572147130966,
+            "rollout_corr/ppl_ratio": 0.9333009719848633,
+            "rollout_corr/rollout_log_ppl": 0.06902755051851273,
+            "rollout_corr/rollout_ppl": 1.0714658498764038,
+            "rollout_corr/training_log_ppl": 0.0,
+            "rollout_corr/training_ppl": 1.0,
+            "timing_s/gen": 22.143080417066813,
+            "timing_s/old_log_prob": 0.7176067531108856,
+            "timing_s/step": 26.218620583880693,
+            "timing_s/update_actor": 1.9059079189319164,
+            "timing_s/update_weights": 1.4240456919651479,
+            "training/rollout_logprobs_diff_max": 0.6934805512428284,
+            "training/rollout_logprobs_diff_mean": 0.06902755051851273,
+            "training/rollout_logprobs_mismatch_count": 189.0,
+            "training/rollout_probs_diff_max": 0.500166654586792,
+            "training/rollout_probs_diff_mean": 0.05812572315335274
+          }
+        },
+        "sum_of_per_node_peaks_gib": 118.6744270324707
+      }
+    }
+  },
+  "3B_native": {
+    "aggregate": {
+      "memory": {
+        "baseline_sum_gib": {
+          "max": 21.863998413085938,
+          "min": 21.750362396240234
+        },
+        "coincident_peak_sum_gib": {
+          "max": 70.04811477661133,
+          "min": 69.72546768188477
+        },
+        "mean_coincident_peak_sum_gib": 69.88679122924805,
+        "mean_peak_increment_gib": 48.07961082458496,
+        "model_loading_sum_gib": {
+          "max": 6.41,
+          "min": 6.41
+        },
+        "peak_increment_gib": {
+          "max": 48.297752380371094,
+          "min": 47.86146926879883
+        }
+      },
+      "numeric": {
+        "all_copied_base_bytes_zero": true,
+        "max_log_ppl_abs_diff_all_steps": 0.00296010565944016,
+        "max_logprob_diff_max_all_steps": 1.4580974578857422,
+        "rollout_shas": {
+          "perfmem-3b-native-t1-20261217-a": "bde25e8419fad15aff50c00fd757a78074bdc1c8287cc5e53a00025588cca07f",
+          "perfmem-3b-native-t1-20261217-b": "fd0dc5982341ac1979e983058ab16a3556a777a6618e70bdc8375253187da3ee"
+        },
+        "success_all": true,
+        "unique_rollout_shas": 2
+      },
+      "per_step_mean": {
+        "1": {
+          "perf/throughput": 16.31011863844583,
+          "timing_s/gen": 46.51876460562926,
+          "timing_s/old_log_prob": 2.8530362244928256,
+          "timing_s/step": 52.23751100443769,
+          "timing_s/update_actor": 2.1301860525272787,
+          "timing_s/update_weights": 0.7035656186053529
+        },
+        "2": {
+          "perf/throughput": 20.471569378938717,
+          "timing_s/gen": 38.20833377446979,
+          "timing_s/old_log_prob": 0.9253053885186091,
+          "timing_s/step": 41.91178688709624,
+          "timing_s/update_actor": 1.9520490085706115,
+          "timing_s/update_weights": 0.7980313884327188
+        },
+        "3": {
+          "perf/throughput": 20.915914798513718,
+          "timing_s/gen": 38.20132469513919,
+          "timing_s/old_log_prob": 0.8394138079602271,
+          "timing_s/step": 41.73855542752426,
+          "timing_s/update_actor": 1.929026141995564,
+          "timing_s/update_weights": 0.7382043080870062
+        },
+        "4": {
+          "perf/throughput": 20.46021464520748,
+          "timing_s/gen": 38.195012317504734,
+          "timing_s/old_log_prob": 0.8185009345179424,
+          "timing_s/step": 41.64184686506633,
+          "timing_s/update_actor": 1.8660613149404526,
+          "timing_s/update_weights": 0.7328122779726982
+        }
+      },
+      "phase_max_gib": {
+        "rollout": {
+          "sum_peak_gib": [
+            67.56012725830078,
+            67.74808120727539
+          ]
+        },
+        "update_actor": {
+          "sum_peak_gib": [
+            70.2253303527832,
+            70.10022735595703
+          ]
+        }
+      },
+      "runs": [
+        "perfmem-3b-native-t1-20261217-a",
+        "perfmem-3b-native-t1-20261217-b"
+      ],
+      "timing_steady": {
+        "timing_s/gen": {
+          "all_values": [
+            38.20153706311248,
+            38.20626181620173,
+            38.197398125892505,
+            38.2151304858271,
+            38.19638757407665,
+            38.19262650911696
+          ],
+          "normal_max": 38.2151304858271,
+          "normal_median": 38.199467594502494,
+          "normal_min": 38.19262650911696,
+          "outliers_gt60": []
+        },
+        "timing_s/old_log_prob": {
+          "all_values": [
+            0.9290718419943005,
+            0.8523487239144742,
+            0.8365902730729431,
+            0.9215389350429177,
+            0.82647889200598,
+            0.8004115959629416
+          ],
+          "normal_max": 0.9290718419943005,
+          "normal_median": 0.8444694984937087,
+          "normal_min": 0.8004115959629416,
+          "outliers_gt60": []
+        },
+        "timing_s/step": {
+          "all_values": [
+            41.901364827062935,
+            41.75030114897527,
+            41.689699076116085,
+            41.92220894712955,
+            41.726809706073254,
+            41.59399465401657
+          ],
+          "normal_max": 41.92220894712955,
+          "normal_median": 41.73855542752426,
+          "normal_min": 41.59399465401657,
+          "outliers_gt60": []
+        },
+        "timing_s/update_actor": {
+          "all_values": [
+            1.9523171661421657,
+            1.92015202017501,
+            1.8685382509138435,
+            1.9517808509990573,
+            1.9379002638161182,
+            1.8635843789670616
+          ],
+          "normal_max": 1.9523171661421657,
+          "normal_median": 1.929026141995564,
+          "normal_min": 1.8635843789670616,
+          "outliers_gt60": []
+        },
+        "timing_s/update_weights": {
+          "all_values": [
+            0.7870585059281439,
+            0.739465193124488,
+            0.7545792579185218,
+            0.8090042709372938,
+            0.7369434230495244,
+            0.7110452980268747
+          ],
+          "normal_max": 0.8090042709372938,
+          "normal_median": 0.7470222255215049,
+          "normal_min": 0.7110452980268747,
+          "outliers_gt60": []
+        }
+      }
+    },
+    "runs": {
+      "perfmem-3b-native-t1-20261217-a": {
+        "baseline_sum_gib": 21.863998413085938,
+        "bindings": [],
+        "coincident_peak_sum_gib": 69.72546768188477,
+        "exit_code": 0,
+        "model_loading_gib": [
+          1.75,
+          2.33,
+          2.33
+        ],
+        "model_loading_sum_gib": 6.41,
+        "peak_increment_gib": 47.86146926879883,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 10.044063568115234,
+            "peak_used_gib": 28.632308959960938
+          },
+          "node2": {
+            "baseline_gib": 6.147117614746094,
+            "peak_used_gib": 18.732948303222656
+          },
+          "node3": {
+            "baseline_gib": 5.672817230224609,
+            "peak_used_gib": 22.886600494384766
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 28.126754760742188,
+              "node2": 18.25351333618164,
+              "node3": 21.179859161376953
+            },
+            "sum_peak_gib": 67.56012725830078
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 28.632308959960938,
+              "node2": 18.7064208984375,
+              "node3": 22.886600494384766
+            },
+            "sum_peak_gib": 70.2253303527832
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "bde25e8419fad15aff50c00fd757a78074bdc1c8287cc5e53a00025588cca07f",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.6755914092063904,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 3.837860107421875,
+            "actor/perf/max_memory_reserved_gb": 4.345703125,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 16.309356673103917,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0016520023345947266,
+            "rollout_corr/log_ppl_diff_max": 0.002923250198364258,
+            "rollout_corr/ppl_ratio": 1.001653790473938,
+            "rollout_corr/rollout_log_ppl": 0.6838776469230652,
+            "rollout_corr/rollout_ppl": 1.9922000169754028,
+            "rollout_corr/training_log_ppl": 0.6855295300483704,
+            "rollout_corr/training_ppl": 1.9956588745117188,
+            "timing_s/gen": 46.505909571191296,
+            "timing_s/old_log_prob": 2.8363398159854114,
+            "timing_s/step": 52.23995140194893,
+            "timing_s/update_actor": 2.1409670941065997,
+            "timing_s/update_weights": 0.7248653972055763,
+            "training/rollout_logprobs_diff_max": 0.7158548831939697,
+            "training/rollout_logprobs_diff_mean": 0.02024938352406025,
+            "training/rollout_logprobs_mismatch_count": 2205.0,
+            "training/rollout_probs_diff_max": 0.18132930994033813,
+            "training/rollout_probs_diff_mean": 0.005508303642272949
+          },
+          "2": {
+            "actor/entropy": 0.9265268445014954,
+            "actor/grad_norm": 0.34815239906311035,
+            "actor/perf/max_memory_allocated_gb": 3.883378028869629,
+            "actor/perf/max_memory_reserved_gb": 4.365234375,
+            "global_seqlen/mean": 2574.0,
+            "perf/throughput": 20.476659973754398,
+            "perf/total_num_tokens": 2574.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0014789303531870246,
+            "rollout_corr/log_ppl_diff_max": 0.002291262149810791,
+            "rollout_corr/ppl_ratio": 1.0007061958312988,
+            "rollout_corr/rollout_log_ppl": 0.9406753182411194,
+            "rollout_corr/rollout_ppl": 2.6226189136505127,
+            "rollout_corr/training_log_ppl": 0.9413802027702332,
+            "rollout_corr/training_ppl": 2.624922037124634,
+            "timing_s/gen": 38.20153706311248,
+            "timing_s/old_log_prob": 0.9290718419943005,
+            "timing_s/step": 41.901364827062935,
+            "timing_s/update_actor": 1.9523171661421657,
+            "timing_s/update_weights": 0.7870585059281439,
+            "training/rollout_logprobs_diff_max": 0.8753045797348022,
+            "training/rollout_logprobs_diff_mean": 0.020479939877986908,
+            "training/rollout_logprobs_mismatch_count": 2213.0,
+            "training/rollout_probs_diff_max": 0.39511674642562866,
+            "training/rollout_probs_diff_mean": 0.005142941605299711
+          },
+          "3": {
+            "actor/entropy": 0.6014558672904968,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2619.0,
+            "perf/throughput": 20.910028813562874,
+            "perf/total_num_tokens": 2619.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0017709335079416633,
+            "rollout_corr/log_ppl_diff_max": 0.004053711891174316,
+            "rollout_corr/ppl_ratio": 1.0017691850662231,
+            "rollout_corr/rollout_log_ppl": 0.6047954559326172,
+            "rollout_corr/rollout_ppl": 1.9011282920837402,
+            "rollout_corr/training_log_ppl": 0.6065616607666016,
+            "rollout_corr/training_ppl": 1.9051952362060547,
+            "timing_s/gen": 38.20626181620173,
+            "timing_s/old_log_prob": 0.8523487239144742,
+            "timing_s/step": 41.75030114897527,
+            "timing_s/update_actor": 1.92015202017501,
+            "timing_s/update_weights": 0.739465193124488,
+            "training/rollout_logprobs_diff_max": 1.4580974578857422,
+            "training/rollout_logprobs_diff_mean": 0.017827365547418594,
+            "training/rollout_logprobs_mismatch_count": 2031.0,
+            "training/rollout_probs_diff_max": 0.19163697957992554,
+            "training/rollout_probs_diff_mean": 0.0046032024547457695
+          },
+          "4": {
+            "actor/entropy": 0.7901077270507812,
+            "actor/grad_norm": 0.3716573417186737,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 20.436703043704828,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.00296010565944016,
+            "rollout_corr/log_ppl_diff_max": 0.005391120910644531,
+            "rollout_corr/ppl_ratio": 1.0029659271240234,
+            "rollout_corr/rollout_log_ppl": 0.8159493803977966,
+            "rollout_corr/rollout_ppl": 2.831674575805664,
+            "rollout_corr/training_log_ppl": 0.8189094662666321,
+            "rollout_corr/training_ppl": 2.8434269428253174,
+            "timing_s/gen": 38.197398125892505,
+            "timing_s/old_log_prob": 0.8365902730729431,
+            "timing_s/step": 41.689699076116085,
+            "timing_s/update_actor": 1.8685382509138435,
+            "timing_s/update_weights": 0.7545792579185218,
+            "training/rollout_logprobs_diff_max": 0.5600404739379883,
+            "training/rollout_logprobs_diff_mean": 0.019643500447273254,
+            "training/rollout_logprobs_mismatch_count": 2104.0,
+            "training/rollout_probs_diff_max": 0.14989012479782104,
+            "training/rollout_probs_diff_mean": 0.005038633942604065
+          }
+        },
+        "sum_of_per_node_peaks_gib": 70.25185775756836
+      },
+      "perfmem-3b-native-t1-20261217-b": {
+        "baseline_sum_gib": 21.750362396240234,
+        "bindings": [],
+        "coincident_peak_sum_gib": 70.04811477661133,
+        "exit_code": 0,
+        "model_loading_gib": [
+          2.33,
+          1.75,
+          2.33
+        ],
+        "model_loading_sum_gib": 6.41,
+        "peak_increment_gib": 48.297752380371094,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 9.989471435546875,
+            "peak_used_gib": 26.499717712402344
+          },
+          "node2": {
+            "baseline_gib": 6.1101531982421875,
+            "peak_used_gib": 18.764549255371094
+          },
+          "node3": {
+            "baseline_gib": 5.650737762451172,
+            "peak_used_gib": 25.194881439208984
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 26.09432601928711,
+              "node2": 18.258052825927734,
+              "node3": 23.395702362060547
+            },
+            "sum_peak_gib": 67.74808120727539
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 26.25485610961914,
+              "node2": 18.650489807128906,
+              "node3": 25.194881439208984
+            },
+            "sum_peak_gib": 70.10022735595703
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "fd0dc5982341ac1979e983058ab16a3556a777a6618e70bdc8375253187da3ee",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.6755914092063904,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 3.837860107421875,
+            "actor/perf/max_memory_reserved_gb": 4.345703125,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 16.310880603787744,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.00157928466796875,
+            "rollout_corr/log_ppl_diff_max": 0.002923250198364258,
+            "rollout_corr/ppl_ratio": 1.001581072807312,
+            "rollout_corr/rollout_log_ppl": 0.6839502453804016,
+            "rollout_corr/rollout_ppl": 1.9923248291015625,
+            "rollout_corr/training_log_ppl": 0.6855295300483704,
+            "rollout_corr/training_ppl": 1.9956588745117188,
+            "timing_s/gen": 46.53161964006722,
+            "timing_s/old_log_prob": 2.8697326330002397,
+            "timing_s/step": 52.235070606926456,
+            "timing_s/update_actor": 2.1194050109479576,
+            "timing_s/update_weights": 0.6822658400051296,
+            "training/rollout_logprobs_diff_max": 0.7158548831939697,
+            "training/rollout_logprobs_diff_mean": 0.020056936889886856,
+            "training/rollout_logprobs_mismatch_count": 2205.0,
+            "training/rollout_probs_diff_max": 0.18132930994033813,
+            "training/rollout_probs_diff_mean": 0.005446760915219784
+          },
+          "2": {
+            "actor/entropy": 0.45075860619544983,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 3.883378028869629,
+            "actor/perf/max_memory_reserved_gb": 4.365234375,
+            "global_seqlen/mean": 2574.0,
+            "perf/throughput": 20.46647878412304,
+            "perf/total_num_tokens": 2574.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.002828160999342799,
+            "rollout_corr/log_ppl_diff_max": 0.003781646490097046,
+            "rollout_corr/ppl_ratio": 1.0028325319290161,
+            "rollout_corr/rollout_log_ppl": 0.4425753057003021,
+            "rollout_corr/rollout_ppl": 1.558223843574524,
+            "rollout_corr/training_log_ppl": 0.44540342688560486,
+            "rollout_corr/training_ppl": 1.5626578330993652,
+            "timing_s/gen": 38.2151304858271,
+            "timing_s/old_log_prob": 0.9215389350429177,
+            "timing_s/step": 41.92220894712955,
+            "timing_s/update_actor": 1.9517808509990573,
+            "timing_s/update_weights": 0.8090042709372938,
+            "training/rollout_logprobs_diff_max": 1.2388181686401367,
+            "training/rollout_logprobs_diff_mean": 0.015627458691596985,
+            "training/rollout_logprobs_mismatch_count": 2086.0,
+            "training/rollout_probs_diff_max": 0.136039137840271,
+            "training/rollout_probs_diff_mean": 0.00463226530700922
+          },
+          "3": {
+            "actor/entropy": 0.999729573726654,
+            "actor/grad_norm": 0.4682711064815521,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2619.0,
+            "perf/throughput": 20.92180078346456,
+            "perf/total_num_tokens": 2619.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.001464247703552246,
+            "rollout_corr/log_ppl_diff_max": 0.002785921096801758,
+            "rollout_corr/ppl_ratio": 1.0008882284164429,
+            "rollout_corr/rollout_log_ppl": 1.047730803489685,
+            "rollout_corr/rollout_ppl": 2.884669542312622,
+            "rollout_corr/training_log_ppl": 1.0486174821853638,
+            "rollout_corr/training_ppl": 2.8867504596710205,
+            "timing_s/gen": 38.19638757407665,
+            "timing_s/old_log_prob": 0.82647889200598,
+            "timing_s/step": 41.726809706073254,
+            "timing_s/update_actor": 1.9379002638161182,
+            "timing_s/update_weights": 0.7369434230495244,
+            "training/rollout_logprobs_diff_max": 0.690833330154419,
+            "training/rollout_logprobs_diff_mean": 0.0235948096960783,
+            "training/rollout_logprobs_mismatch_count": 2177.0,
+            "training/rollout_probs_diff_max": 0.21183133125305176,
+            "training/rollout_probs_diff_mean": 0.005574938841164112
+          },
+          "4": {
+            "actor/entropy": 1.0935649871826172,
+            "actor/grad_norm": 0.40224531292915344,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 20.48372624671013,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.001392026781104505,
+            "rollout_corr/log_ppl_diff_max": 0.0026364922523498535,
+            "rollout_corr/ppl_ratio": 1.0003670454025269,
+            "rollout_corr/rollout_log_ppl": 1.1581774950027466,
+            "rollout_corr/rollout_ppl": 3.9561893939971924,
+            "rollout_corr/training_log_ppl": 1.1585431098937988,
+            "rollout_corr/training_ppl": 3.9543612003326416,
+            "timing_s/gen": 38.19262650911696,
+            "timing_s/old_log_prob": 0.8004115959629416,
+            "timing_s/step": 41.59399465401657,
+            "timing_s/update_actor": 1.8635843789670616,
+            "timing_s/update_weights": 0.7110452980268747,
+            "training/rollout_logprobs_diff_max": 0.8843879699707031,
+            "training/rollout_logprobs_diff_mean": 0.02430405467748642,
+            "training/rollout_logprobs_mismatch_count": 2144.0,
+            "training/rollout_probs_diff_max": 0.18060892820358276,
+            "training/rollout_probs_diff_mean": 0.005541651044040918
+          }
+        },
+        "sum_of_per_node_peaks_gib": 70.45914840698242
+      }
+    }
+  },
+  "3B_shared": {
+    "aggregate": {
+      "memory": {
+        "baseline_sum_gib": {
+          "max": 22.689098358154297,
+          "min": 21.809825897216797
+        },
+        "coincident_peak_sum_gib": {
+          "max": 64.72924423217773,
+          "min": 63.59385681152344
+        },
+        "mean_coincident_peak_sum_gib": 64.24329121907552,
+        "mean_peak_increment_gib": 42.13969802856445,
+        "model_loading_sum_gib": {
+          "max": 0.06,
+          "min": 0.06
+        },
+        "peak_increment_gib": {
+          "max": 42.596946716308594,
+          "min": 41.78200149536133
+        }
+      },
+      "numeric": {
+        "all_copied_base_bytes_zero": true,
+        "max_log_ppl_abs_diff_all_steps": 0.003078162670135498,
+        "max_logprob_diff_max_all_steps": 2.277158260345459,
+        "rollout_shas": {
+          "perfmem-3b-shared-t1-20261217-a": "8261e2a67c00cddc5ce3746702810a275522ef63a2f08360ee0f0f9b9841cff0",
+          "perfmem-3b-shared-t1-20261217-b": "1b6ae2e6526b65040c173c0cb1b357ad64eb0a109646f09c70770673e2022a8c",
+          "perfmem-3b-shared-t1-20261217-c": "66333c848eba2270a0e44e01fd4780e483fae2acdb7255035cf2d2a132e874bd"
+        },
+        "success_all": true,
+        "unique_rollout_shas": 3
+      },
+      "per_step_mean": {
+        "1": {
+          "perf/throughput": 13.595043278867816,
+          "timing_s/gen": 63.30629578706188,
+          "timing_s/old_log_prob": 2.901987539604306,
+          "timing_s/step": 69.18515417771414,
+          "timing_s/update_actor": 2.1676299730315804,
+          "timing_s/update_weights": 0.7754757203316937
+        },
+        "2": {
+          "perf/throughput": 20.199182457345778,
+          "timing_s/gen": 38.87847755445788,
+          "timing_s/old_log_prob": 0.9431804950193813,
+          "timing_s/step": 42.497235583995156,
+          "timing_s/update_actor": 1.9625876700350393,
+          "timing_s/update_weights": 0.6834427513337383
+        },
+        "3": {
+          "perf/throughput": 20.24531707879539,
+          "timing_s/gen": 39.553927733330056,
+          "timing_s/old_log_prob": 0.8448766529715309,
+          "timing_s/step": 43.14014165460443,
+          "timing_s/update_actor": 1.9280823946464807,
+          "timing_s/update_weights": 0.7848528199829161
+        },
+        "4": {
+          "perf/throughput": 16.153648120700105,
+          "timing_s/gen": 55.61473011070242,
+          "timing_s/old_log_prob": 0.8155342660223445,
+          "timing_s/step": 59.09380167202713,
+          "timing_s/update_actor": 1.8803661100100726,
+          "timing_s/update_weights": 0.7533113109723976
+        }
+      },
+      "phase_max_gib": {
+        "rollout": {
+          "sum_peak_gib": [
+            62.143035888671875,
+            61.46025085449219,
+            62.433170318603516
+          ]
+        },
+        "update_actor": {
+          "sum_peak_gib": [
+            64.40677261352539,
+            63.59385681152344,
+            64.79644393920898
+          ]
+        }
+      },
+      "runs": [
+        "perfmem-3b-shared-t1-20261217-a",
+        "perfmem-3b-shared-t1-20261217-b",
+        "perfmem-3b-shared-t1-20261217-c"
+      ],
+      "timing_steady": {
+        "timing_s/gen": {
+          "all_values": [
+            38.19340325612575,
+            40.21559867192991,
+            40.21912352903746,
+            40.23077211715281,
+            40.22494620201178,
+            86.41058825002983,
+            38.21125729009509,
+            38.22123832604848,
+            40.21447855303995
+          ],
+          "normal_max": 40.23077211715281,
+          "normal_median": 40.21503861248493,
+          "normal_min": 38.19340325612575,
+          "outliers_gt60": [
+            86.41058825002983
+          ]
+        },
+        "timing_s/old_log_prob": {
+          "all_values": [
+            0.9553085151128471,
+            0.8301470819860697,
+            0.8101995759643614,
+            0.9319023198913783,
+            0.8483757488429546,
+            0.8076969771645963,
+            0.9423306500539184,
+            0.8561071280855685,
+            0.8287062449380755
+          ],
+          "normal_max": 0.9553085151128471,
+          "normal_median": 0.8483757488429546,
+          "normal_min": 0.8076969771645963,
+          "outliers_gt60": []
+        },
+        "timing_s/step": {
+          "all_values": [
+            41.880896121961996,
+            43.78672283096239,
+            43.753817063057795,
+            43.81887417496182,
+            43.76634884392843,
+            89.84799180203117,
+            41.79193645506166,
+            41.86735328892246,
+            43.67959615099244
+          ],
+          "normal_max": 43.81887417496182,
+          "normal_median": 43.71670660702512,
+          "normal_min": 41.79193645506166,
+          "outliers_gt60": [
+            89.84799180203117
+          ]
+        },
+        "timing_s/update_actor": {
+          "all_values": [
+            1.9637142708525062,
+            1.93250653706491,
+            1.8788323630578816,
+            1.9608958051539958,
+            1.9218993608374149,
+            1.8852271949872375,
+            1.9631529340986162,
+            1.9298412860371172,
+            1.8770387719850987
+          ],
+          "normal_max": 1.9637142708525062,
+          "normal_median": 1.9298412860371172,
+          "normal_min": 1.8770387719850987,
+          "outliers_gt60": []
+        },
+        "timing_s/update_weights": {
+          "all_values": [
+            0.740246589994058,
+            0.7800916638225317,
+            0.8162596859037876,
+            0.667773240013048,
+            0.7509839879348874,
+            0.7194820269942284,
+            0.642308423994109,
+            0.8234828081913292,
+            0.7241922200191766
+          ],
+          "normal_max": 0.8234828081913292,
+          "normal_median": 0.740246589994058,
+          "normal_min": 0.642308423994109,
+          "outliers_gt60": []
+        }
+      }
+    },
+    "runs": {
+      "perfmem-3b-shared-t1-20261217-a": {
+        "baseline_sum_gib": 21.809825897216797,
+        "bindings": [
+          {
+            "bound_bytes": 2472181760,
+            "bound_tensors": 86,
+            "copied_base_bytes": 0,
+            "pp_rank": 2
+          },
+          {
+            "bound_bytes": 1849847808,
+            "bound_tensors": 84,
+            "copied_base_bytes": 0,
+            "pp_rank": 1
+          },
+          {
+            "bound_bytes": 2472177664,
+            "bound_tensors": 85,
+            "copied_base_bytes": 0,
+            "pp_rank": 0
+          }
+        ],
+        "coincident_peak_sum_gib": 64.40677261352539,
+        "exit_code": 0,
+        "model_loading_gib": [
+          0.02,
+          0.02,
+          0.02
+        ],
+        "model_loading_sum_gib": 0.06,
+        "peak_increment_gib": 42.596946716308594,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 10.04159927368164,
+            "peak_used_gib": 23.740421295166016
+          },
+          "node2": {
+            "baseline_gib": 6.110935211181641,
+            "peak_used_gib": 17.019203186035156
+          },
+          "node3": {
+            "baseline_gib": 5.657291412353516,
+            "peak_used_gib": 23.76388168334961
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 23.291458129882812,
+              "node2": 17.019203186035156,
+              "node3": 21.832374572753906
+            },
+            "sum_peak_gib": 62.143035888671875
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 23.68231201171875,
+              "node2": 16.96057891845703,
+              "node3": 23.76388168334961
+            },
+            "sum_peak_gib": 64.40677261352539
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "8261e2a67c00cddc5ce3746702810a275522ef63a2f08360ee0f0f9b9841cff0",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.6766383051872253,
+            "actor/grad_norm": 0.4563419222831726,
+            "actor/perf/max_memory_allocated_gb": 3.837860107421875,
+            "actor/perf/max_memory_reserved_gb": 4.345703125,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 8.30052857039723,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0018523335456848145,
+            "rollout_corr/log_ppl_diff_max": 0.004133403301239014,
+            "rollout_corr/ppl_ratio": 1.0009063482284546,
+            "rollout_corr/rollout_log_ppl": 0.689652681350708,
+            "rollout_corr/rollout_ppl": 2.140333890914917,
+            "rollout_corr/training_log_ppl": 0.690555989742279,
+            "rollout_corr/training_ppl": 2.141871929168701,
+            "timing_s/gen": 96.76414532703348,
+            "timing_s/old_log_prob": 2.926333632087335,
+            "timing_s/step": 102.64406570908614,
+            "timing_s/update_actor": 2.160176655044779,
+            "timing_s/update_weights": 0.754844170063734,
+            "training/rollout_logprobs_diff_max": 1.6282552480697632,
+            "training/rollout_logprobs_diff_mean": 0.018932178616523743,
+            "training/rollout_logprobs_mismatch_count": 1881.0,
+            "training/rollout_probs_diff_max": 0.5806901454925537,
+            "training/rollout_probs_diff_mean": 0.0050882333889603615
+          },
+          "2": {
+            "actor/entropy": 0.6841392517089844,
+            "actor/grad_norm": 0.30700284242630005,
+            "actor/perf/max_memory_allocated_gb": 3.883378028869629,
+            "actor/perf/max_memory_reserved_gb": 4.376953125,
+            "global_seqlen/mean": 2574.0,
+            "perf/throughput": 20.48666765633202,
+            "perf/total_num_tokens": 2574.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0010746816406026483,
+            "rollout_corr/log_ppl_diff_max": 0.00046622753143310547,
+            "rollout_corr/ppl_ratio": 0.9992373585700989,
+            "rollout_corr/rollout_log_ppl": 0.6844292283058167,
+            "rollout_corr/rollout_ppl": 2.090238571166992,
+            "rollout_corr/training_log_ppl": 0.6836654543876648,
+            "rollout_corr/training_ppl": 2.089104413986206,
+            "timing_s/gen": 38.19340325612575,
+            "timing_s/old_log_prob": 0.9553085151128471,
+            "timing_s/step": 41.880896121961996,
+            "timing_s/update_actor": 1.9637142708525062,
+            "timing_s/update_weights": 0.740246589994058,
+            "training/rollout_logprobs_diff_max": 0.900114893913269,
+            "training/rollout_logprobs_diff_mean": 0.015537614934146404,
+            "training/rollout_logprobs_mismatch_count": 2184.0,
+            "training/rollout_probs_diff_max": 0.4125697612762451,
+            "training/rollout_probs_diff_mean": 0.004462007433176041
+          },
+          "3": {
+            "actor/entropy": 0.4242469370365143,
+            "actor/grad_norm": 0.41342419385910034,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2619.0,
+            "perf/throughput": 19.93755055317101,
+            "perf/total_num_tokens": 2619.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.002267340896651149,
+            "rollout_corr/log_ppl_diff_max": 0.0037509799003601074,
+            "rollout_corr/ppl_ratio": 1.0019140243530273,
+            "rollout_corr/rollout_log_ppl": 0.43348217010498047,
+            "rollout_corr/rollout_ppl": 1.5582380294799805,
+            "rollout_corr/training_log_ppl": 0.4353926479816437,
+            "rollout_corr/training_ppl": 1.561029076576233,
+            "timing_s/gen": 40.21559867192991,
+            "timing_s/old_log_prob": 0.8301470819860697,
+            "timing_s/step": 43.78672283096239,
+            "timing_s/update_actor": 1.93250653706491,
+            "timing_s/update_weights": 0.7800916638225317,
+            "training/rollout_logprobs_diff_max": 1.0594992637634277,
+            "training/rollout_logprobs_diff_mean": 0.014330431818962097,
+            "training/rollout_logprobs_mismatch_count": 1847.0,
+            "training/rollout_probs_diff_max": 0.19397181272506714,
+            "training/rollout_probs_diff_mean": 0.004129793494939804
+          },
+          "4": {
+            "actor/entropy": 0.8922150135040283,
+            "actor/grad_norm": 0.4658811092376709,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 19.47258678647629,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0010130306473001838,
+            "rollout_corr/log_ppl_diff_max": 0.0022814273834228516,
+            "rollout_corr/ppl_ratio": 1.001013994216919,
+            "rollout_corr/rollout_log_ppl": 0.9046837687492371,
+            "rollout_corr/rollout_ppl": 2.7318172454833984,
+            "rollout_corr/training_log_ppl": 0.9056968092918396,
+            "rollout_corr/training_ppl": 2.734684944152832,
+            "timing_s/gen": 40.21912352903746,
+            "timing_s/old_log_prob": 0.8101995759643614,
+            "timing_s/step": 43.753817063057795,
+            "timing_s/update_actor": 1.8788323630578816,
+            "timing_s/update_weights": 0.8162596859037876,
+            "training/rollout_logprobs_diff_max": 0.40728139877319336,
+            "training/rollout_logprobs_diff_mean": 0.022618426010012627,
+            "training/rollout_logprobs_mismatch_count": 2162.0,
+            "training/rollout_probs_diff_max": 0.14506664872169495,
+            "training/rollout_probs_diff_mean": 0.005818904843181372
+          }
+        },
+        "sum_of_per_node_peaks_gib": 64.52350616455078
+      },
+      "perfmem-3b-shared-t1-20261217-b": {
+        "baseline_sum_gib": 21.81185531616211,
+        "bindings": [
+          {
+            "bound_bytes": 1849847808,
+            "bound_tensors": 84,
+            "copied_base_bytes": 0,
+            "pp_rank": 1
+          },
+          {
+            "bound_bytes": 2472181760,
+            "bound_tensors": 86,
+            "copied_base_bytes": 0,
+            "pp_rank": 2
+          },
+          {
+            "bound_bytes": 2472177664,
+            "bound_tensors": 85,
+            "copied_base_bytes": 0,
+            "pp_rank": 0
+          }
+        ],
+        "coincident_peak_sum_gib": 63.59385681152344,
+        "exit_code": 0,
+        "model_loading_gib": [
+          0.02,
+          0.02,
+          0.02
+        ],
+        "model_loading_sum_gib": 0.06,
+        "peak_increment_gib": 41.78200149536133,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 10.057476043701172,
+            "peak_used_gib": 25.466922760009766
+          },
+          "node2": {
+            "baseline_gib": 6.117462158203125,
+            "peak_used_gib": 17.797149658203125
+          },
+          "node3": {
+            "baseline_gib": 5.6369171142578125,
+            "peak_used_gib": 20.64120101928711
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 24.97283935546875,
+              "node2": 17.741222381591797,
+              "node3": 18.74618911743164
+            },
+            "sum_peak_gib": 61.46025085449219
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 25.262088775634766,
+              "node2": 17.690567016601562,
+              "node3": 20.64120101928711
+            },
+            "sum_peak_gib": 63.59385681152344
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "1b6ae2e6526b65040c173c0cb1b357ad64eb0a109646f09c70770673e2022a8c",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.7061097621917725,
+            "actor/grad_norm": 0.576593816280365,
+            "actor/perf/max_memory_allocated_gb": 3.837860107421875,
+            "actor/perf/max_memory_reserved_gb": 4.345703125,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 16.261764732420204,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.003078162670135498,
+            "rollout_corr/log_ppl_diff_max": 0.006309807300567627,
+            "rollout_corr/ppl_ratio": 1.002402424812317,
+            "rollout_corr/rollout_log_ppl": 0.760755717754364,
+            "rollout_corr/rollout_ppl": 2.3122951984405518,
+            "rollout_corr/training_log_ppl": 0.763150691986084,
+            "rollout_corr/training_ppl": 2.3183672428131104,
+            "timing_s/gen": 46.51705699902959,
+            "timing_s/old_log_prob": 2.8805439767893404,
+            "timing_s/step": 52.39283767901361,
+            "timing_s/update_actor": 2.175286570098251,
+            "timing_s/update_weights": 0.7906637510750443,
+            "training/rollout_logprobs_diff_max": 2.277158260345459,
+            "training/rollout_logprobs_diff_mean": 0.01913515478372574,
+            "training/rollout_logprobs_mismatch_count": 1930.0,
+            "training/rollout_probs_diff_max": 0.4372119903564453,
+            "training/rollout_probs_diff_mean": 0.004748194478452206
+          },
+          "2": {
+            "actor/entropy": 0.6686637997627258,
+            "actor/grad_norm": 0.4047044813632965,
+            "actor/perf/max_memory_allocated_gb": 3.883378028869629,
+            "actor/perf/max_memory_reserved_gb": 4.376953125,
+            "global_seqlen/mean": 2574.0,
+            "perf/throughput": 19.580603476349985,
+            "perf/total_num_tokens": 2574.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.00030438104295171797,
+            "rollout_corr/log_ppl_diff_max": 0.0003949403762817383,
+            "rollout_corr/ppl_ratio": 1.0001410245895386,
+            "rollout_corr/rollout_log_ppl": 0.6514888405799866,
+            "rollout_corr/rollout_ppl": 1.9193071126937866,
+            "rollout_corr/training_log_ppl": 0.6516298651695251,
+            "rollout_corr/training_ppl": 1.919561743736267,
+            "timing_s/gen": 40.23077211715281,
+            "timing_s/old_log_prob": 0.9319023198913783,
+            "timing_s/step": 43.81887417496182,
+            "timing_s/update_actor": 1.9608958051539958,
+            "timing_s/update_weights": 0.667773240013048,
+            "training/rollout_logprobs_diff_max": 0.4573592245578766,
+            "training/rollout_logprobs_diff_mean": 0.01914301887154579,
+            "training/rollout_logprobs_mismatch_count": 2188.0,
+            "training/rollout_probs_diff_max": 0.2665393650531769,
+            "training/rollout_probs_diff_mean": 0.005282089114189148
+          },
+          "3": {
+            "actor/entropy": 0.8604835867881775,
+            "actor/grad_norm": 0.6019791960716248,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2619.0,
+            "perf/throughput": 19.946831825362757,
+            "perf/total_num_tokens": 2619.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0021189849358052015,
+            "rollout_corr/log_ppl_diff_max": 0.003107309341430664,
+            "rollout_corr/ppl_ratio": 1.0017409324645996,
+            "rollout_corr/rollout_log_ppl": 0.8819263577461243,
+            "rollout_corr/rollout_ppl": 2.4285972118377686,
+            "rollout_corr/training_log_ppl": 0.8836643695831299,
+            "rollout_corr/training_ppl": 2.4331884384155273,
+            "timing_s/gen": 40.22494620201178,
+            "timing_s/old_log_prob": 0.8483757488429546,
+            "timing_s/step": 43.76634884392843,
+            "timing_s/update_actor": 1.9218993608374149,
+            "timing_s/update_weights": 0.7509839879348874,
+            "training/rollout_logprobs_diff_max": 1.031233787536621,
+            "training/rollout_logprobs_diff_mean": 0.02422737143933773,
+            "training/rollout_logprobs_mismatch_count": 2172.0,
+            "training/rollout_probs_diff_max": 0.24281740188598633,
+            "training/rollout_probs_diff_mean": 0.0058086710050702095
+          },
+          "4": {
+            "actor/entropy": 0.8686325550079346,
+            "actor/grad_norm": 0.4069176912307739,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 9.48268272792647,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0024763743858784437,
+            "rollout_corr/log_ppl_diff_max": 0.005474209785461426,
+            "rollout_corr/ppl_ratio": 1.0018941164016724,
+            "rollout_corr/rollout_log_ppl": 0.8719280362129211,
+            "rollout_corr/rollout_ppl": 2.4369618892669678,
+            "rollout_corr/training_log_ppl": 0.8738169074058533,
+            "rollout_corr/training_ppl": 2.441732168197632,
+            "timing_s/gen": 86.41058825002983,
+            "timing_s/old_log_prob": 0.8076969771645963,
+            "timing_s/step": 89.84799180203117,
+            "timing_s/update_actor": 1.8852271949872375,
+            "timing_s/update_weights": 0.7194820269942284,
+            "training/rollout_logprobs_diff_max": 0.8595950603485107,
+            "training/rollout_logprobs_diff_mean": 0.020794622600078583,
+            "training/rollout_logprobs_mismatch_count": 2208.0,
+            "training/rollout_probs_diff_max": 0.13105155527591705,
+            "training/rollout_probs_diff_mean": 0.005221877247095108
+          }
+        },
+        "sum_of_per_node_peaks_gib": 63.9052734375
+      },
+      "perfmem-3b-shared-t1-20261217-c": {
+        "baseline_sum_gib": 22.689098358154297,
+        "bindings": [
+          {
+            "bound_bytes": 1849847808,
+            "bound_tensors": 84,
+            "copied_base_bytes": 0,
+            "pp_rank": 1
+          },
+          {
+            "bound_bytes": 2472181760,
+            "bound_tensors": 86,
+            "copied_base_bytes": 0,
+            "pp_rank": 2
+          },
+          {
+            "bound_bytes": 2472177664,
+            "bound_tensors": 85,
+            "copied_base_bytes": 0,
+            "pp_rank": 0
+          }
+        ],
+        "coincident_peak_sum_gib": 64.72924423217773,
+        "exit_code": 0,
+        "model_loading_gib": [
+          0.02,
+          0.02,
+          0.02
+        ],
+        "model_loading_sum_gib": 0.06,
+        "peak_increment_gib": 42.04014587402344,
+        "per_node": {
+          "node1": {
+            "baseline_gib": 10.89986801147461,
+            "peak_used_gib": 24.173282623291016
+          },
+          "node2": {
+            "baseline_gib": 6.139385223388672,
+            "peak_used_gib": 19.24160385131836
+          },
+          "node3": {
+            "baseline_gib": 5.649845123291016,
+            "peak_used_gib": 21.481346130371094
+          }
+        },
+        "phase_max_gib": {
+          "rollout": {
+            "per_node_peak_gib": {
+              "node1": 24.110511779785156,
+              "node2": 18.745174407958984,
+              "node3": 19.577484130859375
+            },
+            "sum_peak_gib": 62.433170318603516
+          },
+          "update_actor": {
+            "per_node_peak_gib": {
+              "node1": 24.173282623291016,
+              "node2": 19.141815185546875,
+              "node3": 21.481346130371094
+            },
+            "sum_peak_gib": 64.79644393920898
+          }
+        },
+        "rollout_records": 12,
+        "rollout_sha256_joined_lines": "66333c848eba2270a0e44e01fd4780e483fae2acdb7255035cf2d2a132e874bd",
+        "steps": {
+          "1": {
+            "actor/entropy": 0.7958052158355713,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 3.837860107421875,
+            "actor/perf/max_memory_reserved_gb": 4.345703125,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 16.222836533786015,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0018491348018869758,
+            "rollout_corr/log_ppl_diff_max": 0.0026227235794067383,
+            "rollout_corr/ppl_ratio": 1.001167893409729,
+            "rollout_corr/rollout_log_ppl": 0.8462109565734863,
+            "rollout_corr/rollout_ppl": 2.5103464126586914,
+            "rollout_corr/training_log_ppl": 0.8473770022392273,
+            "rollout_corr/training_ppl": 2.5144283771514893,
+            "timing_s/gen": 46.63768503512256,
+            "timing_s/old_log_prob": 2.8990850099362433,
+            "timing_s/step": 52.51855914504267,
+            "timing_s/update_actor": 2.167426693951711,
+            "timing_s/update_weights": 0.7809192398563027,
+            "training/rollout_logprobs_diff_max": 0.7095868587493896,
+            "training/rollout_logprobs_diff_mean": 0.01954738050699234,
+            "training/rollout_logprobs_mismatch_count": 1947.0,
+            "training/rollout_probs_diff_max": 0.4372119903564453,
+            "training/rollout_probs_diff_mean": 0.0050997138023376465
+          },
+          "2": {
+            "actor/entropy": 0.9909747242927551,
+            "actor/grad_norm": 0.31182336807250977,
+            "actor/perf/max_memory_allocated_gb": 3.883378028869629,
+            "actor/perf/max_memory_reserved_gb": 4.376953125,
+            "global_seqlen/mean": 2574.0,
+            "perf/throughput": 20.530276239355324,
+            "perf/total_num_tokens": 2574.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0006010730867274106,
+            "rollout_corr/log_ppl_diff_max": 0.0009227395057678223,
+            "rollout_corr/ppl_ratio": 1.0005704164505005,
+            "rollout_corr/rollout_log_ppl": 1.0077553987503052,
+            "rollout_corr/rollout_ppl": 2.9016008377075195,
+            "rollout_corr/training_log_ppl": 1.008325457572937,
+            "rollout_corr/training_ppl": 2.9030673503875732,
+            "timing_s/gen": 38.21125729009509,
+            "timing_s/old_log_prob": 0.9423306500539184,
+            "timing_s/step": 41.79193645506166,
+            "timing_s/update_actor": 1.9631529340986162,
+            "timing_s/update_weights": 0.642308423994109,
+            "training/rollout_logprobs_diff_max": 0.5324115753173828,
+            "training/rollout_logprobs_diff_mean": 0.019160373136401176,
+            "training/rollout_logprobs_mismatch_count": 2233.0,
+            "training/rollout_probs_diff_max": 0.27964863181114197,
+            "training/rollout_probs_diff_mean": 0.00465387711301446
+          },
+          "3": {
+            "actor/entropy": 0.7602977752685547,
+            "actor/grad_norm": 0.0,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2619.0,
+            "perf/throughput": 20.851568857852406,
+            "perf/total_num_tokens": 2619.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.0027934114914387465,
+            "rollout_corr/log_ppl_diff_max": 0.005112051963806152,
+            "rollout_corr/ppl_ratio": 1.0027986764907837,
+            "rollout_corr/rollout_log_ppl": 0.715986430644989,
+            "rollout_corr/rollout_ppl": 2.0770761966705322,
+            "rollout_corr/training_log_ppl": 0.7187798619270325,
+            "rollout_corr/training_ppl": 2.0831754207611084,
+            "timing_s/gen": 38.22123832604848,
+            "timing_s/old_log_prob": 0.8561071280855685,
+            "timing_s/step": 41.86735328892246,
+            "timing_s/update_actor": 1.9298412860371172,
+            "timing_s/update_weights": 0.8234828081913292,
+            "training/rollout_logprobs_diff_max": 1.618442416191101,
+            "training/rollout_logprobs_diff_mean": 0.021516989916563034,
+            "training/rollout_logprobs_mismatch_count": 2160.0,
+            "training/rollout_probs_diff_max": 0.20167647302150726,
+            "training/rollout_probs_diff_mean": 0.005970722995698452
+          },
+          "4": {
+            "actor/entropy": 1.0073215961456299,
+            "actor/grad_norm": 0.7813858389854431,
+            "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+            "actor/perf/max_memory_reserved_gb": 4.40234375,
+            "global_seqlen/mean": 2556.0,
+            "perf/throughput": 19.505674847697552,
+            "perf/total_num_tokens": 2556.0,
+            "response_length/max": 768.0,
+            "response_length/mean": 768.0,
+            "rollout_corr/log_ppl_abs_diff": 0.00276194023899734,
+            "rollout_corr/log_ppl_diff_max": 0.00467836856842041,
+            "rollout_corr/ppl_ratio": 1.0027669668197632,
+            "rollout_corr/rollout_log_ppl": 1.0347676277160645,
+            "rollout_corr/rollout_ppl": 2.9748497009277344,
+            "rollout_corr/training_log_ppl": 1.0375295877456665,
+            "rollout_corr/training_ppl": 2.984328031539917,
+            "timing_s/gen": 40.21447855303995,
+            "timing_s/old_log_prob": 0.8287062449380755,
+            "timing_s/step": 43.67959615099244,
+            "timing_s/update_actor": 1.8770387719850987,
+            "timing_s/update_weights": 0.7241922200191766,
+            "training/rollout_logprobs_diff_max": 1.669213056564331,
+            "training/rollout_logprobs_diff_mean": 0.028827054426074028,
+            "training/rollout_logprobs_mismatch_count": 2231.0,
+            "training/rollout_probs_diff_max": 0.45900142192840576,
+            "training/rollout_probs_diff_mean": 0.007124270778149366
+          }
+        },
+        "sum_of_per_node_peaks_gib": 64.89623260498047
+      }
+    }
+  }
+}

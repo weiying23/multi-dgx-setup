@@ -1,0 +1,113 @@
+{
+  "functional_acceptance": "passed",
+  "actual_system_memory_acceptance": "failed",
+  "performance_acceptance": "single PP3 is slower; speedup was not required",
+  "source_diff": "results/pp3-single-code-cumem1.diff",
+  "tests": {
+    "passed": 169,
+    "log": "logs/test-pp3-regression-cumem-final.log"
+  },
+  "optimized_default": {
+    "rollout_pp": 3,
+    "rollout_replicas": 1,
+    "param_offload": false,
+    "optimizer_offload": false,
+    "kv_cache_bytes_per_pp_rank": 1073741824,
+    "global_kv_tokens": 87376,
+    "vllm_pp_nccl_cumem_enable": "0",
+    "enforce_eager": false
+  },
+  "final_runs": {
+    "pp3_kv8": "raysubmit_6KUG4U3gkSNr7F9k",
+    "pp3_kv1": "raysubmit_aGXrhZ6AqwRYFCyQ",
+    "three_tp1_kv1": "raysubmit_G4QHnAhQ3KbSNaMp",
+    "pp3_cumem1_smoke": "raysubmit_SaSYtFx746kdx61B",
+    "pp3_cumem1_resume": "raysubmit_wLykzSbVVesbSru8",
+    "pp3_cumem1_kv1_fixed": "raysubmit_wQHSBCpucucX8G35",
+    "pp3_cumem1_eager_kv1_fixed": "raysubmit_cmGstQY3tazJVWHx"
+  },
+  "weights": {
+    "offload_off_mean_step_reduction_percent": 1.1211980327140658,
+    "single_pp3_steady_step_slowdown_percent": 21.783482481165773,
+    "single_pp3_generated_throughput_reduction_percent": 19.71720865828529,
+    "exact_pp3_weights_by_rank_gib": {
+      "0": 2.33,
+      "2": 2.33,
+      "1": 1.75
+    },
+    "exact_pp3_rollout_weights_total_gib": 6.41,
+    "three_tp1_rollout_weights_total_gib": 17.46,
+    "rollout_weight_reduction_percent": 63.28751431844215,
+    "iso_kv_system_memory_note": "At equal KV, single PP3 steady MemAvailable-derived usage remained higher than three TP1 offload-off even after the PP3-only cuMem=1 and eager experiments; do not equate sharded weight size with total system savings."
+  },
+  "fixed_load_performance": {
+    "three_tp1_offload_on": {
+      "mean_step_seconds": 37.38247903378215,
+      "steady_step_2_to_4_seconds": 34.650298638657354,
+      "mean_gen_seconds": 32.74077471048804,
+      "generated_tokens_per_second": 70.37096771146183,
+      "mean_update_weights_seconds": 0.6062264852807857
+    },
+    "three_tp1_offload_off": {
+      "mean_step_seconds": 36.96334741427563,
+      "steady_step_2_to_4_seconds": 34.250275051997356,
+      "mean_gen_seconds": 32.76878103672061,
+      "generated_tokens_per_second": 70.31082411695887,
+      "mean_update_weights_seconds": 0.6238097776076756
+    },
+    "single_pp3_offload_off": {
+      "mean_step_seconds": 45.1088415592676,
+      "steady_step_2_to_4_seconds": 41.71117771770029,
+      "mean_gen_seconds": 40.816693701199256,
+      "generated_tokens_per_second": 56.447492216458116,
+      "mean_update_weights_seconds": 0.7575535827490967
+    },
+    "single_pp3_cumem1_kv1": {
+      "steady_step_2_to_4_seconds": 42.390780771384016,
+      "steady_gen_2_to_4_seconds": 38.87326061733378
+    },
+    "single_pp3_cumem1_eager_kv1": {
+      "steady_step_2_to_4_seconds": 59.71978952044932,
+      "steady_gen_2_to_4_seconds": 56.278076086038105,
+      "note": "Step 2 generation was an 88.41-second outlier; this single eager run is not a stable performance estimate."
+    }
+  },
+  "steady_system_mem_median_sum_gib": {
+    "three_tp1_kv8": 152.64245414733887,
+    "pp3_kv8": 161.92054748535156,
+    "pp3_kv1": 140.6530647277832,
+    "three_tp1_kv1": 124.97914123535156,
+    "pp3_cumem1_kv1": 133.7087917327881,
+    "pp3_cumem1_eager_kv1": 133.48826026916504
+  },
+  "pp3_minus_three_tp1_kv1_gib": 15.67392349243164,
+  "pp3_cumem1_minus_three_tp1_kv1_gib": 8.729650497436523,
+  "pp3_cumem1_eager_minus_three_tp1_kv1_gib": 8.509119033813477,
+  "adapter_validation": "results/adapter-and-resume-validation.json",
+  "cumem1_adapter_and_resume_validation": "results/cumem1-resume-adapter-validation.json",
+  "cumem1_validation": "results/cumem1-validation.json",
+  "report": "results/REPORT.md",
+  "original_source_unchanged": true,
+  "source_committed_or_pushed": false,
+  "report_commit": "4c8c36a6c89e54fc5da7c9e80eef73cdc89bfef3",
+  "report_pushed": true,
+  "memory_root_cause": {
+    "summary": "results/memory-probe-summary.json",
+    "classification": "dominant /dev/zero deleted unified-memory mappings, not 8-10 GiB anonymous heap",
+    "reproduced_by": "explicit NCCL_CUMEM_ENABLE=0 in native PP3",
+    "warmup_pss_delta_by_rank_gib": [
+      3.3193531036376953,
+      5.6238508224487305,
+      3.2960710525512695
+    ],
+    "weight_sync_ruled_out_as_primary_cause": true,
+    "cumem1_naive_backend_functional_validation_passed": true,
+    "fixed_load_acceptance_rerun": true,
+    "fixed_load_acceptance_passed": false,
+    "cumem1_system_memory_reduction_gib": 6.944272994995117,
+    "eager_additional_reduction_gib": 0.22053146362304688,
+    "safe_fix_adopted": false,
+    "platform_or_production_default_changed": false
+  },
+  "report_working_tree_has_unpushed_memory_update": false
+}

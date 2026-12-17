@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
+
 import megatron.core
 import torch
 from megatron.core import dist_checkpointing, mpu
@@ -53,7 +55,40 @@ def save_dist_checkpointing(
     return dist_checkpointing.save(sharded_state_dict, ckpt_path, **save_kwargs)
 
 
+def _replicate_common_metadata(ckpt_dir):
+    """Replicate small common metadata for node-local sharded checkpoints.
+
+    Tensor shards stay node-local. Megatron's loader nevertheless verifies the
+    common metadata on every rank before reading those shards.
+    """
+    result = [None]
+    if torch.distributed.get_rank() == 0:
+        try:
+            common = {}
+            for filename in (".metadata", "metadata.json"):
+                with open(os.path.join(ckpt_dir, filename), "rb") as handle:
+                    common[filename] = handle.read()
+            result[0] = ("metadata", common)
+        except Exception as error:
+            result[0] = ("error", f"{type(error).__name__}: {error}")
+    torch.distributed.broadcast_object_list(result, src=0)
+    status, payload = result[0]
+    if status == "error":
+        raise ValueError(f"Cannot read checkpoint common metadata on rank 0: {payload}")
+    for filename, content in payload.items():
+        path = os.path.join(ckpt_dir, filename)
+        if os.path.exists(path):
+            continue
+        tmp_path = f"{path}.rank{torch.distributed.get_rank()}.tmp"
+        with open(tmp_path, "wb") as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+
+
 def load_dist_checkpointing(sharded_state_dict, ckpt_dir):
+    _replicate_common_metadata(ckpt_dir)
     # Get checkpointing strategies
     load_strategy = TorchDistLoadShardedStrategy()
     load_strategy = FullyParallelLoadStrategyWrapper(

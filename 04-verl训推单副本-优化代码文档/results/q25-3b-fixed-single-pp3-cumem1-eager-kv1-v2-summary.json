@@ -1,0 +1,123 @@
+[
+  {
+    "log": "logs/q25-3b-fixed-single-pp3-cumem1-eager-kv1-v2.log",
+    "job_id": "raysubmit_cmGstQY3tazJVWHx",
+    "succeeded": true,
+    "failed": false,
+    "config": {
+      "actor_rollout_ref.rollout.pipeline_model_parallel_size": "3",
+      "actor_rollout_ref.rollout.agent.num_workers": "1",
+      "actor_rollout_ref.actor.megatron.param_offload": "false",
+      "actor_rollout_ref.actor.megatron.optimizer_offload": "false",
+      "actor_rollout_ref.rollout.engine_kwargs.vllm.kv_cache_memory": "1073741824",
+      "actor_rollout_ref.rollout.ignore_eos": "true",
+      "algorithm.filter_groups.enable": "false"
+    },
+    "steps": {
+      "1": {
+        "training/rollout_probs_diff_max": 0.10745629668235779,
+        "training/rollout_probs_diff_mean": 0.004791179206222296,
+        "rollout_corr/log_ppl_diff_max": 0.003188014030456543,
+        "actor/grad_norm": 0.3415987193584442,
+        "actor/perf/max_memory_allocated_gb": 3.837860107421875,
+        "actor/perf/max_memory_reserved_gb": 4.345703125,
+        "actor/perf/cpu_memory_used_gb": 43.82613754272461,
+        "timing_s/gen": 96.78499320801347,
+        "timing_s/old_log_prob": 2.9733845400623977,
+        "timing_s/update_actor": 2.848784835077822,
+        "timing_s/update_weights": 0.7271444059442729,
+        "timing_s/step": 103.35903041996062,
+        "perf/total_num_tokens": 2556.0,
+        "perf/throughput": 8.243111381155742
+      },
+      "2": {
+        "training/rollout_probs_diff_max": 0.26962390542030334,
+        "training/rollout_probs_diff_mean": 0.004976149182766676,
+        "rollout_corr/log_ppl_diff_max": 0.0025604963302612305,
+        "actor/grad_norm": 0.3925477862358093,
+        "actor/perf/max_memory_allocated_gb": 3.883378028869629,
+        "actor/perf/max_memory_reserved_gb": 4.365234375,
+        "actor/perf/cpu_memory_used_gb": 43.78705596923828,
+        "timing_s/gen": 88.40735818608664,
+        "timing_s/old_log_prob": 0.9185093129053712,
+        "timing_s/update_actor": 1.9135051779448986,
+        "timing_s/update_weights": 0.7219340659212321,
+        "timing_s/step": 91.98267382313497,
+        "perf/total_num_tokens": 2574.0,
+        "perf/throughput": 9.327843650748502
+      },
+      "3": {
+        "training/rollout_probs_diff_max": 0.5592993497848511,
+        "training/rollout_probs_diff_mean": 0.005861665587872267,
+        "rollout_corr/log_ppl_diff_max": 0.04610168933868408,
+        "actor/grad_norm": 0.5886039733886719,
+        "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+        "actor/perf/max_memory_reserved_gb": 4.40234375,
+        "actor/perf/cpu_memory_used_gb": 43.843326568603516,
+        "timing_s/gen": 40.21218220796436,
+        "timing_s/old_log_prob": 0.8225093178916723,
+        "timing_s/update_actor": 1.8978876790497452,
+        "timing_s/update_weights": 0.6811756840907037,
+        "timing_s/step": 43.63665297511034,
+        "perf/total_num_tokens": 2619.0,
+        "perf/throughput": 20.006117345845603
+      },
+      "4": {
+        "training/rollout_probs_diff_max": 0.18333101272583008,
+        "training/rollout_probs_diff_mean": 0.005261190235614777,
+        "rollout_corr/log_ppl_diff_max": 0.002237558364868164,
+        "actor/grad_norm": 0.3517768085002899,
+        "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+        "actor/perf/max_memory_reserved_gb": 4.40234375,
+        "actor/perf/cpu_memory_used_gb": 43.78192901611328,
+        "timing_s/gen": 40.21468786406331,
+        "timing_s/old_log_prob": 0.7955215480178595,
+        "timing_s/update_actor": 1.8437562538310885,
+        "timing_s/update_weights": 0.6641649880912155,
+        "timing_s/step": 43.540041763102636,
+        "perf/total_num_tokens": 2556.0,
+        "perf/throughput": 19.56819436774208
+      }
+    },
+    "update_weights_seconds": [
+      1.87,
+      0.71,
+      0.71,
+      0.67,
+      0.65
+    ],
+    "vllm_model_weights_gib": [
+      2.33,
+      2.33,
+      1.75
+    ],
+    "vllm_model_weights_by_pp_gib": {
+      "0": 2.33,
+      "2": 2.33,
+      "1": 1.75
+    },
+    "vllm_available_kv_cache_gib": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "lora_loaded_tensor_counts": [
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504,
+      504
+    ],
+    "error_lines": []
+  }
+]

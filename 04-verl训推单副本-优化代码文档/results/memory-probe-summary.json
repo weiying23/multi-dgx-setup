@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-16",
+  "training_probe": {
+    "ray_job": "raysubmit_FvDg5vP7rucHHz6k",
+    "total_steps": 1,
+    "status": "SUCCEEDED",
+    "kv_bytes_per_rank": 1073741824,
+    "trim": "gc.collect + torch.accelerator.empty_host_cache if available + malloc_trim(0) after every weight sync"
+  },
+  "fix_validation": {
+    "summary": "results/cumem1-validation.json",
+    "scope": "vLLM PP>1 only; Megatron and the platform default were not changed",
+    "cumem1_generation_and_repeated_lora_sync_passed": true,
+    "cumem1_checkpoint_and_resume_passed": true,
+    "fixed_load_acceptance_rerun": true,
+    "pp3_cumem0_system_median_sum_gib": 140.6530647277832,
+    "pp3_cumem1_system_median_sum_gib": 133.7087917327881,
+    "three_tp1_system_median_sum_gib": 124.97914123535156,
+    "pp3_cumem1_minus_three_tp1_gib": 8.729650497436523,
+    "pp3_cumem1_eager_system_median_sum_gib": 133.48826026916504,
+    "pp3_cumem1_eager_minus_three_tp1_gib": 8.509119033813477,
+    "actual_system_memory_acceptance_passed": false,
+    "adopted_as_default": false
+  },
+  "comparison": {
+    "rank0": {
+      "warmup_pss_default_gib": 7.676122665405273,
+      "warmup_pss_cumem0_gib": 10.995475769042969,
+      "delta_pss_gib": 3.3193531036376953,
+      "delta_dev_zero_private_dirty_gib": 3.4482421875,
+      "cumem0_pss_anon_gib": 1.9897804260253906,
+      "cumem0_pss_shmem_gib": 8.58641242980957
+    },
+    "rank1": {
+      "warmup_pss_default_gib": 7.068917274475098,
+      "warmup_pss_cumem0_gib": 12.692768096923828,
+      "delta_pss_gib": 5.6238508224487305,
+      "delta_dev_zero_private_dirty_gib": 5.7470703125,
+      "cumem0_pss_anon_gib": 2.121807098388672,
+      "cumem0_pss_shmem_gib": 10.04952621459961
+    },
+    "rank2": {
+      "warmup_pss_default_gib": 7.947639465332031,
+      "warmup_pss_cumem0_gib": 11.2437105178833,
+      "delta_pss_gib": 3.2960710525512695,
+      "delta_dev_zero_private_dirty_gib": 3.4482421875,
+      "cumem0_pss_anon_gib": 2.1228599548339844,
+      "cumem0_pss_shmem_gib": 8.586387634277344
+    }
+  },
+  "weight_sync_and_trim": {
+    "rank0": [
+      {
+        "sync_delta_gib": 0.0319671630859375,
+        "release_delta_gib": -0.04906463623046875
+      },
+      {
+        "sync_delta_gib": 8.7738037109375e-05,
+        "release_delta_gib": -0.00156402587890625
+      }
+    ],
+    "rank1": [
+      {
+        "sync_delta_gib": 0.031848907470703125,
+        "release_delta_gib": -0.04805755615234375
+      },
+      {
+        "sync_delta_gib": 0.000141143798828125,
+        "release_delta_gib": -0.001598358154296875
+      }
+    ],
+    "rank2": [
+      {
+        "sync_delta_gib": 0.02045726776123047,
+        "release_delta_gib": -0.046726226806640625
+      },
+      {
+        "sync_delta_gib": 0.000141143798828125,
+        "release_delta_gib": -0.00359344482421875
+      }
+    ]
+  },
+  "conclusions": [
+    "The alleged 8-10 GiB anonymous residue is not Anonymous/Pss_Anon: training-state Pss_Anon is only about 2.0-2.2 GiB per rank.",
+    "The dominant mappings are /dev/zero (deleted) unified-memory device mappings plus NCCL shared-memory mappings, not glibc model-load residue.",
+    "Explicit NCCL_CUMEM_ENABLE=0 reproduces the training-state worker PSS from native vLLM; deltas arise during distributed initialization and warmup/P2P communicator creation.",
+    "Adapter IPC sync itself adds at most a few hundredths of a GiB and the release triple releases only about 0.04-0.05 GiB on the first round.",
+    "Subsequent PP3-only cuMem=1 runs passed generation, repeated naive-backend LoRA synchronization, checkpoint and resume, but this is not a production-wide safety guarantee.",
+    "The equal-1-GiB-KV fixed-load rerun reduced system-memory median sum from 140.653 to 133.709 GiB, still 8.730 GiB above three TP1 replicas; eager reached 133.488 GiB and also failed acceptance.",
+    "The platform and experiment defaults remain NCCL_CUMEM_ENABLE=0 and enforce_eager=false; no NCCL channel/buffer tuning was attempted."
+  ],
+  "raw_probe_files": [
+    "logs/pp3-native-baseline-rank0.jsonl",
+    "logs/pp3-native-baseline-rank1.jsonl",
+    "logs/pp3-native-baseline-rank2.jsonl",
+    "logs/pp3-native-cumem0-rank0.jsonl",
+    "logs/pp3-native-cumem0-rank1.jsonl",
+    "logs/pp3-native-cumem0-rank2.jsonl",
+    "logs/pp3-sync-trim-rank0.jsonl",
+    "logs/pp3-sync-trim-rank1.jsonl",
+    "logs/pp3-sync-trim-rank2.jsonl"
+  ]
+}

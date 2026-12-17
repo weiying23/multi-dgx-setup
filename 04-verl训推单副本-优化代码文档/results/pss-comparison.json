@@ -1,0 +1,266 @@
+{
+  "single_pp3_kv8": {
+    "node1": {
+      "source": "logs/final-v8.pss.node1.json",
+      "processes": [
+        {
+          "pid": 2494974,
+          "comm": "ray::TaskRunner",
+          "Rss": 1217998848,
+          "Pss": 846735360,
+          "Private_Clean": 335872,
+          "Private_Dirty": 817369088
+        },
+        {
+          "pid": 2495730,
+          "comm": "ray::WorkerDict",
+          "Rss": 5340213248,
+          "Pss": 4802308096,
+          "Private_Clean": 31395840,
+          "Private_Dirty": 4634963968
+        },
+        {
+          "pid": 2495901,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1974472704,
+          "Pss": 1483504640,
+          "Private_Clean": 413696,
+          "Private_Dirty": 1392807936
+        },
+        {
+          "pid": 2496131,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1131024384,
+          "Pss": 815519744,
+          "Private_Clean": 0,
+          "Private_Dirty": 795312128
+        },
+        {
+          "pid": 2496176,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 12155219968,
+          "Pss": 11703663616,
+          "Private_Clean": 98676736,
+          "Private_Dirty": 11513643008
+        }
+      ],
+      "total_pss_gib": 18.302101135253906
+    },
+    "node2": {
+      "source": "logs/final-v8.pss.node2.json",
+      "processes": [
+        {
+          "pid": 272792,
+          "comm": "ray::WorkerDict",
+          "Rss": 3964006400,
+          "Pss": 3528487936,
+          "Private_Clean": 30539776,
+          "Private_Dirty": 3302744064
+        },
+        {
+          "pid": 272868,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1579376640,
+          "Pss": 1181028352,
+          "Private_Clean": 487424,
+          "Private_Dirty": 1022361600
+        },
+        {
+          "pid": 272997,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 13946273792,
+          "Pss": 13514226688,
+          "Private_Clean": 93003776,
+          "Private_Dirty": 13225074688
+        }
+      ],
+      "total_pss_gib": 16.972183227539062
+    },
+    "node3": {
+      "source": "logs/final-v8.pss.node3.json",
+      "processes": [
+        {
+          "pid": 255282,
+          "comm": "ray::WorkerDict",
+          "Rss": 5292363776,
+          "Pss": 4862170112,
+          "Private_Clean": 102158336,
+          "Private_Dirty": 4619403264
+        },
+        {
+          "pid": 255358,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1459687424,
+          "Pss": 1077861376,
+          "Private_Clean": 65536,
+          "Private_Dirty": 985141248
+        },
+        {
+          "pid": 255484,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 12287836160,
+          "Pss": 11890001920,
+          "Private_Clean": 98865152,
+          "Private_Dirty": 11660611584
+        },
+        {
+          "pid": 255925,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1469038592,
+          "Pss": 1086517248,
+          "Private_Clean": 528384,
+          "Private_Dirty": 993054720
+        }
+      ],
+      "total_pss_gib": 17.61741065979004
+    }
+  },
+  "three_tp1_kv8": {
+    "node1": {
+      "source": "logs/baseline-pss-v11.pss.node1.json",
+      "processes": [
+        {
+          "pid": 2502625,
+          "comm": "ray::WorkerDict",
+          "Rss": 5341495296,
+          "Pss": 4817628160,
+          "Private_Clean": 32124928,
+          "Private_Dirty": 4636254208
+        },
+        {
+          "pid": 2502761,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1973882880,
+          "Pss": 1496628224,
+          "Private_Clean": 610304,
+          "Private_Dirty": 1392214016
+        },
+        {
+          "pid": 2502986,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1135489024,
+          "Pss": 824111104,
+          "Private_Clean": 0,
+          "Private_Dirty": 799760384
+        },
+        {
+          "pid": 2503059,
+          "comm": "VLLM::Worker",
+          "Rss": 3174735872,
+          "Pss": 2737593344,
+          "Private_Clean": 102596608,
+          "Private_Dirty": 2532737024
+        },
+        {
+          "pid": 2503899,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1209008128,
+          "Pss": 850719744,
+          "Private_Clean": 0,
+          "Private_Dirty": 821919744
+        }
+      ],
+      "total_pss_gib": 9.989999771118164
+    },
+    "node2": {
+      "source": "logs/baseline-pss-v11.pss.node2.json",
+      "processes": [
+        {
+          "pid": 274591,
+          "comm": "ray::TaskRunner",
+          "Rss": 1213218816,
+          "Pss": 878299136,
+          "Private_Clean": 532480,
+          "Private_Dirty": 829767680
+        },
+        {
+          "pid": 274953,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1193459712,
+          "Pss": 865503232,
+          "Private_Clean": 0,
+          "Private_Dirty": 823525376
+        },
+        {
+          "pid": 275018,
+          "comm": "ray::WorkerDict",
+          "Rss": 3972825088,
+          "Pss": 3468339200,
+          "Private_Clean": 30879744,
+          "Private_Dirty": 3310673920
+        },
+        {
+          "pid": 275104,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 2029961216,
+          "Pss": 1561593856,
+          "Private_Clean": 360448,
+          "Private_Dirty": 1471807488
+        },
+        {
+          "pid": 275238,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1561763840,
+          "Pss": 1103214592,
+          "Private_Clean": 0,
+          "Private_Dirty": 1015771136
+        },
+        {
+          "pid": 275293,
+          "comm": "VLLM::Worker",
+          "Rss": 3381592064,
+          "Pss": 2883505152,
+          "Private_Clean": 95408128,
+          "Private_Dirty": 2661679104
+        }
+      ],
+      "total_pss_gib": 10.021454811096191
+    },
+    "node3": {
+      "source": "logs/baseline-pss-v11.pss.node3.json",
+      "processes": [
+        {
+          "pid": 257599,
+          "comm": "ray::WorkerDict",
+          "Rss": 5307641856,
+          "Pss": 4820807680,
+          "Private_Clean": 33689600,
+          "Private_Dirty": 4633907200
+        },
+        {
+          "pid": 257687,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1937420288,
+          "Pss": 1498401792,
+          "Private_Clean": 479232,
+          "Private_Dirty": 1392439296
+        },
+        {
+          "pid": 257816,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1112608768,
+          "Pss": 832414720,
+          "Private_Clean": 0,
+          "Private_Dirty": 791175168
+        },
+        {
+          "pid": 257830,
+          "comm": "VLLM::Worker",
+          "Rss": 3156049920,
+          "Pss": 2740221952,
+          "Private_Clean": 98652160,
+          "Private_Dirty": 2532208640
+        },
+        {
+          "pid": 258277,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1469595648,
+          "Pss": 1064805376,
+          "Private_Clean": 65536,
+          "Private_Dirty": 993603584
+        }
+      ],
+      "total_pss_gib": 10.204176902770996
+    }
+  }
+}

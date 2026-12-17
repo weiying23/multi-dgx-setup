@@ -5,10 +5,10 @@
 
 import pytest
 
-from verl.workers.config.rollout import RolloutConfig
+from verl.workers.config.rollout import RolloutConfig, RolloutQuantizationConfig
 
 
-def _config(cudagraph_mode, *, enforce_eager=False):
+def _config(cudagraph_mode, *, enforce_eager=False, dtype="bfloat16", quantization=None):
     return RolloutConfig(
         name="vllm",
         mode="async",
@@ -20,6 +20,8 @@ def _config(cudagraph_mode, *, enforce_eager=False):
         free_cache_engine=False,
         enable_sleep_mode=False,
         share_megatron_base=True,
+        dtype=dtype,
+        quantization=quantization or RolloutQuantizationConfig(),
         enforce_eager=enforce_eager,
         engine_kwargs={"vllm": {"compilation_config": {"cudagraph_mode": cudagraph_mode}}},
     )
@@ -27,6 +29,13 @@ def _config(cudagraph_mode, *, enforce_eager=False):
 
 def test_shared_base_accepts_validated_piecewise_graph():
     _config("PIECEWISE")
+
+
+def test_shared_base_rejects_non_bf16_and_quantized_rollout():
+    with pytest.raises(NotImplementedError, match="dtype=bfloat16"):
+        _config("PIECEWISE", dtype="float16")
+    with pytest.raises(NotImplementedError, match="disables rollout quantization"):
+        _config("PIECEWISE", quantization=RolloutQuantizationConfig(linear="FP8_BLOCK"))
 
 
 def test_shared_base_rejects_full_graph():

@@ -1,0 +1,37 @@
+[
+  {
+    "run_log": "logs/q25-3b-shared-base-v3.log",
+    "monitor_log": "logs/q25-3b-shared-base-v3.system.jsonl",
+    "window_start": 1797401754.0,
+    "window_end": 1797401855.0,
+    "nodes": {
+      "node1": {
+        "samples": 19,
+        "used_gib": {
+          "min": 47.329689025878906,
+          "median": 52.06721496582031,
+          "max": 55.879913330078125,
+          "last": 55.879913330078125
+        }
+      },
+      "node2": {
+        "samples": 19,
+        "used_gib": {
+          "min": 30.418228149414062,
+          "median": 36.753665924072266,
+          "max": 39.62213897705078,
+          "last": 39.62213897705078
+        }
+      },
+      "node3": {
+        "samples": 19,
+        "used_gib": {
+          "min": 34.895687103271484,
+          "median": 40.66761016845703,
+          "max": 46.1303596496582,
+          "last": 46.1303596496582
+        }
+      }
+    }
+  }
+]

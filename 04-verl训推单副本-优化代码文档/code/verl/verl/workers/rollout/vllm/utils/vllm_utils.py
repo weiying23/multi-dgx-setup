@@ -357,6 +357,7 @@ class vLLMColocateWorkerExtension:
                     parameter.untyped_storage().data_ptr(),
                     tuple(parameter.shape),
                     parameter.stride(),
+                    parameter.storage_offset(),
                 )
                 if name not in expected or actual != expected[name]:
                     raise RuntimeError(

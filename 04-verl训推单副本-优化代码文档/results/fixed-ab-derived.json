@@ -1,0 +1,150 @@
+{
+  "three_tp1_offload_on": {
+    "job_id": "raysubmit_4t5h1EdtNqpAUHm2",
+    "tokens_per_step": [
+      2556.0,
+      2574.0,
+      2619.0,
+      2556.0
+    ],
+    "fixed_response_tokens_per_step": 2304,
+    "mean_step_seconds": 37.38247903378215,
+    "steady_step_2_to_4_seconds": 34.650298638657354,
+    "mean_gen_seconds": 32.74077471048804,
+    "mean_old_log_prob_seconds": 1.6022952587227337,
+    "mean_update_actor_seconds": 2.411634181451518,
+    "mean_update_weights_seconds": 0.6062264852807857,
+    "generated_tokens_per_second": 70.37096771146183,
+    "vllm_model_weights_gib": [
+      5.82,
+      5.82,
+      5.82
+    ],
+    "kv_cache_per_node_gib": [
+      8.0
+    ],
+    "steady_system_used_gib": {
+      "node1": {
+        "min": 56.56288146972656,
+        "median": 60.30146408081055,
+        "max": 63.370819091796875,
+        "last": 60.308475494384766
+      },
+      "node2": {
+        "min": 42.310089111328125,
+        "median": 45.31243896484375,
+        "max": 47.567344665527344,
+        "last": 45.403236389160156
+      },
+      "node3": {
+        "min": 46.097896575927734,
+        "median": 50.25327682495117,
+        "max": 54.212623596191406,
+        "last": 50.26121520996094
+      }
+    }
+  },
+  "three_tp1_offload_off": {
+    "job_id": "raysubmit_7pWf5BhpfgCdsPzR",
+    "tokens_per_step": [
+      2556.0,
+      2574.0,
+      2619.0,
+      2556.0
+    ],
+    "fixed_response_tokens_per_step": 2304,
+    "mean_step_seconds": 36.96334741427563,
+    "steady_step_2_to_4_seconds": 34.250275051997356,
+    "mean_gen_seconds": 32.76878103672061,
+    "mean_old_log_prob_seconds": 1.3959027503151447,
+    "mean_update_actor_seconds": 2.150377306563314,
+    "mean_update_weights_seconds": 0.6238097776076756,
+    "generated_tokens_per_second": 70.31082411695887,
+    "vllm_model_weights_gib": [
+      5.82,
+      5.82,
+      5.82
+    ],
+    "kv_cache_per_node_gib": [
+      8.0
+    ],
+    "steady_system_used_gib": {
+      "node1": {
+        "min": 55.54268264770508,
+        "median": 59.10647010803223,
+        "max": 59.750457763671875,
+        "last": 59.100341796875
+      },
+      "node2": {
+        "min": 40.79439926147461,
+        "median": 43.69020462036133,
+        "max": 44.03681182861328,
+        "last": 43.799415588378906
+      },
+      "node3": {
+        "min": 45.79982376098633,
+        "median": 49.84577941894531,
+        "max": 51.75300598144531,
+        "last": 49.80107116699219
+      }
+    }
+  },
+  "single_pp3_offload_off": {
+    "job_id": "raysubmit_ctFzMD1emXe1WApW",
+    "tokens_per_step": [
+      2556.0,
+      2574.0,
+      2619.0,
+      2556.0
+    ],
+    "fixed_response_tokens_per_step": 2304,
+    "mean_step_seconds": 45.1088415592676,
+    "steady_step_2_to_4_seconds": 41.71117771770029,
+    "mean_gen_seconds": 40.816693701199256,
+    "mean_old_log_prob_seconds": 1.3681976372899953,
+    "mean_update_actor_seconds": 2.14525873149978,
+    "mean_update_weights_seconds": 0.7575535827490967,
+    "generated_tokens_per_second": 56.447492216458116,
+    "vllm_model_weights_gib": [
+      2.33,
+      1.75
+    ],
+    "kv_cache_per_node_gib": [
+      8.0
+    ],
+    "steady_system_used_gib": {
+      "node1": {
+        "min": 62.45249938964844,
+        "median": 65.89303970336914,
+        "max": 66.59534072875977,
+        "last": 65.90008926391602
+      },
+      "node2": {
+        "min": 45.32439041137695,
+        "median": 48.17192840576172,
+        "max": 48.2277946472168,
+        "last": 48.15132522583008
+      },
+      "node3": {
+        "min": 48.17115020751953,
+        "median": 52.158023834228516,
+        "max": 52.29887390136719,
+        "last": 52.158023834228516
+      }
+    }
+  },
+  "derived": {
+    "offload_off_mean_step_reduction_percent": 1.1211980327140658,
+    "single_pp3_steady_step_slowdown_percent": 21.783482481165773,
+    "single_pp3_generated_throughput_reduction_percent": 19.71720865828529,
+    "exact_pp3_weights_by_rank_gib": {
+      "0": 2.33,
+      "2": 2.33,
+      "1": 1.75
+    },
+    "exact_pp3_rollout_weights_total_gib": 6.41,
+    "three_tp1_rollout_weights_total_gib": 17.46,
+    "rollout_weight_reduction_percent": 63.28751431844215,
+    "iso_kv_system_memory_note": "At 8 GiB KV per node, single PP3 steady MemAvailable-derived usage was higher than three TP1 offload-off on every node; do not equate sharded weight size with total system savings."
+  }
+}

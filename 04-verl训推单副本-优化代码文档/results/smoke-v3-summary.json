@@ -1,0 +1,63 @@
+[
+  {
+    "log": "logs/smoke-v3.log",
+    "job_id": "raysubmit_ZDJwfi9UKnQFJGVU",
+    "succeeded": true,
+    "failed": false,
+    "config": {
+      "actor_rollout_ref.rollout.pipeline_model_parallel_size": "3",
+      "actor_rollout_ref.rollout.agent.num_workers": "1",
+      "actor_rollout_ref.actor.megatron.param_offload": "false",
+      "actor_rollout_ref.actor.megatron.optimizer_offload": "false"
+    },
+    "steps": {
+      "1": {
+        "training/rollout_probs_diff_max": 0.1531435251235962,
+        "training/rollout_probs_diff_mean": 0.004366761073470116,
+        "rollout_corr/log_ppl_diff_max": 0.0028750598430633545,
+        "actor/grad_norm": 0.807548999786377,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.580078125,
+        "actor/perf/cpu_memory_used_gb": 75.2025375366211,
+        "timing_s/gen": 28.752039568964392,
+        "timing_s/old_log_prob": 2.5746214310638607,
+        "timing_s/update_actor": 1.6681625440251082,
+        "timing_s/update_weights": 0.718598366016522,
+        "timing_s/step": 33.74501169519499,
+        "perf/total_num_tokens": 584.0,
+        "perf/throughput": 5.768753865756864
+      },
+      "2": {
+        "training/rollout_probs_diff_max": 0.06207478046417236,
+        "training/rollout_probs_diff_mean": 0.0028111538849771023,
+        "rollout_corr/log_ppl_diff_max": 0.0008999407291412354,
+        "actor/grad_norm": 0.45504191517829895,
+        "actor/perf/max_memory_allocated_gb": 3.1038718223571777,
+        "actor/perf/max_memory_reserved_gb": 4.3359375,
+        "actor/perf/cpu_memory_used_gb": 75.98356246948242,
+        "timing_s/gen": 16.096586026949808,
+        "timing_s/old_log_prob": 0.4161699488759041,
+        "timing_s/update_actor": 0.7095423839055002,
+        "timing_s/save_checkpoint": 1.7410216231364757,
+        "timing_s/update_weights": 0.7109135100618005,
+        "timing_s/step": 19.705093909986317,
+        "perf/total_num_tokens": 1009.0,
+        "perf/throughput": 17.068344605192845
+      }
+    },
+    "update_weights_seconds": [
+      1.8,
+      0.71,
+      0.7
+    ],
+    "vllm_model_weights_gib": [],
+    "lora_loaded_tensor_counts": [
+      504,
+      504,
+      504,
+      504,
+      504
+    ],
+    "error_lines": []
+  }
+]

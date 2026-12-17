@@ -1,0 +1,676 @@
+{
+  "three_tp1_kv8": {
+    "node1": {
+      "source": "logs/baseline-pss-v11.pss.node1.json",
+      "processes": [
+        {
+          "pid": 2502625,
+          "comm": "ray::WorkerDict",
+          "Rss": 5341495296,
+          "Pss": 4817628160,
+          "Private_Clean": 32124928,
+          "Private_Dirty": 4636254208
+        },
+        {
+          "pid": 2502761,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1973882880,
+          "Pss": 1496628224,
+          "Private_Clean": 610304,
+          "Private_Dirty": 1392214016
+        },
+        {
+          "pid": 2502986,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1135489024,
+          "Pss": 824111104,
+          "Private_Clean": 0,
+          "Private_Dirty": 799760384
+        },
+        {
+          "pid": 2503059,
+          "comm": "VLLM::Worker",
+          "Rss": 3174735872,
+          "Pss": 2737593344,
+          "Private_Clean": 102596608,
+          "Private_Dirty": 2532737024
+        },
+        {
+          "pid": 2503899,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1209008128,
+          "Pss": 850719744,
+          "Private_Clean": 0,
+          "Private_Dirty": 821919744
+        }
+      ],
+      "total_pss_gib": 9.989999771118164
+    },
+    "node2": {
+      "source": "logs/baseline-pss-v11.pss.node2.json",
+      "processes": [
+        {
+          "pid": 274591,
+          "comm": "ray::TaskRunner",
+          "Rss": 1213218816,
+          "Pss": 878299136,
+          "Private_Clean": 532480,
+          "Private_Dirty": 829767680
+        },
+        {
+          "pid": 274953,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1193459712,
+          "Pss": 865503232,
+          "Private_Clean": 0,
+          "Private_Dirty": 823525376
+        },
+        {
+          "pid": 275018,
+          "comm": "ray::WorkerDict",
+          "Rss": 3972825088,
+          "Pss": 3468339200,
+          "Private_Clean": 30879744,
+          "Private_Dirty": 3310673920
+        },
+        {
+          "pid": 275104,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 2029961216,
+          "Pss": 1561593856,
+          "Private_Clean": 360448,
+          "Private_Dirty": 1471807488
+        },
+        {
+          "pid": 275238,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1561763840,
+          "Pss": 1103214592,
+          "Private_Clean": 0,
+          "Private_Dirty": 1015771136
+        },
+        {
+          "pid": 275293,
+          "comm": "VLLM::Worker",
+          "Rss": 3381592064,
+          "Pss": 2883505152,
+          "Private_Clean": 95408128,
+          "Private_Dirty": 2661679104
+        }
+      ],
+      "total_pss_gib": 10.021454811096191
+    },
+    "node3": {
+      "source": "logs/baseline-pss-v11.pss.node3.json",
+      "processes": [
+        {
+          "pid": 257599,
+          "comm": "ray::WorkerDict",
+          "Rss": 5307641856,
+          "Pss": 4820807680,
+          "Private_Clean": 33689600,
+          "Private_Dirty": 4633907200
+        },
+        {
+          "pid": 257687,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1937420288,
+          "Pss": 1498401792,
+          "Private_Clean": 479232,
+          "Private_Dirty": 1392439296
+        },
+        {
+          "pid": 257816,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1112608768,
+          "Pss": 832414720,
+          "Private_Clean": 0,
+          "Private_Dirty": 791175168
+        },
+        {
+          "pid": 257830,
+          "comm": "VLLM::Worker",
+          "Rss": 3156049920,
+          "Pss": 2740221952,
+          "Private_Clean": 98652160,
+          "Private_Dirty": 2532208640
+        },
+        {
+          "pid": 258277,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1469595648,
+          "Pss": 1064805376,
+          "Private_Clean": 65536,
+          "Private_Dirty": 993603584
+        }
+      ],
+      "total_pss_gib": 10.204176902770996
+    }
+  },
+  "single_pp3_kv8": {
+    "node1": {
+      "source": "logs/final-v8.pss.node1.json",
+      "processes": [
+        {
+          "pid": 2494974,
+          "comm": "ray::TaskRunner",
+          "Rss": 1217998848,
+          "Pss": 846735360,
+          "Private_Clean": 335872,
+          "Private_Dirty": 817369088
+        },
+        {
+          "pid": 2495730,
+          "comm": "ray::WorkerDict",
+          "Rss": 5340213248,
+          "Pss": 4802308096,
+          "Private_Clean": 31395840,
+          "Private_Dirty": 4634963968
+        },
+        {
+          "pid": 2495901,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1974472704,
+          "Pss": 1483504640,
+          "Private_Clean": 413696,
+          "Private_Dirty": 1392807936
+        },
+        {
+          "pid": 2496131,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1131024384,
+          "Pss": 815519744,
+          "Private_Clean": 0,
+          "Private_Dirty": 795312128
+        },
+        {
+          "pid": 2496176,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 12155219968,
+          "Pss": 11703663616,
+          "Private_Clean": 98676736,
+          "Private_Dirty": 11513643008
+        }
+      ],
+      "total_pss_gib": 18.302101135253906
+    },
+    "node2": {
+      "source": "logs/final-v8.pss.node2.json",
+      "processes": [
+        {
+          "pid": 272792,
+          "comm": "ray::WorkerDict",
+          "Rss": 3964006400,
+          "Pss": 3528487936,
+          "Private_Clean": 30539776,
+          "Private_Dirty": 3302744064
+        },
+        {
+          "pid": 272868,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1579376640,
+          "Pss": 1181028352,
+          "Private_Clean": 487424,
+          "Private_Dirty": 1022361600
+        },
+        {
+          "pid": 272997,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 13946273792,
+          "Pss": 13514226688,
+          "Private_Clean": 93003776,
+          "Private_Dirty": 13225074688
+        }
+      ],
+      "total_pss_gib": 16.972183227539062
+    },
+    "node3": {
+      "source": "logs/final-v8.pss.node3.json",
+      "processes": [
+        {
+          "pid": 255282,
+          "comm": "ray::WorkerDict",
+          "Rss": 5292363776,
+          "Pss": 4862170112,
+          "Private_Clean": 102158336,
+          "Private_Dirty": 4619403264
+        },
+        {
+          "pid": 255358,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1459687424,
+          "Pss": 1077861376,
+          "Private_Clean": 65536,
+          "Private_Dirty": 985141248
+        },
+        {
+          "pid": 255484,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 12287836160,
+          "Pss": 11890001920,
+          "Private_Clean": 98865152,
+          "Private_Dirty": 11660611584
+        },
+        {
+          "pid": 255925,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1469038592,
+          "Pss": 1086517248,
+          "Private_Clean": 528384,
+          "Private_Dirty": 993054720
+        }
+      ],
+      "total_pss_gib": 17.61741065979004
+    }
+  },
+  "single_pp3_kv1": {
+    "node1": {
+      "source": "logs/final-kv1-v12.pss.node1.json",
+      "processes": [
+        {
+          "pid": 2505678,
+          "comm": "ray::WorkerDict",
+          "Rss": 5339480064,
+          "Pss": 4818957312,
+          "Private_Clean": 31395840,
+          "Private_Dirty": 4634238976
+        },
+        {
+          "pid": 2505803,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1981194240,
+          "Pss": 1507646464,
+          "Private_Clean": 610304,
+          "Private_Dirty": 1399525376
+        },
+        {
+          "pid": 2506035,
+          "comm": "VLLM::EngineCor",
+          "Rss": 1126154240,
+          "Pss": 816304128,
+          "Private_Clean": 0,
+          "Private_Dirty": 790441984
+        },
+        {
+          "pid": 2506112,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 12153483264,
+          "Pss": 11718443008,
+          "Private_Clean": 99004416,
+          "Private_Dirty": 11513364480,
+          "largest_mappings": [
+            {
+              "mapping": "21f8f000-6d98b000 rw-p 00000000 00:00 0                                  [heap]",
+              "Pss": 1190625280,
+              "Size": 1268760576,
+              "Rss": 1190625280,
+              "Private_Clean": 0,
+              "Private_Dirty": 1190625280
+            },
+            {
+              "mapping": "ea8d12cbe000-ea8d239c7000 rw-p 00000000 00:00 0 ",
+              "Pss": 282103808,
+              "Size": 282103808,
+              "Rss": 282103808,
+              "Private_Clean": 0,
+              "Private_Dirty": 282103808
+            },
+            {
+              "mapping": "ea8920000000-ea8930000000 rw-s 00000000 00:01 93306                      /dev/zero (deleted)",
+              "Pss": 268435456,
+              "Size": 268435456,
+              "Rss": 268435456,
+              "Private_Clean": 0,
+              "Private_Dirty": 268435456
+            },
+            {
+              "mapping": "ea90b7238000-ea90bda23000 rw-p 00000000 00:00 0 ",
+              "Pss": 106405888,
+              "Size": 108965888,
+              "Rss": 106405888,
+              "Private_Clean": 0,
+              "Private_Dirty": 106405888
+            },
+            {
+              "mapping": "ea8a17ebf000-ea8a1c000000 rw-s 00000000 00:1f 6421                       /dev/shm/nccl-9SGRlS (deleted)",
+              "Pss": 68358144,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68292608
+            },
+            {
+              "mapping": "ea8b33ebf000-ea8b38000000 rw-s 00000000 00:1f 6418                       /dev/shm/nccl-8wfMcj (deleted)",
+              "Pss": 68358144,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68292608
+            },
+            {
+              "mapping": "ea8cffebf000-ea8d04000000 rw-s 00000000 00:1f 6416                       /dev/shm/nccl-xKURfb (deleted)",
+              "Pss": 68358144,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68292608
+            },
+            {
+              "mapping": "ea89a3eaf000-ea89a7ff0000 rw-s 00000000 00:1f 6422                       /dev/shm/nccl-rsL3WI (deleted)",
+              "Pss": 68323328,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68222976
+            },
+            {
+              "mapping": "ea9069460000-ea906c360000 rw-p 00000000 00:00 0 ",
+              "Pss": 49283072,
+              "Size": 49283072,
+              "Rss": 49283072,
+              "Private_Clean": 0,
+              "Private_Dirty": 49283072
+            },
+            {
+              "mapping": "ea9082de0000-ea90852e0000 rw-p 00000000 00:00 0 ",
+              "Pss": 38797312,
+              "Size": 38797312,
+              "Rss": 38797312,
+              "Private_Clean": 0,
+              "Private_Dirty": 38797312
+            },
+            {
+              "mapping": "ea8873200000-ea8875200000 rw-s 00000000 00:01 92296                      /dev/zero (deleted)",
+              "Pss": 33554432,
+              "Size": 33554432,
+              "Rss": 33554432,
+              "Private_Clean": 0,
+              "Private_Dirty": 33554432
+            },
+            {
+              "mapping": "ea8d5cb40000-ea8d5f3c2000 r-xp 00680000 00:55 24911753                   /usr/local/lib/python3.12/dist-packages/tilelang/lib/libtvm_compiler.so",
+              "Pss": 30674944,
+              "Size": 42475520,
+              "Rss": 30674944,
+              "Private_Clean": 30674944,
+              "Private_Dirty": 0
+            }
+          ]
+        }
+      ],
+      "total_pss_gib": 17.566001892089844
+    },
+    "node2": {
+      "source": "logs/final-kv1-v12.pss.node2.json",
+      "processes": [
+        {
+          "pid": 275903,
+          "comm": "ray::TaskRunner",
+          "Rss": 1201504256,
+          "Pss": 871822336,
+          "Private_Clean": 471040,
+          "Private_Dirty": 818057216
+        },
+        {
+          "pid": 276444,
+          "comm": "ray::WorkerDict",
+          "Rss": 3957637120,
+          "Pss": 3465230336,
+          "Private_Clean": 30343168,
+          "Private_Dirty": 3296440320
+        },
+        {
+          "pid": 276530,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1579368448,
+          "Pss": 1124132864,
+          "Private_Clean": 4096,
+          "Private_Dirty": 1022353408
+        },
+        {
+          "pid": 276661,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 13945712640,
+          "Pss": 13459503104,
+          "Private_Clean": 92807168,
+          "Private_Dirty": 13227003904,
+          "largest_mappings": [
+            {
+              "mapping": "034e2000-51753000 rw-p 00000000 00:00 0                                  [heap]",
+              "Pss": 1233076224,
+              "Size": 1311182848,
+              "Rss": 1233076224,
+              "Private_Clean": 0,
+              "Private_Dirty": 1233076224
+            },
+            {
+              "mapping": "e71e96cbe000-e71ea79c7000 rw-p 00000000 00:00 0 ",
+              "Pss": 282103808,
+              "Size": 282103808,
+              "Rss": 282103808,
+              "Private_Clean": 0,
+              "Private_Dirty": 282103808
+            },
+            {
+              "mapping": "e71a60000000-e71a70000000 rw-s 00000000 00:01 108254                     /dev/zero (deleted)",
+              "Pss": 268435456,
+              "Size": 268435456,
+              "Rss": 268435456,
+              "Private_Clean": 0,
+              "Private_Dirty": 268435456
+            },
+            {
+              "mapping": "e71ae0000000-e71af0000000 rw-s 00000000 00:01 108125                     /dev/zero (deleted)",
+              "Pss": 268435456,
+              "Size": 268435456,
+              "Rss": 268435456,
+              "Private_Clean": 0,
+              "Private_Dirty": 268435456
+            },
+            {
+              "mapping": "e72267238000-e7226da23000 rw-p 00000000 00:00 0 ",
+              "Pss": 106405888,
+              "Size": 108965888,
+              "Rss": 106405888,
+              "Private_Clean": 0,
+              "Private_Dirty": 106405888
+            },
+            {
+              "mapping": "e71a47ebf000-e71a4c000000 rw-s 00000000 00:20 6514                       /dev/shm/nccl-nO61Zf (deleted)",
+              "Pss": 68360192,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68296704
+            },
+            {
+              "mapping": "e71ad3ebf000-e71ad8000000 rw-s 00000000 00:20 6513                       /dev/shm/nccl-oSZ3UT (deleted)",
+              "Pss": 68360192,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68296704
+            },
+            {
+              "mapping": "e71cd7ebf000-e71cdc000000 rw-s 00000000 00:20 6511                       /dev/shm/nccl-21oiN0 (deleted)",
+              "Pss": 68360192,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68296704
+            },
+            {
+              "mapping": "e71e77ebf000-e71e7c000000 rw-s 00000000 00:20 6509                       /dev/shm/nccl-mGzmos (deleted)",
+              "Pss": 68360192,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68296704
+            },
+            {
+              "mapping": "e71bdfebf000-e71be4000000 rw-s 00000000 00:20 6512                       /dev/shm/nccl-Jrft34 (deleted)",
+              "Pss": 68358144,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68292608
+            },
+            {
+              "mapping": "e72219490000-e7221c390000 rw-p 00000000 00:00 0 ",
+              "Pss": 49283072,
+              "Size": 49283072,
+              "Rss": 49283072,
+              "Private_Clean": 0,
+              "Private_Dirty": 49283072
+            },
+            {
+              "mapping": "e72232de0000-e722352e0000 rw-p 00000000 00:00 0 ",
+              "Pss": 38797312,
+              "Size": 38797312,
+              "Rss": 38797312,
+              "Private_Clean": 0,
+              "Private_Dirty": 38797312
+            }
+          ]
+        }
+      ],
+      "total_pss_gib": 17.621264457702637
+    },
+    "node3": {
+      "source": "logs/final-kv1-v12.pss.node3.json",
+      "processes": [
+        {
+          "pid": 258695,
+          "comm": "ray::WorkerDict",
+          "Rss": 5292072960,
+          "Pss": 4861810688,
+          "Private_Clean": 102158336,
+          "Private_Dirty": 4618981376
+        },
+        {
+          "pid": 258779,
+          "comm": "ray::vLLMHttpSe",
+          "Rss": 1459765248,
+          "Pss": 1077939200,
+          "Private_Clean": 65536,
+          "Private_Dirty": 985223168
+        },
+        {
+          "pid": 258905,
+          "comm": "VLLM::Worker_PP",
+          "Rss": 12285919232,
+          "Pss": 11889010688,
+          "Private_Clean": 98865152,
+          "Private_Dirty": 11660541952,
+          "largest_mappings": [
+            {
+              "mapping": "238ae000-78b11000 rw-p 00000000 00:00 0                                  [heap]",
+              "Pss": 1338507264,
+              "Size": 1428566016,
+              "Rss": 1338507264,
+              "Private_Clean": 0,
+              "Private_Dirty": 1338507264
+            },
+            {
+              "mapping": "fe85d6cbe000-fe85e79c7000 rw-p 00000000 00:00 0 ",
+              "Pss": 282103808,
+              "Size": 282103808,
+              "Rss": 282103808,
+              "Private_Clean": 0,
+              "Private_Dirty": 282103808
+            },
+            {
+              "mapping": "fe8200000000-fe8210000000 rw-s 00000000 00:01 115860                     /dev/zero (deleted)",
+              "Pss": 268435456,
+              "Size": 268435456,
+              "Rss": 268435456,
+              "Private_Clean": 0,
+              "Private_Dirty": 268435456
+            },
+            {
+              "mapping": "fe896c438000-fe8972c23000 rw-p 00000000 00:00 0 ",
+              "Pss": 106405888,
+              "Size": 108965888,
+              "Rss": 106405888,
+              "Private_Clean": 0,
+              "Private_Dirty": 106405888
+            },
+            {
+              "mapping": "fe83a7ebf000-fe83ac000000 rw-s 00000000 00:20 7044                       /dev/shm/nccl-ygQrwL (deleted)",
+              "Pss": 68360192,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68296704
+            },
+            {
+              "mapping": "fe85b7ebf000-fe85bc000000 rw-s 00000000 00:20 7042                       /dev/shm/nccl-oyKzU0 (deleted)",
+              "Pss": 68360192,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68296704
+            },
+            {
+              "mapping": "fe81dfebf000-fe81e4000000 rw-s 00000000 00:20 7046                       /dev/shm/nccl-TXgm6F (deleted)",
+              "Pss": 68358144,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68292608
+            },
+            {
+              "mapping": "fe82bbebf000-fe82c0000000 rw-s 00000000 00:20 7045                       /dev/shm/nccl-RZsiiQ (deleted)",
+              "Pss": 68356096,
+              "Size": 68423680,
+              "Rss": 68423680,
+              "Private_Clean": 0,
+              "Private_Dirty": 68288512
+            },
+            {
+              "mapping": "fe891e5a0000-fe89214a0000 rw-p 00000000 00:00 0 ",
+              "Pss": 49283072,
+              "Size": 49283072,
+              "Rss": 49283072,
+              "Private_Clean": 0,
+              "Private_Dirty": 49283072
+            },
+            {
+              "mapping": "fe8937ef0000-fe893a3f0000 rw-p 00000000 00:00 0 ",
+              "Pss": 38797312,
+              "Size": 38797312,
+              "Rss": 38797312,
+              "Private_Clean": 0,
+              "Private_Dirty": 38797312
+            },
+            {
+              "mapping": "fe8135e00000-fe8137e00000 rw-s 00000000 00:01 117521                     /dev/zero (deleted)",
+              "Pss": 33554432,
+              "Size": 33554432,
+              "Rss": 33554432,
+              "Private_Clean": 0,
+              "Private_Dirty": 33554432
+            },
+            {
+              "mapping": "fe861cb40000-fe861f3c2000 r-xp 00680000 00:6d 25437606                   /usr/local/lib/python3.12/dist-packages/tilelang/lib/libtvm_compiler.so",
+              "Pss": 30674944,
+              "Size": 42475520,
+              "Rss": 30674944,
+              "Private_Clean": 30674944,
+              "Private_Dirty": 0
+            }
+          ]
+        },
+        {
+          "pid": 259338,
+          "comm": "ray::AgentLoopW",
+          "Rss": 1468710912,
+          "Pss": 1086179328,
+          "Private_Clean": 528384,
+          "Private_Dirty": 992718848
+        }
+      ],
+      "total_pss_gib": 17.615910530090332
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "resume_observed_steps": [
+    3,
+    4
+  ],
+  "changed_tensors": 504,
+  "total_tensors": 504,
+  "max_abs_diff": 7.62939453125e-06,
+  "lora_loaded_tensor_records": 9,
+  "ray_job": "raysubmit_wLykzSbVVesbSru8"
+}

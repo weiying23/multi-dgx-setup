@@ -1,0 +1,157 @@
+[
+  {
+    "run": "q25-3b-pp3-single-offload-off-smoke-v1",
+    "job_id": "raysubmit_4LJuLKHmwv649BaG",
+    "status": "stopped_before_model_initialization",
+    "cause": "The isolated source/venv initially existed only on node1; peer Ray workers could not start.",
+    "resolution": "Replicated the isolated source and lightweight venv to the node-local host directories mounted at /workspace/learning on node2/node3."
+  },
+  {
+    "run": "q25-3b-pp3-single-offload-off-smoke-v2",
+    "job_id": "raysubmit_kis15Jwa62CKUgQv",
+    "status": "failed_before_model_initialization",
+    "cause": "vLLM's cross-node Gloo group resolved container hostnames to 127.0.0.1.",
+    "resolution": "Select GLOO_SOCKET_IFNAME and NCCL_SOCKET_IFNAME from each Ray node-manager IP before spawning vLLM workers."
+  },
+  {
+    "run": "q25-3b-pp3-single-offload-off-smoke-v3",
+    "job_id": "raysubmit_ZDJwfi9UKnQFJGVU",
+    "status": "succeeded",
+    "result": "Fresh two-step PP3 rollout/training, adapter hot updates, and global_step_2 checkpoint succeeded."
+  },
+  {
+    "run": "q25-3b-pp3-single-offload-off-resume-v4",
+    "job_id": "raysubmit_wEje9DiLCA7LcxhU",
+    "status": "failed_before_training",
+    "cause": "The non-shared-filesystem DCP checkpoint lacked .metadata on peer nodes.",
+    "resolution": "Created a separate resume snapshot; did not modify the original checkpoint."
+  },
+  {
+    "run": "q25-3b-pp3-single-offload-off-resume-v5",
+    "job_id": "raysubmit_iBWePMxa7cFwVf2m",
+    "status": "failed_before_training",
+    "cause": "DCP also requires all three rank shards on every node, not only .metadata.",
+    "resolution": "Replicated all model/optimizer/extra shards and data.pt within the separate snapshot."
+  },
+  {
+    "run": "q25-3b-pp3-single-offload-off-resume-v6",
+    "job_id": "raysubmit_7BqKxK5whYDf3crr",
+    "status": "succeeded",
+    "result": "Loaded step 2, trained steps 3/4, hot-updated adapters, and saved a complete global_step_4 checkpoint in a new directory."
+  },
+  {
+    "run": "q25-3b-pp3-single-offload-off-final-v7",
+    "job_id": "raysubmit_LdnaDf7Vd2FbAkWS",
+    "status": "failed_before_ray_initialization",
+    "cause": "Hydra parsed RAY_DEDUP_LOGS as an integer; Ray runtime_env requires strings.",
+    "resolution": "Quoted the Hydra value as a string and used a new v8 output directory."
+  },
+  {
+    "run": "q25-3b-pp3-single-offload-off-final-v8",
+    "job_id": "raysubmit_6KUG4U3gkSNr7F9k",
+    "status": "succeeded",
+    "result": "Hardened source passed two fixed-load steps; Ray log deduplication was disabled and all three PP ranks reported 504 adapter tensors per update."
+  },
+  {
+    "run": "q25-3b-pp3-single-offload-off-kv1-v12",
+    "status": "succeeded",
+    "result": "Two fixed-load steps succeeded with an independent 1 GiB KV allocation per PP rank; exact global KV capacity was 87,376 tokens and hot updates passed on every stage."
+  },
+  {
+    "run": "q25-3b-pp3-cumem1-smoke-v1",
+    "job_id": "raysubmit_SaSYtFx746kdx61B",
+    "status": "succeeded",
+    "result": "The PP3-only cuMem=1 override completed two generation/training steps, nine per-rank 504-tensor load records, and step-2 checkpoint saving without a synchronization hang."
+  },
+  {
+    "run": "q25-3b-pp3-cumem1-resume-v1",
+    "job_id": "raysubmit_wLykzSbVVesbSru8",
+    "status": "succeeded",
+    "result": "Restored an independent step-2 snapshot, completed steps 3/4, changed 504/504 adapter tensors, and saved a new step-4 checkpoint."
+  },
+  {
+    "run": "q25-3b-fixed-single-pp3-cumem1-kv1-v1",
+    "job_id": "raysubmit_wQHSBCpucucX8G35",
+    "status": "succeeded_but_memory_acceptance_failed",
+    "result": "Four fixed-load steps passed. System-memory median sum fell from 140.653 to 133.709 GiB versus PP3 cuMem=0, but remained 8.730 GiB above three TP1 replicas."
+  },
+  {
+    "run": "q25-3b-fixed-single-pp3-cumem1-eager-kv1-v1",
+    "job_id": "raysubmit_GBFuGe6DHTdWUJif",
+    "status": "failed_before_model_initialization",
+    "cause": "The randomly selected vLLM master port 39529 was already in use (EADDRINUSE); this was not an eager or cuMem model-initialization failure.",
+    "resolution": "Retained the log and used a fresh v2 run/output path with a newly allocated port."
+  },
+  {
+    "run": "q25-3b-fixed-single-pp3-cumem1-eager-kv1-v2",
+    "job_id": "raysubmit_cmGstQY3tazJVWHx",
+    "status": "succeeded_but_memory_acceptance_failed",
+    "result": "Four fixed-load steps passed. Eager reduced the median sum by only 0.221 GiB versus cuMem=1 with graphs and remained 8.509 GiB above three TP1 replicas; defaults were not changed."
+  },
+  {
+    "run": "perfmem-3b-native-20261217-a",
+    "status": "invalid_for_conclusion",
+    "cause": "First 3B perfmem run used TEMPERATURE=0 with 768-token responses; actor compute_log_prob replaces temperature 0 with 1e-8, producing degenerate one-hot logprobs (training_ppl=inf, rollout logprobs diff max 12499967, log_ppl_abs_diff 16276).",
+    "resolution": "Retained log/summary but excluded from results; fixed TEMPERATURE=1.0 and reran perfmem-3b-native-t1-20261217-a/b."
+  },
+  {
+    "run": "perfmem-3b-shared-20261217-a",
+    "status": "stopped_excluded",
+    "cause": "Non-t1 shared run was stopped before completing the unified four-step t1 configuration; not a valid completed archive.",
+    "resolution": "Excluded; reran as perfmem-3b-shared-t1-20261217-a/b/c. Only t1 runs are used as formal 3B perfmem evidence."
+  },
+  {
+    "run": "q38-27b-precision-native-20261217-a / q38-27b-precision-shared-20261217-a",
+    "status": "excluded_weight_precision_mismatch",
+    "result": "Both runs exit 0, but native loaded the original FP8 model while shared loaded BF16 weights; not a same-weight BF16 parity pair.",
+    "resolution": "Dequantized 27B FP8 to a single BF16 directory /opt/models/Qwen3.8-27B-BF16-DEQUANT and synchronized all three nodes; later 27B parity used this directory for both arms."
+  },
+  {
+    "run": "q38-27b-precision-bf16-native-20261217-a",
+    "status": "failed_before_model_initialization",
+    "cause": "The newly converted BF16-DEQUANT directory was not yet visible/complete on all nodes; transformers treated the missing local path as a Hub repo id (HFValidationError/OSError: Repo id must be in the form ...).",
+    "resolution": "Synchronized the converted directory across all three nodes and reran under fresh run names; failed log retained."
+  },
+  {
+    "run": "q38-27b-precision-bf16-native-20261217-b",
+    "status": "failed_before_model_initialization",
+    "cause": "BF16 conversion/synchronization was incomplete; Megatron Bridge load_weights_hf_to_megatron failed with KeyError: Keys not found in safetensors: {'model.language_model.layers.21.linear_attn.in_proj_qkv.weight_scale_inv'}.",
+    "resolution": "Completed dequantization/cleanup and verified 1199 BF16 tensors, zero scale keys, and config dtype=bfloat16 before rerun."
+  },
+  {
+    "run": "q38-27b-precision-bf16-native-20261217-c",
+    "status": "failed_before_model_initialization",
+    "cause": "vLLM loading the inconsistent/incomplete converted directory failed with AttributeError: 'MergedColumnParallelLinear' object has no attribute 'data' during weight loading; EngineCore/WorkerProc initialization failed.",
+    "resolution": "Regenerated and synchronized a consistent BF16-DEQUANT directory; reran after checksum/validation (successful run e)."
+  },
+  {
+    "run": "q38-27b-precision-bf16-native-20261217-d",
+    "status": "failed_before_model_initialization",
+    "cause": "Same incomplete BF16 conversion/synchronization KeyError as run b (missing weight_scale_inv key).",
+    "resolution": "Retained failed log and excluded from conclusions; resolved by final synchronized BF16-DEQUANT directory in run e."
+  },
+  {
+    "run": "q38-27b-precision-bf16-native-20261217-e / q38-27b-precision-bf16-shared-20261217-e",
+    "status": "valid_with_caveat",
+    "cause": "Same-weight BF16 pair exit 0, but TEMPERATURE=0 made actor compute_log_prob use 1e-8 and degenerate actor logprobs; no rollout dump was written.",
+    "resolution": "Retained only as historical side evidence; strict precision reruns used TEMPERATURE=1.0, TOP_K=1, raw_logprobs, and isolated rollout dump directories."
+  },
+  {
+    "run": "prec-3b-native-20261217-a / prec-3b-shared-20261217-a",
+    "status": "valid_with_nondeterminism_caveat",
+    "cause": "With default full_determinism=false, vLLM batch scheduling/shape changes BF16 reduction order; near-equal-probability tokens diverged between arms (both reward=1.0; training_log_ppl diff ~5.4e-4, rollout_log_ppl diff ~6.9e-4).",
+    "resolution": "Reran with FULL_DETERMINISM=true (VLLM_BATCH_INVARIANT=1); 3B det pair produced identical 3/3 outputs and bitwise-identical precision metrics."
+  },
+  {
+    "run": "prec-27b-{native,shared}-20261217-{a,b}",
+    "status": "valid_with_nondeterminism_caveat",
+    "cause": "Default 27B vLLM runs are numerically non-deterministic across identical same-arm reruns (native a/b differed on 2/3 outputs, shared a/b on 1/3), and aligned-sample rollout_log_ppl differed by ~1.1e-3 while actor metrics matched bitwise.",
+    "resolution": "Retained same-arm reruns as controls; conclusion limited to no observed precision degradation, not bitwise token-level identity. Known shared boundary: linear_attn.norm.weight add_fp32 lazy transform on regular GDN path."
+  },
+  {
+    "run": "prec-27b-native-det-20261217-a",
+    "status": "failed_excluded",
+    "cause": "RuntimeError: VLLM batch_invariant mode is not supported for GDN_ATTN.",
+    "resolution": "Exit 1 failed attempt excluded from all conclusions; 27B still lacks a batch-invariant bitwise parity check comparable to 3B."
+  }
+]

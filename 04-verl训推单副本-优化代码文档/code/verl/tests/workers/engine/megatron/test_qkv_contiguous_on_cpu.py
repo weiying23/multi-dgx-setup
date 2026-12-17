@@ -11,8 +11,22 @@ import torch.nn.functional as F
 from verl.workers.engine.megatron.utils import qkv_contiguous
 
 
-def _config():
-    return SimpleNamespace(num_attention_heads=4, num_query_groups=2, kv_channels=3)
+def _config(**kwargs):
+    values = dict(num_attention_heads=4, num_query_groups=2, kv_channels=3, attention_output_gate=False)
+    values.update(kwargs)
+    return SimpleNamespace(**values)
+
+
+def test_gated_contiguous_qkv_uses_doubled_query_rows():
+    config = _config(attention_output_gate=True)
+    contiguous = torch.randn(36, 5)
+    q, k, v = qkv_contiguous.split_contiguous_qkv(config, contiguous)
+    assert q.shape == (24, 5)
+    assert k.shape == v.shape == (6, 5)
+    assert q.data_ptr() == contiguous.data_ptr()
+    assert k.storage_offset() == 24 * 5
+    assert v.storage_offset() == 36 * 5 - 6 * 5
+    torch.testing.assert_close(qkv_contiguous.merge_contiguous_qkv(config, q, k, v), contiguous)
 
 
 def test_contiguous_conversion_roundtrip():
@@ -88,3 +102,47 @@ def test_attention_forward_and_backward_match_unfused_projections(monkeypatch):
         torch.cat((q_weight.grad, k_weight.grad, v_weight.grad)),
     )
     torch.testing.assert_close(attention.linear_qkv.bias.grad, torch.cat((q_bias.grad, k_bias.grad, v_bias.grad)))
+
+
+def test_gated_attention_splits_interleaved_query_and_output_gate(monkeypatch):
+    monkeypatch.setenv("VERL_QKV_STORAGE_LAYOUT", "projection_contiguous")
+    qkv_contiguous.apply_contiguous_qkv_patch()
+    from megatron.core.transformer.attention import SelfAttention
+
+    heads, groups, width, hidden = 4, 2, 3, 4
+    q_weight = torch.randn(heads * 2, width, hidden)
+    k_weight = torch.randn(groups * width, hidden)
+    v_weight = torch.randn(groups * width, hidden)
+
+    class FusedQKV(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight = torch.nn.Parameter(
+                torch.cat((q_weight.reshape(heads * 2 * width, hidden), k_weight, v_weight)).detach()
+            )
+
+        def forward(self, hidden_states):
+            return F.linear(hidden_states, self.weight), None
+
+    attention = SimpleNamespace(
+        linear_qkv=FusedQKV(),
+        hidden_size_per_attention_head=width,
+        num_attention_heads_per_partition=heads,
+        num_query_groups_per_partition=groups,
+        world_size=1,
+        config=SimpleNamespace(num_query_groups=groups, test_mode=False, fused_single_qkv_rope=False),
+        q_layernorm=None,
+        k_layernorm=None,
+    )
+    hidden_states = torch.randn(5, 1, hidden)
+    query, key, value, gate = SelfAttention.get_query_key_value_tensors(
+        attention, hidden_states, output_gate=True
+    )
+    expected = (
+        F.linear(hidden_states, q_weight[0::2].reshape(heads * width, hidden)).reshape(5, 1, heads, width),
+        F.linear(hidden_states, k_weight).reshape(5, 1, groups, width),
+        F.linear(hidden_states, v_weight).reshape(5, 1, groups, width),
+        F.linear(hidden_states, q_weight[1::2].reshape(heads * width, hidden)).reshape(5, 1, heads, width),
+    )
+    for actual, wanted in zip((query, key, value, gate), expected, strict=True):
+        torch.testing.assert_close(actual, wanted, rtol=0, atol=0)

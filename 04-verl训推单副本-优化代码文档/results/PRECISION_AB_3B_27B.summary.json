@@ -1,0 +1,579 @@
+{
+  "note": "Precision-only A/B runs, isolated from formal perfmem runs. temp=1.0, top_k=1, logprobs_mode=raw_logprobs, 1 step, save disabled.",
+  "3b_default_parity": {
+    "native": {
+      "run": "prec-3b-native-20261217-a",
+      "exit_code": 0,
+      "metrics": {
+        "1": {
+          "actor/entropy": 0.5057060718536377,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 1.0,
+          "response_length/mean": 768.0,
+          "rollout_corr/training_ppl": 1.2556780576705933,
+          "rollout_corr/training_log_ppl": 0.22759108245372772,
+          "rollout_corr/rollout_ppl": 1.2562466859817505,
+          "rollout_corr/rollout_log_ppl": 0.228041410446167,
+          "rollout_corr/log_ppl_abs_diff": 0.00045032799243927,
+          "rollout_corr/log_ppl_diff_max": -0.00016188621520996094,
+          "training/rollout_logprobs_diff_max": 0.16550159454345703,
+          "training/rollout_logprobs_diff_mean": 0.00803909171372652,
+          "training/rollout_logprobs_mismatch_count": 2189.0,
+          "training/rollout_probs_diff_max": 0.059145212173461914,
+          "training/rollout_probs_diff_mean": 0.004072751384228468,
+          "training/rollout_actor_probs_pearson_corr": 0.9992379546165466
+        }
+      }
+    },
+    "shared": {
+      "run": "prec-3b-shared-20261217-a",
+      "exit_code": 0,
+      "bindings": [
+        {
+          "bound_bytes": 1849847808,
+          "bound_tensors": 84,
+          "bound_unique_parameters": 84,
+          "copied_base_bytes": 0,
+          "pp_rank": 1
+        },
+        {
+          "bound_bytes": 2472177664,
+          "bound_tensors": 85,
+          "bound_unique_parameters": 85,
+          "copied_base_bytes": 0,
+          "pp_rank": 0
+        },
+        {
+          "bound_bytes": 2472181760,
+          "bound_tensors": 86,
+          "bound_unique_parameters": 86,
+          "copied_base_bytes": 0,
+          "pp_rank": 2
+        }
+      ],
+      "audit_ok": [
+        [
+          "before_remove_lora",
+          85
+        ],
+        [
+          "before_remove_lora",
+          84
+        ],
+        [
+          "before_remove_lora",
+          87
+        ],
+        [
+          "after_adapter_sync",
+          85
+        ],
+        [
+          "after_adapter_sync",
+          84
+        ],
+        [
+          "after_adapter_sync",
+          87
+        ],
+        [
+          "before_remove_lora",
+          85
+        ],
+        [
+          "before_remove_lora",
+          84
+        ],
+        [
+          "before_remove_lora",
+          87
+        ],
+        [
+          "after_adapter_sync",
+          85
+        ],
+        [
+          "after_adapter_sync",
+          84
+        ],
+        [
+          "after_adapter_sync",
+          87
+        ]
+      ],
+      "metrics": {
+        "1": {
+          "actor/entropy": 0.5067899823188782,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 1.0,
+          "response_length/mean": 768.0,
+          "rollout_corr/training_ppl": 1.2551504373550415,
+          "rollout_corr/training_log_ppl": 0.22704730927944183,
+          "rollout_corr/rollout_ppl": 1.2555519342422485,
+          "rollout_corr/rollout_log_ppl": 0.22735172510147095,
+          "rollout_corr/log_ppl_abs_diff": 0.0009295642375946045,
+          "rollout_corr/log_ppl_diff_max": 0.0009377151727676392,
+          "training/rollout_logprobs_diff_max": 0.1359858512878418,
+          "training/rollout_logprobs_diff_mean": 0.008315167389810085,
+          "training/rollout_logprobs_mismatch_count": 2185.0,
+          "training/rollout_probs_diff_max": 0.07100212574005127,
+          "training/rollout_probs_diff_mean": 0.004224943462759256,
+          "training/rollout_actor_probs_pearson_corr": 0.9991630911827087
+        }
+      }
+    },
+    "comparison_summary": {
+      "rollout_records_equal": 0,
+      "rollout_output_sha_equal": false,
+      "rollout_full_sha_equal": false,
+      "metric_fields_equal": 61
+    }
+  },
+  "3b_full_determinism_parity": {
+    "native": {
+      "run": "prec-3b-native-det-20261217-a",
+      "exit_code": 0,
+      "rollout": {
+        "records": 3,
+        "response_chars": [
+          1107,
+          1107,
+          1107
+        ],
+        "scores": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "output_sha256": "d3dc8230719c64c32f7778977f81e84a2988c21dbef4558c6eeb8f7528569602",
+        "full_sha256": "daed1893809cd5a86facb06617298492cf026d2ad0ba010f6b1f57e2e5702a78"
+      },
+      "metrics": {
+        "1": {
+          "actor/entropy": 0.491046279668808,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 1.0,
+          "response_length/mean": 768.0,
+          "rollout_corr/training_ppl": 1.2393697500228882,
+          "rollout_corr/training_log_ppl": 0.21460294723510742,
+          "rollout_corr/rollout_ppl": 1.2369272708892822,
+          "rollout_corr/rollout_log_ppl": 0.21263034641742706,
+          "rollout_corr/log_ppl_abs_diff": 0.001972600817680359,
+          "rollout_corr/log_ppl_diff_max": 0.001972600817680359,
+          "training/rollout_logprobs_diff_max": 0.12734007835388184,
+          "training/rollout_logprobs_diff_mean": 0.007726008538156748,
+          "training/rollout_logprobs_mismatch_count": 2205.0,
+          "training/rollout_probs_diff_max": 0.05536931753158569,
+          "training/rollout_probs_diff_mean": 0.003959001507610083,
+          "training/rollout_actor_probs_pearson_corr": 0.999258816242218
+        }
+      }
+    },
+    "shared": {
+      "run": "prec-3b-shared-det-20261217-a",
+      "exit_code": 0,
+      "rollout": {
+        "records": 3,
+        "response_chars": [
+          1107,
+          1107,
+          1107
+        ],
+        "scores": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "output_sha256": "d3dc8230719c64c32f7778977f81e84a2988c21dbef4558c6eeb8f7528569602",
+        "full_sha256": "daed1893809cd5a86facb06617298492cf026d2ad0ba010f6b1f57e2e5702a78"
+      },
+      "bindings": [
+        {
+          "bound_bytes": 2472181760,
+          "bound_tensors": 86,
+          "bound_unique_parameters": 86,
+          "copied_base_bytes": 0,
+          "pp_rank": 2
+        },
+        {
+          "bound_bytes": 1849847808,
+          "bound_tensors": 84,
+          "bound_unique_parameters": 84,
+          "copied_base_bytes": 0,
+          "pp_rank": 1
+        },
+        {
+          "bound_bytes": 2472177664,
+          "bound_tensors": 85,
+          "bound_unique_parameters": 85,
+          "copied_base_bytes": 0,
+          "pp_rank": 0
+        }
+      ],
+      "audit_ok": [
+        [
+          "before_remove_lora",
+          84
+        ],
+        [
+          "before_remove_lora",
+          85
+        ],
+        [
+          "before_remove_lora",
+          87
+        ],
+        [
+          "after_adapter_sync",
+          87
+        ],
+        [
+          "after_adapter_sync",
+          84
+        ],
+        [
+          "after_adapter_sync",
+          85
+        ],
+        [
+          "before_remove_lora",
+          84
+        ],
+        [
+          "before_remove_lora",
+          85
+        ],
+        [
+          "before_remove_lora",
+          87
+        ],
+        [
+          "after_adapter_sync",
+          85
+        ],
+        [
+          "after_adapter_sync",
+          87
+        ],
+        [
+          "after_adapter_sync",
+          84
+        ]
+      ],
+      "metrics": {
+        "1": {
+          "actor/entropy": 0.491046279668808,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 1.0,
+          "response_length/mean": 768.0,
+          "rollout_corr/training_ppl": 1.2393697500228882,
+          "rollout_corr/training_log_ppl": 0.21460294723510742,
+          "rollout_corr/rollout_ppl": 1.2369272708892822,
+          "rollout_corr/rollout_log_ppl": 0.21263034641742706,
+          "rollout_corr/log_ppl_abs_diff": 0.001972600817680359,
+          "rollout_corr/log_ppl_diff_max": 0.001972600817680359,
+          "training/rollout_logprobs_diff_max": 0.12734007835388184,
+          "training/rollout_logprobs_diff_mean": 0.007726008538156748,
+          "training/rollout_logprobs_mismatch_count": 2205.0,
+          "training/rollout_probs_diff_max": 0.05536931753158569,
+          "training/rollout_probs_diff_mean": 0.003959001507610083,
+          "training/rollout_actor_probs_pearson_corr": 0.999258816242218
+        }
+      }
+    },
+    "comparison_summary": {
+      "rollout_records_equal": 3,
+      "rollout_output_sha_equal": true,
+      "rollout_full_sha_equal": true,
+      "metric_fields_equal": 82
+    },
+    "non_precision_metric_diffs": [
+      "timing_s/gen",
+      "perf/time_per_step",
+      "timing_s/step",
+      "actor/perf/cpu_memory_used_gb",
+      "timing_per_token_ms/gen",
+      "perf/throughput",
+      "timing_s/update_weights",
+      "timing_s/old_log_prob",
+      "timing_s/adv",
+      "timing_s/dump_rollout_generations",
+      "timing_s/update_actor",
+      "timing_per_token_ms/adv",
+      "timing_per_token_ms/update_actor"
+    ]
+  },
+  "27b_default_parity": {
+    "native": {
+      "run": "prec-27b-native-20261217-a",
+      "exit_code": 0,
+      "metrics": {
+        "1": {
+          "actor/entropy": 0.21628765761852264,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 0.0,
+          "response_length/mean": 64.0,
+          "rollout_corr/training_ppl": 1.0985945463180542,
+          "rollout_corr/training_log_ppl": 0.0940316915512085,
+          "rollout_corr/rollout_ppl": 1.096028208732605,
+          "rollout_corr/rollout_log_ppl": 0.09169178456068039,
+          "rollout_corr/log_ppl_abs_diff": 0.002339909551665187,
+          "rollout_corr/log_ppl_diff_max": 0.004099041223526001,
+          "training/rollout_logprobs_diff_max": 0.06646060943603516,
+          "training/rollout_logprobs_diff_mean": 0.004543375689536333,
+          "training/rollout_logprobs_mismatch_count": 183.0,
+          "training/rollout_probs_diff_max": 0.04327183961868286,
+          "training/rollout_probs_diff_mean": 0.0031693645287305117,
+          "training/rollout_actor_probs_pearson_corr": 0.9984176754951477
+        }
+      }
+    },
+    "shared": {
+      "run": "prec-27b-shared-20261217-a",
+      "exit_code": 0,
+      "bindings": [
+        {
+          "bound_bytes": 16753842208,
+          "bound_tensors": 227,
+          "bound_unique_parameters": 227,
+          "copied_base_bytes": 0,
+          "pp_rank": 1
+        },
+        {
+          "bound_bytes": 18508066784,
+          "bound_tensors": 215,
+          "bound_unique_parameters": 215,
+          "copied_base_bytes": 0,
+          "pp_rank": 2
+        },
+        {
+          "bound_bytes": 19451552736,
+          "bound_tensors": 550,
+          "bound_unique_parameters": 550,
+          "copied_base_bytes": 0,
+          "pp_rank": 0
+        }
+      ],
+      "audit_ok": [
+        [
+          "before_remove_lora",
+          550
+        ],
+        [
+          "before_remove_lora",
+          215
+        ],
+        [
+          "before_remove_lora",
+          227
+        ],
+        [
+          "after_adapter_sync",
+          215
+        ],
+        [
+          "after_adapter_sync",
+          550
+        ],
+        [
+          "after_adapter_sync",
+          227
+        ],
+        [
+          "before_remove_lora",
+          227
+        ],
+        [
+          "before_remove_lora",
+          215
+        ],
+        [
+          "before_remove_lora",
+          550
+        ],
+        [
+          "after_adapter_sync",
+          227
+        ],
+        [
+          "after_adapter_sync",
+          215
+        ],
+        [
+          "after_adapter_sync",
+          550
+        ]
+      ],
+      "metrics": {
+        "1": {
+          "actor/entropy": 0.21628765761852264,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 0.0,
+          "response_length/mean": 64.0,
+          "rollout_corr/training_ppl": 1.0985945463180542,
+          "rollout_corr/training_log_ppl": 0.0940316915512085,
+          "rollout_corr/rollout_ppl": 1.0948165655136108,
+          "rollout_corr/rollout_log_ppl": 0.09058649092912674,
+          "rollout_corr/log_ppl_abs_diff": 0.0034452006220817566,
+          "rollout_corr/log_ppl_diff_max": 0.004643969237804413,
+          "training/rollout_logprobs_diff_max": 0.09852981567382812,
+          "training/rollout_logprobs_diff_mean": 0.0054940469563007355,
+          "training/rollout_logprobs_mismatch_count": 180.0,
+          "training/rollout_probs_diff_max": 0.0509515106678009,
+          "training/rollout_probs_diff_mean": 0.0036525449249893427,
+          "training/rollout_actor_probs_pearson_corr": 0.998473048210144
+        }
+      }
+    },
+    "comparison_summary": {
+      "rollout_records_equal": 3,
+      "rollout_output_sha_equal": true,
+      "rollout_full_sha_equal": true,
+      "metric_fields_equal": 64
+    }
+  },
+  "27b_same_arm_rerun_nondeterminism": {
+    "native_a_vs_b": {
+      "records_equal": 1,
+      "metrics_a": {
+        "1": {
+          "actor/entropy": 0.21628765761852264,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 0.0,
+          "response_length/mean": 64.0,
+          "rollout_corr/training_ppl": 1.0985945463180542,
+          "rollout_corr/training_log_ppl": 0.0940316915512085,
+          "rollout_corr/rollout_ppl": 1.096028208732605,
+          "rollout_corr/rollout_log_ppl": 0.09169178456068039,
+          "rollout_corr/log_ppl_abs_diff": 0.002339909551665187,
+          "rollout_corr/log_ppl_diff_max": 0.004099041223526001,
+          "training/rollout_logprobs_diff_max": 0.06646060943603516,
+          "training/rollout_logprobs_diff_mean": 0.004543375689536333,
+          "training/rollout_logprobs_mismatch_count": 183.0,
+          "training/rollout_probs_diff_max": 0.04327183961868286,
+          "training/rollout_probs_diff_mean": 0.0031693645287305117,
+          "training/rollout_actor_probs_pearson_corr": 0.9984176754951477
+        }
+      },
+      "metrics_b": {
+        "1": {
+          "actor/entropy": 0.2587071359157562,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 0.0,
+          "response_length/mean": 64.0,
+          "rollout_corr/training_ppl": 1.1270402669906616,
+          "rollout_corr/training_log_ppl": 0.11943437904119492,
+          "rollout_corr/rollout_ppl": 1.1235657930374146,
+          "rollout_corr/rollout_log_ppl": 0.11634334921836853,
+          "rollout_corr/log_ppl_abs_diff": 0.0030910298228263855,
+          "rollout_corr/log_ppl_diff_max": 0.0036356449127197266,
+          "training/rollout_logprobs_diff_max": 0.061811625957489014,
+          "training/rollout_logprobs_diff_mean": 0.004668725188821554,
+          "training/rollout_logprobs_mismatch_count": 181.0,
+          "training/rollout_probs_diff_max": 0.0381091833114624,
+          "training/rollout_probs_diff_mean": 0.0031348690390586853,
+          "training/rollout_actor_probs_pearson_corr": 0.9989748001098633
+        }
+      }
+    },
+    "shared_a_vs_b": {
+      "records_equal": 2,
+      "metrics_a": {
+        "1": {
+          "actor/entropy": 0.21628765761852264,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 0.0,
+          "response_length/mean": 64.0,
+          "rollout_corr/training_ppl": 1.0985945463180542,
+          "rollout_corr/training_log_ppl": 0.0940316915512085,
+          "rollout_corr/rollout_ppl": 1.0948165655136108,
+          "rollout_corr/rollout_log_ppl": 0.09058649092912674,
+          "rollout_corr/log_ppl_abs_diff": 0.0034452006220817566,
+          "rollout_corr/log_ppl_diff_max": 0.004643969237804413,
+          "training/rollout_logprobs_diff_max": 0.09852981567382812,
+          "training/rollout_logprobs_diff_mean": 0.0054940469563007355,
+          "training/rollout_logprobs_mismatch_count": 180.0,
+          "training/rollout_probs_diff_max": 0.0509515106678009,
+          "training/rollout_probs_diff_mean": 0.0036525449249893427,
+          "training/rollout_actor_probs_pearson_corr": 0.998473048210144
+        }
+      },
+      "metrics_b": {
+        "1": {
+          "actor/entropy": 0.23749737441539764,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 0.0,
+          "response_length/mean": 64.0,
+          "rollout_corr/training_ppl": 1.112817406654358,
+          "rollout_corr/training_log_ppl": 0.10673303157091141,
+          "rollout_corr/rollout_ppl": 1.108880639076233,
+          "rollout_corr/rollout_log_ppl": 0.10318460315465927,
+          "rollout_corr/log_ppl_abs_diff": 0.0035484384279698133,
+          "rollout_corr/log_ppl_diff_max": 0.004298076033592224,
+          "training/rollout_logprobs_diff_max": 0.06728389859199524,
+          "training/rollout_logprobs_diff_mean": 0.0050304303877055645,
+          "training/rollout_logprobs_mismatch_count": 181.0,
+          "training/rollout_probs_diff_max": 0.04911297559738159,
+          "training/rollout_probs_diff_mean": 0.0034245485439896584,
+          "training/rollout_actor_probs_pearson_corr": 0.9988206624984741
+        }
+      }
+    }
+  },
+  "27b_supplementary_run_e": {
+    "native": {
+      "run": "q38-27b-precision-bf16-native-20261217-e",
+      "exit_code": 0,
+      "metrics": {
+        "1": {
+          "actor/entropy": 0.0,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 0.0,
+          "response_length/mean": 64.0,
+          "rollout_corr/training_ppl": 1.0108892917633057,
+          "rollout_corr/training_log_ppl": 0.010830424726009369,
+          "rollout_corr/rollout_ppl": 1.0962351560592651,
+          "rollout_corr/rollout_log_ppl": 0.0918814167380333,
+          "rollout_corr/log_ppl_abs_diff": 0.08105099201202393,
+          "rollout_corr/log_ppl_diff_max": -0.08034516125917435,
+          "training/rollout_logprobs_diff_max": 0.9347905516624451,
+          "training/rollout_logprobs_diff_mean": 0.08105098456144333,
+          "training/rollout_logprobs_mismatch_count": 192.0,
+          "training/rollout_probs_diff_max": 0.6073318719863892,
+          "training/rollout_probs_diff_mean": 0.06447776407003403,
+          "training/rollout_actor_probs_pearson_corr": 0.40863168239593506
+        }
+      }
+    },
+    "shared": {
+      "run": "q38-27b-precision-bf16-shared-20261217-e",
+      "exit_code": 0,
+      "metrics": {
+        "1": {
+          "actor/entropy": 0.0,
+          "actor/grad_norm": 0.0,
+          "critic/rewards/mean": 0.0,
+          "response_length/mean": 64.0,
+          "rollout_corr/training_ppl": 1.0108892917633057,
+          "rollout_corr/training_log_ppl": 0.010830424726009369,
+          "rollout_corr/rollout_ppl": 1.09613835811615,
+          "rollout_corr/rollout_log_ppl": 0.09179327636957169,
+          "rollout_corr/log_ppl_abs_diff": 0.08096284419298172,
+          "rollout_corr/log_ppl_diff_max": -0.08035501092672348,
+          "training/rollout_logprobs_diff_max": 0.9360480308532715,
+          "training/rollout_logprobs_diff_mean": 0.08096284419298172,
+          "training/rollout_logprobs_mismatch_count": 192.0,
+          "training/rollout_probs_diff_max": 0.6078253984451294,
+          "training/rollout_probs_diff_mean": 0.06433409452438354,
+          "training/rollout_actor_probs_pearson_corr": 0.4092642664909363
+        }
+      }
+    },
+    "note": "temperature=0, logprobs_mode=processed_logprobs, no rollout dump; actor temp=0 clamp causes actor logprob degenerate; only supplementary"
+  },
+  "27b_full_determinism_attempt": {
+    "run": "prec-27b-native-det-20261217-a",
+    "exit_code": 1,
+    "status": "failed at vLLM engine init: VLLM batch_invariant mode is not supported for GDN_ATTN; excluded from precision evidence"
+  }
+}

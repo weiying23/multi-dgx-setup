@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-16",
+  "scope": "Experimental async vLLM PP3/TP1, DP1, naive CUDA-IPC+ZMQ checkpoint backend on the current three-node stack",
+  "override": {
+    "environment_variable": "VERL_VLLM_PP_NCCL_CUMEM_ENABLE",
+    "allowed_values": [
+      "0",
+      "1"
+    ],
+    "applies_only_when": "vLLM pipeline_model_parallel_size > 1",
+    "invalid_value_behavior": "fail closed with ValueError",
+    "megatron_environment_changed": false,
+    "platform_default_nccl_cumem_enable": "0"
+  },
+  "default_after_validation": {
+    "vllm_pp_nccl_cumem_enable": "0",
+    "enforce_eager": false,
+    "adopted": false,
+    "reason": "Functional validation passed, but actual system memory remained higher than three TP1 replicas."
+  },
+  "functional_runs": {
+    "smoke": {
+      "run": "q25-3b-pp3-cumem1-smoke-v1",
+      "ray_job": "raysubmit_SaSYtFx746kdx61B",
+      "observed_steps": [
+        1,
+        2
+      ],
+      "lora_loaded_tensor_records": 9,
+      "loaded_params_per_record": 504,
+      "checkpoint": "output/q25-3b-pp3-cumem1-smoke-v1/global_step_2",
+      "status": "succeeded"
+    },
+    "resume": {
+      "run": "q25-3b-pp3-cumem1-resume-v1",
+      "ray_job": "raysubmit_wLykzSbVVesbSru8",
+      "resume_source_snapshot": "output/q25-3b-pp3-cumem1-resume-source-v1/global_step_2",
+      "observed_steps": [
+        3,
+        4
+      ],
+      "changed_adapter_tensors": 504,
+      "total_adapter_tensors": 504,
+      "max_abs_diff": 7.62939453125e-06,
+      "lora_loaded_tensor_records": 9,
+      "status": "succeeded",
+      "original_checkpoint_modified": false
+    },
+    "fixed_graph": {
+      "run": "q25-3b-fixed-single-pp3-cumem1-kv1-v1",
+      "ray_job": "raysubmit_wQHSBCpucucX8G35",
+      "lora_loaded_tensor_records": 15,
+      "status": "succeeded"
+    },
+    "fixed_eager": {
+      "run": "q25-3b-fixed-single-pp3-cumem1-eager-kv1-v2",
+      "ray_job": "raysubmit_cmGstQY3tazJVWHx",
+      "lora_loaded_tensor_records": 15,
+      "status": "succeeded"
+    }
+  },
+  "fixed_load": {
+    "kv_bytes_per_pp_rank": 1073741824,
+    "tokens_by_step": [
+      2556,
+      2574,
+      2619,
+      2556
+    ],
+    "tokens_match_existing_ab": true,
+    "checkpoints_saved": false,
+    "cumem1_graph": {
+      "step_seconds": [
+        101.44246413302608,
+        41.83307570288889,
+        41.70689958403818,
+        43.63236702722497
+      ],
+      "mean_step_2_to_4_seconds": 42.390780771384016,
+      "mean_gen_2_to_4_seconds": 38.87326061733378
+    },
+    "cumem1_eager": {
+      "step_seconds": [
+        103.35903041996062,
+        91.98267382313497,
+        43.63665297511034,
+        43.540041763102636
+      ],
+      "mean_step_2_to_4_seconds": 59.71978952044932,
+      "mean_gen_2_to_4_seconds": 56.278076086038105,
+      "note": "Step 2 was an 88.41-second generation outlier; steps 3/4 were about 43.6 seconds per step. One run is not a statistically stable eager performance estimate."
+    }
+  },
+  "actual_system_memory_median_gib": {
+    "method": "MemTotal-MemAvailable between first and last completed weight updates; per-node medians are summed, not a simultaneous global snapshot",
+    "three_tp1_cumem_default": {
+      "node1": 50.241384506225586,
+      "node2": 36.075923919677734,
+      "node3": 38.66183280944824,
+      "sum": 124.97914123535156
+    },
+    "pp3_cumem0_graph": {
+      "node1": 54.511409759521484,
+      "node2": 42.839473724365234,
+      "node3": 43.302181243896484,
+      "sum": 140.6530647277832
+    },
+    "pp3_cumem1_graph": {
+      "node1": 54.4340877532959,
+      "node2": 35.83250427246094,
+      "node3": 43.44219970703125,
+      "sum": 133.7087917327881,
+      "reduction_from_pp3_cumem0_sum_gib": 6.944272994995117,
+      "delta_from_three_tp1_sum_gib": 8.729650497436523,
+      "acceptance_passed": false
+    },
+    "pp3_cumem1_eager": {
+      "node1": 53.623361587524414,
+      "node2": 37.96779251098633,
+      "node3": 41.8971061706543,
+      "sum": 133.48826026916504,
+      "reduction_from_pp3_cumem1_graph_sum_gib": 0.22053146362304688,
+      "delta_from_three_tp1_sum_gib": 8.509119033813477,
+      "acceptance_passed": false
+    }
+  },
+  "failed_attempt": {
+    "run": "q25-3b-fixed-single-pp3-cumem1-eager-kv1-v1",
+    "ray_job": "raysubmit_GBFuGe6DHTdWUJif",
+    "status": "failed_before_model_initialization",
+    "cause": "Random vLLM master port 39529 was already in use (EADDRINUSE).",
+    "resolution": "Retained the failure log and reran as v2 with a fresh output path and a newly allocated port; v2 succeeded."
+  },
+  "cpu_regression": {
+    "passed": 169,
+    "log": "logs/test-pp3-regression-cumem-final.log"
+  },
+  "source_diff": "results/pp3-single-code-cumem1.diff",
+  "source_hashes": "state/cumem1-final-sha256.json",
+  "source_hashes_by_node": "logs/cumem1-source-hashes-by-node.log",
+  "original_source_integrity": "state/original-source-integrity-cumem1.json",
+  "conclusion": "cuMem=1 passed the tested generation, repeated LoRA sync, checkpoint and resume paths and reduced this fixed-load run by 6.94 GiB versus cuMem=0, but PP3 still used 8.73 GiB more than three TP1 replicas. Eager saved only another 0.22 GiB in its single run and also failed acceptance. Keep the default at cuMem=0; do not claim a production-wide safety guarantee or actual-memory acceptance."
+}

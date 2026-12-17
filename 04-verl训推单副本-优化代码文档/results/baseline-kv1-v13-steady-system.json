@@ -1,0 +1,37 @@
+[
+  {
+    "run_log": "logs/baseline-kv1-v13.log",
+    "monitor_log": "logs/baseline-kv1-v13.system.jsonl",
+    "window_start": 1797351847.0,
+    "window_end": 1797351928.0,
+    "nodes": {
+      "node1": {
+        "samples": 8,
+        "used_gib": {
+          "min": 48.42411422729492,
+          "median": 50.241384506225586,
+          "max": 52.697933197021484,
+          "last": 52.51986312866211
+        }
+      },
+      "node2": {
+        "samples": 7,
+        "used_gib": {
+          "min": 35.8841667175293,
+          "median": 36.075923919677734,
+          "max": 38.78504180908203,
+          "last": 38.759857177734375
+        }
+      },
+      "node3": {
+        "samples": 8,
+        "used_gib": {
+          "min": 36.54647445678711,
+          "median": 38.66183280944824,
+          "max": 41.051124572753906,
+          "last": 41.051124572753906
+        }
+      }
+    }
+  }
+]

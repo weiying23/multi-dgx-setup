@@ -1,0 +1,63 @@
+[
+  {
+    "log": "logs/q25-3b-nccl-ch1-kv64m-greedy-v44.log",
+    "job_id": "raysubmit_CPGs8h2jxiAVA1dG",
+    "succeeded": true,
+    "failed": false,
+    "config": {
+      "actor_rollout_ref.rollout.pipeline_model_parallel_size": "3",
+      "actor_rollout_ref.rollout.agent.num_workers": "1",
+      "actor_rollout_ref.actor.megatron.param_offload": "false",
+      "actor_rollout_ref.actor.megatron.optimizer_offload": "false",
+      "actor_rollout_ref.rollout.engine_kwargs.vllm.kv_cache_memory": "67108864",
+      "actor_rollout_ref.rollout.ignore_eos": "true",
+      "algorithm.filter_groups.enable": "false"
+    },
+    "steps": {
+      "1": {
+        "training/rollout_probs_diff_max": 0.7734905481338501,
+        "training/rollout_probs_diff_mean": 0.1785651296377182,
+        "rollout_corr/log_ppl_diff_max": -0.2588324546813965,
+        "actor/grad_norm": 0.0,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/perf/cpu_memory_used_gb": 21.20844268798828,
+        "timing_s/gen": 12.337680727941915,
+        "timing_s/old_log_prob": 2.4072153018787503,
+        "timing_s/update_actor": 0.8593595779966563,
+        "timing_s/update_weights": 0.5571090991143137,
+        "timing_s/step": 16.189254021039233,
+        "perf/total_num_tokens": 444.0,
+        "perf/throughput": 9.14186656208261
+      }
+    },
+    "update_weights_seconds": [
+      1.34,
+      0.55
+    ],
+    "vllm_model_weights_gib": [
+      0.02,
+      0.02,
+      0.02
+    ],
+    "vllm_model_weights_by_pp_gib": {
+      "2": 0.02,
+      "1": 0.02,
+      "0": 0.02
+    },
+    "vllm_available_kv_cache_gib": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "lora_loaded_tensor_counts": [
+      504,
+      504,
+      504,
+      504,
+      504,
+      504
+    ],
+    "error_lines": []
+  }
+]

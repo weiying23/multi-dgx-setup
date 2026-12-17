@@ -1,0 +1,19 @@
+{
+  "initial_to_step2": {
+    "changed_tensors": 504,
+    "total_tensors": 504,
+    "max_abs_diff": 3.0517578125e-05
+  },
+  "resume_step2_to_step4": {
+    "changed_tensors": 504,
+    "total_tensors": 504,
+    "max_abs_diff": 6.103515625e-05
+  },
+  "step2_run": "q25-3b-pp3-single-offload-off-smoke-v3",
+  "resume_run": "q25-3b-pp3-single-offload-off-resume-v6",
+  "resume_source_snapshot": "q25-3b-pp3-single-resume-source-v4/global_step_2",
+  "resume_observed_steps": [3, 4],
+  "all_local_model_optimizer_extra_shards_present": true,
+  "hf_adapter_and_task_runner_data_present": true,
+  "note": "The source snapshot is a separate copy. The original smoke-v3 checkpoint was not modified. Non-shared-filesystem DCP restore requires .metadata and all three rank shards on every node, plus data.pt on the task-runner node."
+}

@@ -2,7 +2,7 @@
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
-"""Experimental projection-contiguous QKV storage for Qwen2 TP1 workers."""
+"""Experimental projection-contiguous QKV storage for TP1 workers."""
 
 import os
 
@@ -31,7 +31,8 @@ def split_contiguous_qkv(config, tensor: torch.Tensor, feature_dim: int | None =
     heads = config.num_attention_heads
     groups = config.num_query_groups
     width = config.kv_channels
-    q_rows, kv_rows = heads * width, groups * width
+    q_rows = heads * width * (2 if getattr(config, "attention_output_gate", False) else 1)
+    kv_rows = groups * width
     if tensor.shape[0] != q_rows + 2 * kv_rows:
         raise ValueError(f"QKV row mismatch: expected={q_rows + 2 * kv_rows}, actual={tensor.shape[0]}")
     return torch.split(tensor, [q_rows, kv_rows, kv_rows], dim=0)
@@ -101,8 +102,8 @@ def apply_contiguous_qkv_patch() -> None:
         self, hidden_states, key_value_states=None, output_gate: bool = False, split_qkv: bool = True
     ):
         del key_value_states
-        if output_gate or not split_qkv:
-            raise NotImplementedError("Contiguous QKV requires ungated attention and split_qkv=True")
+        if not split_qkv:
+            raise NotImplementedError("Contiguous QKV requires split_qkv=True")
         if self.config.num_query_groups < self.world_size:
             raise NotImplementedError("Contiguous QKV currently requires TP <= query groups")
         if getattr(self.config, "fused_single_qkv_rope", False):
@@ -110,10 +111,13 @@ def apply_contiguous_qkv_patch() -> None:
 
         mixed_qkv, _ = attention_module.apply_module(self.linear_qkv)(hidden_states)
         head_size = self.hidden_size_per_attention_head
-        q_width = self.num_attention_heads_per_partition * head_size
+        q_width = self.num_attention_heads_per_partition * head_size * (2 if output_gate else 1)
         kv_width = self.num_query_groups_per_partition * head_size
         query, key, value = torch.split(mixed_qkv, [q_width, kv_width, kv_width], dim=-1)
-        query = query.reshape(*query.shape[:-1], self.num_attention_heads_per_partition, head_size)
+        query = query.reshape(*query.shape[:-1], self.num_attention_heads_per_partition, -1)
+        gate = None
+        if output_gate:
+            query, gate = torch.split(query, [head_size, head_size], dim=-1)
         key = key.reshape(*key.shape[:-1], self.num_query_groups_per_partition, head_size)
         value = value.reshape(*value.shape[:-1], self.num_query_groups_per_partition, head_size)
         if self.q_layernorm is not None:
@@ -122,6 +126,8 @@ def apply_contiguous_qkv_patch() -> None:
             key = attention_module.apply_module(self.k_layernorm)(key)
         if self.config.test_mode:
             self.run_realtime_tests()
+        if output_gate:
+            return query, key, value, gate
         return query, key, value
 
     SelfAttention.get_query_key_value_tensors = get_contiguous_qkv
