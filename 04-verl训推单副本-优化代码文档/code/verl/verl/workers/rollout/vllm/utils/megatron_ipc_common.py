@@ -4,6 +4,7 @@
 # you may not use this file except in compliance with the License.
 """Model-independent tensor descriptors and zero-copy meta-parameter binding."""
 
+import hashlib
 import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable
@@ -448,9 +449,74 @@ def bind_meta_base(model: torch.nn.Module, weights: Iterable[tuple]) -> dict[str
         "bound_tensors": len(bound_names),
         "bound_unique_parameters": len(plans),
         "bound_bytes": bound_bytes,
-        "copied_base_bytes": 0,
+        "copied_base_bytes": copied_base_bytes(model, retained),
         "names": bound_names,
         "transformed_names": transformed_names,
         "ignored_names": ignored_names,
         "retained": retained,
+    }
+
+
+def copied_base_bytes(model: torch.nn.Module, retained: Iterable[torch.Tensor]) -> int:
+    """Measure base parameter bytes whose storage is not one of the retained IPC storages.
+
+    This is computed from live parameters and storage identities, not asserted as a
+    constant. Any copy or replacement of a shared parameter makes it non-zero.
+    """
+    retained_ptrs = {tensor.untyped_storage().data_ptr() for tensor in retained}
+    seen: set[int] = set()
+    copied = 0
+    for _, parameter in model.named_parameters(remove_duplicate=False):
+        if id(parameter) in seen:
+            continue
+        seen.add(id(parameter))
+        if parameter.untyped_storage().data_ptr() not in retained_ptrs:
+            copied += parameter.numel() * parameter.element_size()
+    return copied
+
+
+def sampled_base_audit(model: torch.nn.Module, expected_names: Iterable[str], *, max_elements: int = 1024) -> dict[str, Any]:
+    """Hash a deterministic stratified sample of base values and all base _version values."""
+    expected = set(expected_names)
+    content = hashlib.sha256()
+    versions = hashlib.sha256()
+    sampled_elements = 0
+    params = 0
+    seen_names: set[str] = set()
+    for name, parameter in model.named_parameters(remove_duplicate=False):
+        audit_name = name.replace(".base_layer", "")
+        if audit_name not in expected or audit_name in seen_names:
+            continue
+        seen_names.add(audit_name)
+        params += 1
+        flat = parameter.detach().reshape(-1)
+        numel = flat.numel()
+        if numel == 0:
+            sample = flat.to("cpu", torch.float32)
+        elif numel <= max_elements:
+            sample = flat.to("cpu", torch.float32)
+        else:
+            # Generate indices in float64 on CPU and clamp: float32 linspace can round
+            # the endpoint past numel - 1 for very large tensors and trigger a CUDA assert.
+            idx = (
+                torch.linspace(0, numel - 1, max_elements, dtype=torch.float64)
+                .long()
+                .clamp_(0, numel - 1)
+                .to(flat.device)
+            )
+            sample = flat.index_select(0, idx).to("cpu", torch.float32)
+        sampled_elements += sample.numel()
+        content.update(audit_name.encode())
+        content.update(str(tuple(parameter.shape)).encode())
+        content.update(str(parameter.dtype).encode())
+        content.update(sample.contiguous().numpy().tobytes())
+        versions.update(f"{audit_name}:{int(parameter._version)}".encode())
+    missing = expected - seen_names
+    if missing:
+        raise RuntimeError(f"Shared base content audit missing parameters: {sorted(missing)[:20]}")
+    return {
+        "params": params,
+        "sampled_elements": sampled_elements,
+        "content_sha256": content.hexdigest(),
+        "version_sha256": versions.hexdigest(),
     }

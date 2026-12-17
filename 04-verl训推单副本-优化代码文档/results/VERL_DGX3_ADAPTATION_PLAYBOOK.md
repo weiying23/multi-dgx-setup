@@ -9,7 +9,7 @@
 ## 0. 先记住的 12 条硬规则
 
 1. **三节点没有共享文件系统**。源码、`.venv`、launcher、模型、数据、adapter、checkpoint/snapshot 必须在三个节点以同一容器路径存在；只在一台机器上放文件，peer Ray worker 或远端 PP rank 会直接起不来。
-2. **每节点 1 张 GB10、128 GB 统一内存**。整机内存看三节点 `MemTotal - MemAvailable` 的同刻峰值，不看 `nvidia-smi` 显存，也不能只看进程 PSS。
+2. **每节点 1 张 GB10、128 GB 统一内存**。整机内存看三节点 `MemTotal - MemAvailable` 的 8 秒对齐峰值，不看 `nvidia-smi` 显存，也不能只看进程 PSS。
 3. **Ray 多网口必须先选对 Gloo/NCCL 接口**。容器 hostname 可能解析到 `127.0.0.1`；从 Ray 的 `NodeManagerAddress` 反查网口，设 `GLOO_SOCKET_IFNAME`/`NCCL_SOCKET_IFNAME`，否则 vLLM 跨节点 Gloo 初始化失败。
 4. **共享基座是同节点 CUDA IPC**。Megatron 必须先启动并持有唯一 BF16 基座，vLLM 以 meta 建模后在同节点绑定；因此每节点一个 PP rank，且 `param_offload=false`、LoRA 不 merge、`TP=1/DP=1/PP=3`。
 5. **PP 切层必须与 vLLM 一致**。Megatron `pipeline_model_parallel_layout` 要匹配 vLLM 的 `get_pp_indices`（3B `12/12/12`，27B `21/22/21`），首段带 embedding、末段带输出头；否则导出/绑定缺张量或 layout mismatch。
@@ -18,7 +18,7 @@
 8. **GDN/zero-centered norm 不能原地改共享权重**。27B 的 `linear_attn.norm.weight` 是零中心 raw 参数，vLLM 侧需要 `+1`，只能在消费者每次使用时 FP32 加，并禁用读取 raw 权重的 fused GDN decode；27B 因 vLLM 不支持 `GDN_ATTN` batch-invariant，不能启用 `FULL_DETERMINISM` 做 3B 那样的逐位复核。
 9. **Checkpoint 有三道 gate**：QKV layout metadata 必须匹配；非共享文件系统 DCP 需要所有 rank shard + `.metadata` + `data.pt` 同步到三节点；共享路径新进程 resume 必须先验证 IPC rebind（3B launcher 仍 fail-closed 禁止，27B 已用 `resume8` 验证）。
 10. **NCCL 通道与 KV 预算要按整机内存单独设**。默认 NCCL 通道会在每节点吃约 7–8 GiB；正式配置固定 `NCCL_MIN/MAX_NCHANNELS=1`，KV 按 `max_num_seqs × max_model_len` 计算并留余量（3B 64 MiB/rank、27B 512 MiB/rank）。`VERL_VLLM_PP_NCCL_CUMEM_ENABLE` 只是实验开关，默认 0，不当作通用解。
-11. **精度验证与性能验证必须隔离**。同权重、同配置、只切换 `SHARE_MEGATRON_BASE`；精度用独立 precision-only 配置（temp=1、`top_k=1`、`raw_logprobs`、独立 rollout dump、1 step/不保存）；正式 perfmem 归档不可被覆盖。
+11. **精度验证与性能验证必须隔离**。同权重；所谓“切换共享开关”实际伴随 shared 路径所需的 `load_format`/QKV layout（3B 还伴随 graph mode、初始化顺序和 allocator 设置），必须在报告中列出完整 A/B 配置差异表，并尽量增加对齐对照臂。精度用独立 precision-only 配置（temp=1、`top_k=1`、`raw_logprobs`、独立 rollout dump、1 step/不保存）；正式 perfmem 归档不可被覆盖。`top_k=1` 下 `n=3` 是重复样本，不是 3 个独立样本；单 prompt/单步/零梯度结论不能写成通用“训练精度零退化”。
 12. **失败也留档，换新 run/output 重跑**。不要复用失败轮目录，不要改历史归档；把失败原因记入 `results/attempts.json`。源码和脚本改动保持未提交，由用户确认后再提交。
 
 ---
@@ -111,7 +111,8 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 | LoRA | rank 8/alpha 32，frozen，`merge=false`，`decoupled_gdn_lora=false` | 同左但 `decoupled_gdn_lora=true` | 只热更新 adapter |
 | KV/通道/图 | 64 MiB/rank、NCCL 通道 1；shared 强制 PIECEWISE（或 eager），native 默认 FULL_AND_PIECEWISE | 512 MiB/rank、NCCL 通道 1、eager（正式 perfmem）；shared 允许 eager/PIECEWISE | KV 必须按负载算容量 |
 | 初始化顺序 | 原生臂可 `init_rollout_before_actor=true`；共享臂必须 false | 共享臂 false | 共享臂必须 Megatron 先起 |
-| 精度专用 | temp1、top_k1、raw_logprobs、1 step、独立 dump | 同左，64 token | 与正式 perfmem 隔离 |
+| 精度专用 | temp1、top_k1、raw_logprobs、1 step、独立 dump；`n=3` 为重复样本 | 同左，64 token | 与正式 perfmem 隔离；单 prompt/单步/零梯度，仅支撑推理/actor 前向 |
+| 多 prompt 非零 advantage 精度对照 | 4 prompt 固定响应（1 正确+2 错误，scores `[1,0,0]`）、4 步、`calculate_log_probs=false`、对齐 layout 的 native-contig vs shared | 同左，64 token | 固定响应 fixture 覆盖正确/错误与非零 advantage；不替代 vLLM rollout logprob 对照 |
 
 ### 2.2 共享基座启动时序
 
@@ -127,7 +128,7 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
    - `bind_meta_base()` 把 meta 参数替换为共享 storage 的视图，保留 `model._megatron_base_ipc_refs` 防止 storage 被释放；
    - 物化 runtime buffers（RoPE `cos_sin_cache`、`FusedMMInputNorm`、attention scale 等）；
    - 调用 `process_weights_after_loading()` 后校验每个参数 `data_ptr/storage_ptr/shape/stride/offset/version` 未被替换，且无 meta、无非有限值；
-   - 打印 `MEGATRON_META_BASE_BOUND`，审计阶段打印 `MEGATRON_BASE_AUDIT_OK`，并要求 `copied_base_bytes=0`。
+   - 打印 `MEGATRON_META_BASE_BOUND`，审计阶段打印 `MEGATRON_BASE_AUDIT_OK`；`copied_base_bytes` 必须按活跃参数 storage 是否属于 retained IPC storages 真实计算（不能硬编码为 0），非 0 直接失败；同时核对 `_version` 哈希与采样内容哈希（`VERL_BASE_CONTENT_AUDIT=1` 时记录 `after_bind`/`before_remove_lora`/`after_adapter_sync`）。
 3. **adapter 同步**：每步后只把 LoRA adapter 张量（3B 504 个）通过 `TensorLoRARequest` 热更新到 vLLM；`_update_weights()` 在 `peft_config` 且 `base_sync_done` 时不走整基座 `load_weights()`。同步后再次做 storage audit。
 
 ### 2.3 配置层 fail-closed 清单（新增模型前先看）
@@ -150,7 +151,7 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 - **KV 预算**：不要用 `KV_CACHE_BYTES=auto` 吃满统一内存。3B `max_num_seqs=3 × max_model_len=1024 = 3072` token，64 MiB/rank 给 5,456 token；27B 用 512 MiB/rank。换模型必须重新算容量，并在日志里核对实际可用 token 数。
 - **cuMem 开关**：`VERL_VLLM_PP_NCCL_CUMEM_ENABLE` 只覆盖 vLLM PP server 的 `NCCL_CUMEM_ENABLE`（默认 0）。实验过 1 可降低部分内存，但仍高于三副本基线，未作为默认；不要把它和通道数、KV 预算混为一谈。
 - **expandable_segments**：共享 IPC 导入存储时不能开 expandable segments；launcher 显式设 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False`。
-- **PSS 不够**：3B native 三节点 PSS 增量约 29 GiB，但整机增量约 48 GiB，约 19 GiB 落在 CUDA/驱动/内核/共享页等非进程 PSS；必须同时看整机同刻峰值、模型加载、bound bytes、PSS、phase 窗口。详见 `results/PERF_MEMORY_3B_27B.md` 与 `results/MEMORY_REDUCTION_NCCL_KV.md`。
+- **PSS 不够**：3B native 三节点 PSS 增量约 29 GiB，但整机增量约 48 GiB，约 19 GiB 落在 CUDA/驱动/内核/共享页等非进程 PSS；必须同时看整机 8 秒对齐峰值、模型加载、bound bytes、PSS、phase 窗口。详见 `results/PERF_MEMORY_3B_27B.md` 与 `results/MEMORY_REDUCTION_NCCL_KV.md`。
 
 ---
 
@@ -205,7 +206,7 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
   - 同机 CUDA IPC，要求 producer/consumer 在同一 device index；`rebuild_ipc()` 用接收进程本地 device index 重建；
   - producer 在 export 前 `torch.cuda.synchronize()`，因为 CUDA IPC 传的是 storage handle，不是 stream-ordered 值；
   - consumer 必须保留 `model._megatron_base_ipc_refs`，否则共享 storage 可能被释放；
-  - `copied_base_bytes=0` 是硬门槛；出现非零即不是真正的单基座。
+  - `copied_base_bytes` 必须按活跃参数 storage 是否属于 retained IPC storages 真实计算（不能硬编码 0），非 0 直接失败；同时核对 `_version` 与采样内容哈希审计。
 
 ### 3.5 GDN / zero-centered norm 特殊路径（27B 的关键坑）
 
@@ -215,7 +216,7 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 - **必须 patch 在模型创建前**：`patch_zero_centered_rms_norm_gated()` 同时 patch `RMSNormGated` 和 `QwenGatedDeltaNetAttention.forward_cuda`。
 - **禁用 fused GDN decode**：vLLM 的 fused CUDA decode 直接读 `norm.weight`，会绕过延迟 +1；代码在检测到 transform 时把 `enable_fused_gdn_decode=False`、`gdn_decode_kernel` 从 `cuda` 退回 `triton`，并永久走常规 core + norm 路径。新模型若有类似 fused kernel，必须逐一核对是否会绕过 transform。
 - **不支持 packed 参数带 transform**：`_packed_view()` 明确拒绝 `transform is not None`；如果新模型把 norm 参数打包，需要扩展 binder。
-- **确定性限制**：27B 启用 `FULL_DETERMINISM=true`（`VLLM_BATCH_INVARIANT=1`）会启动失败：`RuntimeError: VLLM batch_invariant mode is not supported for GDN_ATTN.`。这是 vLLM GDN 的限制，不是共享基座问题；27B 目前只能做到“同权重、对齐样本 actor 逐位一致，vLLM rollout logprob 约 1e-3 数值级差，未观察到精度退化”，不能宣称逐 token 位级一致。若未来必须逐位复核，需要实现支持 GDN + 延迟 transform 的确定性/融合内核。
+- **确定性限制与路径差异**：27B 启用 `FULL_DETERMINISM=true`（`VLLM_BATCH_INVARIANT=1`）会启动失败：`RuntimeError: VLLM batch_invariant mode is not supported for GDN_ATTN.`。同时 shared 路径对 `linear_attn.norm.weight` 用 `add_fp32` 延迟 +1，并强制关闭 fused GDN decode（`enable_fused_gdn_decode=False`、`gdn_decode_kernel=triton` 常规路径），而 native 默认是 fused GDN。因此 `prec-27b-{native,shared}` 的 rollout logprob 约 `1.1e-3` 差要记为“包含 GDN/norm 实现路径差异”；同臂复跑只证明默认运行有非确定性，不能单独排除路径差异。可用 `VLLM_GDN_DECODE_KERNEL=triton` 控制 native 的 GDN 路径，做 `native + triton + projection_contiguous` 对照。27B 结论只能是“未观察到精度退化”，不能宣称逐 token 位级一致；若未来必须逐位复核，需要实现支持 GDN + 延迟 transform 的确定性/融合内核。
 
 ### 3.6 LoRA、adapter 与模型特定配置
 
@@ -254,7 +255,7 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 
 ## 5. 测量与归档卫生（不重复性能报告正文）
 
-- **统一内存口径**：三节点每 2 秒采 `/proc/meminfo` 的 `MemTotal - MemAvailable`（GiB）；基线取启动前约 5 秒起首个样本；同刻峰值以 node1 为锚点配对 node2/3 最近样本（≤8 秒）；分别报告逐节点峰值、同刻三节点合计峰值、基线增量。逐节点峰值之和 ≠ 同刻合计峰值。
+- **统一内存口径**：三节点每 2 秒采 `/proc/meminfo` 的 `MemTotal - MemAvailable`（GiB）；基线取启动前约 5 秒起首个样本；**8 秒对齐峰值**以 node1 为锚点配对 node2/3 最近样本（≤8 秒）；分别报告逐节点峰值、8 秒对齐三节点合计峰值、基线增量。逐节点峰值之和 ≠ 8 秒对齐合计峰值。原始 `MemTotal/MemAvailable` JSONL 压缩归档到 `results/memory_series/*.memory-detail.jsonl.gz`，附 `index.json` 可重算。每臂 5 次随机/交替顺序运行，报告 run 级中位数与 bootstrap 95% CI，不只报单轮或按 step 混合。
 - **多口径旁证**：vLLM `Model loading took ... GiB`、`MEGATRON_META_BASE_BOUND` 的 bound bytes、进程 PSS、phase 窗口（`VERL_MEMORY_PHASE_MARKERS=1`）分别记录，不能互相替代。3B 例子说明只看 PSS 会漏掉约 19 GiB。
 - **采样探针**：`diagnostics/sitecustomize.py` 通过 `PP3_MEMORY_PROBE` 等 opt-in 开关记录 vLLM worker 的 `smaps_rollup`/阶段；默认关闭，不影响正式运行。
 - **正式 perfmem 与 precision-only 隔离**：正式 perfmem 是 4 步固定负载；precision-only 是 1 step、`top_k=1`、`raw_logprobs`、独立 rollout dump、`SAVE_FREQ=-1`。precision-only 不得覆盖或混入 perfmem 归档。
@@ -264,14 +265,15 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 
 ## 6. 精度验证与常见误判
 
-本轮 13 条具体实验坑见 `results/PITFALLS_3B_27B.md`，完整数据见 `results/PRECISION_PARITY_3B_27B.md`。接入新模型时重点防这几类：
+本轮 23 条具体实验坑见 `results/PITFALLS_3B_27B.md`，完整数据见 `results/PRECISION_PARITY_3B_27B.md`。接入新模型时重点防这几类：
 
 1. **`TEMPERATURE=0` 的 actor logprob 退化**：actor `compute_log_prob` 会把温度 0 换成 `1e-8`，logits 变 one-hot；3B 无 `t1` 的 768-token perfmem 出现 `training_ppl=inf`，27B temp0 组 step 2–4 `training_ppl=1.0`/`training_log_ppl=0.0`。精度验证用 `TEMPERATURE=1.0`；若需要 argmax token 确定，用 `TOP_K=1`。
 2. **`top_k=1` + 默认 `processed_logprobs` 也是 one-hot**：vLLM 只回 top-k 后处理 logprob；必须用 `LOGP_PROBS_MODE=raw_logprobs` 才能和 actor 全词表 logprob 比较。
 3. **默认非确定性**：`full_determinism=false` 时 vLLM 批调度/shape 改变 BF16 归约顺序，近等概率 token 会翻转；同臂复跑（27B native a/b、shared a/b）也会分叉。先做同臂复跑对照，不能把跨臂分叉直接归因于共享基座。
-4. **严格确定性**：3B 设 `FULL_DETERMINISM=true`（`VLLM_BATCH_INVARIANT=1`）后两臂 3/3 条 768-token 输出逐字一致、所有精度指标逐位相同，是 3B 零退化的强证据；27B 因 `GDN_ATTN` 不支持 batch-invariant 失败，结论只能是“未观察到精度退化”，不是逐 token 位级一致。
+4. **严格确定性**：3B 设 `FULL_DETERMINISM=true`（`VLLM_BATCH_INVARIANT=1`）后两臂 3/3 条 768-token 输出逐字一致、所有精度指标逐位相同；但该组是单 prompt、单步、零梯度，`n=3` 且 `top_k=1` 是重复样本。结论只能表述为“在单 prompt、单步、零梯度配置下，推理/actor 前向未观察到数值差异”。27B 因 `GDN_ATTN` 不支持 batch-invariant 失败，且 1.1e-3 含 GDN/norm 实现路径差异，结论只能是“未观察到精度退化”，不是逐 token 位级一致。
+5. **有梯度训练 parity 与多 prompt 样本**：固定响应 fixture（3 行/题或 4 prompt，每题 1 正确+2 错误、scores `[1,0,0]`、固定 64-token 序列、3–4 步）保证 reward 有组内方差、非零 advantage、非零梯度；两臂比较 gradient/adapter/optimizer hash 与数值 delta，以及 log 中的 loss/entropy/grad_norm/advantages。注意 `VERL_QKV_STORAGE_LAYOUT` 同时影响 Megatron actor：正式 native 的 `gqa_interleaved` 与 shared 的 `projection_contiguous` 不是同一计算路径；对齐 layout 的 `native-contig` 与 shared 才应逐位一致。
 5. **同权重是前提**：先校验两臂模型目录、dtype、scale 键一致；27B 的 FP8/BF16 混比、BF16 目录同步失败轮全部排除。
-6. **零梯度负载要标注**：27B 正式 perfmem 为 temp0、三条输出相同、reward 全 0、`grad_norm=0`，只代表固定零梯度负载，不用于 actor-vs-rollout 精度门槛；要验证非零梯度需另设 reward 有差异的任务。
+6. **零梯度负载要标注**：27B 正式 perfmem 为 temp0、三条输出相同、reward 全 0、`grad_norm=0`，只代表固定零梯度负载，不用于 actor-vs-rollout 精度门槛；要验证非零梯度需另设 reward 有差异的任务（如固定响应 scores `[1,0,0]` 或 group filtering/随机采样实验）。
 
 ---
 
@@ -309,7 +311,7 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 - [ ] `free_cache_engine=false`、`enable_sleep_mode=false`、`dtype=bfloat16`、量化关闭、`expandable_segments:False`。
 - [ ] 非 eager 时 `VLLM_CUDAGRAPH_MODE=PIECEWISE`（FULL 被拒绝）；27B 正式 perfmem 用 eager，验证用 PIECEWISE。
 - [ ] `NCCL_MIN/MAX_NCHANNELS=1`；按 `max_num_seqs × max_model_len` 计算 KV 容量并留余量；不要默认开 cuMem 覆盖。
-- [ ] 原生臂仅把 `SHARE_MEGATRON_BASE` 切回 false，其余任务配置不变（仅允许必要的 native 默认差异，如 QKV layout/图模式，需在报告中注明）。
+- [ ] 原生臂不能只写“把 `SHARE_MEGATRON_BASE` 切回 false”：shared 路径还要求 `load_format=megatron_ipc`、QKV `projection_contiguous`；3B 还自动切 `INIT_ROLLOUT_BEFORE_ACTOR=false`、`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False`、`PIECEWISE`；27B 还涉及 GDN fused→常规路径和 norm `add_fp32`。把这些全部列入 A/B 配置差异表，并尽量增加对齐 native 对照臂（如 3B native+PIECEWISE、native-aligned；27B native+GDN triton+projection_contiguous）。
 
 ### Step 6：先 dry-run 再短跑
 
@@ -326,16 +328,18 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 
 ### Step 7：精度 A/B
 
-- [ ] 两臂同一份 BF16 权重、同任务参数、同配置，仅切换 `SHARE_MEGATRON_BASE`。
-- [ ] precision-only：`TEMPERATURE=1.0`、`TOP_K=1`、`LOGP_PROBS_MODE=raw_logprobs`、`TOTAL_STEPS=1`、`SAVE_FREQ=-1`、`ROLLOUT_DATA_DIR` 独立目录；不要把 precision-only 结果混入正式 perfmem。
+- [ ] 两臂同一份 BF16 权重、同任务参数；注意共享路径伴随 `load_format`/layout（3B 还伴随 graph/init/allocator），完整列出配置差异，不能写“仅切换 `SHARE_MEGATRON_BASE`”。
+- [ ] precision-only：`TEMPERATURE=1.0`、`TOP_K=1`、`LOGP_PROBS_MODE=raw_logprobs`、`TOTAL_STEPS=1`、`SAVE_FREQ=-1`、`ROLLOUT_DATA_DIR` 独立目录；不要把 precision-only 结果混入正式 perfmem。明确 `top_k=1` 下 `n=3` 是重复样本；单 prompt/单步/零梯度只能支撑前向结论。
+- [ ] 训练 parity / 多 prompt 样本：固定响应 fixture 覆盖多 prompt、正确/错误答案、scores `[1,0,0]`、非零 advantage、3–4 步；比较 grad/adapter/optimizer hash 与 delta；对齐 layout 后应逐位一致；正式 native 与 shared 若 layout 不同，报告为路径差异而非共享基座退化。
 - [ ] 先看是否支持 `FULL_DETERMINISM=true`；支持则做严格逐位对照（3B 模式）；不支持（如 27B GDN）则做同臂 a/b 复跑对照，并明确结论边界。
 - [ ] 核对 rollout 输出 SHA、actor 指标、vLLM rollout logprob；同权重/同 token 下 actor 指标应逐位一致；若 vLLM logprob 有数值级差，记录来源和限制，不夸大“位级一致”。
 
 ### Step 8：性能/内存 A/B
 
-- [ ] 固定负载（步数、token、temp、ignore_eos、filter_groups、seed、KV、NCCL 通道、graph/eager）写进 run 名；两臂只改共享开关（及必要的 layout/graph 自动切换）。
-- [ ] 清理残留后取三节点基线；2 秒采样整机 `MemTotal-MemAvailable`；按第 5 节口径计算逐节点峰值、同刻合计峰值、增量、模型加载/bound bytes/PSS/phase 窗口。
-- [ ] 运行 `diagnostics/summarize_perfmem.py` 等脚本生成汇总；核对共享臂 `copied_base_bytes=0`、audit OK、exit 0。
+- [ ] 固定负载（步数、token、temp、ignore_eos、filter_groups、seed、KV、NCCL 通道、graph/eager）写进 run 名；两臂差异是共享路径及其必要配置组合，不是“仅切换 SHARE”；完整差异写入配置差异表。
+- [ ] 每臂 5 次随机/交替顺序运行，报告 run 级中位数与 bootstrap 95% CI；内存口径写“8 秒对齐峰值”；归档原始 `MemTotal/MemAvailable` JSONL（gzip）供重算。
+- [ ] 清理残留后取三节点基线；2 秒采样整机 `MemTotal-MemAvailable`；按第 5 节口径计算逐节点峰值、8 秒对齐合计峰值、增量、模型加载/bound bytes/PSS/phase 窗口。
+- [ ] 运行 `diagnostics/summarize_perfmem.py`、`diagnostics/summarize_revision_stats.py`、`diagnostics/archive_memory_series.py` 等脚本生成汇总；核对共享臂真实计算的 `copied_base_bytes=0`、`MEGATRON_BASE_AUDIT_OK`、内容/版本审计、exit 0。
 
 ### Step 9：Checkpoint / resume
 
@@ -377,7 +381,7 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 | resume 报 QKV layout mismatch/缺 metadata | checkpoint 布局与当前布局不一致 | 用匹配布局的 checkpoint，或保留旧布局运行 |
 | 27B `FULL_DETERMINISM` 启动失败 | `VLLM batch_invariant mode is not supported for GDN_ATTN` | 不启用；改用同臂复跑对照并限定结论 |
 | 27B rollout logprob 差约 1e-3 | BF16 归约/内核非确定性 + GDN transform 边界 | 记录为数值级差，不宣称逐 token 位级一致 |
-| 只看 PSS 以为省了很多/漏了内存 | CUDA/驱动/内核/共享页不在进程 PSS | 同时看整机同刻峰值、加载/bound bytes、PSS、phase 窗口 |
+| 只看 PSS 以为省了很多/漏了内存 | CUDA/驱动/内核/共享页不在进程 PSS | 同时看整机 8 秒对齐峰值、加载/bound bytes、PSS、phase 窗口 |
 | 整机内存基线偏高 | 旧 pytest/Ray 残留或容器服务 | 确认后清理残留，固定基线口径，不 drop caches |
 | 汇总缺日志/响应 | TaskRunner 产物落在 node2/node3 容器 | 去对应节点容器 `output/`/`logs/` 取回并核对 |
 
@@ -419,7 +423,7 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
 - **文档关系**：
   - 性能/整机内存结论：`results/PERF_MEMORY_3B_27B.md`
   - 精度 A/B：`results/PRECISION_PARITY_3B_27B.md`
-  - 3B/27B 实验流程 13 条坑：`results/PITFALLS_3B_27B.md`
+  - 3B/27B 实验流程 23 条坑：`results/PITFALLS_3B_27B.md`
   - 逐 run 失败/排除：`results/attempts.json`
   - 27B 单基座验收：`results/q38-27b-bf16-ipc-single-base-validation.md`
   - 3B IPC 验证：`results/META_IPC_VALIDATION.md`

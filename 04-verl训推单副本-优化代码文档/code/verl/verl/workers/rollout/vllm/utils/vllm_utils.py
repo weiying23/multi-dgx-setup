@@ -45,6 +45,7 @@ from verl.workers.rollout.vllm.patch.reload_patch import (
     ascend_moe_reload,
     drop_tied_alias_updates,
 )
+from verl.workers.rollout.vllm.utils.megatron_ipc_common import sampled_base_audit
 from verl.workers.rollout.vllm.patch.rocm_patch import (
     refresh_rocm_attention_weight_caches,
     restore_moe_expert_maps,
@@ -358,13 +359,34 @@ class vLLMColocateWorkerExtension:
                     tuple(parameter.shape),
                     parameter.stride(),
                     parameter.storage_offset(),
+                    parameter._version,
                 )
                 if name not in expected or actual != expected[name]:
                     raise RuntimeError(
-                        f"Shared base storage changed at {stage}: {name}; "
+                        f"Shared base storage/version changed at {stage}: {name}; "
                         f"expected={expected.get(name)}, actual={actual}"
                     )
-            logger.info("MEGATRON_BASE_AUDIT_OK stage=%s params=%d", stage, len(expected))
+            if os.getenv("VERL_BASE_CONTENT_AUDIT") == "1":
+                content_audit = sampled_base_audit(model, expected.keys())
+                previous = getattr(model, "_megatron_base_ipc_content_audit", None)
+                if previous is not None and (
+                    previous["content_sha256"] != content_audit["content_sha256"]
+                    or previous["version_sha256"] != content_audit["version_sha256"]
+                ):
+                    raise RuntimeError(
+                        f"Shared base content changed at {stage}: "
+                        f"before={previous}, after={content_audit}"
+                    )
+                model._megatron_base_ipc_content_audit = content_audit
+                logger.info(
+                    "MEGATRON_BASE_CONTENT_AUDIT stage=%s params=%d sampled_elements=%d content_sha256=%s version_sha256=%s",
+                    stage,
+                    content_audit["params"],
+                    content_audit["sampled_elements"],
+                    content_audit["content_sha256"],
+                    content_audit["version_sha256"],
+                )
+            logger.info("MEGATRON_BASE_AUDIT_OK stage=%s params=%d versions_checked=%d", stage, len(expected), len(expected))
 
     def update_weights_from_ipc(
         self,

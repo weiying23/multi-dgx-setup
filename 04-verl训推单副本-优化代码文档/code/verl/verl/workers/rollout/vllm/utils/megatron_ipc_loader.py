@@ -17,7 +17,12 @@ from vllm.utils.torch_utils import set_default_torch_dtype
 
 from verl.workers.rollout.vllm.utils.bucketed_weight_transfer import rebuild_ipc
 from verl.workers.rollout.vllm.utils.direct_base_ipc import base_ipc_endpoint, request_base_ipc
-from verl.workers.rollout.vllm.utils.megatron_ipc_common import bind_meta_base, restore_ipc_payload
+from verl.workers.rollout.vllm.utils.megatron_ipc_common import (
+    bind_meta_base,
+    copied_base_bytes,
+    restore_ipc_payload,
+    sampled_base_audit,
+)
 from verl.workers.rollout.vllm.utils.zero_centered_norm import patch_zero_centered_rms_norm_gated
 
 logger = logging.getLogger(__name__)
@@ -186,9 +191,25 @@ class MegatronIPCModelLoader(BaseModelLoader):
                 tuple(parameter.shape),
                 parameter.stride(),
                 parameter.storage_offset(),
+                parameter._version,
             )
             for name, parameter in model.named_parameters(remove_duplicate=False)
         }
+        copied = copied_base_bytes(model, model._megatron_base_ipc_refs)
+        stats["copied_base_bytes"] = copied
+        if copied != 0:
+            raise RuntimeError(f"Shared base binding copied {copied} bytes instead of retaining IPC storage")
+        audit_names = {name.replace(".base_layer", "") for name in model._megatron_base_ipc_audit}
+        if os.getenv("VERL_BASE_CONTENT_AUDIT") == "1":
+            content_audit = sampled_base_audit(model, audit_names)
+            model._megatron_base_ipc_content_audit = content_audit
+            logger.info(
+                "MEGATRON_BASE_CONTENT_AUDIT stage=after_bind params=%d sampled_elements=%d content_sha256=%s version_sha256=%s",
+                content_audit["params"],
+                content_audit["sampled_elements"],
+                content_audit["content_sha256"],
+                content_audit["version_sha256"],
+            )
         logger.info("MEGATRON_META_BASE_BOUND %s", stats)
         return model.eval()
 

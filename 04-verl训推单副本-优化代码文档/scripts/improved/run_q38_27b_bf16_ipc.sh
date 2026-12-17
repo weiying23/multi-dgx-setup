@@ -11,13 +11,18 @@ PYTHON=$VENV/python
 RAY=$VENV/ray
 MODEL=${MODEL:-/opt/models/Qwen3.8-27B-FP8}
 ADAPTER=$ROOT/output/q38-mg-sft-20261204-054307/v0-20261204-134317/checkpoint-1
-DATA=$ROOT/rsi-q38/verl/datasets/train-pool-v2.parquet
+DATA=${DATA:-$ROOT/rsi-q38/verl/datasets/train-pool-v2.parquet}
 TOTAL_STEPS=${TOTAL_STEPS:-2}
 SAVE_FREQ=${SAVE_FREQ:-2}
 MAX_RESPONSE_LENGTH=${MAX_RESPONSE_LENGTH:-768}
 TEMPERATURE=${TEMPERATURE:-1.0}
 TOP_K=${TOP_K:--1}
 LOGP_PROBS_MODE=${LOGP_PROBS_MODE:-processed_logprobs}
+CALCULATE_LOG_PROBS=${CALCULATE_LOG_PROBS:-true}
+SHUFFLE=${SHUFFLE:-true}
+VERL_TRAIN_PARITY_DUMP_DIR=${VERL_TRAIN_PARITY_DUMP_DIR:-}
+VERL_TRAIN_PARITY_FIXED_RESPONSES=${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}
+VERL_BASE_CONTENT_AUDIT=${VERL_BASE_CONTENT_AUDIT:-0}
 FULL_DETERMINISM=${FULL_DETERMINISM:-false}
 ROLLOUT_DATA_DIR=${ROLLOUT_DATA_DIR:-}
 ROLLOUT_PP=${ROLLOUT_PP:-3}
@@ -36,6 +41,7 @@ SHARE_MEGATRON_BASE=${SHARE_MEGATRON_BASE:-true}
 ROLLOUT_LOAD_FORMAT=${ROLLOUT_LOAD_FORMAT:-auto}
 INIT_ROLLOUT_BEFORE_ACTOR=${INIT_ROLLOUT_BEFORE_ACTOR:-false}
 QKV_STORAGE_LAYOUT=${QKV_STORAGE_LAYOUT:-gqa_interleaved}
+VLLM_GDN_DECODE_KERNEL=${VLLM_GDN_DECODE_KERNEL:-}
 if [[ $SHARE_MEGATRON_BASE == true ]]; then
   ROLLOUT_LOAD_FORMAT=megatron_ipc
   INIT_ROLLOUT_BEFORE_ACTOR=false
@@ -61,7 +67,11 @@ fi
 # Match vLLM get_pp_indices(64, pp=3): [21, 22, 21].
 LAYOUT='Et*21|t*22|t*21L'
 TARGETS='["*language_model*linear_qkv", "*language_model*linear_proj", "*language_model*linear_fc1", "*language_model*linear_fc2", "*language_model*in_proj", "*language_model*out_proj"]'
-RUNTIME_ENV='{"env_vars":{"RAY_AUTH_MODE":"disabled","RAY_DEDUP_LOGS":"0","RAY_OVERRIDE_JOB_RUNTIME_ENV":"1","PYTHONPATH":"/workspace/learning/pp3-single-opt/verl:/workspace/learning/RSI-agent","VLLM_ALLOW_RUNTIME_LORA_UPDATING":"true","VLLM_LOGGING_LEVEL":"INFO","VERL_LOGGING_LEVEL":"INFO","VERL_MEMORY_TRACE":"'${VERL_MEMORY_TRACE:-0}'","VERL_MEMORY_PHASE_MARKERS":"'${VERL_MEMORY_PHASE_MARKERS:-0}'","NCCL_MIN_NCHANNELS":"'$NCCL_MIN_NCHANNELS'","NCCL_MAX_NCHANNELS":"'$NCCL_MAX_NCHANNELS'","CUDA_DEVICE_MAX_CONNECTIONS":"1","TOKENIZERS_PARALLELISM":"false","NVTE_DEBUG":"1","NVTE_DEBUG_LEVEL":"2","VERL_QKV_STORAGE_LAYOUT":"'$QKV_STORAGE_LAYOUT'","PYTORCH_CUDA_ALLOC_CONF":"'$ALLOC_CONF'"}}'
+GDN_ENV_JSON=''
+if [[ -n $VLLM_GDN_DECODE_KERNEL ]]; then
+  GDN_ENV_JSON=",\"VLLM_GDN_DECODE_KERNEL\":\"$VLLM_GDN_DECODE_KERNEL\""
+fi
+RUNTIME_ENV='{"env_vars":{"RAY_AUTH_MODE":"disabled","RAY_DEDUP_LOGS":"0","RAY_OVERRIDE_JOB_RUNTIME_ENV":"1","PYTHONPATH":"/workspace/learning/pp3-single-opt/verl:/workspace/learning/RSI-agent","VLLM_ALLOW_RUNTIME_LORA_UPDATING":"true","VLLM_LOGGING_LEVEL":"INFO","VERL_LOGGING_LEVEL":"INFO","VERL_MEMORY_TRACE":"'${VERL_MEMORY_TRACE:-0}'","VERL_MEMORY_PHASE_MARKERS":"'${VERL_MEMORY_PHASE_MARKERS:-0}'","NCCL_MIN_NCHANNELS":"'$NCCL_MIN_NCHANNELS'","NCCL_MAX_NCHANNELS":"'$NCCL_MAX_NCHANNELS'","CUDA_DEVICE_MAX_CONNECTIONS":"1","TOKENIZERS_PARALLELISM":"false","NVTE_DEBUG":"1","NVTE_DEBUG_LEVEL":"2","VERL_QKV_STORAGE_LAYOUT":"'$QKV_STORAGE_LAYOUT'","PYTORCH_CUDA_ALLOC_CONF":"'$ALLOC_CONF'"'$GDN_ENV_JSON',"VERL_TRAIN_PARITY_DUMP_DIR":"'$VERL_TRAIN_PARITY_DUMP_DIR'","VERL_TRAIN_PARITY_FIXED_RESPONSES":"'$VERL_TRAIN_PARITY_FIXED_RESPONSES'","VERL_BASE_CONTENT_AUDIT":"'$VERL_BASE_CONTENT_AUDIT'"}}'
 ARGS=(
   --config-path=$EXPERIMENT_ROOT/verl/verl/trainer/config --config-name=ppo_trainer model_engine=megatron
   algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=false algorithm.norm_adv_by_std_in_grpo=true
@@ -70,7 +80,7 @@ ARGS=(
   algorithm.filter_groups.max_inflight_gen_batches=1 algorithm.filter_groups.max_num_gen_batches=3
   critic.enable=false
   data.train_files=$DATA data.val_files=$DATA data.prompt_key=prompt data.reward_fn_key=data_source
-  data.train_batch_size=1 data.gen_batch_size=1 data.shuffle=true data.seed=42
+  data.train_batch_size=1 data.gen_batch_size=1 data.shuffle=$SHUFFLE data.seed=42
   data.max_prompt_length=256 data.max_response_length=$MAX_RESPONSE_LENGTH
   data.return_raw_chat=true data.return_multi_modal_inputs=true
   +data.apply_chat_template_kwargs.enable_thinking=false
@@ -149,7 +159,7 @@ ARGS=(
   actor_rollout_ref.rollout.top_k=$TOP_K actor_rollout_ref.rollout.seed=42
   actor_rollout_ref.rollout.full_determinism=$FULL_DETERMINISM
   actor_rollout_ref.rollout.logprobs_mode=$LOGP_PROBS_MODE
-  actor_rollout_ref.rollout.calculate_log_probs=true
+  actor_rollout_ref.rollout.calculate_log_probs=$CALCULATE_LOG_PROBS
   actor_rollout_ref.rollout.gpu_memory_utilization=0.30
   actor_rollout_ref.rollout.max_model_len=1024 actor_rollout_ref.rollout.max_num_batched_tokens=1024
   actor_rollout_ref.rollout.max_num_seqs=3 actor_rollout_ref.rollout.enforce_eager=$ENFORCE_EAGER
@@ -187,7 +197,13 @@ ARGS=(
   "+ray_kwargs.ray_init.runtime_env.env_vars.NVTE_DEBUG_LEVEL='2'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_QKV_STORAGE_LAYOUT='$QKV_STORAGE_LAYOUT'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.PYTORCH_CUDA_ALLOC_CONF='$ALLOC_CONF'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TRAIN_PARITY_DUMP_DIR='${VERL_TRAIN_PARITY_DUMP_DIR:-}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TRAIN_PARITY_FIXED_RESPONSES='${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_BASE_CONTENT_AUDIT='${VERL_BASE_CONTENT_AUDIT:-0}'"
 )
+if [[ -n $VLLM_GDN_DECODE_KERNEL ]]; then
+  ARGS+=(+ray_kwargs.ray_init.runtime_env.env_vars.VLLM_GDN_DECODE_KERNEL="$VLLM_GDN_DECODE_KERNEL")
+fi
 if [[ -n $KV_CACHE_BYTES && $KV_CACHE_BYTES != auto ]]; then
   ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.kv_cache_memory=$KV_CACHE_BYTES)
 fi

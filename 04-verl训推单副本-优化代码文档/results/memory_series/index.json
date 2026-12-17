@@ -1,0 +1,845 @@
+{
+  "note": "Compact raw 2-second monitor series: each gzip JSONL record contains node, time, MemTotal, MemAvailable (bytes). Derived used = MemTotal - MemAvailable in GiB. Source full samples (including processes/gpu fields) remain in logs/<run>.memory-detail.jsonl; compact archive preserves exact MemTotal/MemAvailable for recomputation.",
+  "runs": {
+    "perfmem-3b-native-t1-20261217-a": {
+      "archive": "results/memory_series/perfmem-3b-native-t1-20261217-a.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-t1-20261217-a.memory-detail.jsonl",
+      "samples": 302,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 101,
+        "node2": 101,
+        "node3": 100
+      },
+      "first_time": 1797496219.146711,
+      "last_time": 1797496503.0457177,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-t1-20261217-b": {
+      "archive": "results/memory_series/perfmem-3b-native-t1-20261217-b.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-t1-20261217-b.memory-detail.jsonl",
+      "samples": 297,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 99,
+        "node2": 99,
+        "node3": 99
+      },
+      "first_time": 1797496900.8764546,
+      "last_time": 1797497180.4170647,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-t1-20261217-c": {
+      "archive": "results/memory_series/perfmem-3b-native-t1-20261217-c.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-t1-20261217-c.memory-detail.jsonl",
+      "samples": 288,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 96,
+        "node2": 96,
+        "node3": 96
+      },
+      "first_time": 1797516860.6109595,
+      "last_time": 1797517131.4575899,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-t1-20261217-d": {
+      "archive": "results/memory_series/perfmem-3b-native-t1-20261217-d.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-t1-20261217-d.memory-detail.jsonl",
+      "samples": 300,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 100,
+        "node2": 100,
+        "node3": 100
+      },
+      "first_time": 1797518605.2888796,
+      "last_time": 1797518889.7882311,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-t1-20261217-e": {
+      "archive": "results/memory_series/perfmem-3b-native-t1-20261217-e.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-t1-20261217-e.memory-detail.jsonl",
+      "samples": 352,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 118,
+        "node2": 117,
+        "node3": 117
+      },
+      "first_time": 1797519762.6119883,
+      "last_time": 1797520098.4227428,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-piecewise-20261217-a": {
+      "archive": "results/memory_series/perfmem-3b-native-piecewise-20261217-a.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-piecewise-20261217-a.memory-detail.jsonl",
+      "samples": 302,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 101,
+        "node2": 101,
+        "node3": 100
+      },
+      "first_time": 1797510203.5695891,
+      "last_time": 1797510488.2880278,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-piecewise-20261217-b": {
+      "archive": "results/memory_series/perfmem-3b-native-piecewise-20261217-b.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-piecewise-20261217-b.memory-detail.jsonl",
+      "samples": 297,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 99,
+        "node2": 99,
+        "node3": 99
+      },
+      "first_time": 1797517736.460624,
+      "last_time": 1797518018.5822668,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-piecewise-20261217-c": {
+      "archive": "results/memory_series/perfmem-3b-native-piecewise-20261217-c.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-piecewise-20261217-c.memory-detail.jsonl",
+      "samples": 306,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 102,
+        "node2": 102,
+        "node3": 102
+      },
+      "first_time": 1797515084.435098,
+      "last_time": 1797515374.6516247,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-piecewise-20261217-d": {
+      "archive": "results/memory_series/perfmem-3b-native-piecewise-20261217-d.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-piecewise-20261217-d.memory-detail.jsonl",
+      "samples": 306,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 102,
+        "node2": 102,
+        "node3": 102
+      },
+      "first_time": 1797515376.7226424,
+      "last_time": 1797515667.0272036,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-piecewise-20261217-e": {
+      "archive": "results/memory_series/perfmem-3b-native-piecewise-20261217-e.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-piecewise-20261217-e.memory-detail.jsonl",
+      "samples": 354,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 118,
+        "node2": 118,
+        "node3": 118
+      },
+      "first_time": 1797512987.139168,
+      "last_time": 1797513322.5520217,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-shared-t1-20261217-a": {
+      "archive": "results/memory_series/perfmem-3b-shared-t1-20261217-a.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-shared-t1-20261217-a.memory-detail.jsonl",
+      "samples": 393,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 131,
+        "node2": 131,
+        "node3": 131
+      },
+      "first_time": 1797496509.7210736,
+      "last_time": 1797496878.0834036,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-shared-t1-20261217-b": {
+      "archive": "results/memory_series/perfmem-3b-shared-t1-20261217-b.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-shared-t1-20261217-b.memory-detail.jsonl",
+      "samples": 354,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 118,
+        "node2": 118,
+        "node3": 118
+      },
+      "first_time": 1797497185.6471188,
+      "last_time": 1797497518.315396,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-shared-t1-20261217-c": {
+      "archive": "results/memory_series/perfmem-3b-shared-t1-20261217-c.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-shared-t1-20261217-c.memory-detail.jsonl",
+      "samples": 303,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 101,
+        "node2": 101,
+        "node3": 101
+      },
+      "first_time": 1797498875.25303,
+      "last_time": 1797499159.8682272,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-shared-t1-20261217-d": {
+      "archive": "results/memory_series/perfmem-3b-shared-t1-20261217-d.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-shared-t1-20261217-d.memory-detail.jsonl",
+      "samples": 300,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 100,
+        "node2": 100,
+        "node3": 100
+      },
+      "first_time": 1797513622.9816804,
+      "last_time": 1797513905.3910737,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-shared-t1-20261217-e": {
+      "archive": "results/memory_series/perfmem-3b-shared-t1-20261217-e.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-shared-t1-20261217-e.memory-detail.jsonl",
+      "samples": 304,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 102,
+        "node2": 101,
+        "node3": 101
+      },
+      "first_time": 1797514795.1306784,
+      "last_time": 1797515083.933654,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-aligned-20261217-a": {
+      "archive": "results/memory_series/perfmem-3b-native-aligned-20261217-a.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-aligned-20261217-a.memory-detail.jsonl",
+      "samples": 297,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 99,
+        "node2": 99,
+        "node3": 99
+      },
+      "first_time": 1797518322.9280136,
+      "last_time": 1797518604.3348935,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-aligned-20261217-b": {
+      "archive": "results/memory_series/perfmem-3b-native-aligned-20261217-b.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-aligned-20261217-b.memory-detail.jsonl",
+      "samples": 300,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 100,
+        "node2": 100,
+        "node3": 100
+      },
+      "first_time": 1797519173.9691315,
+      "last_time": 1797519457.9390225,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-aligned-20261217-c": {
+      "archive": "results/memory_series/perfmem-3b-native-aligned-20261217-c.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-aligned-20261217-c.memory-detail.jsonl",
+      "samples": 297,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 99,
+        "node2": 99,
+        "node3": 99
+      },
+      "first_time": 1797514210.564699,
+      "last_time": 1797514491.0527873,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-aligned-20261217-d": {
+      "archive": "results/memory_series/perfmem-3b-native-aligned-20261217-d.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-aligned-20261217-d.memory-detail.jsonl",
+      "samples": 297,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 99,
+        "node2": 99,
+        "node3": 99
+      },
+      "first_time": 1797518890.7089534,
+      "last_time": 1797519171.8192396,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-3b-native-aligned-20261217-e": {
+      "archive": "results/memory_series/perfmem-3b-native-aligned-20261217-e.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-3b-native-aligned-20261217-e.memory-detail.jsonl",
+      "samples": 297,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 99,
+        "node2": 99,
+        "node3": 99
+      },
+      "first_time": 1797516276.8369546,
+      "last_time": 1797516557.2616029,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-20261217-a": {
+      "archive": "results/memory_series/perfmem-27b-native-20261217-a.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-20261217-a.memory-detail.jsonl",
+      "samples": 312,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 104,
+        "node2": 104,
+        "node3": 104
+      },
+      "first_time": 1797497528.2582054,
+      "last_time": 1797497820.3440502,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-20261217-b": {
+      "archive": "results/memory_series/perfmem-27b-native-20261217-b.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-20261217-b.memory-detail.jsonl",
+      "samples": 327,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 109,
+        "node2": 109,
+        "node3": 109
+      },
+      "first_time": 1797498219.2478638,
+      "last_time": 1797498527.2940829,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-20261217-c": {
+      "archive": "results/memory_series/perfmem-27b-native-20261217-c.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-20261217-c.memory-detail.jsonl",
+      "samples": 318,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 106,
+        "node2": 106,
+        "node3": 106
+      },
+      "first_time": 1797513907.231577,
+      "last_time": 1797514208.5579796,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-20261217-d": {
+      "archive": "results/memory_series/perfmem-27b-native-20261217-d.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-20261217-d.memory-detail.jsonl",
+      "samples": 315,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 105,
+        "node2": 105,
+        "node3": 105
+      },
+      "first_time": 1797513324.6086516,
+      "last_time": 1797513621.746742,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-20261217-e": {
+      "archive": "results/memory_series/perfmem-27b-native-20261217-e.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-20261217-e.memory-detail.jsonl",
+      "samples": 323,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 108,
+        "node2": 108,
+        "node3": 107
+      },
+      "first_time": 1797515968.5328898,
+      "last_time": 1797516276.4702458,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-gdn-triton-20261217-a": {
+      "archive": "results/memory_series/perfmem-27b-native-gdn-triton-20261217-a.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-gdn-triton-20261217-a.memory-detail.jsonl",
+      "samples": 315,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 105,
+        "node2": 105,
+        "node3": 105
+      },
+      "first_time": 1797517436.1156309,
+      "last_time": 1797517735.6376898,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-gdn-triton-20261217-b": {
+      "archive": "results/memory_series/perfmem-27b-native-gdn-triton-20261217-b.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-gdn-triton-20261217-b.memory-detail.jsonl",
+      "samples": 318,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 106,
+        "node2": 106,
+        "node3": 106
+      },
+      "first_time": 1797518020.6923976,
+      "last_time": 1797518321.9827042,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-gdn-triton-20261217-c": {
+      "archive": "results/memory_series/perfmem-27b-native-gdn-triton-20261217-c.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-gdn-triton-20261217-c.memory-detail.jsonl",
+      "samples": 318,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 106,
+        "node2": 106,
+        "node3": 106
+      },
+      "first_time": 1797517131.825736,
+      "last_time": 1797517433.7441483,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-gdn-triton-20261217-d": {
+      "archive": "results/memory_series/perfmem-27b-native-gdn-triton-20261217-d.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-gdn-triton-20261217-d.memory-detail.jsonl",
+      "samples": 318,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 106,
+        "node2": 106,
+        "node3": 106
+      },
+      "first_time": 1797516559.1603305,
+      "last_time": 1797516860.059401,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-native-gdn-triton-20261217-e": {
+      "archive": "results/memory_series/perfmem-27b-native-gdn-triton-20261217-e.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-native-gdn-triton-20261217-e.memory-detail.jsonl",
+      "samples": 324,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 108,
+        "node2": 108,
+        "node3": 108
+      },
+      "first_time": 1797511237.8186913,
+      "last_time": 1797511542.67506,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-shared-20261217-a": {
+      "archive": "results/memory_series/perfmem-27b-shared-20261217-a.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-shared-20261217-a.memory-detail.jsonl",
+      "samples": 318,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 106,
+        "node2": 106,
+        "node3": 106
+      },
+      "first_time": 1797497873.297792,
+      "last_time": 1797498170.8401759,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-shared-20261217-b": {
+      "archive": "results/memory_series/perfmem-27b-shared-20261217-b.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-shared-20261217-b.memory-detail.jsonl",
+      "samples": 318,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 106,
+        "node2": 106,
+        "node3": 106
+      },
+      "first_time": 1797498560.852322,
+      "last_time": 1797498859.442681,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-shared-20261217-c": {
+      "archive": "results/memory_series/perfmem-27b-shared-20261217-c.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-shared-20261217-c.memory-detail.jsonl",
+      "samples": 315,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 105,
+        "node2": 105,
+        "node3": 105
+      },
+      "first_time": 1797515667.9999905,
+      "last_time": 1797515966.6550696,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-shared-20261217-d": {
+      "archive": "results/memory_series/perfmem-27b-shared-20261217-d.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-shared-20261217-d.memory-detail.jsonl",
+      "samples": 318,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 106,
+        "node2": 106,
+        "node3": 106
+      },
+      "first_time": 1797519460.286581,
+      "last_time": 1797519761.800958,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    },
+    "perfmem-27b-shared-20261217-e": {
+      "archive": "results/memory_series/perfmem-27b-shared-20261217-e.memory-detail.jsonl.gz",
+      "source": "logs/perfmem-27b-shared-20261217-e.memory-detail.jsonl",
+      "samples": 318,
+      "nodes": [
+        "node1",
+        "node2",
+        "node3"
+      ],
+      "per_node_samples": {
+        "node1": 106,
+        "node2": 106,
+        "node3": 106
+      },
+      "first_time": 1797514492.8729684,
+      "last_time": 1797514793.6159625,
+      "has_meminfo_bytes": true,
+      "fields": [
+        "node",
+        "time",
+        "MemTotal",
+        "MemAvailable"
+      ]
+    }
+  }
+}

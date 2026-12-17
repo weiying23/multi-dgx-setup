@@ -1,0 +1,1704 @@
+{
+  "comparison": {
+    "metric_diffs": [
+      {
+        "abs_diff": 2.594738006591797,
+        "key": "actor/perf/cpu_memory_used_gb",
+        "native": 21.46841049194336,
+        "shared": 18.873672485351562,
+        "step": 4
+      },
+      {
+        "abs_diff": 2.546295166015625,
+        "key": "actor/perf/cpu_memory_used_gb",
+        "native": 21.439746856689453,
+        "shared": 18.893451690673828,
+        "step": 3
+      },
+      {
+        "abs_diff": 2.5007247924804688,
+        "key": "actor/perf/cpu_memory_used_gb",
+        "native": 21.459793090820312,
+        "shared": 18.959068298339844,
+        "step": 2
+      },
+      {
+        "abs_diff": 2.4022598266601562,
+        "key": "actor/perf/cpu_memory_used_gb",
+        "native": 21.24297332763672,
+        "shared": 18.840713500976562,
+        "step": 1
+      },
+      {
+        "abs_diff": 1.2420306888312176,
+        "key": "perf/throughput",
+        "native": 29.292300402161715,
+        "shared": 30.534331090992932,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.7291976551132464,
+        "key": "perf/throughput",
+        "native": 26.529382751500474,
+        "shared": 27.25858040661372,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.24381934902824298,
+        "key": "timing_per_token_ms/gen",
+        "native": 64.51004175081228,
+        "shared": 64.26622240178403,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.23468057392165065,
+        "key": "perf/time_per_step",
+        "native": 5.769434208981693,
+        "shared": 5.534753635060042,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.23468057392165065,
+        "key": "timing_s/step",
+        "native": 5.769434208981693,
+        "shared": 5.534753635060042,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.1796745399478823,
+        "key": "perf/time_per_step",
+        "native": 16.35629006382078,
+        "shared": 16.176615523872897,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.1796745399478823,
+        "key": "timing_s/step",
+        "native": 16.35629006382078,
+        "shared": 16.176615523872897,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.176502482034266,
+        "key": "timing_s/update_weights",
+        "native": 0.7298484169878066,
+        "shared": 0.5533459349535406,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.15309195686131716,
+        "key": "timing_s/update_weights",
+        "native": 0.760882728965953,
+        "shared": 0.6077907721046358,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.15125374705530703,
+        "key": "perf/time_per_step",
+        "native": 5.654108179034665,
+        "shared": 5.502854431979358,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.15125374705530703,
+        "key": "timing_s/step",
+        "native": 5.654108179034665,
+        "shared": 5.502854431979358,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.15094900014810264,
+        "key": "timing_s/update_weights",
+        "native": 0.7625930909998715,
+        "shared": 0.6116440908517689,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.1428749419456743,
+        "key": "perf/throughput",
+        "native": 27.405943744599604,
+        "shared": 27.548818686545278,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.12227619929618139,
+        "key": "timing_per_token_ms/update_actor",
+        "native": 1.3900480431694038,
+        "shared": 1.2677718438732224,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.11699547333536287,
+        "key": "timing_per_token_ms/update_actor",
+        "native": 1.2630094967863321,
+        "shared": 1.1460140234509693,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.1018603896714172,
+        "key": "perf/throughput",
+        "native": 9.170783803338864,
+        "shared": 9.272644193010281,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.059316704981029034,
+        "key": "timing_s/update_actor",
+        "native": 0.6403458148706704,
+        "shared": 0.5810291098896414,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.05649160407483578,
+        "key": "timing_s/update_actor",
+        "native": 0.6422021959442645,
+        "shared": 0.5857105918694288,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0514906442258507,
+        "key": "timing_s/old_log_prob",
+        "native": 0.2330174099188298,
+        "shared": 0.2845080541446805,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.04681331501342356,
+        "key": "timing_s/gen",
+        "native": 12.385928016155958,
+        "shared": 12.339114701142535,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.045669942861422896,
+        "key": "timing_s/update_weights",
+        "native": 0.6816300789359957,
+        "shared": 0.6359601360745728,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.045597906137118116,
+        "key": "timing_per_token_ms/gen",
+        "native": 21.076732859607244,
+        "shared": 21.031134953470126,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.029673441080376506,
+        "key": "timing_s/old_log_prob",
+        "native": 0.2881219140253961,
+        "shared": 0.2584484729450196,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.029142650309950113,
+        "key": "perf/time_per_step",
+        "native": 5.619219007203355,
+        "shared": 5.590076356893405,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.029142650309950113,
+        "key": "timing_s/step",
+        "native": 5.619219007203355,
+        "shared": 5.590076356893405,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.02652661957351299,
+        "key": "timing_per_token_ms/gen",
+        "native": 21.014681296946947,
+        "shared": 21.04120791652046,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.022011234890669584,
+        "key": "timing_s/old_log_prob",
+        "native": 2.2999811680056155,
+        "shared": 2.321992402896285,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0161995909487207,
+        "key": "timing_per_token_ms/update_actor",
+        "native": 1.9737197469092078,
+        "shared": 1.9899193378579285,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.015601453681787003,
+        "key": "timing_per_token_ms/update_actor",
+        "native": 1.2810672736830182,
+        "shared": 1.2654658200012312,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.013919110264774267,
+        "key": "timing_per_token_ms/adv",
+        "native": 0.011036346376232513,
+        "shared": 0.02495545664100678,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.013434978124376329,
+        "key": "timing_per_token_ms/gen",
+        "native": 21.058472037111642,
+        "shared": 21.071907015236018,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.008754797978326678,
+        "key": "timing_s/gen",
+        "native": 4.046732709044591,
+        "shared": 4.037977911066264,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.007289815926924348,
+        "key": "timing_s/update_actor",
+        "native": 0.8881738861091435,
+        "shared": 0.8954637020360678,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.007020654156804085,
+        "key": "timing_s/update_actor",
+        "native": 0.5764802731573582,
+        "shared": 0.5694596190005541,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.006430628942325711,
+        "key": "timing_s/adv",
+        "native": 0.005098792025819421,
+        "shared": 0.011529420968145132,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.006319076754152775,
+        "key": "timing_s/old_log_prob",
+        "native": 0.23868708009831607,
+        "shared": 0.24500615685246885,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.006301552185851204,
+        "key": "timing_per_token_ms/adv",
+        "native": 0.01894498815212612,
+        "shared": 0.025246540337977325,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.005093110958114266,
+        "key": "timing_s/gen",
+        "native": 4.034818809013814,
+        "shared": 4.039911919971928,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0032310601737764143,
+        "key": "timing_per_token_ms/adv",
+        "native": 0.018086197475592296,
+        "shared": 0.02131725764936871,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0031948869582265615,
+        "key": "timing_s/adv",
+        "native": 0.009605108993127942,
+        "shared": 0.012799995951354504,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0025795157998800278,
+        "key": "timing_s/gen",
+        "native": 4.043226631125435,
+        "shared": 4.045806146925315,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0014539770781993866,
+        "key": "timing_s/adv",
+        "native": 0.008138788864016533,
+        "shared": 0.00959276594221592,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0012990348041057587,
+        "key": "timing_s/dump_rollout_generations",
+        "native": 0.0031966371461749077,
+        "shared": 0.004495671950280666,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0011765599871675185,
+        "key": "timing_per_token_ms/adv",
+        "native": 0.022714598000877433,
+        "shared": 0.02389115798804495,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0009986530058085918,
+        "key": "timing_s/dump_rollout_generations",
+        "native": 0.0048794609028846025,
+        "shared": 0.0038808078970760107,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0005767971742898226,
+        "key": "timing_s/dump_rollout_generations",
+        "native": 0.005001878133043647,
+        "shared": 0.004425080958753824,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0005294519942253828,
+        "key": "timing_s/adv",
+        "native": 0.010221569100394845,
+        "shared": 0.010751021094620228,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0004818001762032509,
+        "key": "timing_s/dump_rollout_generations",
+        "native": 0.0044668789487332106,
+        "shared": 0.0049486791249364614,
+        "step": 2
+      }
+    ],
+    "metric_fields_equal": 244,
+    "precision_metrics": [
+      {
+        "abs_diff": 0.0,
+        "key": "actor/entropy",
+        "native": 0.5125442743301392,
+        "shared": 0.5125442743301392,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/loss",
+        "native": 5.960464477539063e-08,
+        "shared": 5.960464477539063e-08,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/pg_loss",
+        "native": 5.960464477539063e-08,
+        "shared": 5.960464477539063e-08,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/grad_norm",
+        "native": 3.9153454303741455,
+        "shared": 3.9153454303741455,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/rewards/mean",
+        "native": 0.3333333432674408,
+        "shared": 0.3333333432674408,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/advantages/max",
+        "native": 1.1546984910964966,
+        "shared": 1.1546984910964966,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/advantages/min",
+        "native": -0.5773493051528931,
+        "shared": -0.5773493051528931,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/mean",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/max",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "global_seqlen/minmax_diff",
+        "native": 0.0,
+        "shared": 0.0,
+        "step": 1
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/entropy",
+        "native": 0.5470877289772034,
+        "shared": 0.5470877289772034,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/loss",
+        "native": 5.960464477539063e-08,
+        "shared": 5.960464477539063e-08,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/pg_loss",
+        "native": 5.960464477539063e-08,
+        "shared": 5.960464477539063e-08,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/grad_norm",
+        "native": 4.773959636688232,
+        "shared": 4.773959636688232,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/rewards/mean",
+        "native": 0.3333333432674408,
+        "shared": 0.3333333432674408,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/advantages/max",
+        "native": 1.1546984910964966,
+        "shared": 1.1546984910964966,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/advantages/min",
+        "native": -0.5773493051528931,
+        "shared": -0.5773493051528931,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/mean",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/max",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "global_seqlen/minmax_diff",
+        "native": 0.0,
+        "shared": 0.0,
+        "step": 2
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/entropy",
+        "native": 0.5403617024421692,
+        "shared": 0.5403617024421692,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/loss",
+        "native": 5.960464477539063e-08,
+        "shared": 5.960464477539063e-08,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/pg_loss",
+        "native": 5.960464477539063e-08,
+        "shared": 5.960464477539063e-08,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/grad_norm",
+        "native": 2.727844715118408,
+        "shared": 2.727844715118408,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/rewards/mean",
+        "native": 0.3333333432674408,
+        "shared": 0.3333333432674408,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/advantages/max",
+        "native": 1.1546984910964966,
+        "shared": 1.1546984910964966,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/advantages/min",
+        "native": -0.5773493051528931,
+        "shared": -0.5773493051528931,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/mean",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/max",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "global_seqlen/minmax_diff",
+        "native": 0.0,
+        "shared": 0.0,
+        "step": 3
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/entropy",
+        "native": 0.5847151875495911,
+        "shared": 0.5847151875495911,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/loss",
+        "native": 5.960464477539063e-08,
+        "shared": 5.960464477539063e-08,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/pg_loss",
+        "native": 5.960464477539063e-08,
+        "shared": 5.960464477539063e-08,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "actor/grad_norm",
+        "native": 4.153872966766357,
+        "shared": 4.153872966766357,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/rewards/mean",
+        "native": 0.3333333432674408,
+        "shared": 0.3333333432674408,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/advantages/max",
+        "native": 1.1546984910964966,
+        "shared": 1.1546984910964966,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "critic/advantages/min",
+        "native": -0.5773493051528931,
+        "shared": -0.5773493051528931,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/mean",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "response_length/max",
+        "native": 64.0,
+        "shared": 64.0,
+        "step": 4
+      },
+      {
+        "abs_diff": 0.0,
+        "key": "global_seqlen/minmax_diff",
+        "native": 0.0,
+        "shared": 0.0,
+        "step": 4
+      }
+    ],
+    "rollout_full_sha_equal": false,
+    "rollout_output_sha_equal": false,
+    "rollout_record_mismatches": [],
+    "rollout_records_equal": null,
+    "steps_equal": true,
+    "steps_native": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "steps_shared": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "native": {
+    "audit_bad_count": 0,
+    "audit_ok": [],
+    "bindings": [],
+    "exit_code": 0,
+    "model_loading_gib": [
+      2.33,
+      2.33,
+      1.75
+    ],
+    "nonfinite": [],
+    "precision_metrics": {
+      "1": {
+        "actor/entropy": 0.5125442743301392,
+        "actor/grad_norm": 3.9153454303741455,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/rewards/mean": 0.3333333432674408,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0
+      },
+      "2": {
+        "actor/entropy": 0.5470877289772034,
+        "actor/grad_norm": 4.773959636688232,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/rewards/mean": 0.3333333432674408,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0
+      },
+      "3": {
+        "actor/entropy": 0.5403617024421692,
+        "actor/grad_norm": 2.727844715118408,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/rewards/mean": 0.3333333432674408,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0
+      },
+      "4": {
+        "actor/entropy": 0.5847151875495911,
+        "actor/grad_norm": 4.153872966766357,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/rewards/mean": 0.3333333432674408,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0
+      }
+    },
+    "rollout": {
+      "file_sha256": {},
+      "files": [],
+      "full_sha256": null,
+      "output_sha256": null,
+      "records": 0,
+      "records_detail": [],
+      "response_chars": [],
+      "scores": []
+    },
+    "run": "prec-3b-multiprompt-native-contig-20261217-a",
+    "steps": {
+      "1": {
+        "actor/entropy": 0.5125442743301392,
+        "actor/grad_norm": 3.9153454303741455,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 21.24297332763672,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/returns/max": 1.1546984910964966,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": -0.5773493051528931,
+        "critic/rewards/max": 1.0,
+        "critic/rewards/mean": 0.3333333432674408,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 1.0,
+        "critic/score/mean": 0.3333333432674408,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 450.0,
+        "global_seqlen/balanced_min": 450.0,
+        "global_seqlen/max": 450.0,
+        "global_seqlen/mean": 450.0,
+        "global_seqlen/min": 450.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 9.170783803338864,
+        "perf/time_per_step": 16.35629006382078,
+        "perf/total_num_tokens": 450.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 86.0,
+        "prompt_length/mean": 86.0,
+        "prompt_length/min": 86.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "timing_per_token_ms/adv": 0.018086197475592296,
+        "timing_per_token_ms/gen": 64.51004175081228,
+        "timing_per_token_ms/update_actor": 1.9737197469092078,
+        "timing_s/adv": 0.008138788864016533,
+        "timing_s/dump_rollout_generations": 0.0048794609028846025,
+        "timing_s/gen": 12.385928016155958,
+        "timing_s/old_log_prob": 2.2999811680056155,
+        "timing_s/step": 16.35629006382078,
+        "timing_s/update_actor": 0.8881738861091435,
+        "timing_s/update_weights": 0.7298484169878066,
+        "training/epoch": 0.0,
+        "training/global_step": 1.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)"
+      },
+      "2": {
+        "actor/entropy": 0.5470877289772034,
+        "actor/grad_norm": 4.773959636688232,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 21.459793090820312,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/returns/max": 1.1546984910964966,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": -0.5773493051528931,
+        "critic/rewards/max": 1.0,
+        "critic/rewards/mean": 0.3333333432674408,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 1.0,
+        "critic/score/mean": 0.3333333432674408,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 450.0,
+        "global_seqlen/balanced_min": 450.0,
+        "global_seqlen/max": 450.0,
+        "global_seqlen/mean": 450.0,
+        "global_seqlen/min": 450.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 26.529382751500474,
+        "perf/time_per_step": 5.654108179034665,
+        "perf/total_num_tokens": 450.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 86.0,
+        "prompt_length/mean": 86.0,
+        "prompt_length/min": 86.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "timing_per_token_ms/adv": 0.022714598000877433,
+        "timing_per_token_ms/gen": 21.076732859607244,
+        "timing_per_token_ms/update_actor": 1.2810672736830182,
+        "timing_s/adv": 0.010221569100394845,
+        "timing_s/dump_rollout_generations": 0.0044668789487332106,
+        "timing_s/gen": 4.046732709044591,
+        "timing_s/old_log_prob": 0.23868708009831607,
+        "timing_s/step": 5.654108179034665,
+        "timing_s/update_actor": 0.5764802731573582,
+        "timing_s/update_weights": 0.760882728965953,
+        "training/epoch": 0.0,
+        "training/global_step": 2.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)"
+      },
+      "3": {
+        "actor/entropy": 0.5403617024421692,
+        "actor/grad_norm": 2.727844715118408,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 21.439746856689453,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/returns/max": 1.1546984910964966,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": -0.5773493051528931,
+        "critic/rewards/max": 1.0,
+        "critic/rewards/mean": 0.3333333432674408,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 1.0,
+        "critic/score/mean": 0.3333333432674408,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 462.0,
+        "global_seqlen/balanced_min": 462.0,
+        "global_seqlen/max": 462.0,
+        "global_seqlen/mean": 462.0,
+        "global_seqlen/min": 462.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 27.405943744599604,
+        "perf/time_per_step": 5.619219007203355,
+        "perf/total_num_tokens": 462.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 90.0,
+        "prompt_length/mean": 90.0,
+        "prompt_length/min": 90.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "timing_per_token_ms/adv": 0.011036346376232513,
+        "timing_per_token_ms/gen": 21.014681296946947,
+        "timing_per_token_ms/update_actor": 1.3900480431694038,
+        "timing_s/adv": 0.005098792025819421,
+        "timing_s/dump_rollout_generations": 0.0031966371461749077,
+        "timing_s/gen": 4.034818809013814,
+        "timing_s/old_log_prob": 0.2330174099188298,
+        "timing_s/step": 5.619219007203355,
+        "timing_s/update_actor": 0.6422021959442645,
+        "timing_s/update_weights": 0.6816300789359957,
+        "training/epoch": 0.0,
+        "training/global_step": 3.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)"
+      },
+      "4": {
+        "actor/entropy": 0.5847151875495911,
+        "actor/grad_norm": 4.153872966766357,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 21.46841049194336,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/returns/max": 1.1546984910964966,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": -0.5773493051528931,
+        "critic/rewards/max": 1.0,
+        "critic/rewards/mean": 0.3333333432674408,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 1.0,
+        "critic/score/mean": 0.3333333432674408,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 507.0,
+        "global_seqlen/balanced_min": 507.0,
+        "global_seqlen/max": 507.0,
+        "global_seqlen/mean": 507.0,
+        "global_seqlen/min": 507.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 29.292300402161715,
+        "perf/time_per_step": 5.769434208981693,
+        "perf/total_num_tokens": 507.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 105.0,
+        "prompt_length/mean": 105.0,
+        "prompt_length/min": 105.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "timing_per_token_ms/adv": 0.01894498815212612,
+        "timing_per_token_ms/gen": 21.058472037111642,
+        "timing_per_token_ms/update_actor": 1.2630094967863321,
+        "timing_s/adv": 0.009605108993127942,
+        "timing_s/dump_rollout_generations": 0.005001878133043647,
+        "timing_s/gen": 4.043226631125435,
+        "timing_s/old_log_prob": 0.2881219140253961,
+        "timing_s/step": 5.769434208981693,
+        "timing_s/update_actor": 0.6403458148706704,
+        "timing_s/update_weights": 0.7625930909998715,
+        "training/epoch": 0.0,
+        "training/global_step": 4.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)"
+      }
+    }
+  },
+  "shared": {
+    "audit_bad_count": 0,
+    "audit_ok": [
+      [
+        "before_remove_lora",
+        85
+      ],
+      [
+        "before_remove_lora",
+        84
+      ],
+      [
+        "before_remove_lora",
+        87
+      ],
+      [
+        "after_adapter_sync",
+        87
+      ],
+      [
+        "after_adapter_sync",
+        85
+      ],
+      [
+        "after_adapter_sync",
+        84
+      ],
+      [
+        "before_remove_lora",
+        85
+      ],
+      [
+        "before_remove_lora",
+        87
+      ],
+      [
+        "before_remove_lora",
+        84
+      ],
+      [
+        "after_adapter_sync",
+        85
+      ],
+      [
+        "after_adapter_sync",
+        87
+      ],
+      [
+        "after_adapter_sync",
+        84
+      ],
+      [
+        "before_remove_lora",
+        85
+      ],
+      [
+        "before_remove_lora",
+        84
+      ],
+      [
+        "before_remove_lora",
+        87
+      ],
+      [
+        "after_adapter_sync",
+        85
+      ],
+      [
+        "after_adapter_sync",
+        84
+      ],
+      [
+        "after_adapter_sync",
+        87
+      ],
+      [
+        "before_remove_lora",
+        85
+      ],
+      [
+        "before_remove_lora",
+        84
+      ],
+      [
+        "before_remove_lora",
+        87
+      ],
+      [
+        "after_adapter_sync",
+        87
+      ],
+      [
+        "after_adapter_sync",
+        85
+      ],
+      [
+        "after_adapter_sync",
+        84
+      ],
+      [
+        "before_remove_lora",
+        85
+      ],
+      [
+        "before_remove_lora",
+        84
+      ],
+      [
+        "before_remove_lora",
+        87
+      ],
+      [
+        "after_adapter_sync",
+        87
+      ],
+      [
+        "after_adapter_sync",
+        85
+      ],
+      [
+        "after_adapter_sync",
+        84
+      ]
+    ],
+    "bindings": [
+      {
+        "bound_bytes": 1849847808,
+        "bound_tensors": 84,
+        "bound_unique_parameters": 84,
+        "copied_base_bytes": 0,
+        "pp_rank": 1
+      },
+      {
+        "bound_bytes": 2472181760,
+        "bound_tensors": 86,
+        "bound_unique_parameters": 86,
+        "copied_base_bytes": 0,
+        "pp_rank": 2
+      },
+      {
+        "bound_bytes": 2472177664,
+        "bound_tensors": 85,
+        "bound_unique_parameters": 85,
+        "copied_base_bytes": 0,
+        "pp_rank": 0
+      }
+    ],
+    "exit_code": 0,
+    "model_loading_gib": [
+      0.02,
+      0.02,
+      0.02
+    ],
+    "nonfinite": [],
+    "precision_metrics": {
+      "1": {
+        "actor/entropy": 0.5125442743301392,
+        "actor/grad_norm": 3.9153454303741455,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/rewards/mean": 0.3333333432674408,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0
+      },
+      "2": {
+        "actor/entropy": 0.5470877289772034,
+        "actor/grad_norm": 4.773959636688232,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/rewards/mean": 0.3333333432674408,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0
+      },
+      "3": {
+        "actor/entropy": 0.5403617024421692,
+        "actor/grad_norm": 2.727844715118408,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/rewards/mean": 0.3333333432674408,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0
+      },
+      "4": {
+        "actor/entropy": 0.5847151875495911,
+        "actor/grad_norm": 4.153872966766357,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/rewards/mean": 0.3333333432674408,
+        "global_seqlen/minmax_diff": 0.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0
+      }
+    },
+    "rollout": {
+      "file_sha256": {
+        "1.jsonl": "49af2b3e3a9fac396fecb53c81e2162105803b9dda25bc8ccf48368f73c890d6",
+        "2.jsonl": "da1fdd66333d2e6b4e331f66ad9307041842098a7710c0a586eb926d89789e05",
+        "3.jsonl": "75970fa41010f071c5315039fae7f8ae9260284135a632172b7b85d815d25eb1",
+        "4.jsonl": "0b4346143929f17ce812ba62f3266656739101ed4d702e3855e17721198f3e27"
+      },
+      "files": [
+        "output/prec-3b-multiprompt-shared-20261217-a-rollout/1.jsonl",
+        "output/prec-3b-multiprompt-shared-20261217-a-rollout/2.jsonl",
+        "output/prec-3b-multiprompt-shared-20261217-a-rollout/3.jsonl",
+        "output/prec-3b-multiprompt-shared-20261217-a-rollout/4.jsonl"
+      ],
+      "full_sha256": "a304ad8fa1201319c0e19cebdf84e53928f19e70e370731b512ffc85d629e00c",
+      "output_sha256": "053bf18b8832852dda32f37549185381c73bdfd232e1e55f69787e9847ac6e8c",
+      "records": 12,
+      "records_detail": [
+        {
+          "gts": "917",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一个数的 59% 是 54103/100，这个数是多少？\nassistant\n",
+          "output": "The final answer is \\boxed{917}.",
+          "score": 1.0,
+          "step": 1,
+          "uid": "80af50b4-78cd-444b-a79d-5faa169d0376_0_0"
+        },
+        {
+          "gts": "917",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一个数的 59% 是 54103/100，这个数是多少？\nassistant\n",
+          "output": "The final answer is \\boxed{1}.",
+          "score": 0.0,
+          "step": 1,
+          "uid": "80af50b4-78cd-444b-a79d-5faa169d0376_1_0"
+        },
+        {
+          "gts": "917",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一个数的 59% 是 54103/100，这个数是多少？\nassistant\n",
+          "output": "The final answer is \\boxed{0}.",
+          "score": 0.0,
+          "step": 1,
+          "uid": "80af50b4-78cd-444b-a79d-5faa169d0376_2_0"
+        },
+        {
+          "gts": "1760",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打六五折后的售价是 1144 元，它的原价是多少元？\nassistant\n",
+          "output": "The final answer is \\boxed{1760}.",
+          "score": 1.0,
+          "step": 2,
+          "uid": "6d86a845-ed81-4859-b30a-b70461542ddf_0_0"
+        },
+        {
+          "gts": "1760",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打六五折后的售价是 1144 元，它的原价是多少元？\nassistant\n",
+          "output": "The final answer is \\boxed{0}.",
+          "score": 0.0,
+          "step": 2,
+          "uid": "6d86a845-ed81-4859-b30a-b70461542ddf_1_0"
+        },
+        {
+          "gts": "1760",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一件商品打六五折后的售价是 1144 元，它的原价是多少元？\nassistant\n",
+          "output": "The final answer is \\boxed{1}.",
+          "score": 0.0,
+          "step": 2,
+          "uid": "6d86a845-ed81-4859-b30a-b70461542ddf_2_0"
+        },
+        {
+          "gts": "44",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n笼子里有鸡和兔共 70 只，一共有 228 条腿。兔有多少只？\nassistant\n",
+          "output": "The final answer is \\boxed{0}.",
+          "score": 0.0,
+          "step": 3,
+          "uid": "6b42eddd-e8f0-4b29-a352-c1ba28508bcb_0_0"
+        },
+        {
+          "gts": "44",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n笼子里有鸡和兔共 70 只，一共有 228 条腿。兔有多少只？\nassistant\n",
+          "output": "The final answer is \\boxed{44}.",
+          "score": 1.0,
+          "step": 3,
+          "uid": "6b42eddd-e8f0-4b29-a352-c1ba28508bcb_1_0"
+        },
+        {
+          "gts": "44",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n笼子里有鸡和兔共 70 只，一共有 228 条腿。兔有多少只？\nassistant\n",
+          "output": "The final answer is \\boxed{1}.",
+          "score": 0.0,
+          "step": 3,
+          "uid": "6b42eddd-e8f0-4b29-a352-c1ba28508bcb_2_0"
+        },
+        {
+          "gts": "3901",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一个长方形长 83 厘米，宽 31 厘米。若把宽增加 16 厘米，新长方形的面积是多少平方厘米？\nassistant\n",
+          "output": "The final answer is \\boxed{0}.",
+          "score": 0.0,
+          "step": 4,
+          "uid": "39270dc3-843c-42ef-b0da-a0917d6a0a48_0_0"
+        },
+        {
+          "gts": "3901",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一个长方形长 83 厘米，宽 31 厘米。若把宽增加 16 厘米，新长方形的面积是多少平方厘米？\nassistant\n",
+          "output": "The final answer is \\boxed{3901}.",
+          "score": 1.0,
+          "step": 4,
+          "uid": "39270dc3-843c-42ef-b0da-a0917d6a0a48_1_0"
+        },
+        {
+          "gts": "3901",
+          "input": "system\n解下面的数学题。请逐步推理，写出关键计算过程，最终答案写入 \\boxed{} 中。答案若为分数，用最简分数 a/b 表示；若为整数或小数，直接写出。\nuser\n一个长方形长 83 厘米，宽 31 厘米。若把宽增加 16 厘米，新长方形的面积是多少平方厘米？\nassistant\n",
+          "output": "The final answer is \\boxed{1}.",
+          "score": 0.0,
+          "step": 4,
+          "uid": "39270dc3-843c-42ef-b0da-a0917d6a0a48_2_0"
+        }
+      ],
+      "response_chars": [
+        32,
+        30,
+        30,
+        33,
+        30,
+        30,
+        30,
+        31,
+        30,
+        30,
+        33,
+        30
+      ],
+      "scores": [
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "run": "prec-3b-multiprompt-shared-20261217-a",
+    "steps": {
+      "1": {
+        "actor/entropy": 0.5125442743301392,
+        "actor/grad_norm": 3.9153454303741455,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 18.840713500976562,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/returns/max": 1.1546984910964966,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": -0.5773493051528931,
+        "critic/rewards/max": 1.0,
+        "critic/rewards/mean": 0.3333333432674408,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 1.0,
+        "critic/score/mean": 0.3333333432674408,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 450.0,
+        "global_seqlen/balanced_min": 450.0,
+        "global_seqlen/max": 450.0,
+        "global_seqlen/mean": 450.0,
+        "global_seqlen/min": 450.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 9.272644193010281,
+        "perf/time_per_step": 16.176615523872897,
+        "perf/total_num_tokens": 450.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 86.0,
+        "prompt_length/mean": 86.0,
+        "prompt_length/min": 86.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "timing_per_token_ms/adv": 0.02131725764936871,
+        "timing_per_token_ms/gen": 64.26622240178403,
+        "timing_per_token_ms/update_actor": 1.9899193378579285,
+        "timing_s/adv": 0.00959276594221592,
+        "timing_s/dump_rollout_generations": 0.0038808078970760107,
+        "timing_s/gen": 12.339114701142535,
+        "timing_s/old_log_prob": 2.321992402896285,
+        "timing_s/step": 16.176615523872897,
+        "timing_s/update_actor": 0.8954637020360678,
+        "timing_s/update_weights": 0.5533459349535406,
+        "training/epoch": 0.0,
+        "training/global_step": 1.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)"
+      },
+      "2": {
+        "actor/entropy": 0.5470877289772034,
+        "actor/grad_norm": 4.773959636688232,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 18.959068298339844,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/returns/max": 1.1546984910964966,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": -0.5773493051528931,
+        "critic/rewards/max": 1.0,
+        "critic/rewards/mean": 0.3333333432674408,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 1.0,
+        "critic/score/mean": 0.3333333432674408,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 450.0,
+        "global_seqlen/balanced_min": 450.0,
+        "global_seqlen/max": 450.0,
+        "global_seqlen/mean": 450.0,
+        "global_seqlen/min": 450.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 27.25858040661372,
+        "perf/time_per_step": 5.502854431979358,
+        "perf/total_num_tokens": 450.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 86.0,
+        "prompt_length/mean": 86.0,
+        "prompt_length/min": 86.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "timing_per_token_ms/adv": 0.02389115798804495,
+        "timing_per_token_ms/gen": 21.031134953470126,
+        "timing_per_token_ms/update_actor": 1.2654658200012312,
+        "timing_s/adv": 0.010751021094620228,
+        "timing_s/dump_rollout_generations": 0.0049486791249364614,
+        "timing_s/gen": 4.037977911066264,
+        "timing_s/old_log_prob": 0.24500615685246885,
+        "timing_s/step": 5.502854431979358,
+        "timing_s/update_actor": 0.5694596190005541,
+        "timing_s/update_weights": 0.6077907721046358,
+        "training/epoch": 0.0,
+        "training/global_step": 2.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)"
+      },
+      "3": {
+        "actor/entropy": 0.5403617024421692,
+        "actor/grad_norm": 2.727844715118408,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 18.893451690673828,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/returns/max": 1.1546984910964966,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": -0.5773493051528931,
+        "critic/rewards/max": 1.0,
+        "critic/rewards/mean": 0.3333333432674408,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 1.0,
+        "critic/score/mean": 0.3333333432674408,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 462.0,
+        "global_seqlen/balanced_min": 462.0,
+        "global_seqlen/max": 462.0,
+        "global_seqlen/mean": 462.0,
+        "global_seqlen/min": 462.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 27.548818686545278,
+        "perf/time_per_step": 5.590076356893405,
+        "perf/total_num_tokens": 462.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 90.0,
+        "prompt_length/mean": 90.0,
+        "prompt_length/min": 90.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "timing_per_token_ms/adv": 0.02495545664100678,
+        "timing_per_token_ms/gen": 21.04120791652046,
+        "timing_per_token_ms/update_actor": 1.2677718438732224,
+        "timing_s/adv": 0.011529420968145132,
+        "timing_s/dump_rollout_generations": 0.004495671950280666,
+        "timing_s/gen": 4.039911919971928,
+        "timing_s/old_log_prob": 0.2845080541446805,
+        "timing_s/step": 5.590076356893405,
+        "timing_s/update_actor": 0.5857105918694288,
+        "timing_s/update_weights": 0.6359601360745728,
+        "training/epoch": 0.0,
+        "training/global_step": 3.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)"
+      },
+      "4": {
+        "actor/entropy": 0.5847151875495911,
+        "actor/grad_norm": 4.153872966766357,
+        "actor/loss": 5.960464477539063e-08,
+        "actor/lr": 1e-05,
+        "actor/old_logprobs_mismatch_count": 0.0,
+        "actor/perf/cpu_memory_used_gb": 18.873672485351562,
+        "actor/perf/max_memory_allocated_gb": 2.950517177581787,
+        "actor/perf/max_memory_reserved_gb": 3.005859375,
+        "actor/pg_clipfrac": 0.0,
+        "actor/pg_clipfrac_lower": 0.0,
+        "actor/pg_loss": 5.960464477539063e-08,
+        "actor/ppo_kl": 0.0,
+        "critic/advantages/max": 1.1546984910964966,
+        "critic/advantages/mean": 0.0,
+        "critic/advantages/min": -0.5773493051528931,
+        "critic/returns/max": 1.1546984910964966,
+        "critic/returns/mean": 0.0,
+        "critic/returns/min": -0.5773493051528931,
+        "critic/rewards/max": 1.0,
+        "critic/rewards/mean": 0.3333333432674408,
+        "critic/rewards/min": 0.0,
+        "critic/score/max": 1.0,
+        "critic/score/mean": 0.3333333432674408,
+        "critic/score/min": 0.0,
+        "global_seqlen/balanced_max": 507.0,
+        "global_seqlen/balanced_min": 507.0,
+        "global_seqlen/max": 507.0,
+        "global_seqlen/mean": 507.0,
+        "global_seqlen/min": 507.0,
+        "global_seqlen/minmax_diff": 0.0,
+        "num_turns/max": "np.int32(2)",
+        "num_turns/mean": "np.float64(2.0)",
+        "num_turns/min": "np.int32(2)",
+        "perf/mfu/actor": 0.0,
+        "perf/throughput": 30.534331090992932,
+        "perf/time_per_step": 5.534753635060042,
+        "perf/total_num_tokens": 507.0,
+        "prompt_length/clip_ratio": 1.0,
+        "prompt_length/max": 105.0,
+        "prompt_length/mean": 105.0,
+        "prompt_length/min": 105.0,
+        "response/aborted_ratio": 0.0,
+        "response_length/clip_ratio": 1.0,
+        "response_length/max": 64.0,
+        "response_length/mean": 64.0,
+        "response_length/min": 64.0,
+        "response_length_non_aborted/clip_ratio": 1.0,
+        "response_length_non_aborted/max": 64.0,
+        "response_length_non_aborted/mean": 64.0,
+        "response_length_non_aborted/min": 64.0,
+        "timing_per_token_ms/adv": 0.025246540337977325,
+        "timing_per_token_ms/gen": 21.071907015236018,
+        "timing_per_token_ms/update_actor": 1.1460140234509693,
+        "timing_s/adv": 0.012799995951354504,
+        "timing_s/dump_rollout_generations": 0.004425080958753824,
+        "timing_s/gen": 4.045806146925315,
+        "timing_s/old_log_prob": 0.2584484729450196,
+        "timing_s/step": 5.534753635060042,
+        "timing_s/update_actor": 0.5810291098896414,
+        "timing_s/update_weights": 0.6116440908517689,
+        "training/epoch": 0.0,
+        "training/global_step": 4.0,
+        "training/num_turns/max": "np.int64(2)",
+        "training/num_turns/mean": "np.float64(2.0)",
+        "training/num_turns/min": "np.int64(2)",
+        "training/off_policy/trajectory_spans/max": "np.int64(1)",
+        "training/off_policy/trajectory_spans/mean": "np.float64(1.0)",
+        "training/off_policy/trajectory_spans/min": "np.int64(1)",
+        "training/off_policy/trajectory_staleness/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness/min": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/max": "np.int64(0)",
+        "training/off_policy/trajectory_staleness_worst/mean": "np.float64(0.0)",
+        "training/off_policy/trajectory_staleness_worst/min": "np.int64(0)"
+      }
+    }
+  }
+}

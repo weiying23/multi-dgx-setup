@@ -1,0 +1,98 @@
+[
+  {
+    "arm": "3b_native_piecewise",
+    "run": "perfmem-3b-native-piecewise-20261217-e"
+  },
+  {
+    "arm": "27b_native",
+    "run": "perfmem-27b-native-20261217-d"
+  },
+  {
+    "arm": "3b_shared",
+    "run": "perfmem-3b-shared-t1-20261217-d"
+  },
+  {
+    "arm": "27b_native",
+    "run": "perfmem-27b-native-20261217-c"
+  },
+  {
+    "arm": "3b_native_aligned",
+    "run": "perfmem-3b-native-aligned-20261217-c"
+  },
+  {
+    "arm": "27b_shared",
+    "run": "perfmem-27b-shared-20261217-e"
+  },
+  {
+    "arm": "3b_shared",
+    "run": "perfmem-3b-shared-t1-20261217-e"
+  },
+  {
+    "arm": "3b_native_piecewise",
+    "run": "perfmem-3b-native-piecewise-20261217-c"
+  },
+  {
+    "arm": "3b_native_piecewise",
+    "run": "perfmem-3b-native-piecewise-20261217-d"
+  },
+  {
+    "arm": "27b_shared",
+    "run": "perfmem-27b-shared-20261217-c"
+  },
+  {
+    "arm": "27b_native",
+    "run": "perfmem-27b-native-20261217-e"
+  },
+  {
+    "arm": "3b_native_aligned",
+    "run": "perfmem-3b-native-aligned-20261217-e"
+  },
+  {
+    "arm": "27b_native_gdn_triton",
+    "run": "perfmem-27b-native-gdn-triton-20261217-d"
+  },
+  {
+    "arm": "3b_native_full",
+    "run": "perfmem-3b-native-t1-20261217-c"
+  },
+  {
+    "arm": "27b_native_gdn_triton",
+    "run": "perfmem-27b-native-gdn-triton-20261217-c"
+  },
+  {
+    "arm": "27b_native_gdn_triton",
+    "run": "perfmem-27b-native-gdn-triton-20261217-a"
+  },
+  {
+    "arm": "3b_native_piecewise",
+    "run": "perfmem-3b-native-piecewise-20261217-b"
+  },
+  {
+    "arm": "27b_native_gdn_triton",
+    "run": "perfmem-27b-native-gdn-triton-20261217-b"
+  },
+  {
+    "arm": "3b_native_aligned",
+    "run": "perfmem-3b-native-aligned-20261217-a"
+  },
+  {
+    "arm": "3b_native_full",
+    "run": "perfmem-3b-native-t1-20261217-d"
+  },
+  {
+    "arm": "3b_native_aligned",
+    "run": "perfmem-3b-native-aligned-20261217-d"
+  },
+  {
+    "arm": "3b_native_aligned",
+    "run": "perfmem-3b-native-aligned-20261217-b"
+  },
+  {
+    "arm": "27b_shared",
+    "run": "perfmem-27b-shared-20261217-d"
+  },
+  {
+    "arm": "3b_native_full",
+    "run": "perfmem-3b-native-t1-20261217-e"
+  }
+]

@@ -714,6 +714,7 @@ class PPOTrainer(ABC):
             batch.extra_info["temperature"] = self.config.actor_rollout_ref.rollout.temperature
             self.on_sample_end()
         self._memory_phase_marker("rollout", "end")
+        self._maybe_override_parity_responses(batch)
 
         # 2. [OPTIONAL] compute reward score with colocated reward model
         if self.reward_loop_manager.reward_loop_worker_handles is None:
@@ -1581,6 +1582,78 @@ class PPOTrainer(ABC):
             )
         return {}
 
+
+    def _maybe_override_parity_responses(self, batch: KVBatchMeta) -> None:
+        """Opt-in fixed token responses/rewards for a controlled actor training parity A/B."""
+        path = os.getenv("VERL_TRAIN_PARITY_FIXED_RESPONSES")
+        if not path:
+            return
+        with open(path, encoding="utf-8") as stream:
+            payload = json.load(stream)
+        if isinstance(payload, dict) and "steps" in payload:
+            steps = payload["steps"]
+            step_index = max(0, int(self.global_steps) - 1) % len(steps)
+            entry = steps[step_index]
+            fixed = entry["responses"]
+            step_scores = entry.get("scores", [1.0, 0.0, 0.0])
+        else:
+            fixed = payload["responses"] if isinstance(payload, dict) else payload
+            step_scores = payload.get("scores", [1.0, 0.0, 0.0]) if isinstance(payload, dict) else [1.0, 0.0, 0.0]
+        data = tq.kv_batch_get(
+            keys=batch.keys,
+            partition_id=batch.partition_id,
+            select_fields=["prompts", "responses"],
+        )
+        lengths = [int(x) for x in data["responses"].offsets().diff().tolist()]
+        if len(fixed) == 1 and len(lengths) > 1:
+            fixed = fixed * len(lengths)
+        if len(fixed) != len(lengths):
+            raise RuntimeError(f"Parity fixed response count {len(fixed)} != batch size {len(lengths)}")
+        scores = step_scores
+        if len(scores) == 1 and len(lengths) > 1:
+            scores = list(scores) * len(lengths)
+        if len(scores) != len(lengths):
+            raise RuntimeError(f"Parity fixed score count {len(scores)} != batch size {len(lengths)}")
+        prompt_lengths = [int(x) for x in data["prompts"].offsets().diff().tolist()]
+        prompts_padded = data["prompts"].to_padded_tensor(padding=self.tokenizer.pad_token_id)
+        tensors = {
+            "responses": [],
+            "input_ids": [],
+            "position_ids": [],
+            "attention_mask": [],
+            "response_mask": [],
+            "loss_mask": [],
+            "rm_scores": [],
+        }
+        for idx, (seq, expected_len) in enumerate(zip(fixed, lengths, strict=True)):
+            seq_tensor = torch.tensor(seq, dtype=torch.long)
+            if seq_tensor.numel() != expected_len:
+                raise RuntimeError(
+                    f"Parity fixed response {idx} length {seq_tensor.numel()} != sampled response length {expected_len}"
+                )
+            prompt_tensor = prompts_padded[idx, : prompt_lengths[idx]].to(dtype=torch.long).cpu()
+            input_ids = torch.cat([prompt_tensor, seq_tensor], dim=0)
+            ones_response = torch.ones(expected_len, dtype=torch.long)
+            rm_scores = torch.zeros(expected_len, dtype=torch.float32)
+            rm_scores[-1] = float(scores[idx])
+            tensors["responses"].append(seq_tensor)
+            tensors["input_ids"].append(input_ids)
+            tensors["position_ids"].append(torch.arange(input_ids.numel(), dtype=torch.long))
+            tensors["attention_mask"].append(torch.ones(input_ids.numel(), dtype=torch.long))
+            tensors["response_mask"].append(ones_response)
+            tensors["loss_mask"].append(ones_response.clone())
+            tensors["rm_scores"].append(rm_scores)
+        nested_fields = {
+            key: torch.nested.as_nested_tensor(values, layout=torch.jagged)
+            for key, values in tensors.items()
+        }
+        tq.kv_batch_put(
+            keys=batch.keys,
+            partition_id=batch.partition_id,
+            fields=tu.get_tensordict(nested_fields),
+        )
+        logger.info("TRAIN_PARITY_FIXED_RESPONSES applied count=%d scores=%s path=%s", len(lengths), scores, path)
+
     def _compute_reward_colocate(self, batch: KVBatchMeta, metrics: dict | None = None) -> KVBatchMeta:
         """Compute the reward score with a colocated reward model."""
         assert self.reward_loop_manager is not None, "RewardLoopManager is None"
@@ -1593,7 +1666,6 @@ class PPOTrainer(ABC):
         response_lengths = data["responses"].offsets().diff()
         prompts = data["prompts"].to_padded_tensor(padding=self.tokenizer.pad_token_id)
         responses = data["responses"].to_padded_tensor(padding=self.tokenizer.pad_token_id)
-
         # 2. rebuild the attention mask aligned with the [prompts | responses] layout.
         prompt_mask = self._lengths_to_mask(prompt_lengths, prompts.size(1))
         response_mask = self._lengths_to_mask(response_lengths, responses.size(1))

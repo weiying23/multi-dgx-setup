@@ -18,8 +18,12 @@ AUDIT_BAD_RE = re.compile(r"MEGATRON_BASE_AUDIT_(?:FAIL|MISMATCH|ERROR)", re.IGN
 
 PRECISION_KEYS = [
     "actor/entropy",
+    "actor/loss",
+    "actor/pg_loss",
     "actor/grad_norm",
     "critic/rewards/mean",
+    "critic/advantages/max",
+    "critic/advantages/min",
     "response_length/mean",
     "response_length/max",
     "global_seqlen/minmax_diff",
@@ -286,6 +290,8 @@ def main() -> None:
             "actor/entropy",
             "actor/grad_norm",
             "critic/rewards/mean",
+    "critic/advantages/max",
+    "critic/advantages/min",
             "response_length/mean",
         ):
             print(

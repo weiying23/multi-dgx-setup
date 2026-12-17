@@ -1,0 +1,3041 @@
+{
+  "note": "Run-level statistics. coincident_peak_gib is the 8-second aligned three-node sum from summarize_perfmem.py; phase peaks are sums of per-node peaks within the phase window (not strictly simultaneous). Bootstrap CI uses 10,000 resamples with fixed seed.",
+  "steady_steps": {
+    "3b_native_full": [
+      2,
+      3,
+      4
+    ],
+    "3b_native_piecewise": [
+      2,
+      3,
+      4
+    ],
+    "3b_shared": [
+      2,
+      3,
+      4
+    ],
+    "3b_native_aligned": [
+      2,
+      3,
+      4
+    ],
+    "27b_native": [
+      3,
+      4
+    ],
+    "27b_native_gdn_triton": [
+      3,
+      4
+    ],
+    "27b_shared": [
+      3,
+      4
+    ]
+  },
+  "bootstrap_resamples": 10000,
+  "arms": {
+    "3b_native_full": {
+      "n_runs": 5,
+      "runs": [
+        {
+          "run": "perfmem-3b-native-t1-20261217-a",
+          "coincident_peak_gib": 69.72546768188477,
+          "baseline_sum_gib": 21.863998413085938,
+          "peak_increment_gib": 47.86146926879883,
+          "per_node_peak_sum_gib": 70.25185775756836,
+          "node1_peak_gib": 28.632308959960938,
+          "node2_peak_gib": 18.732948303222656,
+          "node3_peak_gib": 22.886600494384766,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            1.75,
+            2.33,
+            2.33
+          ],
+          "gen_steady_median_s": 38.20153706311248,
+          "gen_steady_normal_median_s": 38.20153706311248,
+          "old_log_prob_steady_median_s": 0.8523487239144742,
+          "update_actor_steady_median_s": 1.92015202017501,
+          "update_weights_steady_median_s": 0.7545792579185218,
+          "step_steady_median_s": 41.75030114897527,
+          "rollout_phase_peak_sum_max_gib": 67.55895233154297,
+          "update_actor_phase_peak_sum_max_gib": 69.72546768188477,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "bde25e8419fad15aff50c00fd757a78074bdc1c8287cc5e53a00025588cca07f",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-t1-20261217-b",
+          "coincident_peak_gib": 70.04811477661133,
+          "baseline_sum_gib": 21.750362396240234,
+          "peak_increment_gib": 48.297752380371094,
+          "per_node_peak_sum_gib": 70.45914840698242,
+          "node1_peak_gib": 26.499717712402344,
+          "node2_peak_gib": 18.764549255371094,
+          "node3_peak_gib": 25.194881439208984,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            1.75,
+            2.33
+          ],
+          "gen_steady_median_s": 38.19638757407665,
+          "gen_steady_normal_median_s": 38.19638757407665,
+          "old_log_prob_steady_median_s": 0.82647889200598,
+          "update_actor_steady_median_s": 1.9379002638161182,
+          "update_weights_steady_median_s": 0.7369434230495244,
+          "step_steady_median_s": 41.726809706073254,
+          "rollout_phase_peak_sum_max_gib": 67.74808120727539,
+          "update_actor_phase_peak_sum_max_gib": 70.04811477661133,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "fd0dc5982341ac1979e983058ab16a3556a777a6618e70bdc8375253187da3ee",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-t1-20261217-c",
+          "coincident_peak_gib": 70.6578254699707,
+          "baseline_sum_gib": 22.104717254638672,
+          "peak_increment_gib": 48.55310821533203,
+          "per_node_peak_sum_gib": 70.79447555541992,
+          "node1_peak_gib": 28.865921020507812,
+          "node2_peak_gib": 18.797637939453125,
+          "node3_peak_gib": 23.130916595458984,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 38.20436493610032,
+          "gen_steady_normal_median_s": 38.20436493610032,
+          "old_log_prob_steady_median_s": 0.8377085169777274,
+          "update_actor_steady_median_s": 1.9272957290522754,
+          "update_weights_steady_median_s": 0.7330722149927169,
+          "step_steady_median_s": 41.7379712339025,
+          "rollout_phase_peak_sum_max_gib": 68.46963119506836,
+          "update_actor_phase_peak_sum_max_gib": 70.6578254699707,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "9013c247d4a464fceee79f870393409384c1679c9b0df2cdbf64c093f3b530a5",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-t1-20261217-d",
+          "coincident_peak_gib": 70.8919792175293,
+          "baseline_sum_gib": 22.941532135009766,
+          "peak_increment_gib": 47.95044708251953,
+          "per_node_peak_sum_gib": 71.52556228637695,
+          "node1_peak_gib": 29.690345764160156,
+          "node2_peak_gib": 18.7674560546875,
+          "node3_peak_gib": 23.067760467529297,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 38.21840966003947,
+          "gen_steady_normal_median_s": 38.21840966003947,
+          "old_log_prob_steady_median_s": 0.8452657440211624,
+          "update_actor_steady_median_s": 1.9173928790260106,
+          "update_weights_steady_median_s": 0.7668108821380883,
+          "step_steady_median_s": 41.77332041691989,
+          "rollout_phase_peak_sum_max_gib": 69.12343978881836,
+          "update_actor_phase_peak_sum_max_gib": 70.8919792175293,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "5048e187de0778f2e1de2af95657b2aea388d110c93241f23a0b1d944df023c8",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-t1-20261217-e",
+          "coincident_peak_gib": 71.59941864013672,
+          "baseline_sum_gib": 22.96139907836914,
+          "peak_increment_gib": 48.63801956176758,
+          "per_node_peak_sum_gib": 72.02797317504883,
+          "node1_peak_gib": 27.777828216552734,
+          "node2_peak_gib": 21.184391021728516,
+          "node3_peak_gib": 23.065753936767578,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 40.20303779793903,
+          "gen_steady_normal_median_s": 39.18518027255777,
+          "old_log_prob_steady_median_s": 0.8260843760799617,
+          "update_actor_steady_median_s": 1.9259690660983324,
+          "update_weights_steady_median_s": 0.7003320399671793,
+          "step_steady_median_s": 43.624333932064474,
+          "rollout_phase_peak_sum_max_gib": 69.46080017089844,
+          "update_actor_phase_peak_sum_max_gib": 71.59941864013672,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        }
+      ],
+      "metrics": {
+        "coincident_peak_gib": {
+          "n": 5,
+          "median": 70.6578254699707,
+          "mean": 70.58456115722656,
+          "min": 69.72546768188477,
+          "max": 71.59941864013672,
+          "stdev": 0.7341024370942615,
+          "bootstrap_ci95": [
+            69.72546768188477,
+            71.59941864013672
+          ]
+        },
+        "baseline_sum_gib": {
+          "n": 5,
+          "median": 22.104717254638672,
+          "mean": 22.32440185546875,
+          "min": 21.750362396240234,
+          "max": 22.96139907836914,
+          "stdev": 0.5865938113934469,
+          "bootstrap_ci95": [
+            21.750362396240234,
+            22.96139907836914
+          ]
+        },
+        "peak_increment_gib": {
+          "n": 5,
+          "median": 48.297752380371094,
+          "mean": 48.26015930175781,
+          "min": 47.86146926879883,
+          "max": 48.63801956176758,
+          "stdev": 0.3481688106166764,
+          "bootstrap_ci95": [
+            47.86146926879883,
+            48.63801956176758
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "n": 5,
+          "median": 70.79447555541992,
+          "mean": 71.0118034362793,
+          "min": 70.25185775756836,
+          "max": 72.02797317504883,
+          "stdev": 0.7461108359087789,
+          "bootstrap_ci95": [
+            70.25185775756836,
+            72.02797317504883
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "n": 5,
+          "median": 6.41,
+          "mean": 6.41,
+          "min": 6.41,
+          "max": 6.41,
+          "stdev": 0.0,
+          "bootstrap_ci95": [
+            6.41,
+            6.41
+          ]
+        },
+        "gen_steady_median_s": {
+          "n": 5,
+          "median": 38.20436493610032,
+          "mean": 38.604747406253594,
+          "min": 38.19638757407665,
+          "max": 40.20303779793903,
+          "stdev": 0.8935087417117685,
+          "bootstrap_ci95": [
+            38.19638757407665,
+            40.20303779793903
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "n": 5,
+          "median": 38.20436493610032,
+          "mean": 38.40117590117734,
+          "min": 38.19638757407665,
+          "max": 39.18518027255777,
+          "stdev": 0.43834770268544426,
+          "bootstrap_ci95": [
+            38.19638757407665,
+            39.18518027255777
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "n": 5,
+          "median": 0.8377085169777274,
+          "mean": 0.8375772505998611,
+          "min": 0.8260843760799617,
+          "max": 0.8523487239144742,
+          "stdev": 0.011538915829099886,
+          "bootstrap_ci95": [
+            0.8260843760799617,
+            0.8523487239144742
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "n": 5,
+          "median": 1.9259690660983324,
+          "mean": 1.9257419916335494,
+          "min": 1.9173928790260106,
+          "max": 1.9379002638161182,
+          "stdev": 0.007925350268047802,
+          "bootstrap_ci95": [
+            1.9173928790260106,
+            1.9379002638161182
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "n": 5,
+          "median": 0.7369434230495244,
+          "mean": 0.7383475636132062,
+          "min": 0.7003320399671793,
+          "max": 0.7668108821380883,
+          "stdev": 0.025241876680142158,
+          "bootstrap_ci95": [
+            0.7003320399671793,
+            0.7668108821380883
+          ]
+        },
+        "step_steady_median_s": {
+          "n": 5,
+          "median": 41.75030114897527,
+          "mean": 42.122547287587075,
+          "min": 41.726809706073254,
+          "max": 43.624333932064474,
+          "stdev": 0.8397018362085573,
+          "bootstrap_ci95": [
+            41.726809706073254,
+            43.624333932064474
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 68.46963119506836,
+          "mean": 68.4721809387207,
+          "min": 67.55895233154297,
+          "max": 69.46080017089844,
+          "stdev": 0.8306352218786935,
+          "bootstrap_ci95": [
+            67.55895233154297,
+            69.46080017089844
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 70.6578254699707,
+          "mean": 70.58456115722656,
+          "min": 69.72546768188477,
+          "max": 71.59941864013672,
+          "stdev": 0.7341024370942615,
+          "bootstrap_ci95": [
+            69.72546768188477,
+            71.59941864013672
+          ]
+        }
+      }
+    },
+    "3b_native_piecewise": {
+      "n_runs": 5,
+      "runs": [
+        {
+          "run": "perfmem-3b-native-piecewise-20261217-a",
+          "coincident_peak_gib": 71.33030319213867,
+          "baseline_sum_gib": 22.971866607666016,
+          "peak_increment_gib": 48.358436584472656,
+          "per_node_peak_sum_gib": 71.65139770507812,
+          "node1_peak_gib": 27.569995880126953,
+          "node2_peak_gib": 21.002296447753906,
+          "node3_peak_gib": 23.079105377197266,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            1.75,
+            2.33
+          ],
+          "gen_steady_median_s": 40.20296377991326,
+          "gen_steady_normal_median_s": 40.20296377991326,
+          "old_log_prob_steady_median_s": 0.8579982412047684,
+          "update_actor_steady_median_s": 1.9256048570387065,
+          "update_weights_steady_median_s": 0.7133591619785875,
+          "step_steady_median_s": 43.70291384193115,
+          "rollout_phase_peak_sum_max_gib": 68.83958435058594,
+          "update_actor_phase_peak_sum_max_gib": 71.33030319213867,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-piecewise-20261217-b",
+          "coincident_peak_gib": 71.10210037231445,
+          "baseline_sum_gib": 22.960418701171875,
+          "peak_increment_gib": 48.14168167114258,
+          "per_node_peak_sum_gib": 71.60714340209961,
+          "node1_peak_gib": 26.689468383789062,
+          "node2_peak_gib": 21.847808837890625,
+          "node3_peak_gib": 23.069866180419922,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 40.20366841205396,
+          "gen_steady_normal_median_s": 40.20366841205396,
+          "old_log_prob_steady_median_s": 0.8421055770013481,
+          "update_actor_steady_median_s": 1.9400969070848078,
+          "update_weights_steady_median_s": 0.7488262648694217,
+          "step_steady_median_s": 43.67353929695673,
+          "rollout_phase_peak_sum_max_gib": 68.9600715637207,
+          "update_actor_phase_peak_sum_max_gib": 71.10210037231445,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-piecewise-20261217-c",
+          "coincident_peak_gib": 70.52459716796875,
+          "baseline_sum_gib": 22.03258514404297,
+          "peak_increment_gib": 48.49201202392578,
+          "per_node_peak_sum_gib": 70.69042587280273,
+          "node1_peak_gib": 26.62903594970703,
+          "node2_peak_gib": 18.788345336914062,
+          "node3_peak_gib": 25.27304458618164,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 40.21411702106707,
+          "gen_steady_normal_median_s": 40.21411702106707,
+          "old_log_prob_steady_median_s": 0.8367724851705134,
+          "update_actor_steady_median_s": 1.923219759017229,
+          "update_weights_steady_median_s": 0.7693579199258238,
+          "step_steady_median_s": 43.79269605805166,
+          "rollout_phase_peak_sum_max_gib": 67.94662475585938,
+          "update_actor_phase_peak_sum_max_gib": 70.11857986450195,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-piecewise-20261217-d",
+          "coincident_peak_gib": 70.36237335205078,
+          "baseline_sum_gib": 22.173892974853516,
+          "peak_increment_gib": 48.188480377197266,
+          "per_node_peak_sum_gib": 70.66695404052734,
+          "node1_peak_gib": 25.81442642211914,
+          "node2_peak_gib": 18.779502868652344,
+          "node3_peak_gib": 26.07302474975586,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 40.21915476885624,
+          "gen_steady_normal_median_s": 40.21915476885624,
+          "old_log_prob_steady_median_s": 0.8558646631427109,
+          "update_actor_steady_median_s": 1.9272315041162074,
+          "update_weights_steady_median_s": 0.7542720569763333,
+          "step_steady_median_s": 43.750828387914225,
+          "rollout_phase_peak_sum_max_gib": 68.22686004638672,
+          "update_actor_phase_peak_sum_max_gib": 70.36237335205078,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-piecewise-20261217-e",
+          "coincident_peak_gib": 70.16308975219727,
+          "baseline_sum_gib": 21.9732666015625,
+          "peak_increment_gib": 48.189823150634766,
+          "per_node_peak_sum_gib": 70.70718383789062,
+          "node1_peak_gib": 28.054412841796875,
+          "node2_peak_gib": 18.78472900390625,
+          "node3_peak_gib": 23.8680419921875,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 40.233384958002716,
+          "gen_steady_normal_median_s": 40.22690883046016,
+          "old_log_prob_steady_median_s": 0.8480882539879531,
+          "update_actor_steady_median_s": 1.9287905560340732,
+          "update_weights_steady_median_s": 0.722834886983037,
+          "step_steady_median_s": 43.9260085769929,
+          "rollout_phase_peak_sum_max_gib": 67.94646453857422,
+          "update_actor_phase_peak_sum_max_gib": 70.16308975219727,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1b5633831e75f7cf02ae82328d3a82b6d376b7f8d0bfb4e4a072c2abd5cbd6b9",
+          "exit_code": 0
+        }
+      ],
+      "metrics": {
+        "coincident_peak_gib": {
+          "n": 5,
+          "median": 70.52459716796875,
+          "mean": 70.69649276733398,
+          "min": 70.16308975219727,
+          "max": 71.33030319213867,
+          "stdev": 0.4979798793918173,
+          "bootstrap_ci95": [
+            70.16308975219727,
+            71.33030319213867
+          ]
+        },
+        "baseline_sum_gib": {
+          "n": 5,
+          "median": 22.173892974853516,
+          "mean": 22.422406005859376,
+          "min": 21.9732666015625,
+          "max": 22.971866607666016,
+          "stdev": 0.5016995736081239,
+          "bootstrap_ci95": [
+            21.9732666015625,
+            22.971866607666016
+          ]
+        },
+        "peak_increment_gib": {
+          "n": 5,
+          "median": 48.189823150634766,
+          "mean": 48.27408676147461,
+          "min": 48.14168167114258,
+          "max": 48.49201202392578,
+          "stdev": 0.14711069789520426,
+          "bootstrap_ci95": [
+            48.14168167114258,
+            48.49201202392578
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "n": 5,
+          "median": 70.70718383789062,
+          "mean": 71.06462097167969,
+          "min": 70.66695404052734,
+          "max": 71.65139770507812,
+          "stdev": 0.515887533076124,
+          "bootstrap_ci95": [
+            70.66695404052734,
+            71.65139770507812
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "n": 5,
+          "median": 6.41,
+          "mean": 6.41,
+          "min": 6.41,
+          "max": 6.41,
+          "stdev": 0.0,
+          "bootstrap_ci95": [
+            6.41,
+            6.41
+          ]
+        },
+        "gen_steady_median_s": {
+          "n": 5,
+          "median": 40.21411702106707,
+          "mean": 40.21465778797865,
+          "min": 40.20296377991326,
+          "max": 40.233384958002716,
+          "stdev": 0.012537327973136463,
+          "bootstrap_ci95": [
+            40.20296377991326,
+            40.233384958002716
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "n": 5,
+          "median": 40.21411702106707,
+          "mean": 40.21336256247014,
+          "min": 40.20296377991326,
+          "max": 40.22690883046016,
+          "stdev": 0.010243674511716478,
+          "bootstrap_ci95": [
+            40.20296377991326,
+            40.22690883046016
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "n": 5,
+          "median": 0.8480882539879531,
+          "mean": 0.8481658441014588,
+          "min": 0.8367724851705134,
+          "max": 0.8579982412047684,
+          "stdev": 0.008978993995805831,
+          "bootstrap_ci95": [
+            0.8367724851705134,
+            0.8579982412047684
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "n": 5,
+          "median": 1.9272315041162074,
+          "mean": 1.9289887166582047,
+          "min": 1.923219759017229,
+          "max": 1.9400969070848078,
+          "stdev": 0.006543132588680781,
+          "bootstrap_ci95": [
+            1.923219759017229,
+            1.9400969070848078
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "n": 5,
+          "median": 0.7488262648694217,
+          "mean": 0.7417300581466406,
+          "min": 0.7133591619785875,
+          "max": 0.7693579199258238,
+          "stdev": 0.023091621173417183,
+          "bootstrap_ci95": [
+            0.7133591619785875,
+            0.7693579199258238
+          ]
+        },
+        "step_steady_median_s": {
+          "n": 5,
+          "median": 43.750828387914225,
+          "mean": 43.769197232369336,
+          "min": 43.67353929695673,
+          "max": 43.9260085769929,
+          "stdev": 0.09877162486399758,
+          "bootstrap_ci95": [
+            43.67353929695673,
+            43.9260085769929
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 68.22686004638672,
+          "mean": 68.3839210510254,
+          "min": 67.94646453857422,
+          "max": 68.9600715637207,
+          "stdev": 0.4865292553062586,
+          "bootstrap_ci95": [
+            67.94646453857422,
+            68.9600715637207
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 70.36237335205078,
+          "mean": 70.61528930664062,
+          "min": 70.11857986450195,
+          "max": 71.33030319213867,
+          "stdev": 0.5620055731823479,
+          "bootstrap_ci95": [
+            70.11857986450195,
+            71.33030319213867
+          ]
+        }
+      }
+    },
+    "3b_shared": {
+      "n_runs": 5,
+      "runs": [
+        {
+          "run": "perfmem-3b-shared-t1-20261217-a",
+          "coincident_peak_gib": 64.40677261352539,
+          "baseline_sum_gib": 21.809825897216797,
+          "peak_increment_gib": 42.596946716308594,
+          "per_node_peak_sum_gib": 64.52350616455078,
+          "node1_peak_gib": 23.740421295166016,
+          "node2_peak_gib": 17.019203186035156,
+          "node3_peak_gib": 23.76388168334961,
+          "vllm_loading_sum_gib": 0.06,
+          "vllm_loading_gib": [
+            0.02,
+            0.02,
+            0.02
+          ],
+          "gen_steady_median_s": 40.21559867192991,
+          "gen_steady_normal_median_s": 40.21559867192991,
+          "old_log_prob_steady_median_s": 0.8301470819860697,
+          "update_actor_steady_median_s": 1.93250653706491,
+          "update_weights_steady_median_s": 0.7800916638225317,
+          "step_steady_median_s": 43.753817063057795,
+          "rollout_phase_peak_sum_max_gib": 62.051788330078125,
+          "update_actor_phase_peak_sum_max_gib": 64.40677261352539,
+          "bound_bytes_sum": 6794207232,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "8261e2a67c00cddc5ce3746702810a275522ef63a2f08360ee0f0f9b9841cff0",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-shared-t1-20261217-b",
+          "coincident_peak_gib": 63.59385681152344,
+          "baseline_sum_gib": 21.81185531616211,
+          "peak_increment_gib": 41.78200149536133,
+          "per_node_peak_sum_gib": 63.9052734375,
+          "node1_peak_gib": 25.466922760009766,
+          "node2_peak_gib": 17.797149658203125,
+          "node3_peak_gib": 20.64120101928711,
+          "vllm_loading_sum_gib": 0.06,
+          "vllm_loading_gib": [
+            0.02,
+            0.02,
+            0.02
+          ],
+          "gen_steady_median_s": 40.23077211715281,
+          "gen_steady_normal_median_s": 40.227859159582295,
+          "old_log_prob_steady_median_s": 0.8483757488429546,
+          "update_actor_steady_median_s": 1.9218993608374149,
+          "update_weights_steady_median_s": 0.7194820269942284,
+          "step_steady_median_s": 43.81887417496182,
+          "rollout_phase_peak_sum_max_gib": 61.45189666748047,
+          "update_actor_phase_peak_sum_max_gib": 63.59385681152344,
+          "bound_bytes_sum": 6794207232,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1b6ae2e6526b65040c173c0cb1b357ad64eb0a109646f09c70770673e2022a8c",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-shared-t1-20261217-c",
+          "coincident_peak_gib": 64.72924423217773,
+          "baseline_sum_gib": 22.689098358154297,
+          "peak_increment_gib": 42.04014587402344,
+          "per_node_peak_sum_gib": 64.89623260498047,
+          "node1_peak_gib": 24.173282623291016,
+          "node2_peak_gib": 19.24160385131836,
+          "node3_peak_gib": 21.481346130371094,
+          "vllm_loading_sum_gib": 0.06,
+          "vllm_loading_gib": [
+            0.02,
+            0.02,
+            0.02
+          ],
+          "gen_steady_median_s": 38.22123832604848,
+          "gen_steady_normal_median_s": 38.22123832604848,
+          "old_log_prob_steady_median_s": 0.8561071280855685,
+          "update_actor_steady_median_s": 1.9298412860371172,
+          "update_weights_steady_median_s": 0.7241922200191766,
+          "step_steady_median_s": 41.86735328892246,
+          "rollout_phase_peak_sum_max_gib": 62.42321014404297,
+          "update_actor_phase_peak_sum_max_gib": 64.72924423217773,
+          "bound_bytes_sum": 6794207232,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "66333c848eba2270a0e44e01fd4780e483fae2acdb7255035cf2d2a132e874bd",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-shared-t1-20261217-d",
+          "coincident_peak_gib": 64.53923797607422,
+          "baseline_sum_gib": 22.756072998046875,
+          "peak_increment_gib": 41.783164978027344,
+          "per_node_peak_sum_gib": 64.81980895996094,
+          "node1_peak_gib": 24.866100311279297,
+          "node2_peak_gib": 19.252662658691406,
+          "node3_peak_gib": 20.701045989990234,
+          "vllm_loading_sum_gib": 0.06,
+          "vllm_loading_gib": [
+            0.02,
+            0.02,
+            0.02
+          ],
+          "gen_steady_median_s": 38.21138744498603,
+          "gen_steady_normal_median_s": 38.21138744498603,
+          "old_log_prob_steady_median_s": 0.8359000701457262,
+          "update_actor_steady_median_s": 1.9297308870591223,
+          "update_weights_steady_median_s": 0.7533738669008017,
+          "step_steady_median_s": 41.88335098908283,
+          "rollout_phase_peak_sum_max_gib": 62.00273895263672,
+          "update_actor_phase_peak_sum_max_gib": 64.53923797607422,
+          "bound_bytes_sum": 6794207232,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-shared-t1-20261217-e",
+          "coincident_peak_gib": 63.5738410949707,
+          "baseline_sum_gib": 22.028034210205078,
+          "peak_increment_gib": 41.545806884765625,
+          "per_node_peak_sum_gib": 63.78173065185547,
+          "node1_peak_gib": 24.10797882080078,
+          "node2_peak_gib": 16.864765167236328,
+          "node3_peak_gib": 22.80898666381836,
+          "vllm_loading_sum_gib": 0.06,
+          "vllm_loading_gib": [
+            0.02,
+            0.02,
+            0.02
+          ],
+          "gen_steady_median_s": 38.20993876201101,
+          "gen_steady_normal_median_s": 38.20993876201101,
+          "old_log_prob_steady_median_s": 0.8331722980365157,
+          "update_actor_steady_median_s": 1.9406709619797766,
+          "update_weights_steady_median_s": 0.7426629280671477,
+          "step_steady_median_s": 41.738691253820434,
+          "rollout_phase_peak_sum_max_gib": 61.017669677734375,
+          "update_actor_phase_peak_sum_max_gib": 63.5738410949707,
+          "bound_bytes_sum": 6794207232,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        }
+      ],
+      "metrics": {
+        "coincident_peak_gib": {
+          "n": 5,
+          "median": 64.40677261352539,
+          "mean": 64.1685905456543,
+          "min": 63.5738410949707,
+          "max": 64.72924423217773,
+          "stdev": 0.5460056193806525,
+          "bootstrap_ci95": [
+            63.5738410949707,
+            64.72924423217773
+          ]
+        },
+        "baseline_sum_gib": {
+          "n": 5,
+          "median": 22.028034210205078,
+          "mean": 22.21897735595703,
+          "min": 21.809825897216797,
+          "max": 22.756072998046875,
+          "stdev": 0.4688011417020425,
+          "bootstrap_ci95": [
+            21.809825897216797,
+            22.756072998046875
+          ]
+        },
+        "peak_increment_gib": {
+          "n": 5,
+          "median": 41.783164978027344,
+          "mean": 41.94961318969727,
+          "min": 41.545806884765625,
+          "max": 42.596946716308594,
+          "stdev": 0.40190019928932147,
+          "bootstrap_ci95": [
+            41.545806884765625,
+            42.596946716308594
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "n": 5,
+          "median": 64.52350616455078,
+          "mean": 64.38531036376953,
+          "min": 63.78173065185547,
+          "max": 64.89623260498047,
+          "stdev": 0.5156725136233371,
+          "bootstrap_ci95": [
+            63.78173065185547,
+            64.89623260498047
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "n": 5,
+          "median": 0.06,
+          "mean": 0.06,
+          "min": 0.06,
+          "max": 0.06,
+          "stdev": 0.0,
+          "bootstrap_ci95": [
+            0.06,
+            0.06
+          ]
+        },
+        "gen_steady_median_s": {
+          "n": 5,
+          "median": 38.22123832604848,
+          "mean": 39.01778706442565,
+          "min": 38.20993876201101,
+          "max": 40.23077211715281,
+          "stdev": 1.1003947591396803,
+          "bootstrap_ci95": [
+            38.20993876201101,
+            40.23077211715281
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "n": 5,
+          "median": 38.22123832604848,
+          "mean": 39.017204472911544,
+          "min": 38.20993876201101,
+          "max": 40.227859159582295,
+          "stdev": 1.099592486337691,
+          "bootstrap_ci95": [
+            38.20993876201101,
+            40.227859159582295
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "n": 5,
+          "median": 0.8359000701457262,
+          "mean": 0.840740465419367,
+          "min": 0.8301470819860697,
+          "max": 0.8561071280855685,
+          "stdev": 0.01103809574791029,
+          "bootstrap_ci95": [
+            0.8301470819860697,
+            0.8561071280855685
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "n": 5,
+          "median": 1.9298412860371172,
+          "mean": 1.9309298065956682,
+          "min": 1.9218993608374149,
+          "max": 1.9406709619797766,
+          "stdev": 0.006736976748591221,
+          "bootstrap_ci95": [
+            1.9218993608374149,
+            1.9406709619797766
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "n": 5,
+          "median": 0.7426629280671477,
+          "mean": 0.7439605411607773,
+          "min": 0.7194820269942284,
+          "max": 0.7800916638225317,
+          "stdev": 0.02442200187631381,
+          "bootstrap_ci95": [
+            0.7194820269942284,
+            0.7800916638225317
+          ]
+        },
+        "step_steady_median_s": {
+          "n": 5,
+          "median": 41.88335098908283,
+          "mean": 42.612417353969064,
+          "min": 41.738691253820434,
+          "max": 43.81887417496182,
+          "stdev": 1.0733576850636655,
+          "bootstrap_ci95": [
+            41.738691253820434,
+            43.81887417496182
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 62.00273895263672,
+          "mean": 61.78946075439453,
+          "min": 61.017669677734375,
+          "max": 62.42321014404297,
+          "stdev": 0.5535233993417985,
+          "bootstrap_ci95": [
+            61.017669677734375,
+            62.42321014404297
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 64.40677261352539,
+          "mean": 64.1685905456543,
+          "min": 63.5738410949707,
+          "max": 64.72924423217773,
+          "stdev": 0.5460056193806525,
+          "bootstrap_ci95": [
+            63.5738410949707,
+            64.72924423217773
+          ]
+        }
+      }
+    },
+    "3b_native_aligned": {
+      "n_runs": 5,
+      "runs": [
+        {
+          "run": "perfmem-3b-native-aligned-20261217-a",
+          "coincident_peak_gib": 71.23219680786133,
+          "baseline_sum_gib": 22.971683502197266,
+          "peak_increment_gib": 48.26051330566406,
+          "per_node_peak_sum_gib": 71.83988952636719,
+          "node1_peak_gib": 26.765972137451172,
+          "node2_peak_gib": 21.92587661743164,
+          "node3_peak_gib": 23.148040771484375,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 38.2162389701698,
+          "gen_steady_normal_median_s": 38.2162389701698,
+          "old_log_prob_steady_median_s": 0.8474964790511876,
+          "update_actor_steady_median_s": 1.9213482451159507,
+          "update_weights_steady_median_s": 0.7289646260906011,
+          "step_steady_median_s": 41.73481853515841,
+          "rollout_phase_peak_sum_max_gib": 69.44046401977539,
+          "update_actor_phase_peak_sum_max_gib": 71.23219680786133,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-aligned-20261217-b",
+          "coincident_peak_gib": 71.27007675170898,
+          "baseline_sum_gib": 22.91830062866211,
+          "peak_increment_gib": 48.351776123046875,
+          "per_node_peak_sum_gib": 71.63146209716797,
+          "node1_peak_gib": 26.700469970703125,
+          "node2_peak_gib": 21.8656005859375,
+          "node3_peak_gib": 23.065391540527344,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 38.1916927290149,
+          "gen_steady_normal_median_s": 38.1916927290149,
+          "old_log_prob_steady_median_s": 0.841130323940888,
+          "update_actor_steady_median_s": 1.920388680882752,
+          "update_weights_steady_median_s": 0.7551208918448538,
+          "step_steady_median_s": 41.641847552964464,
+          "rollout_phase_peak_sum_max_gib": 68.75162887573242,
+          "update_actor_phase_peak_sum_max_gib": 71.27007675170898,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-aligned-20261217-c",
+          "coincident_peak_gib": 70.91827774047852,
+          "baseline_sum_gib": 22.049396514892578,
+          "peak_increment_gib": 48.86888122558594,
+          "per_node_peak_sum_gib": 70.97613906860352,
+          "node1_peak_gib": 25.91345977783203,
+          "node2_peak_gib": 21.071819305419922,
+          "node3_peak_gib": 23.990859985351562,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            1.75,
+            2.33
+          ],
+          "gen_steady_median_s": 38.21715649194084,
+          "gen_steady_normal_median_s": 38.21715649194084,
+          "old_log_prob_steady_median_s": 0.8312747161835432,
+          "update_actor_steady_median_s": 1.9195210519246757,
+          "update_weights_steady_median_s": 0.7475689579732716,
+          "step_steady_median_s": 41.84637146512978,
+          "rollout_phase_peak_sum_max_gib": 68.17256927490234,
+          "update_actor_phase_peak_sum_max_gib": 70.91827774047852,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-aligned-20261217-d",
+          "coincident_peak_gib": 71.81464385986328,
+          "baseline_sum_gib": 22.96487808227539,
+          "peak_increment_gib": 48.84976577758789,
+          "per_node_peak_sum_gib": 71.96990585327148,
+          "node1_peak_gib": 26.792621612548828,
+          "node2_peak_gib": 21.959087371826172,
+          "node3_peak_gib": 23.218196868896484,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 38.20185904786922,
+          "gen_steady_normal_median_s": 38.20185904786922,
+          "old_log_prob_steady_median_s": 0.8482823600061238,
+          "update_actor_steady_median_s": 1.9269898310303688,
+          "update_weights_steady_median_s": 0.7328758698422462,
+          "step_steady_median_s": 41.92624055012129,
+          "rollout_phase_peak_sum_max_gib": 69.57404708862305,
+          "update_actor_phase_peak_sum_max_gib": 71.81464385986328,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-3b-native-aligned-20261217-e",
+          "coincident_peak_gib": 70.76713943481445,
+          "baseline_sum_gib": 22.084972381591797,
+          "peak_increment_gib": 48.682167053222656,
+          "per_node_peak_sum_gib": 70.99628067016602,
+          "node1_peak_gib": 28.89588165283203,
+          "node2_peak_gib": 18.88650894165039,
+          "node3_peak_gib": 23.213890075683594,
+          "vllm_loading_sum_gib": 6.41,
+          "vllm_loading_gib": [
+            2.33,
+            2.33,
+            1.75
+          ],
+          "gen_steady_median_s": 38.21302876411937,
+          "gen_steady_normal_median_s": 38.21302876411937,
+          "old_log_prob_steady_median_s": 0.8328176289796829,
+          "update_actor_steady_median_s": 1.9205096538644284,
+          "update_weights_steady_median_s": 0.7671950659714639,
+          "step_steady_median_s": 41.85751864197664,
+          "rollout_phase_peak_sum_max_gib": 68.5427474975586,
+          "update_actor_phase_peak_sum_max_gib": 70.76713943481445,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "f397727371b513d1955a923dc277500759a48c13947a184cf0279216a3b47cc4",
+          "exit_code": 0
+        }
+      ],
+      "metrics": {
+        "coincident_peak_gib": {
+          "n": 5,
+          "median": 71.23219680786133,
+          "mean": 71.20046691894531,
+          "min": 70.76713943481445,
+          "max": 71.81464385986328,
+          "stdev": 0.40325831373026555,
+          "bootstrap_ci95": [
+            70.76713943481445,
+            71.81464385986328
+          ]
+        },
+        "baseline_sum_gib": {
+          "n": 5,
+          "median": 22.91830062866211,
+          "mean": 22.597846221923827,
+          "min": 22.049396514892578,
+          "max": 22.971683502197266,
+          "stdev": 0.4850243248211741,
+          "bootstrap_ci95": [
+            22.049396514892578,
+            22.971683502197266
+          ]
+        },
+        "peak_increment_gib": {
+          "n": 5,
+          "median": 48.682167053222656,
+          "mean": 48.602620697021486,
+          "min": 48.26051330566406,
+          "max": 48.86888122558594,
+          "stdev": 0.2820742146219522,
+          "bootstrap_ci95": [
+            48.26051330566406,
+            48.86888122558594
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "n": 5,
+          "median": 71.63146209716797,
+          "mean": 71.48273544311523,
+          "min": 70.97613906860352,
+          "max": 71.96990585327148,
+          "stdev": 0.4691193340011066,
+          "bootstrap_ci95": [
+            70.97613906860352,
+            71.96990585327148
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "n": 5,
+          "median": 6.41,
+          "mean": 6.41,
+          "min": 6.41,
+          "max": 6.41,
+          "stdev": 0.0,
+          "bootstrap_ci95": [
+            6.41,
+            6.41
+          ]
+        },
+        "gen_steady_median_s": {
+          "n": 5,
+          "median": 38.21302876411937,
+          "mean": 38.207995200622825,
+          "min": 38.1916927290149,
+          "max": 38.21715649194084,
+          "stdev": 0.010961850979346273,
+          "bootstrap_ci95": [
+            38.1916927290149,
+            38.21715649194084
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "n": 5,
+          "median": 38.21302876411937,
+          "mean": 38.207995200622825,
+          "min": 38.1916927290149,
+          "max": 38.21715649194084,
+          "stdev": 0.010961850979346273,
+          "bootstrap_ci95": [
+            38.1916927290149,
+            38.21715649194084
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "n": 5,
+          "median": 0.841130323940888,
+          "mean": 0.8402003016322851,
+          "min": 0.8312747161835432,
+          "max": 0.8482823600061238,
+          "stdev": 0.007962235004680084,
+          "bootstrap_ci95": [
+            0.8312747161835432,
+            0.8482823600061238
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "n": 5,
+          "median": 1.9205096538644284,
+          "mean": 1.9217514925636352,
+          "min": 1.9195210519246757,
+          "max": 1.9269898310303688,
+          "stdev": 0.0029990449676708156,
+          "bootstrap_ci95": [
+            1.9195210519246757,
+            1.9269898310303688
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "n": 5,
+          "median": 0.7475689579732716,
+          "mean": 0.7463450823444873,
+          "min": 0.7289646260906011,
+          "max": 0.7671950659714639,
+          "stdev": 0.015785550878971794,
+          "bootstrap_ci95": [
+            0.7289646260906011,
+            0.7671950659714639
+          ]
+        },
+        "step_steady_median_s": {
+          "n": 5,
+          "median": 41.84637146512978,
+          "mean": 41.80135934907012,
+          "min": 41.641847552964464,
+          "max": 41.92624055012129,
+          "stdev": 0.11252440197663448,
+          "bootstrap_ci95": [
+            41.641847552964464,
+            41.92624055012129
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 68.75162887573242,
+          "mean": 68.89629135131835,
+          "min": 68.17256927490234,
+          "max": 69.57404708862305,
+          "stdev": 0.5969026019399929,
+          "bootstrap_ci95": [
+            68.17256927490234,
+            69.57404708862305
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 71.23219680786133,
+          "mean": 71.20046691894531,
+          "min": 70.76713943481445,
+          "max": 71.81464385986328,
+          "stdev": 0.40325831373026555,
+          "bootstrap_ci95": [
+            70.76713943481445,
+            71.81464385986328
+          ]
+        }
+      }
+    },
+    "27b_native": {
+      "n_runs": 5,
+      "runs": [
+        {
+          "run": "perfmem-27b-native-20261217-a",
+          "coincident_peak_gib": 177.42572402954102,
+          "baseline_sum_gib": 21.824932098388672,
+          "peak_increment_gib": 155.60079193115234,
+          "per_node_peak_sum_gib": 177.67332458496094,
+          "node1_peak_gib": 62.89637756347656,
+          "node2_peak_gib": 55.857093811035156,
+          "node3_peak_gib": 58.91985321044922,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            20.65,
+            18.3,
+            19.02
+          ],
+          "gen_steady_median_s": 22.13306244648993,
+          "gen_steady_normal_median_s": 22.13306244648993,
+          "old_log_prob_steady_median_s": 0.752199595910497,
+          "update_actor_steady_median_s": 1.9027881345245987,
+          "update_weights_steady_median_s": 1.3301951009780169,
+          "step_steady_median_s": 26.14586642361246,
+          "rollout_phase_peak_sum_max_gib": 176.7274169921875,
+          "update_actor_phase_peak_sum_max_gib": 177.3481216430664,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-native-20261217-b",
+          "coincident_peak_gib": 178.2602653503418,
+          "baseline_sum_gib": 22.65406036376953,
+          "peak_increment_gib": 155.60620498657227,
+          "per_node_peak_sum_gib": 178.31873321533203,
+          "node1_peak_gib": 63.45355987548828,
+          "node2_peak_gib": 53.22049331665039,
+          "node3_peak_gib": 61.64468002319336,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            20.65,
+            18.3,
+            19.02
+          ],
+          "gen_steady_median_s": 22.12631947058253,
+          "gen_steady_normal_median_s": 22.12631947058253,
+          "old_log_prob_steady_median_s": 0.7394418644253165,
+          "update_actor_steady_median_s": 1.8897990944096819,
+          "update_weights_steady_median_s": 1.3080656880047172,
+          "step_steady_median_s": 26.093274223501794,
+          "rollout_phase_peak_sum_max_gib": 177.1875228881836,
+          "update_actor_phase_peak_sum_max_gib": 177.31193923950195,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-native-20261217-c",
+          "coincident_peak_gib": 176.25008010864258,
+          "baseline_sum_gib": 22.730026245117188,
+          "peak_increment_gib": 153.5200538635254,
+          "per_node_peak_sum_gib": 177.08259963989258,
+          "node1_peak_gib": 66.18463516235352,
+          "node2_peak_gib": 53.05876922607422,
+          "node3_peak_gib": 57.839195251464844,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            20.65,
+            18.3,
+            19.02
+          ],
+          "gen_steady_median_s": 22.12784971401561,
+          "gen_steady_normal_median_s": 22.12784971401561,
+          "old_log_prob_steady_median_s": 0.7287740166066214,
+          "update_actor_steady_median_s": 1.924423972493969,
+          "update_weights_steady_median_s": 1.3409463125281036,
+          "step_steady_median_s": 26.148331592557952,
+          "rollout_phase_peak_sum_max_gib": 176.16382598876953,
+          "update_actor_phase_peak_sum_max_gib": 176.26847076416016,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-native-20261217-d",
+          "coincident_peak_gib": 178.19395065307617,
+          "baseline_sum_gib": 21.98601531982422,
+          "peak_increment_gib": 156.20793533325195,
+          "per_node_peak_sum_gib": 178.20581817626953,
+          "node1_peak_gib": 66.82517623901367,
+          "node2_peak_gib": 53.236698150634766,
+          "node3_peak_gib": 58.143943786621094,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            19.02,
+            20.65,
+            18.3
+          ],
+          "gen_steady_median_s": 22.126633506966755,
+          "gen_steady_normal_median_s": 22.126633506966755,
+          "old_log_prob_steady_median_s": 0.7490072139771655,
+          "update_actor_steady_median_s": 1.8969213350210339,
+          "update_weights_steady_median_s": 1.3787311649648473,
+          "step_steady_median_s": 26.18005558254663,
+          "rollout_phase_peak_sum_max_gib": 177.2076301574707,
+          "update_actor_phase_peak_sum_max_gib": 177.24781799316406,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-native-20261217-e",
+          "coincident_peak_gib": 177.10175323486328,
+          "baseline_sum_gib": 22.058155059814453,
+          "peak_increment_gib": 155.04359817504883,
+          "per_node_peak_sum_gib": 177.2496109008789,
+          "node1_peak_gib": 65.21914672851562,
+          "node2_peak_gib": 53.870906829833984,
+          "node3_peak_gib": 58.1595573425293,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            18.3,
+            20.65,
+            19.02
+          ],
+          "gen_steady_median_s": 22.133770296466537,
+          "gen_steady_normal_median_s": 22.133770296466537,
+          "old_log_prob_steady_median_s": 0.7156388078583404,
+          "update_actor_steady_median_s": 1.8964097715215757,
+          "update_weights_steady_median_s": 1.373888110043481,
+          "step_steady_median_s": 26.1439920385601,
+          "rollout_phase_peak_sum_max_gib": 176.06231307983398,
+          "update_actor_phase_peak_sum_max_gib": 176.66279983520508,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        }
+      ],
+      "metrics": {
+        "coincident_peak_gib": {
+          "n": 5,
+          "median": 177.42572402954102,
+          "mean": 177.44635467529298,
+          "min": 176.25008010864258,
+          "max": 178.2602653503418,
+          "stdev": 0.8324059928996488,
+          "bootstrap_ci95": [
+            176.25008010864258,
+            178.2602653503418
+          ]
+        },
+        "baseline_sum_gib": {
+          "n": 5,
+          "median": 22.058155059814453,
+          "mean": 22.250637817382813,
+          "min": 21.824932098388672,
+          "max": 22.730026245117188,
+          "stdev": 0.412572130947537,
+          "bootstrap_ci95": [
+            21.824932098388672,
+            22.730026245117188
+          ]
+        },
+        "peak_increment_gib": {
+          "n": 5,
+          "median": 155.60079193115234,
+          "mean": 155.19571685791016,
+          "min": 153.5200538635254,
+          "max": 156.20793533325195,
+          "stdev": 1.0232496182486388,
+          "bootstrap_ci95": [
+            153.5200538635254,
+            156.20793533325195
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "n": 5,
+          "median": 177.67332458496094,
+          "mean": 177.7060173034668,
+          "min": 177.08259963989258,
+          "max": 178.31873321533203,
+          "stdev": 0.5530024644000426,
+          "bootstrap_ci95": [
+            177.08259963989258,
+            178.31873321533203
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "n": 5,
+          "median": 57.97,
+          "mean": 57.97,
+          "min": 57.97,
+          "max": 57.97,
+          "stdev": 0.0,
+          "bootstrap_ci95": [
+            57.97,
+            57.97
+          ]
+        },
+        "gen_steady_median_s": {
+          "n": 5,
+          "median": 22.12784971401561,
+          "mean": 22.12952708690427,
+          "min": 22.12631947058253,
+          "max": 22.133770296466537,
+          "stdev": 0.003604815595808111,
+          "bootstrap_ci95": [
+            22.12631947058253,
+            22.133770296466537
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "n": 5,
+          "median": 22.12784971401561,
+          "mean": 22.12952708690427,
+          "min": 22.12631947058253,
+          "max": 22.133770296466537,
+          "stdev": 0.003604815595808111,
+          "bootstrap_ci95": [
+            22.12631947058253,
+            22.133770296466537
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "n": 5,
+          "median": 0.7394418644253165,
+          "mean": 0.7370122997555881,
+          "min": 0.7156388078583404,
+          "max": 0.752199595910497,
+          "stdev": 0.015042690760703041,
+          "bootstrap_ci95": [
+            0.7156388078583404,
+            0.752199595910497
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "n": 5,
+          "median": 1.8969213350210339,
+          "mean": 1.9020684615941719,
+          "min": 1.8897990944096819,
+          "max": 1.924423972493969,
+          "stdev": 0.013316698662986771,
+          "bootstrap_ci95": [
+            1.8897990944096819,
+            1.924423972493969
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "n": 5,
+          "median": 1.3409463125281036,
+          "mean": 1.346365275303833,
+          "min": 1.3080656880047172,
+          "max": 1.3787311649648473,
+          "stdev": 0.029844410398890187,
+          "bootstrap_ci95": [
+            1.3080656880047172,
+            1.3787311649648473
+          ]
+        },
+        "step_steady_median_s": {
+          "n": 5,
+          "median": 26.14586642361246,
+          "mean": 26.142303972155787,
+          "min": 26.093274223501794,
+          "max": 26.18005558254663,
+          "stdev": 0.031148728611513077,
+          "bootstrap_ci95": [
+            26.093274223501794,
+            26.18005558254663
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 176.7274169921875,
+          "mean": 176.66974182128905,
+          "min": 176.06231307983398,
+          "max": 177.2076301574707,
+          "stdev": 0.5444419221350628,
+          "bootstrap_ci95": [
+            176.06231307983398,
+            177.2076301574707
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 177.24781799316406,
+          "mean": 176.96782989501952,
+          "min": 176.26847076416016,
+          "max": 177.3481216430664,
+          "stdev": 0.4805135068346287,
+          "bootstrap_ci95": [
+            176.26847076416016,
+            177.3481216430664
+          ]
+        }
+      }
+    },
+    "27b_native_gdn_triton": {
+      "n_runs": 5,
+      "runs": [
+        {
+          "run": "perfmem-27b-native-gdn-triton-20261217-a",
+          "coincident_peak_gib": 177.27657318115234,
+          "baseline_sum_gib": 22.08148193359375,
+          "peak_increment_gib": 155.1950912475586,
+          "per_node_peak_sum_gib": 177.4841651916504,
+          "node1_peak_gib": 63.80680847167969,
+          "node2_peak_gib": 55.85563278198242,
+          "node3_peak_gib": 57.82172393798828,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            20.65,
+            18.3,
+            19.02
+          ],
+          "gen_steady_median_s": 22.135615866049193,
+          "gen_steady_normal_median_s": 22.135615866049193,
+          "old_log_prob_steady_median_s": 0.727317355456762,
+          "update_actor_steady_median_s": 1.8962266340386122,
+          "update_weights_steady_median_s": 1.3116406259359792,
+          "step_steady_median_s": 26.103463935432956,
+          "rollout_phase_peak_sum_max_gib": 176.5143699645996,
+          "update_actor_phase_peak_sum_max_gib": 177.23023223876953,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-native-gdn-triton-20261217-b",
+          "coincident_peak_gib": 177.66589736938477,
+          "baseline_sum_gib": 22.964645385742188,
+          "peak_increment_gib": 154.70125198364258,
+          "per_node_peak_sum_gib": 178.06769180297852,
+          "node1_peak_gib": 64.22932052612305,
+          "node2_peak_gib": 56.02620315551758,
+          "node3_peak_gib": 57.81216812133789,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            20.65,
+            19.02,
+            18.3
+          ],
+          "gen_steady_median_s": 22.136192033533007,
+          "gen_steady_normal_median_s": 22.136192033533007,
+          "old_log_prob_steady_median_s": 0.7325361574767157,
+          "update_actor_steady_median_s": 1.8978917645290494,
+          "update_weights_steady_median_s": 1.3339727150741965,
+          "step_steady_median_s": 26.12428931950126,
+          "rollout_phase_peak_sum_max_gib": 176.87703323364258,
+          "update_actor_phase_peak_sum_max_gib": 177.14060974121094,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-native-gdn-triton-20261217-c",
+          "coincident_peak_gib": 176.3718490600586,
+          "baseline_sum_gib": 22.118492126464844,
+          "peak_increment_gib": 154.25335693359375,
+          "per_node_peak_sum_gib": 177.01203536987305,
+          "node1_peak_gib": 66.16615676879883,
+          "node2_peak_gib": 53.01988983154297,
+          "node3_peak_gib": 57.82598876953125,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            18.3,
+            20.65,
+            19.02
+          ],
+          "gen_steady_median_s": 22.129565126495436,
+          "gen_steady_normal_median_s": 22.129565126495436,
+          "old_log_prob_steady_median_s": 0.7284141399431974,
+          "update_actor_steady_median_s": 1.8941701625008136,
+          "update_weights_steady_median_s": 1.4714840229135007,
+          "step_steady_median_s": 26.252328285947442,
+          "rollout_phase_peak_sum_max_gib": 175.9614601135254,
+          "update_actor_phase_peak_sum_max_gib": 176.40057373046875,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-native-gdn-triton-20261217-d",
+          "coincident_peak_gib": 177.20524215698242,
+          "baseline_sum_gib": 22.058021545410156,
+          "peak_increment_gib": 155.14722061157227,
+          "per_node_peak_sum_gib": 177.24363327026367,
+          "node1_peak_gib": 63.36582946777344,
+          "node2_peak_gib": 56.04475021362305,
+          "node3_peak_gib": 57.83305358886719,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            20.65,
+            19.02,
+            18.3
+          ],
+          "gen_steady_median_s": 22.124621877912432,
+          "gen_steady_normal_median_s": 22.124621877912432,
+          "old_log_prob_steady_median_s": 0.7408790085464716,
+          "update_actor_steady_median_s": 1.9044513759436086,
+          "update_weights_steady_median_s": 1.3094228334957734,
+          "step_steady_median_s": 26.107086268952116,
+          "rollout_phase_peak_sum_max_gib": 175.98838424682617,
+          "update_actor_phase_peak_sum_max_gib": 176.24656295776367,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-native-gdn-triton-20261217-e",
+          "coincident_peak_gib": 177.68700790405273,
+          "baseline_sum_gib": 22.971420288085938,
+          "peak_increment_gib": 154.7155876159668,
+          "per_node_peak_sum_gib": 178.19100189208984,
+          "node1_peak_gib": 63.67156982421875,
+          "node2_peak_gib": 54.00240707397461,
+          "node3_peak_gib": 60.517024993896484,
+          "vllm_loading_sum_gib": 57.97,
+          "vllm_loading_gib": [
+            20.65,
+            19.02,
+            18.3
+          ],
+          "gen_steady_median_s": 22.124912229948677,
+          "gen_steady_normal_median_s": 22.124912229948677,
+          "old_log_prob_steady_median_s": 0.7365315335337073,
+          "update_actor_steady_median_s": 1.89783551893197,
+          "update_weights_steady_median_s": 1.3776617194525898,
+          "step_steady_median_s": 26.164261230384,
+          "rollout_phase_peak_sum_max_gib": 176.96654510498047,
+          "update_actor_phase_peak_sum_max_gib": 177.10809326171875,
+          "bound_bytes_sum": null,
+          "copied_base_bytes_sum": null,
+          "binding_count": 0,
+          "base_audit_ok_count": 0,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        }
+      ],
+      "metrics": {
+        "coincident_peak_gib": {
+          "n": 5,
+          "median": 177.27657318115234,
+          "mean": 177.24131393432617,
+          "min": 176.3718490600586,
+          "max": 177.68700790405273,
+          "stdev": 0.5332512923494416,
+          "bootstrap_ci95": [
+            176.3718490600586,
+            177.68700790405273
+          ]
+        },
+        "baseline_sum_gib": {
+          "n": 5,
+          "median": 22.118492126464844,
+          "mean": 22.438812255859375,
+          "min": 22.058021545410156,
+          "max": 22.971420288085938,
+          "stdev": 0.4835967602623107,
+          "bootstrap_ci95": [
+            22.058021545410156,
+            22.971420288085938
+          ]
+        },
+        "peak_increment_gib": {
+          "n": 5,
+          "median": 154.7155876159668,
+          "mean": 154.8025016784668,
+          "min": 154.25335693359375,
+          "max": 155.1950912475586,
+          "stdev": 0.38481268767576726,
+          "bootstrap_ci95": [
+            154.25335693359375,
+            155.1950912475586
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "n": 5,
+          "median": 177.4841651916504,
+          "mean": 177.5997055053711,
+          "min": 177.01203536987305,
+          "max": 178.19100189208984,
+          "stdev": 0.5133555737888502,
+          "bootstrap_ci95": [
+            177.01203536987305,
+            178.19100189208984
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "n": 5,
+          "median": 57.97,
+          "mean": 57.97,
+          "min": 57.97,
+          "max": 57.97,
+          "stdev": 0.0,
+          "bootstrap_ci95": [
+            57.97,
+            57.97
+          ]
+        },
+        "gen_steady_median_s": {
+          "n": 5,
+          "median": 22.129565126495436,
+          "mean": 22.13018142678775,
+          "min": 22.124621877912432,
+          "max": 22.136192033533007,
+          "stdev": 0.005583756992578822,
+          "bootstrap_ci95": [
+            22.124621877912432,
+            22.136192033533007
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "n": 5,
+          "median": 22.129565126495436,
+          "mean": 22.13018142678775,
+          "min": 22.124621877912432,
+          "max": 22.136192033533007,
+          "stdev": 0.005583756992578822,
+          "bootstrap_ci95": [
+            22.124621877912432,
+            22.136192033533007
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "n": 5,
+          "median": 0.7325361574767157,
+          "mean": 0.7331356389913708,
+          "min": 0.727317355456762,
+          "max": 0.7408790085464716,
+          "stdev": 0.005656770864348048,
+          "bootstrap_ci95": [
+            0.727317355456762,
+            0.7408790085464716
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "n": 5,
+          "median": 1.89783551893197,
+          "mean": 1.8981150911888107,
+          "min": 1.8941701625008136,
+          "max": 1.9044513759436086,
+          "stdev": 0.0038537408027511837,
+          "bootstrap_ci95": [
+            1.8941701625008136,
+            1.9044513759436086
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "n": 5,
+          "median": 1.3339727150741965,
+          "mean": 1.360836383374408,
+          "min": 1.3094228334957734,
+          "max": 1.4714840229135007,
+          "stdev": 0.06765948641048813,
+          "bootstrap_ci95": [
+            1.3094228334957734,
+            1.4714840229135007
+          ]
+        },
+        "step_steady_median_s": {
+          "n": 5,
+          "median": 26.12428931950126,
+          "mean": 26.150285808043556,
+          "min": 26.103463935432956,
+          "max": 26.252328285947442,
+          "stdev": 0.06193198905929948,
+          "bootstrap_ci95": [
+            26.103463935432956,
+            26.252328285947442
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 176.5143699645996,
+          "mean": 176.46155853271483,
+          "min": 175.9614601135254,
+          "max": 176.96654510498047,
+          "stdev": 0.4755029038605704,
+          "bootstrap_ci95": [
+            175.9614601135254,
+            176.96654510498047
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 177.10809326171875,
+          "mean": 176.82521438598633,
+          "min": 176.24656295776367,
+          "max": 177.23023223876953,
+          "stdev": 0.46332799160220484,
+          "bootstrap_ci95": [
+            176.24656295776367,
+            177.23023223876953
+          ]
+        }
+      }
+    },
+    "27b_shared": {
+      "n_runs": 5,
+      "runs": [
+        {
+          "run": "perfmem-27b-shared-20261217-a",
+          "coincident_peak_gib": 119.06053924560547,
+          "baseline_sum_gib": 22.660560607910156,
+          "peak_increment_gib": 96.39997863769531,
+          "per_node_peak_sum_gib": 126.06972885131836,
+          "node1_peak_gib": 51.67692565917969,
+          "node2_peak_gib": 36.74115753173828,
+          "node3_peak_gib": 37.65164566040039,
+          "vllm_loading_sum_gib": 0.51,
+          "vllm_loading_gib": [
+            0.17,
+            0.17,
+            0.17
+          ],
+          "gen_steady_median_s": 22.13281730154995,
+          "gen_steady_normal_median_s": 22.13281730154995,
+          "old_log_prob_steady_median_s": 0.7579020273406059,
+          "update_actor_steady_median_s": 1.9016850359039381,
+          "update_weights_steady_median_s": 1.308218351448886,
+          "step_steady_median_s": 26.127494513522834,
+          "rollout_phase_peak_sum_max_gib": 118.10058975219727,
+          "update_actor_phase_peak_sum_max_gib": 118.22243881225586,
+          "bound_bytes_sum": 54713461728,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-shared-20261217-b",
+          "coincident_peak_gib": 118.21064376831055,
+          "baseline_sum_gib": 22.723670959472656,
+          "peak_increment_gib": 95.48697280883789,
+          "per_node_peak_sum_gib": 118.6744270324707,
+          "node1_peak_gib": 47.52429962158203,
+          "node2_peak_gib": 33.507137298583984,
+          "node3_peak_gib": 37.64299011230469,
+          "vllm_loading_sum_gib": 0.51,
+          "vllm_loading_gib": [
+            0.17,
+            0.17,
+            0.17
+          ],
+          "gen_steady_median_s": 22.13779730105307,
+          "gen_steady_normal_median_s": 22.13779730105307,
+          "old_log_prob_steady_median_s": 0.7342438370687887,
+          "update_actor_steady_median_s": 1.9070125840371475,
+          "update_weights_steady_median_s": 1.4479596699820831,
+          "step_steady_median_s": 26.258304525981657,
+          "rollout_phase_peak_sum_max_gib": 117.81732559204102,
+          "update_actor_phase_peak_sum_max_gib": 118.28832244873047,
+          "bound_bytes_sum": 54713461728,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-shared-20261217-c",
+          "coincident_peak_gib": 118.7036361694336,
+          "baseline_sum_gib": 22.034015655517578,
+          "peak_increment_gib": 96.66962051391602,
+          "per_node_peak_sum_gib": 126.06660079956055,
+          "node1_peak_gib": 51.33893585205078,
+          "node2_peak_gib": 34.767642974853516,
+          "node3_peak_gib": 39.96002197265625,
+          "vllm_loading_sum_gib": 0.51,
+          "vllm_loading_gib": [
+            0.17,
+            0.17,
+            0.17
+          ],
+          "gen_steady_median_s": 22.11419792904053,
+          "gen_steady_normal_median_s": 22.11419792904053,
+          "old_log_prob_steady_median_s": 0.7463551504770294,
+          "update_actor_steady_median_s": 1.9000215801643208,
+          "update_weights_steady_median_s": 1.4025268474360928,
+          "step_steady_median_s": 26.1870488129789,
+          "rollout_phase_peak_sum_max_gib": 117.41598510742188,
+          "update_actor_phase_peak_sum_max_gib": 117.90995407104492,
+          "bound_bytes_sum": 54713461728,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-shared-20261217-d",
+          "coincident_peak_gib": 119.14363861083984,
+          "baseline_sum_gib": 22.944438934326172,
+          "peak_increment_gib": 96.19919967651367,
+          "per_node_peak_sum_gib": 119.15645599365234,
+          "node1_peak_gib": 48.212677001953125,
+          "node2_peak_gib": 34.008628845214844,
+          "node3_peak_gib": 36.935150146484375,
+          "vllm_loading_sum_gib": 0.51,
+          "vllm_loading_gib": [
+            0.17,
+            0.17,
+            0.17
+          ],
+          "gen_steady_median_s": 22.13334995904006,
+          "gen_steady_normal_median_s": 22.13334995904006,
+          "old_log_prob_steady_median_s": 0.7208105725003406,
+          "update_actor_steady_median_s": 1.8911965735023841,
+          "update_weights_steady_median_s": 1.370313172461465,
+          "step_steady_median_s": 26.144366694963537,
+          "rollout_phase_peak_sum_max_gib": 117.9113540649414,
+          "update_actor_phase_peak_sum_max_gib": 118.48939895629883,
+          "bound_bytes_sum": 54713461728,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": "1c294aa302e47d98077a497ba0a97c226e3404385ab3c161a6f3a9ed05a45e46",
+          "exit_code": 0
+        },
+        {
+          "run": "perfmem-27b-shared-20261217-e",
+          "coincident_peak_gib": 118.12824630737305,
+          "baseline_sum_gib": 21.98105239868164,
+          "peak_increment_gib": 96.1471939086914,
+          "per_node_peak_sum_gib": 125.22262573242188,
+          "node1_peak_gib": 51.77286148071289,
+          "node2_peak_gib": 33.7579231262207,
+          "node3_peak_gib": 39.69184112548828,
+          "vllm_loading_sum_gib": 0.51,
+          "vllm_loading_gib": [
+            0.17,
+            0.17,
+            0.17
+          ],
+          "gen_steady_median_s": 22.134616244002245,
+          "gen_steady_normal_median_s": 22.134616244002245,
+          "old_log_prob_steady_median_s": 0.7420780254760757,
+          "update_actor_steady_median_s": 1.9206257220357656,
+          "update_weights_steady_median_s": 1.4536946138832718,
+          "step_steady_median_s": 26.28111304854974,
+          "rollout_phase_peak_sum_max_gib": 116.95500183105469,
+          "update_actor_phase_peak_sum_max_gib": 117.57914733886719,
+          "bound_bytes_sum": 54713461728,
+          "copied_base_bytes_sum": 0,
+          "binding_count": 3,
+          "base_audit_ok_count": 30,
+          "base_audit_fail_count": 0,
+          "content_audit_lines": 0,
+          "rollout_sha256_joined_lines": null,
+          "exit_code": 0
+        }
+      ],
+      "metrics": {
+        "coincident_peak_gib": {
+          "n": 5,
+          "median": 118.7036361694336,
+          "mean": 118.6493408203125,
+          "min": 118.12824630737305,
+          "max": 119.14363861083984,
+          "stdev": 0.4691367152735497,
+          "bootstrap_ci95": [
+            118.12824630737305,
+            119.14363861083984
+          ]
+        },
+        "baseline_sum_gib": {
+          "n": 5,
+          "median": 22.660560607910156,
+          "mean": 22.468747711181642,
+          "min": 21.98105239868164,
+          "max": 22.944438934326172,
+          "stdev": 0.43442458140157697,
+          "bootstrap_ci95": [
+            21.98105239868164,
+            22.944438934326172
+          ]
+        },
+        "peak_increment_gib": {
+          "n": 5,
+          "median": 96.19919967651367,
+          "mean": 96.18059310913085,
+          "min": 95.48697280883789,
+          "max": 96.66962051391602,
+          "stdev": 0.4387050959051774,
+          "bootstrap_ci95": [
+            95.48697280883789,
+            96.66962051391602
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "n": 5,
+          "median": 125.22262573242188,
+          "mean": 123.03796768188477,
+          "min": 118.6744270324707,
+          "max": 126.06972885131836,
+          "stdev": 3.78297320677527,
+          "bootstrap_ci95": [
+            118.6744270324707,
+            126.06972885131836
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "n": 5,
+          "median": 0.51,
+          "mean": 0.51,
+          "min": 0.51,
+          "max": 0.51,
+          "stdev": 0.0,
+          "bootstrap_ci95": [
+            0.51,
+            0.51
+          ]
+        },
+        "gen_steady_median_s": {
+          "n": 5,
+          "median": 22.13334995904006,
+          "mean": 22.13055574693717,
+          "min": 22.11419792904053,
+          "max": 22.13779730105307,
+          "stdev": 0.009346499335462215,
+          "bootstrap_ci95": [
+            22.11419792904053,
+            22.13779730105307
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "n": 5,
+          "median": 22.13334995904006,
+          "mean": 22.13055574693717,
+          "min": 22.11419792904053,
+          "max": 22.13779730105307,
+          "stdev": 0.009346499335462215,
+          "bootstrap_ci95": [
+            22.11419792904053,
+            22.13779730105307
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "n": 5,
+          "median": 0.7420780254760757,
+          "mean": 0.7402779225725681,
+          "min": 0.7208105725003406,
+          "max": 0.7579020273406059,
+          "stdev": 0.01383988841214341,
+          "bootstrap_ci95": [
+            0.7208105725003406,
+            0.7579020273406059
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "n": 5,
+          "median": 1.9016850359039381,
+          "mean": 1.9041082991287113,
+          "min": 1.8911965735023841,
+          "max": 1.9206257220357656,
+          "stdev": 0.010846039202398438,
+          "bootstrap_ci95": [
+            1.8911965735023841,
+            1.9206257220357656
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "n": 5,
+          "median": 1.4025268474360928,
+          "mean": 1.3965425310423598,
+          "min": 1.308218351448886,
+          "max": 1.4536946138832718,
+          "stdev": 0.0600729447108408,
+          "bootstrap_ci95": [
+            1.308218351448886,
+            1.4536946138832718
+          ]
+        },
+        "step_steady_median_s": {
+          "n": 5,
+          "median": 26.1870488129789,
+          "mean": 26.199665519199336,
+          "min": 26.127494513522834,
+          "max": 26.28111304854974,
+          "stdev": 0.06800372866941665,
+          "bootstrap_ci95": [
+            26.127494513522834,
+            26.28111304854974
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 117.81732559204102,
+          "mean": 117.64005126953126,
+          "min": 116.95500183105469,
+          "max": 118.10058975219727,
+          "stdev": 0.4573361631214111,
+          "bootstrap_ci95": [
+            116.95500183105469,
+            118.10058975219727
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "n": 5,
+          "median": 118.22243881225586,
+          "mean": 118.09785232543945,
+          "min": 117.57914733886719,
+          "max": 118.48939895629883,
+          "stdev": 0.3568858507283958,
+          "bootstrap_ci95": [
+            117.57914733886719,
+            118.48939895629883
+          ]
+        }
+      }
+    }
+  },
+  "deltas": {
+    "3b_native_piecewise_vs_native_full": {
+      "a": "3b_native_piecewise",
+      "b": "3b_native_full",
+      "metrics": {
+        "coincident_peak_gib": {
+          "median_a": 70.52459716796875,
+          "median_b": 70.6578254699707,
+          "median_diff_a_minus_b": -0.13322830200195312,
+          "bootstrap_ci95": [
+            -1.0748214721679688,
+            1.2821884155273438
+          ]
+        },
+        "baseline_sum_gib": {
+          "median_a": 22.173892974853516,
+          "median_b": 22.104717254638672,
+          "median_diff_a_minus_b": 0.06917572021484375,
+          "bootstrap_ci95": [
+            -0.9288139343261719,
+            1.1078681945800781
+          ]
+        },
+        "peak_increment_gib": {
+          "median_a": 48.189823150634766,
+          "median_b": 48.297752380371094,
+          "median_diff_a_minus_b": -0.10792922973632812,
+          "bootstrap_ci95": [
+            -0.4481964111328125,
+            0.4969673156738281
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "median_a": 70.70718383789062,
+          "median_b": 70.79447555541992,
+          "median_diff_a_minus_b": -0.08729171752929688,
+          "bootstrap_ci95": [
+            -1.3207893371582031,
+            1.1922492980957031
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "median_a": 6.41,
+          "median_b": 6.41,
+          "median_diff_a_minus_b": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "gen_steady_median_s": {
+          "median_a": 40.21411702106707,
+          "median_b": 38.20436493610032,
+          "median_diff_a_minus_b": 2.009752084966749,
+          "bootstrap_ci95": [
+            0.011079223128035665,
+            2.0290200219023973
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "median_a": 40.21411702106707,
+          "median_b": 38.20436493610032,
+          "median_diff_a_minus_b": 2.009752084966749,
+          "bootstrap_ci95": [
+            1.0289367485092953,
+            2.0227671947795898
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "median_a": 0.8480882539879531,
+          "median_b": 0.8377085169777274,
+          "median_diff_a_minus_b": 0.010379737010225654,
+          "bootstrap_ci95": [
+            -0.008493258850649,
+            0.029780287062749267
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "median_a": 1.9272315041162074,
+          "median_b": 1.9259690660983324,
+          "median_diff_a_minus_b": 0.0012624380178749561,
+          "bootstrap_ci95": [
+            -0.01066875969991088,
+            0.014127840986475348
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "median_a": 0.7488262648694217,
+          "median_b": 0.7369434230495244,
+          "median_diff_a_minus_b": 0.011882841819897294,
+          "bootstrap_ci95": [
+            -0.041220095939934254,
+            0.04849422490224242
+          ]
+        },
+        "step_steady_median_s": {
+          "median_a": 43.750828387914225,
+          "median_b": 41.75030114897527,
+          "median_diff_a_minus_b": 2.0005272389389575,
+          "bootstrap_ci95": [
+            0.12649445584975183,
+            2.175707428017631
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "median_a": 68.22686004638672,
+          "median_b": 68.46963119506836,
+          "median_diff_a_minus_b": -0.24277114868164062,
+          "bootstrap_ci95": [
+            -1.2339401245117188,
+            1.2119903564453125
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "median_a": 70.36237335205078,
+          "median_b": 70.6578254699707,
+          "median_diff_a_minus_b": -0.2954521179199219,
+          "bootstrap_ci95": [
+            -1.2370452880859375,
+            1.2821884155273438
+          ]
+        }
+      }
+    },
+    "3b_native_aligned_vs_shared": {
+      "a": "3b_native_aligned",
+      "b": "3b_shared",
+      "metrics": {
+        "coincident_peak_gib": {
+          "median_a": 71.23219680786133,
+          "median_b": 64.40677261352539,
+          "median_diff_a_minus_b": 6.8254241943359375,
+          "bootstrap_ci95": [
+            6.227901458740234,
+            7.696235656738281
+          ]
+        },
+        "baseline_sum_gib": {
+          "median_a": 22.91830062866211,
+          "median_b": 22.028034210205078,
+          "median_diff_a_minus_b": 0.8902664184570312,
+          "bootstrap_ci95": [
+            -0.6397018432617188,
+            1.1550521850585938
+          ]
+        },
+        "peak_increment_gib": {
+          "median_a": 48.682167053222656,
+          "median_b": 41.783164978027344,
+          "median_diff_a_minus_b": 6.8990020751953125,
+          "bootstrap_ci95": [
+            6.0852203369140625,
+            7.136360168457031
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "median_a": 71.63146209716797,
+          "median_b": 64.52350616455078,
+          "median_diff_a_minus_b": 7.1079559326171875,
+          "bootstrap_ci95": [
+            6.156330108642578,
+            8.058158874511719
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "median_a": 6.41,
+          "median_b": 0.06,
+          "median_diff_a_minus_b": 6.3500000000000005,
+          "bootstrap_ci95": [
+            6.3500000000000005,
+            6.3500000000000005
+          ]
+        },
+        "gen_steady_median_s": {
+          "median_a": 38.21302876411937,
+          "median_b": 38.22123832604848,
+          "median_diff_a_minus_b": -0.008209561929106712,
+          "bootstrap_ci95": [
+            -2.0239059429150075,
+            0.005769046954810619
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "median_a": 38.21302876411937,
+          "median_b": 38.22123832604848,
+          "median_diff_a_minus_b": -0.008209561929106712,
+          "bootstrap_ci95": [
+            -2.0239059429150075,
+            0.005769046954810619
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "median_a": 0.841130323940888,
+          "median_b": 0.8359000701457262,
+          "median_diff_a_minus_b": 0.005230253795161843,
+          "bootstrap_ci95": [
+            -0.01710103265941143,
+            0.015110061969608068
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "median_a": 1.9205096538644284,
+          "median_b": 1.9298412860371172,
+          "median_diff_a_minus_b": -0.009331632172688842,
+          "bootstrap_ci95": [
+            -0.02016130811534822,
+            -0.0013897069729864597
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "median_a": 0.7475689579732716,
+          "median_b": 0.7426629280671477,
+          "median_diff_a_minus_b": 0.004906029906123877,
+          "bootstrap_ci95": [
+            -0.03252270584926009,
+            0.035638864850625396
+          ]
+        },
+        "step_steady_median_s": {
+          "median_a": 41.84637146512978,
+          "median_b": 41.88335098908283,
+          "median_diff_a_minus_b": -0.036979523953050375,
+          "bootstrap_ci95": [
+            -2.0840556398034096,
+            0.10768021130934358
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "median_a": 68.75162887573242,
+          "median_b": 62.00273895263672,
+          "median_diff_a_minus_b": 6.748889923095703,
+          "bootstrap_ci95": [
+            6.120780944824219,
+            8.122150421142578
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "median_a": 71.23219680786133,
+          "median_b": 64.40677261352539,
+          "median_diff_a_minus_b": 6.8254241943359375,
+          "bootstrap_ci95": [
+            6.227901458740234,
+            7.696235656738281
+          ]
+        }
+      }
+    },
+    "3b_shared_vs_native_full": {
+      "a": "3b_shared",
+      "b": "3b_native_full",
+      "metrics": {
+        "coincident_peak_gib": {
+          "median_a": 64.40677261352539,
+          "median_b": 70.6578254699707,
+          "median_diff_a_minus_b": -6.2510528564453125,
+          "bootstrap_ci95": [
+            -7.318138122558594,
+            -5.318695068359375
+          ]
+        },
+        "baseline_sum_gib": {
+          "median_a": 22.028034210205078,
+          "median_b": 22.104717254638672,
+          "median_diff_a_minus_b": -0.07668304443359375,
+          "bootstrap_ci95": [
+            -1.1317062377929688,
+            0.8920745849609375
+          ]
+        },
+        "peak_increment_gib": {
+          "median_a": 41.783164978027344,
+          "median_b": 48.297752380371094,
+          "median_diff_a_minus_b": -6.51458740234375,
+          "bootstrap_ci95": [
+            -6.85601806640625,
+            -5.7008056640625
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "median_a": 64.52350616455078,
+          "median_b": 70.79447555541992,
+          "median_diff_a_minus_b": -6.270969390869141,
+          "bootstrap_ci95": [
+            -7.743831634521484,
+            -5.562915802001953
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "median_a": 0.06,
+          "median_b": 6.41,
+          "median_diff_a_minus_b": -6.3500000000000005,
+          "bootstrap_ci95": [
+            -6.3500000000000005,
+            -6.3500000000000005
+          ]
+        },
+        "gen_steady_median_s": {
+          "median_a": 38.22123832604848,
+          "median_b": 38.20436493610032,
+          "median_diff_a_minus_b": 0.016873389948159456,
+          "bootstrap_ci95": [
+            -1.9817994718905538,
+            2.026407181052491
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "median_a": 38.22123832604848,
+          "median_b": 38.20436493610032,
+          "median_diff_a_minus_b": 0.016873389948159456,
+          "bootstrap_ci95": [
+            -0.9639419465092942,
+            2.0234942234819755
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "median_a": 0.8359000701457262,
+          "median_b": 0.8377085169777274,
+          "median_diff_a_minus_b": -0.0018084468320012093,
+          "bootstrap_ci95": [
+            -0.016448653768748045,
+            0.022291372762992978
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "median_a": 1.9298412860371172,
+          "median_b": 1.9259690660983324,
+          "median_diff_a_minus_b": 0.0038722199387848377,
+          "bootstrap_ci95": [
+            -0.008058977779000998,
+            0.015113658038899302
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "median_a": 0.7426629280671477,
+          "median_b": 0.7369434230495244,
+          "median_diff_a_minus_b": 0.005719505017623305,
+          "bootstrap_ci95": [
+            -0.0350972309242934,
+            0.04701944882981479
+          ]
+        },
+        "step_steady_median_s": {
+          "median_a": 41.88335098908283,
+          "median_b": 41.75030114897527,
+          "median_diff_a_minus_b": 0.13304984010756016,
+          "bootstrap_ci95": [
+            -1.7409829429816455,
+            2.0685730259865522
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "median_a": 62.00273895263672,
+          "median_b": 68.46963119506836,
+          "median_diff_a_minus_b": -6.466892242431641,
+          "bootstrap_ci95": [
+            -8.008903503417969,
+            -5.507164001464844
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "median_a": 64.40677261352539,
+          "median_b": 70.6578254699707,
+          "median_diff_a_minus_b": -6.2510528564453125,
+          "bootstrap_ci95": [
+            -7.318138122558594,
+            -5.318695068359375
+          ]
+        }
+      }
+    },
+    "27b_native_gdn_triton_vs_native": {
+      "a": "27b_native_gdn_triton",
+      "b": "27b_native",
+      "metrics": {
+        "coincident_peak_gib": {
+          "median_a": 177.27657318115234,
+          "median_b": 177.42572402954102,
+          "median_diff_a_minus_b": -0.14915084838867188,
+          "bootstrap_ci95": [
+            -1.055023193359375,
+            1.0264930725097656
+          ]
+        },
+        "baseline_sum_gib": {
+          "median_a": 22.118492126464844,
+          "median_b": 22.058155059814453,
+          "median_diff_a_minus_b": 0.060337066650390625,
+          "bootstrap_ci95": [
+            -0.6115341186523438,
+            0.9854049682617188
+          ]
+        },
+        "peak_increment_gib": {
+          "median_a": 154.7155876159668,
+          "median_b": 155.60079193115234,
+          "median_diff_a_minus_b": -0.8852043151855469,
+          "bootstrap_ci95": [
+            -1.4923477172851562,
+            1.1955337524414062
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "median_a": 177.4841651916504,
+          "median_b": 177.67332458496094,
+          "median_diff_a_minus_b": -0.18915939331054688,
+          "bootstrap_ci95": [
+            -1.0750999450683594,
+            0.9413909912109375
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "median_a": 57.97,
+          "median_b": 57.97,
+          "median_diff_a_minus_b": 0.0,
+          "bootstrap_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "gen_steady_median_s": {
+          "median_a": 22.129565126495436,
+          "median_b": 22.12784971401561,
+          "median_diff_a_minus_b": 0.0017154124798253179,
+          "bootstrap_ci95": [
+            -0.008440568577498198,
+            0.009296395466662943
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "median_a": 22.129565126495436,
+          "median_b": 22.12784971401561,
+          "median_diff_a_minus_b": 0.0017154124798253179,
+          "bootstrap_ci95": [
+            -0.008440568577498198,
+            0.009296395466662943
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "median_a": 0.7325361574767157,
+          "median_b": 0.7394418644253165,
+          "median_diff_a_minus_b": -0.0069057069486007094,
+          "bootstrap_ci95": [
+            -0.021689858520403504,
+            0.0168973496183753
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "median_a": 1.89783551893197,
+          "median_b": 1.8969213350210339,
+          "median_diff_a_minus_b": 0.0009141839109361172,
+          "bootstrap_ci95": [
+            -0.026588453561998904,
+            0.008041604422032833
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "median_a": 1.3339727150741965,
+          "median_b": 1.3409463125281036,
+          "median_diff_a_minus_b": -0.006973597453907132,
+          "bootstrap_ci95": [
+            -0.06446527654770762,
+            0.13053771038539708
+          ]
+        },
+        "step_steady_median_s": {
+          "median_a": 26.12428931950126,
+          "median_b": 26.14586642361246,
+          "median_diff_a_minus_b": -0.02157710411120206,
+          "bootstrap_ci95": [
+            -0.05576626304537058,
+            0.10646186233498156
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "median_a": 176.5143699645996,
+          "median_b": 176.7274169921875,
+          "median_diff_a_minus_b": -0.21304702758789062,
+          "bootstrap_ci95": [
+            -1.2192459106445312,
+            0.8027191162109375
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "median_a": 177.10809326171875,
+          "median_b": 177.24781799316406,
+          "median_diff_a_minus_b": -0.1397247314453125,
+          "bootstrap_ci95": [
+            -1.0012550354003906,
+            0.8396224975585938
+          ]
+        }
+      }
+    },
+    "27b_native_gdn_triton_vs_shared": {
+      "a": "27b_native_gdn_triton",
+      "b": "27b_shared",
+      "metrics": {
+        "coincident_peak_gib": {
+          "median_a": 177.27657318115234,
+          "median_b": 118.7036361694336,
+          "median_diff_a_minus_b": 58.57293701171875,
+          "bootstrap_ci95": [
+            57.668212890625,
+            59.47636413574219
+          ]
+        },
+        "baseline_sum_gib": {
+          "median_a": 22.118492126464844,
+          "median_b": 22.660560607910156,
+          "median_diff_a_minus_b": -0.5420684814453125,
+          "bootstrap_ci95": [
+            -0.8259468078613281,
+            0.9374046325683594
+          ]
+        },
+        "peak_increment_gib": {
+          "median_a": 154.7155876159668,
+          "median_b": 96.19919967651367,
+          "median_diff_a_minus_b": 58.516387939453125,
+          "bootstrap_ci95": [
+            58.03163146972656,
+            59.228614807128906
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "median_a": 177.4841651916504,
+          "median_b": 125.22262573242188,
+          "median_diff_a_minus_b": 52.261539459228516,
+          "bootstrap_ci95": [
+            51.17390441894531,
+            59.0345458984375
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "median_a": 57.97,
+          "median_b": 0.51,
+          "median_diff_a_minus_b": 57.46,
+          "bootstrap_ci95": [
+            57.46,
+            57.46
+          ]
+        },
+        "gen_steady_median_s": {
+          "median_a": 22.129565126495436,
+          "median_b": 22.13334995904006,
+          "median_diff_a_minus_b": -0.0037848325446248055,
+          "bootstrap_ci95": [
+            -0.009994366089813411,
+            0.015367197454907
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "median_a": 22.129565126495436,
+          "median_b": 22.13334995904006,
+          "median_diff_a_minus_b": -0.0037848325446248055,
+          "bootstrap_ci95": [
+            -0.009994366089813411,
+            0.015367197454907
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "median_a": 0.7325361574767157,
+          "median_b": 0.7420780254760757,
+          "median_diff_a_minus_b": -0.009541867999359965,
+          "bootstrap_ci95": [
+            -0.02536586986389011,
+            0.011725584976375103
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "median_a": 1.89783551893197,
+          "median_b": 1.9016850359039381,
+          "median_diff_a_minus_b": -0.0038495169719681144,
+          "bootstrap_ci95": [
+            -0.022790203103795648,
+            0.006638945429585874
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "median_a": 1.3339727150741965,
+          "median_b": 1.4025268474360928,
+          "median_diff_a_minus_b": -0.06855413236189634,
+          "bootstrap_ci95": [
+            -0.13853683648630977,
+            0.06944336800370365
+          ]
+        },
+        "step_steady_median_s": {
+          "median_a": 26.12428931950126,
+          "median_b": 26.1870488129789,
+          "median_diff_a_minus_b": -0.06275949347764254,
+          "bootstrap_ci95": [
+            -0.15682372904848307,
+            0.06527947296854109
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "median_a": 176.5143699645996,
+          "median_b": 117.81732559204102,
+          "median_diff_a_minus_b": 58.697044372558594,
+          "bootstrap_ci95": [
+            58.050106048583984,
+            59.55936813354492
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "median_a": 177.10809326171875,
+          "median_b": 118.22243881225586,
+          "median_diff_a_minus_b": 58.88565444946289,
+          "bootstrap_ci95": [
+            57.9582405090332,
+            59.52894592285156
+          ]
+        }
+      }
+    },
+    "27b_shared_vs_native": {
+      "a": "27b_shared",
+      "b": "27b_native",
+      "metrics": {
+        "coincident_peak_gib": {
+          "median_a": 118.7036361694336,
+          "median_b": 177.42572402954102,
+          "median_diff_a_minus_b": -58.72208786010742,
+          "bootstrap_ci95": [
+            -60.04962158203125,
+            -57.546443939208984
+          ]
+        },
+        "baseline_sum_gib": {
+          "median_a": 22.660560607910156,
+          "median_b": 22.058155059814453,
+          "median_diff_a_minus_b": 0.6024055480957031,
+          "bootstrap_ci95": [
+            -0.6730079650878906,
+            0.8987388610839844
+          ]
+        },
+        "peak_increment_gib": {
+          "median_a": 96.19919967651367,
+          "median_b": 155.60079193115234,
+          "median_diff_a_minus_b": -59.40159225463867,
+          "bootstrap_ci95": [
+            -60.11381912231445,
+            -57.32085418701172
+          ]
+        },
+        "per_node_peak_sum_gib": {
+          "median_a": 125.22262573242188,
+          "median_b": 177.67332458496094,
+          "median_diff_a_minus_b": -52.45069885253906,
+          "bootstrap_ci95": [
+            -59.16227722167969,
+            -51.17988204956055
+          ]
+        },
+        "vllm_loading_sum_gib": {
+          "median_a": 0.51,
+          "median_b": 57.97,
+          "median_diff_a_minus_b": -57.46,
+          "bootstrap_ci95": [
+            -57.46,
+            -57.46
+          ]
+        },
+        "gen_steady_median_s": {
+          "median_a": 22.13334995904006,
+          "median_b": 22.12784971401561,
+          "median_diff_a_minus_b": 0.005500245024450123,
+          "bootstrap_ci95": [
+            -0.013651784975081682,
+            0.009947587037459016
+          ]
+        },
+        "gen_steady_normal_median_s": {
+          "median_a": 22.13334995904006,
+          "median_b": 22.12784971401561,
+          "median_diff_a_minus_b": 0.005500245024450123,
+          "bootstrap_ci95": [
+            -0.013651784975081682,
+            0.009947587037459016
+          ]
+        },
+        "old_log_prob_steady_median_s": {
+          "median_a": 0.7420780254760757,
+          "median_b": 0.7394418644253165,
+          "median_diff_a_minus_b": 0.002636161050759256,
+          "bootstrap_ci95": [
+            -0.018631291924975812,
+            0.02912801073398441
+          ]
+        },
+        "update_actor_steady_median_s": {
+          "median_a": 1.9016850359039381,
+          "median_b": 1.8969213350210339,
+          "median_diff_a_minus_b": 0.0047637008829042315,
+          "bootstrap_ci95": [
+            -0.02273893659003079,
+            0.023704387014731765
+          ]
+        },
+        "update_weights_steady_median_s": {
+          "median_a": 1.4025268474360928,
+          "median_b": 1.3409463125281036,
+          "median_diff_a_minus_b": 0.061580534907989204,
+          "bootstrap_ci95": [
+            -0.032727961079217494,
+            0.12349951290525496
+          ]
+        },
+        "step_steady_median_s": {
+          "median_a": 26.1870488129789,
+          "median_b": 26.14586642361246,
+          "median_diff_a_minus_b": 0.041182389366440475,
+          "bootstrap_ci95": [
+            -0.020837079035118222,
+            0.1371210099896416
+          ]
+        },
+        "rollout_phase_peak_sum_max_gib": {
+          "median_a": 117.81732559204102,
+          "median_b": 176.7274169921875,
+          "median_diff_a_minus_b": -58.910091400146484,
+          "bootstrap_ci95": [
+            -59.79164505004883,
+            -58.15095901489258
+          ]
+        },
+        "update_actor_phase_peak_sum_max_gib": {
+          "median_a": 118.22243881225586,
+          "median_b": 177.24781799316406,
+          "median_diff_a_minus_b": -59.0253791809082,
+          "bootstrap_ci95": [
+            -59.668670654296875,
+            -58.0460319519043
+          ]
+        }
+      }
+    }
+  }
+}

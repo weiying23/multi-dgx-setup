@@ -153,5 +153,38 @@
     "status": "failed_excluded",
     "cause": "RuntimeError: VLLM batch_invariant mode is not supported for GDN_ATTN.",
     "resolution": "Exit 1 failed attempt excluded from all conclusions; 27B still lacks a batch-invariant bitwise parity check comparable to 3B."
+  },
+  {
+    "run": "prec-3b-{native,shared}-det-20261217-a",
+    "status": "valid_with_scope_limit",
+    "cause": "Strict 3B pair (FULL_DETERMINISM=true) produced bitwise-identical 3/3 outputs and precision metrics, but used a single prompt, single step, zero-gradient configuration; top_k=1 makes the three outputs repeated deterministic samples, not three independent samples.",
+    "resolution": "Retained as evidence only for inference/actor forward under single-prompt/single-step/zero-gradient conditions; wording changed to 'no numerical difference observed' and separate nonzero-gradient training parity/multi-prompt runs were added."
+  },
+  {
+    "run": "parity-3b-native-20261217-a / parity-3b-native-contig-20261217-a / parity-3b-shared-20261217-a",
+    "status": "valid_with_path_difference_caveat",
+    "cause": "VERL_QKV_STORAGE_LAYOUT also affects the Megatron actor: official native uses gqa_interleaved while shared forces projection_contiguous. Official native vs shared therefore differs in actor QKV computation path; native-contig vs shared matches bitwise on gradient/adapter/optimizer hashes.",
+    "resolution": "Retained; report treats official native vs shared as a path difference, not shared-base precision degradation. Added multi-prompt nonzero-advantage runs using the aligned layout."
+  },
+  {
+    "run": "parity-27b-{native-contig,shared}-20261217-a",
+    "status": "valid_hashes_delta_unavailable",
+    "cause": "Parity hashes matched bitwise across 3 ranks x 3 steps, but _MAX_FULL_DELTA_ELEMENTS=16_000_000 was below the 27B adapter (16,584,704) and optimizer state (33,169,408) element counts, so adapter_delta/optimizer_state_delta were unavailable:false.",
+    "resolution": "Raised limit to 64M and added explicit initial optimizer-state delta; reran as parity-27b-*-delta-20261217-a. Old runs retained for hash evidence; delta evidence uses reruns."
+  },
+  {
+    "run": "parity-27b-native-contig-delta-20261217-a / parity-27b-shared-delta-20261217-a",
+    "status": "valid",
+    "result": "3 steps x 3 ranks gradient/adapter/optimizer hashes and numeric adapter/optimizer deltas bitwise identical; shared content/version audit stable; copied_base_bytes computed as 0."
+  },
+  {
+    "run": "prec-3b-multiprompt-native-contig-20261217-a / prec-3b-multiprompt-shared-20261217-a",
+    "status": "valid_actor_forward_and_update_parity",
+    "result": "4 distinct prompts, each with 1 correct + 2 wrong fixed 64-token responses and scores [1,0,0], 4 steps; rewards 0.3333, nonzero advantage and grad_norm; 244 precision/training fields bitwise identical; shared copied_base_bytes=0 and content/version audit stable. CALCULATE_LOG_PROBS=false, so not a vLLM rollout-logprob comparison."
+  },
+  {
+    "run": "prec-27b-multiprompt-native-contig-20261217-a / prec-27b-multiprompt-shared-20261217-a",
+    "status": "valid_actor_forward_and_update_parity",
+    "result": "4 distinct prompts, each with 1 correct + 2 wrong fixed 64-token responses and scores [1,0,0], 4 steps; rewards 0.3333, nonzero advantage and grad_norm; 244 precision/training fields bitwise identical; shared copied_base_bytes=0 and content/version audit stable. CALCULATE_LOG_PROBS=false, so not a vLLM rollout-logprob comparison."
   }
 ]

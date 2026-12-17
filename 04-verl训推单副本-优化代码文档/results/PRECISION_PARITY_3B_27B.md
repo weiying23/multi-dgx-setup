@@ -2,58 +2,48 @@
 
 日期：2026-12-17
 
-## 结论摘要
+本文件记录同权重 BF16 A/B 的 precision-only 推理/actor 前向对照、训练 parity（有梯度）与扩展精度样本。**结论严格区分“单 prompt/单步/零梯度前向”与“有梯度训练 parity”**；正式 `perfmem-*` 性能/内存归档不被本文件覆盖，precision/parity-only 配置也不混入正式 perfmem 结论。
 
-- **3B：严格双基座 A/B 通过，逐位一致。** 在独立 precision-only 配置下（同 BF16 权重、同任务、同配置、仅切换 `SHARE_MEGATRON_BASE`），启用 `full_determinism=true` 后，两臂 1 step / 3 条 768-token rollout 输出逐字一致，合并 SHA-256 相同；所有精度指标（`actor/entropy`、`training_log_ppl`、`rollout_log_ppl`、`log_ppl_abs_diff`、`rollout_logprobs_diff_max/mean` 等）**逐位相同**。共享臂三 rank `copied_base_bytes=0`，storage/audit 通过。默认（非 deterministic）模式下两臂出现近等概率 token 分叉，但两臂 reward 均为 1.0，平均 logprob 差约 `5e-4`；结合 27B 同臂复跑证据，属于 vLLM 批调度/BF16 归约顺序的非确定性，不是共享权重精度退化。
-- **27B：同一份 BF16 权重、对齐样本 actor 逐位一致；vLLM rollout logprob 有 BF16 数值级小差，未观察到精度退化，但不能宣称逐 token 位级一致。** 对齐的一次 temp=1.0 / `top_k=1` / `raw_logprobs` 运行中，两臂 3/3 rollout 输出逐字一致（SHA-256 相同），actor 重算指标逐位相同；vLLM 侧 `rollout_log_ppl` 差约 `1.1e-3`（绝对值量级约 0.001），且同臂重复运行本身会出现近等概率 token 分叉（native a/b 2/3 条不一致、shared a/b 1/3 条不一致），说明 vLLM 运行期存在与共享无关的数值非确定性。27B 的 `full_determinism=true` 因 vLLM batch-invariant 不支持 `GDN_ATTN` 无法启动，故 27B 尚无与 3B 相同的逐位复核；`shared` 的 `linear_attn.norm.weight` 使用 `add_fp32` 延迟 +1 并走常规 GDN 路径，这是已知的共享边界与后续可收敛项。
+## 0. 口径与结论边界
 
-**口径隔离**：以下 precision-only 运行与 `perfmem-*` 正式性能/内存组完全隔离；`perfmem-*` 的归档与结论不被覆盖或复用为精度证明。
+- **3B 严格组（单 prompt、单步、零梯度）**：`FULL_DETERMINISM=true` 下两臂 3/3 条 768-token 输出逐字一致、output SHA 相同、所有精度指标逐位相同。该组只有 **1 个 prompt、1 个训练步、零梯度**，且 `top_k=1` 下 `n=3` 的 3 条输出是**确定性重复样本，不是 3 个独立样本**。因此只能表述为：**在单 prompt、单步、零梯度配置下，推理/actor 前向未观察到数值差异**；不能写成通用“训练精度零退化”。
+- **3B 默认组（非 deterministic）**：出现近等概率 token 分叉；这与 27B 同臂复跑观察到的非确定性一致，但 **3B 默认组尚无同臂复跑直接证据**，不能写成“已证明不是共享基座引入”。
+- **27B 默认组**：对齐样本 actor 指标逐位相同，vLLM rollout logprob 约 `1.1e-3` 差；同臂复跑确实出现非确定性，但该 `1.1e-3` **包含 GDN fused→常规 triton 路径与 `linear_attn.norm.weight` 的 `add_fp32` 延迟变换差异**，不能仅用同臂复跑排除。结论限定为“未观察到精度退化”，不宣称逐 token 位级一致。
+- **有梯度训练 parity**：固定响应 fixture 保证组内 reward 方差、非零 advantage、非零梯度；两臂比较 gradient/adapter/optimizer 状态 hash 与数值 delta。**正式 native 的 `gqa_interleaved` 与 shared 的 `projection_contiguous` 不是同一 Megatron actor 计算路径**；对齐 layout 的 `native-contig` 与 shared 在 3B/27B、单 prompt 3 步和多 prompt 4 步上均逐位一致。正式 native vs shared 的差异是路径差异，不是共享基座退化证据。
+- **扩展样本**：4 个不同 prompt，每题固定 1 个正确 + 2 个错误响应（scores `[1,0,0]`），4 步均非零 advantage、非零梯度；覆盖正确/错误答案、多 prompt、非零 advantage step。固定响应运行使用 `CALCULATE_LOG_PROBS=false`，只评估 actor/训练前向与优化器路径，不用于 vLLM rollout logprob 对照；vLLM rollout logprob 对照仍由单独的 `top_k=1`/`raw_logprobs` 运行提供。
 
----
+## 1. Precision-only 与训练 parity 运行矩阵
 
-## 1. Precision-only 固定配置
+公共配置：同模型目录、同 LoRA adapter（frozen unmerged，rank 8 / alpha 32）、PP3/TP1/DP1、`param_offload=false`、`optimizer_offload=false`、`NCCL_MIN/MAX_NCHANNELS=1`、`IGNORE_EOS=true`、`FILTER_GROUPS=false`、`n=3`、seed=42、`SAVE_FREQ=-1`、`ROLLOUT_DATA_DIR` 独立目录。
 
-公共配置：同模型目录、同 LoRA adapter（frozen unmerged，rank 8 / alpha 32）、PP3/TP1/DP1、`param_offload=false`、`optimizer_offload=false`、`NCCL_MIN/MAX_NCHANNELS=1`、`enforce_eager=true`、`IGNORE_EOS=true`、`FILTER_GROUPS=false`、`n=3`、data/actor/rollout seed=42、`TOTAL_STEPS=1`、`SAVE_FREQ=-1`、`PARAM_OFFLOAD=false`、`OPTIMIZER_OFFLOAD=false`、`ROLLOUT_DATA_DIR` 独立目录。
+| 类别 | 模型/臂 | run | 目的 / 结果 |
+|---|---|---|---|
+| precision-only 默认 | 3B native / shared | `prec-3b-native-20261217-a` / `prec-3b-shared-20261217-a` | 单 prompt/单步/零梯度；默认非确定性，近等概率 token 分叉；有效但仅作补充 |
+| precision-only 严格 | 3B native / shared | `prec-3b-native-det-20261217-a` / `prec-3b-shared-det-20261217-a` | `FULL_DETERMINISM=true`；3/3 输出一致、精度指标逐位相同；仅限单 prompt/单步/零梯度前向 |
+| precision-only 默认 | 27B native / shared | `prec-27b-native-20261217-a` / `prec-27b-shared-20261217-a` | 同 BF16 目录；actor 指标逐位相同，vLLM rollout logprob 差约 `1.1e-3`；未观察到精度退化 |
+| 同臂复跑 | 27B native a/b、shared a/b | `prec-27b-native-20261217-b` / `prec-27b-shared-20261217-b` | 同臂复跑出现近等概率 token 分叉；证明默认运行存在非确定性 |
+| 失败尝试 | 27B native + `FULL_DETERMINISM=true` | `prec-27b-native-det-20261217-a` | exit 1：`RuntimeError: VLLM batch_invariant mode is not supported for GDN_ATTN.`；排除 |
+| 训练 parity（单 prompt×3 行） | 3B native(正式 gqa) / native-contig / shared | `parity-3b-native-20261217-a` / `parity-3b-native-contig-20261217-a` / `parity-3b-shared-20261217-a` | 3 步；fixed 64-token 响应 `[917,0,1]`、scores `[1,0,0]`；native-contig 与 shared 的 grad/adapter/optimizer hash 与 delta 逐位一致；正式 gqa 路径不同 |
+| 训练 parity（单 prompt×3 行） | 27B native-contig / shared | `parity-27b-native-contig-20261217-a` / `parity-27b-shared-20261217-a` | 3 步；hash 逐位一致；旧 dump 因 16M delta 上限无数值 delta，已由下行重跑补齐 |
+| 训练 parity delta 重跑 | 27B native-contig / shared | `parity-27b-native-contig-delta-20261217-a` / `parity-27b-shared-delta-20261217-a` | 3 步；adapter/optimizer 数值 delta 逐位一致；shared 内容/版本审计稳定 |
+| 扩展样本（4 prompt×4 步） | 3B native-contig / shared | `prec-3b-multiprompt-native-contig-20261217-a` / `prec-3b-multiprompt-shared-20261217-a` | 4 个不同 prompt，每题 1 正确+2 错误，scores `[1,0,0]`，非零 advantage/梯度；244 个精度/训练指标逐位相同；shared 审计通过 |
+| 扩展样本（4 prompt×4 步） | 27B native-contig / shared | `prec-27b-multiprompt-native-contig-20261217-a` / `prec-27b-multiprompt-shared-20261217-a` | 同上；244 个精度/训练指标逐位相同；shared 审计通过 |
 
-精度专用采样/日志参数（与正式 perfmem 配置不同，单独标注）：
-
-- `TEMPERATURE=1.0`
-- `TOP_K=1`（每步 argmax 等价，token 确定；避免 `TEMPERATURE=0` 时 actor `compute_log_prob` 把温度替换为 `1e-8` 导致 logprob one-hot/退化）
-- `LOGP_PROBS_MODE=raw_logprobs`（vLLM 返回全词表 raw softmax logprob，而非 top-k 后 one-hot 的 `processed_logprobs`，使 rollout logprob 与 actor temp=1 logprob 可非退化对比）
-- `FULL_DETERMINISM`：3B 严格组 `true`；3B/27B 默认组 `false`（与正式生产配置一致）
-- 3B：同正式 3B 配置的 `MAX_RESPONSE_LENGTH=768`、`KV_CACHE_BYTES=67108864`
-- 27B：同正式 27B 配置的 `MODEL=/opt/models/Qwen3.8-27B-BF16-DEQUANT`、`MAX_RESPONSE_LENGTH=64`、`KV_CACHE_BYTES=536870912`
-
-launcher 仅为本次精度测试增加可选环境变量：`MODEL`、`TOP_K`、`LOGP_PROBS_MODE`、`FULL_DETERMINISM`；未设置时默认值与正式 perfmem 配置一致（`TOP_K=-1`、`LOGP_PROBS_MODE=processed_logprobs`、`FULL_DETERMINISM=false`），且所有修改保持未提交。
-
-### Precision-only 运行清单
-
-| 模型/组 | run | 目的 | exit | 结果 |
-|---|---|---|---:|---|
-| 3B 默认 | `prec-3b-native-20261217-a` | native 独立加载 | 0 | 有效 |
-| 3B 默认 | `prec-3b-shared-20261217-a` | IPC 共享 | 0 | 有效，0 copy，audit OK |
-| 3B 严格 | `prec-3b-native-det-20261217-a` | native + `full_determinism=true` | 0 | 有效 |
-| 3B 严格 | `prec-3b-shared-det-20261217-a` | shared + `full_determinism=true` | 0 | 有效，0 copy，audit OK |
-| 27B 默认 | `prec-27b-native-20261217-a` | native 独立加载 | 0 | 有效 |
-| 27B 默认 | `prec-27b-shared-20261217-a` | IPC 共享 | 0 | 有效，0 copy，audit OK |
-| 27B 复跑 | `prec-27b-native-20261217-b` | native 同配置复跑 | 0 | 非确定性对照 |
-| 27B 复跑 | `prec-27b-shared-20261217-b` | shared 同配置复跑 | 0 | 非确定性对照 |
-| 27B 尝试 | `prec-27b-native-det-20261217-a` | native + `full_determinism=true` | 1 | **失败/排除**：vLLM `VLLM batch_invariant mode is not supported for GDN_ATTN` |
-
-聚合文件：`results/PRECISION_AB_3B_27B.summary.json`；分项：`results/prec-3b.summary.json`、`results/prec-3b-det.summary.json`、`results/prec-27b.summary.json`、`results/prec-27b-native-rerun.summary.json`、`results/prec-27b-shared-rerun.summary.json`。
+聚合文件：
+- 精度：`results/PRECISION_AB_3B_27B.summary.json`、`results/prec-3b.summary.json`、`results/prec-3b-det.summary.json`、`results/prec-27b.summary.json`、`results/prec-27b-native-rerun.summary.json`、`results/prec-27b-shared-rerun.summary.json`、`results/prec-3b-multiprompt.summary.json`、`results/prec-27b-multiprompt.summary.json`
+- 训练 parity：`results/TRAIN_PARITY_3B_27B.summary.json`、`results/train_parity/<run>/rank{0,1,2}.jsonl`
 
 ---
 
-## 2. 3B 双基座精度 A/B
+## 2. 3B 精度与训练 parity
 
 ### 2.1 `full_determinism=true` 严格组（原生 vs 共享）
 
-- 两臂均 exit 0；`response_length/mean=768`（3 条 768 token）；`critic/rewards/mean=1.0`；无 NaN/Inf。
-- rollout 输出：两臂 3/3 条逐字一致，长度 `[1107, 1107, 1107]` 字符；output 合并 SHA-256 均为
+- 两臂均 exit 0；`response_length/mean=768`；`critic/rewards/mean=1.0`；无 NaN/Inf。
+- 3 条输出为 `top_k=1` 下的确定性重复样本；两臂 3/3 条逐字一致，output 合并 SHA-256 均为
   `d3dc8230719c64c32f7778977f81e84a2988c21dbef4558c6eeb8f7528569602`；
-  full JSON record SHA-256 均为
-  `daed1893809cd5a86facb06617298492cf026d2ad0ba010f6b1f57e2e5702a78`。
-- 95 个日志指标字段中仅 13 个不同，全部为计时/CPU 内存类字段（`timing_s/gen`、`timing_s/step`、`perf/throughput`、`actor/perf/cpu_memory_used_gb` 等）；**所有精度指标逐位相同**：
+  full JSON record SHA-256 均为 `daed1893809cd5a86facb06617298492cf026d2ad0ba010f6b1f57e2e5702a78`。
+- 95 个日志指标字段中仅 13 个不同，全部为计时/CPU 内存类字段；所有精度指标逐位相同：
 
 | 指标 | native | shared | 差 |
 |---|---:|---:|---:|
@@ -68,15 +58,36 @@ launcher 仅为本次精度测试增加可选环境变量：`MODEL`、`TOP_K`、
 | `critic/rewards/mean` | 1.0 | 1.0 | 0 |
 | `response_length/mean` | 768.0 | 768.0 | 0 |
 
-- 共享臂三 rank binding：`bound_bytes` 合计 `6,794,207,232` B（约 6.328 GiB）；params 85/84/86（PP0/PP1/PP2）；三 rank `copied_base_bytes=0`；`MEGATRON_BASE_AUDIT_OK` 共 12 次（每个 stage 3 rank），0 FAIL。
-- 结论：**3B 共享路径未引入任何 A/B 数值精度退化**；在冻结基座存储零拷贝绑定下，actor 与 vLLM 两侧精度指标与原生独立加载逐位一致。
+- 共享臂三 rank binding：`bound_bytes` 合计 `6,794,207,232` B（约 6.328 GiB）；params 85/84/86（PP0/PP1/PP2）；真实计算的 `copied_base_bytes=0`；`MEGATRON_BASE_AUDIT_OK` 共 12 次，0 FAIL。
+- **结论范围**：单 prompt、单步、零梯度配置下，推理/actor 前向未观察到数值差异。该组不是有梯度训练精度证明。
 
 ### 2.2 默认（非 deterministic）组（补充）
 
 - 两臂均 exit 0，3 条响应均 768 token，reward 均为 `1.0`，无 NaN/Inf。
-- rollout 输出字符长度：native `[1115, 1098, 1107]`，shared `[1125, 1117, 1117]`；输出文本在公共前缀后于近等概率格式 token 处分叉（按 tokenizer 对齐约第 70/153 token），两臂均解出正确答案。
-- 指标差（共享臂 - 原生臂）：`actor/entropy` `0.505706→0.506790`（+0.00108）；`training_log_ppl` `0.227591→0.227047`（-0.000544）；`rollout_log_ppl` `0.228041→0.227352`（-0.000690）；`training/rollout_logprobs_diff_mean` `0.008039→0.008315`（+0.000276）；`rollout_logprobs_diff_max` `0.165502→0.135986`（shared 反而更小）；`logprobs_mismatch_count` `2189→2185`。
-- 解释：默认模式下 vLLM 批调度/批次 shape 会改变 BF16 归约顺序，导致近等概率 token 的 argmax 分叉；27B 同臂复跑（见 4.2）直接证明即使同一臂、同一配置重复运行也会发生同类分叉。共享臂没有系统性变差；严格确定性复核（2.1）已给出逐位一致证明。
+- rollout 输出字符长度：native `[1115, 1098, 1107]`，shared `[1125, 1117, 1117]`；输出文本在近等概率格式 token 处分叉（按 tokenizer 对齐约第 70/153 token），两臂均解出正确答案。
+- 指标差（shared - native）：`actor/entropy` `0.505706→0.506790`（+0.00108）；`training_log_ppl` `0.227591→0.227047`（-0.000544）；`rollout_log_ppl` `0.228041→0.227352`（-0.000690）；`training/rollout_logprobs_diff_mean` `0.008039→0.008315`（+0.000276）；`logprobs_mismatch_count` `2189→2185`。
+- **解释边界**：默认模式下 vLLM 批调度/批次 shape 会改变 BF16 归约顺序，导致近等概率 token 的 argmax 分叉；27B 同臂复跑直接证明同类分叉可在同一臂发生。3B 默认组尚无同臂复跑直接证据，因此只表述为“与 27B 同臂非确定性一致”，不写成“已证明不是共享基座引入”。
+
+### 2.3 有梯度训练 parity（单 prompt×3 行，3 步）
+
+固定 fixture：`diagnostics/parity_fixtures/train-parity-one-prompt-x3.parquet` + `fixed-responses-3b.json`；固定 64-token 响应 `[917, 0, 1]`、scores `[1.0, 0.0, 0.0]`；每步 reward 均值 `0.3333`，advantage 范围约 `-0.5773 ~ 1.1547`，`grad_norm` 约 `3.9 / 4.8 / 2.7`，非零梯度；`actor/loss≈5.96e-8` 是 GRPO 在 ratio=1、等长序列、组内 advantage 和为 0 时的自然结果，梯度 hash/norm 才是主要判据。
+
+| 对照 | gradient hash | adapter before/after hash | optimizer before/after hash | adapter delta | optimizer delta |
+|---|---|---|---|---|---|
+| 3B native-contig vs shared（3 rank×3 步） | 逐位一致 | 逐位一致 | 逐位一致 | l2/max_abs 一致 | 第 2–3 步 l2/max_abs 一致；第 1 步旧 dump 未记录 initial-state delta |
+| 3B 正式 native(gqa) vs shared（3 rank×3 步） | 不一致 | 不一致 | 不一致 | 数值不同 | 数值不同 |
+
+- 3B native-contig 与 shared 的 step 1/2/3 adapter delta l2（rank0）约 `0.01745 / 0.01942 / 0.01876`，step 2/3 optimizer delta l2 约 `0.07241 / 0.06489`；两臂完全相同。
+- 正式 native 的 `gqa_interleaved` 与 shared 的 `projection_contiguous` 使 Megatron actor 的 QKV 存储/计算路径不同；因此正式 native vs shared 的梯度差异是**路径差异**，不能归因于共享基座。对齐 layout 后（native-contig vs shared）逐位一致。
+
+### 2.4 扩展精度样本：4 prompt、正确/错误、非零 advantage（4 步）
+
+- fixture：`diagnostics/parity_fixtures/train-parity-4prompts.parquet`（4 个不同 prompt，ground truth 依次为 `917, 1760, 44, 3901`）+ `fixed-responses-multi-3b.json`。
+- 每个 prompt 固定 3 条 64-token 响应：1 条正确（`The final answer is \boxed{gt}.`）+ 2 条错误（`0`、`1`），scores `[1.0, 0.0, 0.0]`；4 步 reward 均值均为 `0.3333`，`critic/advantages/max=1.154698`、`min=-0.577349`（非零 advantage），`actor/grad_norm` 依次约 `3.915 / 4.774 / 2.728 / 4.154`（非零梯度）。
+- 两臂（native-contig vs shared）均 exit 0；4 步全部 244 个精度/训练指标字段逐位相同（仅 52 个计时/CPU 内存/吞吐类非精度字段不同）；`actor/loss=5.960464477539063e-08`、`actor/entropy` 约 `0.5125 / 0.5471 / 0.5404 / 0.5847` 逐位一致。
+- 训练 parity dump：4 步×3 rank 的 gradient/adapter/optimizer before/after hash 以及 adapter/optimizer delta（含 step 1 的 optimizer initial-state delta）全部逐位一致。
+- 共享臂三 rank binding 合计 `6,794,207,232` B，`copied_base_bytes=0`；`MEGATRON_BASE_AUDIT_OK` 30 次、0 FAIL；`VERL_BASE_CONTENT_AUDIT=1` 记录 30 条（3 rank×3 阶段，各 rank 的 `after_bind`/`before_remove_lora`/`after_adapter_sync` 内容与 `_version` 哈希稳定）。
+- 该组 `CALCULATE_LOG_PROBS=false`，用于 actor/训练前向与优化器路径 parity，不用于 vLLM rollout logprob 对照；vLLM rollout logprob 对照见 2.1/2.2。
 
 ---
 
@@ -84,31 +95,25 @@ launcher 仅为本次精度测试增加可选环境变量：`MODEL`、`TOP_K`、
 
 - 对比运行：`q25-3b-baseline-content-v26`（独立 loader 基线）与 `q25-3b-meta-raw-base-v29`（共享基座）。
 - 对比内容：三 rank 各自的 PP-local 基座 parameter 与 buffer 的 SHA-256（含 RoPE cache、attention scale 等）。
-- 结果：三个 rank 全部 **0 差异**：
-  - PP0：85 parameters + 49 buffers = 134 tensors
-  - PP1：84 parameters + 49 buffers = 133 tensors
-  - PP2：87 parameters + 49 buffers = 136 tensors
-- 另外，vLLM 侧 `MODEL_CONTENT_AUDIT` 提取对比：baseline v26 与 shared v29 共 255 个参数 + 147 个 buffer 哈希全部 0 差异（`model.layers.0.self_attn.qkv_proj.weight/bias` 等逐一相等）。
+- 结果：三个 rank 全部 **0 差异**：PP0 85 params + 49 buffers；PP1 84 params + 49 buffers；PP2 87 params + 49 buffers。
+- vLLM 侧 `MODEL_CONTENT_AUDIT`：baseline v26 与 shared v29 共 255 个参数 + 147 个 buffer 哈希全部 0 差异。
 - 504 个初始 adapter 张量与 HF adapter 内容一致（见 `META_IPC_VALIDATION.md`）。
 
 ---
 
-## 4. 27B 双基座精度 A/B
+## 4. 27B 精度与训练 parity
 
 ### 4.1 同一份 BF16 权重准备
 
-- 原始目录：`/opt/models/Qwen3.8-27B-FP8`，dtype 直方图为 **1199 个 BF16 + 407 个 `F8_E4M3`**，407 个 FP8 权重均带 128×128 block 的 `weight_scale_inv`。FP8 以 `float8_e4m3` 存储，不是 `uint8`。
-- 转换脚本：`diagnostics/dequant_fp8_to_bf16.py`，复用 Megatron-Bridge 的 `dequantize_fp8_scale_inv` 对 407 个 FP8 权重反量化后转 BF16，删除全部 scale 键，并从 `config.json` 移除 `quantization_config`、设 `dtype=bfloat16`。
-- 输出目录：`/opt/models/Qwen3.8-27B-BF16-DEQUANT`，三节点同路径同步。校验结果：1199 个张量全部为 `torch.bfloat16`，0 个 FP8 / uint8，0 个 scale 键；抽查 `layers.21.linear_attn.in_proj_qkv.weight` 与 Bridge 反量化公式的 BF16 最大绝对差为 `0.0`。
-- 两臂加载同一目录：原生臂由 vLLM 独立从磁盘加载（`load_format=auto`，`gqa_interleaved`）；共享臂由 Megatron 加载并通过 CUDA IPC 绑定给 vLLM（`load_format=megatron_ipc`，`projection_contiguous`，`copied_base_bytes=0`）。
+- 原始目录 `/opt/models/Qwen3.8-27B-FP8`：1199 个 BF16 + 407 个 `F8_E4M3` 权重（带 128×128 block `weight_scale_inv`）。
+- 转换脚本 `diagnostics/dequant_fp8_to_bf16.py`，输出 `/opt/models/Qwen3.8-27B-BF16-DEQUANT`，三节点同路径同步；校验 1199 个张量全部 BF16、0 FP8/uint8、0 scale 键；抽查 `layers.21.linear_attn.in_proj_qkv.weight` 与 Bridge 反量化公式最大绝对差 `0.0`。
+- 两臂加载同一目录：native 由 vLLM 独立从磁盘加载（`load_format=auto`、`gqa_interleaved`、默认 fused GDN）；shared 由 Megatron 加载并通过 CUDA IPC 绑定（`load_format=megatron_ipc`、`projection_contiguous`、`linear_attn.norm.weight` 走 `add_fp32` 延迟变换、关闭 fused GDN decode 走常规 triton 路径）。
 
-### 4.2 本次 temp=1.0 / `top_k=1` / `raw_logprobs` 运行
+### 4.2 单 prompt 默认组（temp=1.0 / top_k=1 / raw_logprobs）
 
 **对齐对 native a vs shared a**（两臂均 exit 0）：
 
-- rollout 输出：两臂均 3/3 条 107 字符、逐字一致；output 合并 SHA-256 均为
-  `5f5d7ab92b0d9a9322d9782a243fd4a530ef3f66909b6f380f77f17d7122f741`；
-  full JSON record SHA 均为 `98151e6180e4af9f8ddd74f94e120ab6ec79e12866317b69c1f1726be2289e3b`。
+- 3 条输出是 `top_k=1` 下的确定性重复样本；两臂 3/3 条 107 字符逐字一致；output 合并 SHA-256 均为 `5f5d7ab92b0d9a9322d9782a243fd4a530ef3f66909b6f380f77f17d7122f741`；full JSON record SHA 均为 `98151e6180e4af9f8ddd74f94e120ab6ec79e12866317b69c1f1726be2289e3b`。
 - 非退化指标：`response_length/mean=64`；`actor/entropy=0.216287657619`（两臂逐位相同）；`training_log_ppl=0.0940316915512085`（两臂逐位相同）；rollout logprob 均值约 0.09（不是 one-hot 0）；无 NaN/Inf。
 - vLLM 侧差异：
 
@@ -121,46 +126,69 @@ launcher 仅为本次精度测试增加可选环境变量：`MODEL`、`TOP_K`、
 | `training/rollout_logprobs_mismatch_count` | 183 | 180 | 3 |
 | `training/rollout_actor_probs_pearson_corr` | 0.9984176754951477 | 0.998473048210144 | 0.000055373 |
 
-- actor 侧完整指标逐位相同（`actor/entropy`、`training_ppl`、`training_log_ppl`、`response_length`、`global_seqlen` 等），说明在相同 token 序列下共享基座/actor 数值完全一致；差异只在 vLLM 侧 BF16 logprob 计算。
-- 共享臂三 rank binding：`bound_bytes` 合计 `54,713,461,728` B（约 50.955 GiB，不含 MTP）；params 550/227/215（PP0/PP1/2）；三 rank `copied_base_bytes=0`；`MEGATRON_BASE_AUDIT_OK` 12 次，0 FAIL。`transformed_names` 为 `linear_attn.norm.weight` 共 17+15+16=48 个，通过 `add_fp32` 延迟 +1（Megatron 零中心 norm）且消费者侧走常规 GDN/norm 路径。
+- actor 侧完整指标逐位相同（相同 token 序列下共享基座/actor 数值一致）；差异只在 vLLM 侧 BF16 logprob 计算。共享臂 `bound_bytes` 合计 `54,713,461,728` B（约 50.955 GiB，不含 MTP）；params 550/227/215；真实计算的 `copied_base_bytes=0`；`MEGATRON_BASE_AUDIT_OK` 12 次，0 FAIL；`transformed_names` 为 `linear_attn.norm.weight` 共 48 个。
+- **1.1e-3 的归因边界**：它包含 GDN fused→常规 triton 路径与 norm `add_fp32` 延迟变换差异，不只是同臂非确定性；不能写成“已证明由非确定性单独解释”。
 
 **同臂复跑非确定性对照**：
 
-- native a vs native b：3 条输出只有 1/3 完全一致（native b 字符长度 `[101, 101, 107]`，native a `[107,107,107]`）；b 的 `training_log_ppl=0.119434` vs a `0.094032`。
-- shared a vs shared b：3 条输出只有 2/3 完全一致（shared b `[107,107,101]`，shared a `[107,107,107]`）；b 的 `training_log_ppl=0.106733` vs a `0.094032`。
-- 两条同臂复跑都在近等概率 token 处发生 argmax 翻转，且翻转位置不同；因此跨臂在默认模式下出现的少数 token 分叉、以及 rollout logprob 的 `1e-3` 级波动，不能归因于共享基座引入退化。各运行 `training/rollout_logprobs_diff_mean` 范围：native `0.004543–0.004669`，shared `0.005030–0.005494`（大部分来自不同 token 序列与 BF16 归约；对齐同 token 差异 ~0.00095）。
+- native a vs native b：3 条输出只有 1/3 完全一致（b 字符长度 `[101, 101, 107]`）；b 的 `training_log_ppl=0.119434` vs a `0.094032`。
+- shared a vs shared b：3 条输出只有 2/3 完全一致（b `[107, 107, 101]`）；b 的 `training_log_ppl=0.106733` vs a `0.094032`。
+- 两条同臂复跑都在近等概率 token 处发生 argmax 翻转，说明默认 vLLM 运行存在与共享无关的数值非确定性；但它不能单独排除 GDN/norm 路径差异。各运行 `training/rollout_logprobs_diff_mean` 范围：native `0.004543–0.004669`，shared `0.005030–0.005494`。
 
 **27B `full_determinism` 尝试**：
 
-- `prec-27b-native-det-20261217-a` exit 1，根因明确：`RuntimeError: VLLM batch_invariant mode is not supported for GDN_ATTN.`（vLLM 在启动阶段拒绝 27B 的 GDN 线性注意力层）。该轮作废，不进入精度结论；因此 27B 没有与 3B 2.1 完全同规格的逐位确定性复核。
+- `prec-27b-native-det-20261217-a` exit 1：`RuntimeError: VLLM batch_invariant mode is not supported for GDN_ATTN.`；该轮排除，不进入结论。27B 没有与 3B 2.1 完全同规格的逐位确定性复核。
 
-### 4.3 历史补充对照 run e（保留，仅作旁证）
+### 4.3 有梯度训练 parity（单 prompt×3 行，3 步）
 
-`q38-27b-precision-bf16-{native,shared}-20261217-e`：同 BF16 目录，PP3/TP1/DP1、KV 512 MiB、eager、`TEMPERATURE=0`、`MAX_RESPONSE_LENGTH=64`、1 step，未落盘 rollout dump（由 actor 重算指标推断 token 一致）。
+固定 fixture 同 3B：`fixed-responses-27b.json`，3 条 64-token 响应 `[917, 0, 1]`、scores `[1.0, 0.0, 0.0]`；每步 reward 均值 `0.3333`，advantage 非零，`grad_norm` 约 `19.48 / 22.95 / 22.30`；`actor/loss≈5.96e-8` 为 GRPO ratio=1 的自然结果。
 
-| 指标 | 原生臂 | 共享臂 |
-|---|---:|---:|
-| `rollout_corr/training_ppl` | 1.0108892917633057 | 1.0108892917633057 |
-| `rollout_corr/training_log_ppl` | 0.010830424726009369 | 0.010830424726009369 |
-| `rollout_corr/rollout_log_ppl` | 0.0918814167380333 | 0.09179327636957169 |
-| `rollout_corr/rollout_log_ppl` 差 | — | 8.81e-5 |
-| `training/rollout_logprobs_diff_max` | 0.9347905516624451 | 0.9360480308532715 |
-| `training/rollout_logprobs_diff_mean` | 0.08105098456144333 | 0.08096284419298172 |
+- 27B native-contig vs shared：3 rank×3 步的 gradient/adapter/optimizer before/after hash 全部逐位一致；数值 adapter delta 与 optimizer delta 逐位一致（旧 dump 的 16M 上限已提高到 64M，并补齐第一步 optimizer 从空状态初始化的 delta）。
+- 27B delta 重跑数值（rank0，两臂完全相同）：
+  - step 1：adapter delta l2 `0.0375492`、max_abs `1.5258789e-05`；optimizer initial-state delta l2 `0.0570762`、max_abs `0.00307642`。
+  - step 2：adapter delta l2 `0.0434449`、max_abs `3.0517578e-05`；optimizer delta l2 `0.0728251`、max_abs `0.00522685`。
+  - step 3：adapter delta l2 `0.0293879`、max_abs `3.0517578e-05`；optimizer delta l2 `0.0675639`、max_abs `0.00237279`。
+- shared 内容/版本审计：`VERL_BASE_CONTENT_AUDIT=1` 记录 3 阶段（`after_bind`/`before_remove_lora`/`after_adapter_sync`）多步稳定哈希；例如 PP0/PP1/PP2 的 `content_sha256` 分别为 `25f5ec4d...` / `b226f791...` / `fc31a60f...`，`version_sha256` 稳定；真实 `copied_base_bytes=0`。
+- 与 3B 同理：27B 对齐 layout 的 native-contig vs shared 逐位一致，证明在相同 actor 计算路径下共享基座不引入梯度/更新差异；正式 native vs shared 还包含 QKV layout、GDN/norm 路径等差异。
 
-- 该组 `TEMPERATURE=0` 导致 actor `compute_log_prob` 把温度替换为 `1e-8`，actor `training_log_ppl≈0.0108`、`entropy=0` 为退化负载，不可用于 actor-vs-rollout 精度门槛；仅记录 vLLM 侧 rollout logprob 在该组下差 `8.8e-5`。新组用 `TEMPERATURE=1.0 + top_k=1 + raw_logprobs` 解决了 actor 退化问题，且有了 rollout JSONL/SHA 直接证据。
-- 原始 FP8 原生 vs BF16 共享的 `q38-27b-precision-{native,shared}-20261217-a` 权重精度不同，**不用于严格 parity 结论**；前四次 BF16 原生尝试 `-a/b/c/d` 因目录同步/FP8 转换错误失败，均不用于结论。
+### 4.4 扩展精度样本：4 prompt、正确/错误、非零 advantage（4 步）
+
+- fixture：`train-parity-4prompts.parquet` + `fixed-responses-multi-27b.json`；4 个 prompt ground truth `917, 1760, 44, 3901`；每题 1 正确 + 2 错误响应，scores `[1,0,0]`；4 步 reward 均值均 `0.3333`，`critic/advantages/max=1.154698`、`min=-0.577349`，`actor/grad_norm` 依次约 `19.480 / 23.183 / 18.995 / 24.169`（非零梯度）。
+- 两臂（native-contig vs shared）均 exit 0；4 步 244 个精度/训练指标字段逐位相同（仅 52 个计时/CPU 内存/吞吐类字段不同）；`actor/loss=5.960464477539063e-08`、`actor/entropy` 约 `0.1727 / 0.1018 / 0.2088 / 0.2084` 逐位一致。
+- 训练 parity dump：4 步×3 rank 的 gradient/adapter/optimizer hash 及数值 delta 全部逐位一致。
+- 共享臂三 rank binding：`bound_bytes` 合计 `54,713,461,728` B；`copied_base_bytes=0`；`MEGATRON_BASE_AUDIT_OK` 30 次、0 FAIL；`VERL_BASE_CONTENT_AUDIT` 记录 30 条（3 rank×3 阶段），各 rank 内容/版本哈希稳定。
+- 该组同样 `CALCULATE_LOG_PROBS=false`，不用于 vLLM rollout logprob 对照。
+
+### 4.5 历史补充对照 run e（仅旁证）
+
+`q38-27b-precision-bf16-{native,shared}-20261217-e`：同 BF16 目录、`TEMPERATURE=0`、1 step、无 rollout dump。actor 重算指标逐位相同；vLLM `rollout_log_ppl` 差约 `8.8e-5`。但 `TEMPERATURE=0` 使 actor `compute_log_prob` 使用 `1e-8`、logprob one-hot/退化，**不用于 actor-vs-rollout 精度门槛**，仅作历史旁证。
 
 ---
 
-## 5. 证据文件
+## 5. 总结：哪些结论已证明、哪些尚未证明
+
+| 主张 | 证据强度 | 准确表述 |
+|---|---|---|
+| 3B 单 prompt/单步/零梯度前向数值差异 | 强（逐位一致） | 在单 prompt、单步、零梯度配置下，推理/actor 前向未观察到数值差异；`top_k=1` 的 3 条输出是重复样本 |
+| 3B 有梯度训练 parity（对齐 layout） | 强（3 步 + 4 prompt 4 步，hash/数值 delta 逐位一致） | 对齐 `projection_contiguous` 的 native-contig 与 shared 梯度/adapter/optimizer 更新逐位一致 |
+| 正式 3B native(gqa) vs shared | 路径不同 | 差异来自 QKV layout 等路径差异，不是共享基座退化 |
+| 3B 默认组非确定性 | 间接（与 27B 同臂复跑一致） | 与 27B 同臂非确定性一致，3B 默认组尚无同臂复跑直接证据 |
+| 27B 对齐样本 actor 指标 | 强（逐位一致） | 相同 token 序列下 actor 重算指标逐位相同 |
+| 27B vLLM rollout logprob 1.1e-3 | 有限 | 包含 GDN/norm 实现路径差异；同臂复跑只证明存在非确定性，不能单独排除路径差异；未观察到精度退化，不宣称逐 token 位级一致 |
+| 27B 有梯度训练 parity（对齐 layout） | 强（3 步 + 4 prompt 4 步，hash/数值 delta 逐位一致） | 对齐 layout 的 native-contig 与 shared 梯度/adapter/optimizer 更新逐位一致 |
+| 27B 正式 native vs shared 训练差异 | 路径不同 | 包含 QKV layout、GDN fused→常规、norm `add_fp32` 等路径差异；不归因于共享基座退化 |
+
+## 6. 证据文件
 
 - 3B 默认：`logs/prec-3b-{native,shared}-20261217-a.log`、`results/prec-3b.summary.json`
 - 3B 严格：`logs/prec-3b-{native,shared}-det-20261217-a.log`、`results/prec-3b-det.summary.json`
+- 3B 多 prompt：`logs/prec-3b-multiprompt-{native-contig,shared}-20261217-a.log`、`results/prec-3b-multiprompt.summary.json`
 - 27B 默认/复跑：`logs/prec-27b-{native,shared}-20261217-{a,b}.log`、`results/prec-27b.summary.json`、`results/prec-27b-{native,shared}-rerun.summary.json`
-- 聚合：`results/PRECISION_AB_3B_27B.summary.json`
+- 27B 多 prompt：`logs/prec-27b-multiprompt-{native-contig,shared}-20261217-a.log`、`results/prec-27b-multiprompt.summary.json`
+- 训练 parity：`results/TRAIN_PARITY_3B_27B.summary.json`、`results/train_parity/parity-*/rank*.jsonl`、`results/train_parity/prec-*-multiprompt-*/rank*.jsonl`
 - 失败尝试（排除）：`logs/prec-27b-native-det-20261217-a.log`、`results/prec-27b-native-det-20261217-a.exit-code`
-- 历史 27B run e：`logs/q38-27b-precision-bf16-{native,shared}-20261217-e.log`、`results/q38-27b-precision-bf16-{native,shared}-20261217-e.exit-code`
+- 历史 27B run e：`logs/q38-27b-precision-bf16-{native,shared}-20261217-e.log`
 - BF16 转换脚本：`diagnostics/dequant_fp8_to_bf16.py`
 - 3B 张量/内容审计来源：`logs/q25-3b-baseline-content-v26.log`、`logs/q25-3b-meta-raw-base-v29.log`
-- 3B 历史 greedy 来源：`logs/q25-3b-ab-baseline-greedy.log`、`logs/q25-3b-clean-eager-v31.log`、`logs/q25-3b-piecewise-v33.log`、`logs/q25-3b-nccl-ch1-kv64m-greedy-v44.log`
-- 3B 历史训练指标来源：`logs/q25-3b-meta-piecewise-4step-v34.log`、`logs/q25-3b-nccl-ch1-kv64m-4step-v43.log`、`results/memory-reduction-v44-derived.json`
+- 固定响应 fixture：`diagnostics/make_training_parity_fixtures.py`、`diagnostics/make_multi_prompt_precision_fixtures.py`、`diagnostics/parity_fixtures/`
+- 汇总脚本：`diagnostics/summarize_precision.py`、`diagnostics/summarize_training_parity.py`

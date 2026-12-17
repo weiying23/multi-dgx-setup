@@ -737,7 +737,26 @@ class MegatronEngine(BaseEngine):
         # free cached blocks before grad-norm all_reduce to reduce OOM on tight VRAM.
         if getattr(self, "_distillation_use_topk_active", False):
             get_torch_device().empty_cache()
+        parity_before = None
+        parity_step = None
+        if __import__("os").getenv("VERL_TRAIN_PARITY_DUMP_DIR"):
+            from verl.workers.engine.megatron.utils.parity_dump import begin_parity_step
+
+            self._parity_step_counter = getattr(self, "_parity_step_counter", 0) + 1
+            parity_step = self._parity_step_counter
+            parity_before = begin_parity_step(self.optimizer, self.module)
         update_successful, grad_norm, num_zeros_in_grad = self.optimizer.step()
+        if parity_before is not None:
+            from verl.workers.engine.megatron.utils.parity_dump import finish_parity_step
+
+            finish_parity_step(
+                parity_before,
+                self.optimizer,
+                self.module,
+                step=parity_step,
+                update_successful=update_successful,
+                grad_norm_returned=grad_norm,
+            )
 
         if update_successful:
             # allgather already execute in optimizer.step in new megatron

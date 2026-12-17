@@ -1,0 +1,27 @@
+ .../code/verl/verl/trainer/ppo/v1/trainer_base.py" |  74 +-
+ .../workers/engine/megatron/transformer_impl.py"   |  19 +
+ .../workers/engine/megatron/utils/parity_dump.py"  | 218 ++++++
+ .../rollout/vllm/utils/megatron_ipc_common.py"     |  68 +-
+ .../rollout/vllm/utils/megatron_ipc_loader.py"     |  23 +-
+ .../verl/workers/rollout/vllm/utils/vllm_utils.py" |  26 +-
+ .../diagnostics/PERF_MEMORY_3B_27B.template.md"    | 219 ++++++
+ .../diagnostics/archive_memory_series.py"          |  61 ++
+ .../diagnostics/build_perf_report.py"              | 173 +++++
+ .../make_multi_prompt_precision_fixtures.py"       |  62 ++
+ .../diagnostics/make_training_parity_fixtures.py"  |  62 ++
+ .../parity_fixtures/fixed-responses-27b.json"      | 215 +++++
+ .../parity_fixtures/fixed-responses-3b.json"       | 215 +++++
+ .../fixed-responses-multi-27b.json"                | 863 +++++++++++++++++++++
+ .../parity_fixtures/fixed-responses-multi-3b.json" | 863 +++++++++++++++++++++
+ .../parity_fixtures/train-parity-4prompts.parquet" | Bin 0 -> 6568 bytes
+ .../train-parity-one-prompt-x3.parquet"            | Bin 0 -> 6113 bytes
+ .../diagnostics/render_revision_tables.py"         |  74 ++
+ .../diagnostics/summarize_precision.py"            |   6 +
+ .../diagnostics/summarize_revision_stats.py"       | 251 ++++++
+ .../diagnostics/summarize_training_parity.py"      | 190 +++++
+ .../scripts/improved/run_post_batch.sh"            |  62 ++
+ .../scripts/improved/run_q25_3b_pp3_single.sh"     |  16 +-
+ .../scripts/improved/run_q38_27b_bf16_ipc.sh"      |  24 +-
+ .../scripts/improved/run_revision_batch.sh"        |  64 ++
+ .../improved/run_revision_batch_remaining.sh"      |  66 ++
+ 26 files changed, 3901 insertions(+), 13 deletions(-)

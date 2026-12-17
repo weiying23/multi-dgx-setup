@@ -1,0 +1,470 @@
+{
+  "runs": {
+    "perfmem-3b-native-piecewise-20261217-c": {
+      "bindings": [],
+      "markers": [
+        {
+          "event": "start",
+          "phase": "rollout",
+          "step": 1,
+          "time": 1797515181.586956
+        },
+        {
+          "event": "end",
+          "phase": "rollout",
+          "step": 1,
+          "time": 1797515230.0588355
+        },
+        {
+          "event": "start",
+          "phase": "update_actor",
+          "step": 1,
+          "time": 1797515232.9119284
+        },
+        {
+          "event": "end",
+          "phase": "update_actor",
+          "step": 1,
+          "time": 1797515235.0571218
+        },
+        {
+          "event": "start",
+          "phase": "rollout",
+          "step": 2,
+          "time": 1797515235.7950222
+        },
+        {
+          "event": "end",
+          "phase": "rollout",
+          "step": 2,
+          "time": 1797515276.0095212
+        },
+        {
+          "event": "start",
+          "phase": "update_actor",
+          "step": 2,
+          "time": 1797515276.966739
+        },
+        {
+          "event": "end",
+          "phase": "update_actor",
+          "step": 2,
+          "time": 1797515278.912799
+        },
+        {
+          "event": "start",
+          "phase": "rollout",
+          "step": 3,
+          "time": 1797515279.6987467
+        },
+        {
+          "event": "end",
+          "phase": "rollout",
+          "step": 3,
+          "time": 1797515319.9111004
+        },
+        {
+          "event": "start",
+          "phase": "update_actor",
+          "step": 3,
+          "time": 1797515320.7650032
+        },
+        {
+          "event": "end",
+          "phase": "update_actor",
+          "step": 3,
+          "time": 1797515322.6883523
+        },
+        {
+          "event": "start",
+          "phase": "rollout",
+          "step": 4,
+          "time": 1797515323.4939773
+        },
+        {
+          "event": "end",
+          "phase": "rollout",
+          "step": 4,
+          "time": 1797515363.708235
+        },
+        {
+          "event": "start",
+          "phase": "update_actor",
+          "step": 4,
+          "time": 1797515364.5379596
+        },
+        {
+          "event": "end",
+          "phase": "update_actor",
+          "step": 4,
+          "time": 1797515366.4014893
+        }
+      ],
+      "memory": {
+        "nodes": {
+          "coincident": {
+            "baseline_sum_gib": 22.03258514404297,
+            "cycles": 102,
+            "peak_increment_gib": 48.49201202392578,
+            "peak_sum_gib": 70.52459716796875,
+            "peak_time": 1797515278.333766
+          },
+          "node1": {
+            "baseline_gib": 10.12271499633789,
+            "first_time": 1797515084.435098,
+            "last_time": 1797515374.3346355,
+            "peak_used_gib": 26.62903594970703,
+            "samples": 102
+          },
+          "node2": {
+            "baseline_gib": 6.179386138916016,
+            "first_time": 1797515084.5507755,
+            "last_time": 1797515374.4810166,
+            "peak_used_gib": 18.788345336914062,
+            "samples": 102
+          },
+          "node3": {
+            "baseline_gib": 5.7304840087890625,
+            "first_time": 1797515084.7124164,
+            "last_time": 1797515374.6516247,
+            "peak_used_gib": 25.27304458618164,
+            "samples": 102
+          }
+        },
+        "phases": {
+          "step1_rollout": {
+            "node1": {
+              "median_used_gib": 24.94875717163086,
+              "peak_used_gib": 25.007347106933594,
+              "samples": 17
+            },
+            "node2": {
+              "median_used_gib": 17.102737426757812,
+              "peak_used_gib": 17.332019805908203,
+              "samples": 17
+            },
+            "node3": {
+              "median_used_gib": 21.623580932617188,
+              "peak_used_gib": 22.49420166015625,
+              "samples": 16
+            }
+          },
+          "step1_training": {
+            "node1": {
+              "median_used_gib": 26.00421142578125,
+              "peak_used_gib": 26.00421142578125,
+              "samples": 1
+            },
+            "node2": {
+              "median_used_gib": 18.138072967529297,
+              "peak_used_gib": 18.138072967529297,
+              "samples": 1
+            },
+            "node3": {
+              "median_used_gib": 23.088470458984375,
+              "peak_used_gib": 24.646221160888672,
+              "samples": 2
+            }
+          },
+          "step1_update_actor": {
+            "node1": {
+              "median_used_gib": null,
+              "peak_used_gib": null,
+              "samples": 0
+            },
+            "node2": {
+              "median_used_gib": null,
+              "peak_used_gib": null,
+              "samples": 0
+            },
+            "node3": {
+              "median_used_gib": 24.646221160888672,
+              "peak_used_gib": 24.646221160888672,
+              "samples": 1
+            }
+          },
+          "step2_rollout": {
+            "node1": {
+              "median_used_gib": 26.08502960205078,
+              "peak_used_gib": 26.136550903320312,
+              "samples": 13
+            },
+            "node2": {
+              "median_used_gib": 18.300033569335938,
+              "peak_used_gib": 18.31879425048828,
+              "samples": 13
+            },
+            "node3": {
+              "median_used_gib": 23.40799903869629,
+              "peak_used_gib": 23.49127960205078,
+              "samples": 14
+            }
+          },
+          "step2_training": {
+            "node1": {
+              "median_used_gib": 26.510940551757812,
+              "peak_used_gib": 26.510940551757812,
+              "samples": 1
+            },
+            "node2": {
+              "median_used_gib": 18.740612030029297,
+              "peak_used_gib": 18.740612030029297,
+              "samples": 1
+            },
+            "node3": {
+              "median_used_gib": null,
+              "peak_used_gib": null,
+              "samples": 0
+            }
+          },
+          "step2_update_actor": {
+            "node1": {
+              "median_used_gib": 26.510940551757812,
+              "peak_used_gib": 26.510940551757812,
+              "samples": 1
+            },
+            "node2": {
+              "median_used_gib": 18.740612030029297,
+              "peak_used_gib": 18.740612030029297,
+              "samples": 1
+            },
+            "node3": {
+              "median_used_gib": null,
+              "peak_used_gib": null,
+              "samples": 0
+            }
+          },
+          "step3_rollout": {
+            "node1": {
+              "median_used_gib": 26.077537536621094,
+              "peak_used_gib": 26.093223571777344,
+              "samples": 13
+            },
+            "node2": {
+              "median_used_gib": 18.274356842041016,
+              "peak_used_gib": 18.302852630615234,
+              "samples": 13
+            },
+            "node3": {
+              "median_used_gib": 23.31634521484375,
+              "peak_used_gib": 23.40865707397461,
+              "samples": 13
+            }
+          },
+          "step3_training": {
+            "node1": {
+              "median_used_gib": 26.32360076904297,
+              "peak_used_gib": 26.32360076904297,
+              "samples": 1
+            },
+            "node2": {
+              "median_used_gib": 18.539813995361328,
+              "peak_used_gib": 18.539813995361328,
+              "samples": 1
+            },
+            "node3": {
+              "median_used_gib": 25.255165100097656,
+              "peak_used_gib": 25.255165100097656,
+              "samples": 1
+            }
+          },
+          "step3_update_actor": {
+            "node1": {
+              "median_used_gib": 26.32360076904297,
+              "peak_used_gib": 26.32360076904297,
+              "samples": 1
+            },
+            "node2": {
+              "median_used_gib": 18.539813995361328,
+              "peak_used_gib": 18.539813995361328,
+              "samples": 1
+            },
+            "node3": {
+              "median_used_gib": 25.255165100097656,
+              "peak_used_gib": 25.255165100097656,
+              "samples": 1
+            }
+          },
+          "step4_rollout": {
+            "node1": {
+              "median_used_gib": 26.094470977783203,
+              "peak_used_gib": 26.107135772705078,
+              "samples": 14
+            },
+            "node2": {
+              "median_used_gib": 18.269573211669922,
+              "peak_used_gib": 18.290515899658203,
+              "samples": 13
+            },
+            "node3": {
+              "median_used_gib": 23.311065673828125,
+              "peak_used_gib": 23.329906463623047,
+              "samples": 13
+            }
+          },
+          "step4_training": {
+            "node1": {
+              "median_used_gib": null,
+              "peak_used_gib": null,
+              "samples": 0
+            },
+            "node2": {
+              "median_used_gib": 18.26836395263672,
+              "peak_used_gib": 18.26836395263672,
+              "samples": 1
+            },
+            "node3": {
+              "median_used_gib": 23.31768798828125,
+              "peak_used_gib": 23.31768798828125,
+              "samples": 1
+            }
+          },
+          "step4_update_actor": {
+            "node1": {
+              "median_used_gib": null,
+              "peak_used_gib": null,
+              "samples": 0
+            },
+            "node2": {
+              "median_used_gib": null,
+              "peak_used_gib": null,
+              "samples": 0
+            },
+            "node3": {
+              "median_used_gib": null,
+              "peak_used_gib": null,
+              "samples": 0
+            }
+          }
+        }
+      },
+      "model_loading_gib": [
+        2.33,
+        2.33,
+        1.75
+      ],
+      "rollout": {
+        "file_sha256": {},
+        "files": [],
+        "records": 0,
+        "responses": [],
+        "sha256_joined_lines": null
+      },
+      "run": "perfmem-3b-native-piecewise-20261217-c",
+      "steps": {
+        "1": {
+          "actor/entropy": 7.749578475952148,
+          "actor/grad_norm": 0.0,
+          "actor/perf/max_memory_allocated_gb": 3.837860107421875,
+          "actor/perf/max_memory_reserved_gb": 4.345703125,
+          "global_seqlen/mean": 2556.0,
+          "perf/throughput": 15.71803037071139,
+          "perf/total_num_tokens": 2556.0,
+          "response_length/max": 768.0,
+          "response_length/mean": 768.0,
+          "rollout_corr/log_ppl_abs_diff": 1.8580321073532104,
+          "rollout_corr/log_ppl_diff_max": 1.913522720336914,
+          "rollout_corr/ppl_ratio": 6.4244866371154785,
+          "rollout_corr/rollout_log_ppl": 6.963188648223877,
+          "rollout_corr/rollout_ppl": 1063.4007568359375,
+          "rollout_corr/training_log_ppl": 8.821220397949219,
+          "rollout_corr/training_ppl": 6876.77685546875,
+          "timing_s/gen": 48.47143245418556,
+          "timing_s/old_log_prob": 2.835979982977733,
+          "timing_s/step": 54.20526490313932,
+          "timing_s/update_actor": 2.1449987050145864,
+          "timing_s/update_weights": 0.7170726519543678,
+          "training/rollout_logprobs_diff_max": 21.278045654296875,
+          "training/rollout_logprobs_diff_mean": 2.1620748043060303,
+          "training/rollout_logprobs_mismatch_count": 2304.0,
+          "training/rollout_probs_diff_max": 0.9640645384788513,
+          "training/rollout_probs_diff_mean": 0.023271121084690094
+        },
+        "2": {
+          "actor/entropy": 7.5324530601501465,
+          "actor/grad_norm": 0.0,
+          "actor/perf/max_memory_allocated_gb": 3.883378028869629,
+          "actor/perf/max_memory_reserved_gb": 4.365234375,
+          "global_seqlen/mean": 2574.0,
+          "perf/throughput": 19.5433469360159,
+          "perf/total_num_tokens": 2574.0,
+          "response_length/max": 768.0,
+          "response_length/mean": 768.0,
+          "rollout_corr/log_ppl_abs_diff": 1.7509846687316895,
+          "rollout_corr/log_ppl_diff_max": 1.809410572052002,
+          "rollout_corr/ppl_ratio": 5.766353607177734,
+          "rollout_corr/rollout_log_ppl": 7.057724475860596,
+          "rollout_corr/rollout_ppl": 1163.2330322265625,
+          "rollout_corr/training_log_ppl": 8.808709144592285,
+          "rollout_corr/training_ppl": 6692.54052734375,
+          "timing_s/gen": 40.21434370614588,
+          "timing_s/old_log_prob": 0.9384514929261059,
+          "timing_s/step": 43.90240846714005,
+          "timing_s/update_actor": 1.9458931109402329,
+          "timing_s/update_weights": 0.7693579199258238,
+          "training/rollout_logprobs_diff_max": 18.875085830688477,
+          "training/rollout_logprobs_diff_mean": 2.1061320304870605,
+          "training/rollout_logprobs_mismatch_count": 2304.0,
+          "training/rollout_probs_diff_max": 0.959017276763916,
+          "training/rollout_probs_diff_mean": 0.024938076734542847
+        },
+        "3": {
+          "actor/entropy": 7.721770763397217,
+          "actor/grad_norm": 0.0,
+          "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+          "actor/perf/max_memory_reserved_gb": 4.40234375,
+          "global_seqlen/mean": 2619.0,
+          "perf/throughput": 19.934831115278904,
+          "perf/total_num_tokens": 2619.0,
+          "response_length/max": 768.0,
+          "response_length/mean": 768.0,
+          "rollout_corr/log_ppl_abs_diff": 1.6658412218093872,
+          "rollout_corr/log_ppl_diff_max": 1.7481932640075684,
+          "rollout_corr/ppl_ratio": 5.308196544647217,
+          "rollout_corr/rollout_log_ppl": 7.343570709228516,
+          "rollout_corr/rollout_ppl": 1552.3880615234375,
+          "rollout_corr/training_log_ppl": 9.009411811828613,
+          "rollout_corr/training_ppl": 8180.31640625,
+          "timing_s/gen": 40.21225698618218,
+          "timing_s/old_log_prob": 0.8367724851705134,
+          "timing_s/step": 43.79269605805166,
+          "timing_s/update_actor": 1.923219759017229,
+          "timing_s/update_weights": 0.78555116802454,
+          "training/rollout_logprobs_diff_max": 18.94651985168457,
+          "training/rollout_logprobs_diff_mean": 2.024176597595215,
+          "training/rollout_logprobs_mismatch_count": 2304.0,
+          "training/rollout_probs_diff_max": 0.9183223843574524,
+          "training/rollout_probs_diff_mean": 0.014367991127073765
+        },
+        "4": {
+          "actor/entropy": 7.785818099975586,
+          "actor/grad_norm": 0.0,
+          "actor/perf/max_memory_allocated_gb": 3.9072890281677246,
+          "actor/perf/max_memory_reserved_gb": 4.40234375,
+          "global_seqlen/mean": 2556.0,
+          "perf/throughput": 19.528243875082143,
+          "perf/total_num_tokens": 2556.0,
+          "response_length/max": 768.0,
+          "response_length/mean": 768.0,
+          "rollout_corr/log_ppl_abs_diff": 1.6678677797317505,
+          "rollout_corr/log_ppl_diff_max": 1.7488694190979004,
+          "rollout_corr/ppl_ratio": 5.310739517211914,
+          "rollout_corr/rollout_log_ppl": 7.205186367034912,
+          "rollout_corr/rollout_ppl": 1349.0438232421875,
+          "rollout_corr/training_log_ppl": 8.873054504394531,
+          "rollout_corr/training_ppl": 7137.251953125,
+          "timing_s/gen": 40.21411702106707,
+          "timing_s/old_log_prob": 0.81102339993231,
+          "timing_s/step": 43.62911511398852,
+          "timing_s/update_actor": 1.8633539560250938,
+          "timing_s/update_weights": 0.6998861730098724,
+          "training/rollout_logprobs_diff_max": 18.61258888244629,
+          "training/rollout_logprobs_diff_mean": 2.0253405570983887,
+          "training/rollout_logprobs_mismatch_count": 2304.0,
+          "training/rollout_probs_diff_max": 0.9273955225944519,
+          "training/rollout_probs_diff_mean": 0.016465384513139725
+        }
+      }
+    }
+  }
+}

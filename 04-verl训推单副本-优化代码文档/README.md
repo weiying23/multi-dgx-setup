@@ -1,41 +1,47 @@
 # veRL 训推单副本：优化代码、文档与数据归档
 
-日期：2026-12-16；2026-12-17 更新 3B/27B 同权重 BF16 A/B、通用 BF16 IPC 与三机接入手册。实验模型为 Qwen2.5-3B-Instruct BF16 与 Qwen3.8-27B BF16-DEQUANT，硬件为 3×DGX Spark，Megatron PP3/TP1/DP1，冻结未合并 LoRA 基座。本目录归档源码、脚本、分析文档和机器可读汇总数据，不包含模型权重、运行响应或大型日志。
+日期：2026-12-16；2026-12-17 更新 3B/27B 同权重 BF16 A/B（5 次随机顺序 run 级统计、对齐对照臂、训练 parity、多 prompt 非零 advantage 精度样本）。实验模型为 Qwen2.5-3B-Instruct BF16 与 Qwen3.8-27B BF16-DEQUANT，硬件为 3×DGX Spark，Megatron PP3/TP1/DP1，冻结未合并 LoRA 基座。本目录归档源码、脚本、分析文档和机器可读汇总数据，不包含模型权重、运行响应或大型日志。
 
-> 三机/新模型接入踩坑与可复用接入手册见 [04-verl三机适配与新模型接入踩坑.md](04-verl三机适配与新模型接入踩坑.md)（含 3B/27B 实测、GDN 特殊路径、resume/rebind 边界与 12 条硬规则）。
+> 三机/新模型接入踩坑与可复用接入手册见 [04-verl三机适配与新模型接入踩坑.md](04-verl三机适配与新模型接入踩坑.md)（含 3B/27B 实测、GDN 特殊路径、resume/rebind 边界与硬规则）。
 
 ## 2026-12-17 最新结论：3B / 27B 同权重 BF16 A/B
 
-两臂使用同一份 BF16 权重、同一任务/并行/seed/KV/NCCL 配置，仅切换 `SHARE_MEGATRON_BASE`；共享臂三 rank 均 `copied_base_bytes=0`、`MEGATRON_BASE_AUDIT_OK` 通过。正式 perfmem 为 4 步固定负载，与 precision-only 精度运行隔离。
+**口径修正**：正式 A/B 不是“仅切换 `SHARE_MEGATRON_BASE`”，而是“切换共享路径及其必要配置组合”（`load_format=megatron_ipc`、QKV `projection_contiguous`；3B 还伴随 graph mode/初始化顺序/allocator，27B 还伴随 GDN fused→常规 triton 与 `linear_attn.norm.weight` 的 `add_fp32` 延迟变换）。本轮每臂 5 次随机/交替顺序运行，报告 run 级中位数、bootstrap 95% CI 与最小–最大值；内存口径统一为“**8 秒对齐三节点合计峰值**”。原始 2 秒 `MemTotal/MemAvailable` 序列压缩归档在 `results/memory_series/`（附 `index.json`）。
 
-| 模型 | 臂 | 同刻三节点峰值 | 基线增量 | vLLM 加载 | 峰值变化 |
-|---|---|---:|---:|---:|---:|
-| 3B | native | 69.89 GiB | 48.08 GiB | 6.41 GiB | — |
-| 3B | shared | 64.24 GiB | 42.14 GiB | 0.06 GiB | **-5.64 GiB (-8.1%)**；增量 -5.94 GiB (-12.4%) |
-| 27B | native | 177.84 GiB | 155.60 GiB | 57.97 GiB | — |
-| 27B | shared | 118.64 GiB | 95.94 GiB | 0.51 GiB | **-59.21 GiB (-33.3%)**；增量 -59.66 GiB (-38.3%) |
+| 模型 | 臂 | n | 8 秒对齐峰值中位数 GiB [95% CI] | 基线增量中位数 GiB [95% CI] | vLLM 加载合计中位数 GiB | 变化 |
+|---|---|---:|---:|---:|---:|---:|
+| 3B | native 正式（FULL_AND_PIECEWISE） | 5 | 70.66 [69.73, 71.60] | 48.30 [47.86, 48.64] | 6.41 | — |
+| 3B | native + PIECEWISE（graph 对照） | 5 | 70.52 [70.16, 71.33] | 48.19 [48.14, 48.49] | 6.41 | 相对 native 正式 -0.13 GiB（CI [-1.07, 1.28]，跨 0）；gen 慢约 2.0 s |
+| 3B | native aligned（PIECEWISE+contiguous+init=false+allocator=False） | 5 | 71.23 [70.77, 71.81] | 48.68 [48.26, 48.87] | 6.41 | 相对 shared +6.83 GiB（CI [6.23, 7.70]） |
+| 3B | shared 正式（PIECEWISE） | 5 | 64.41 [63.57, 64.73] | 41.78 [41.55, 42.60] | 0.06 | 峰值 **-6.25 GiB (-8.8%)**；增量 -6.51 GiB (-13.5%) |
+| 27B | native 正式（fused GDN） | 5 | 177.43 [176.25, 178.26] | 155.60 [153.52, 156.21] | 57.97 | — |
+| 27B | native GDN triton（triton+projection_contiguous） | 5 | 177.28 [176.37, 177.69] | 154.72 [154.25, 155.20] | 57.97 | 相对 native -0.15 GiB（CI [-1.06, 1.03]，跨 0） |
+| 27B | shared 正式（triton 常规 GDN + add_fp32 norm） | 5 | 118.70 [118.13, 119.14] | 96.20 [95.49, 96.67] | 0.51 | 峰值 **-58.72 GiB (-33.1%)**；增量 -59.40 GiB (-38.2%) |
 
-精度结论必须保留边界：
-
-- **3B**：`full_determinism=true`（`VLLM_BATCH_INVARIANT=1`）严格组两臂 3/3 条 768-token 输出逐字一致、output SHA 相同、所有精度指标逐位相同；默认非确定性组在近等概率 token 处分叉但两臂 reward 均为 1.0，且同臂复跑对照证明分叉非共享基座引入。可作为 3B 精度零退化强证据。
-- **27B**：同 BF16 目录、temp=1/top_k=1/raw_logprobs 对齐运行中两臂 3/3 输出逐字一致、actor 重算指标逐位相同；vLLM 侧 `rollout_log_ppl` 差约 `1.1e-3`，同臂复跑本身会出现近等概率 token 分叉；`FULL_DETERMINISM=true` 因 vLLM 不支持 `GDN_ATTN` batch-invariant 启动失败。结论限定为“未观察到精度退化”，不能宣称逐 token 位级一致。
-- **27B 正式 perfmem 口径**：`TEMPERATURE=0` 导致 actor `compute_log_prob` 使用 `1e-8`、step 2–4 `training_ppl=1.0`/`training_log_ppl=0.0`、reward 全 0、`grad_norm=0`；该组只代表固定零梯度负载，不用于 actor-vs-rollout 精度门槛。精度补充来自独立 precision-only 运行。
-- **3B 降幅小的原因**：本轮是单个 vLLM PP3 副本，独立加载合计仅 6.41 GiB，最多可省约 6.35 GiB，实测降幅已达上限约 89–94%；历史 3×PP1 的 17.46 GiB 上限不适用于本轮。
+- 全部 35 个正式/对照 run exit 0；shared 三 rank 真实计算的 `copied_base_bytes=0`、`MEGATRON_BASE_AUDIT_OK` 通过（每轮 30 条 OK、0 FAIL）；训练 parity 的 shared 内容/版本审计各 rank 稳定。
+- **3B 归因**：独立 vLLM 加载上限约 6.35 GiB，实测加载下降 6.35 GiB；graph mode 单独变化对峰值内存影响很小（-0.13 GiB，CI 跨 0）但使 gen 慢约 2.0 s；对齐对照 native aligned vs shared 仍差 +6.83 GiB，说明共享路径贡献与去掉第二份权重一致。正式 native vs shared 仍不能写成“仅切换 SHARE”。
+- **27B 归因**：vLLM 加载下降 57.46 GiB；5 次中位数峰值下降 58.72 GiB，残余约 1.26 GiB（此前 4 次均值口径约 1.75 GiB）；GDN+layout 对照相对 native 为 -0.15 GiB（CI 跨 0），相对 shared 仍差 58.57 GiB（扣除加载差 57.46 GiB 后残余约 1.11 GiB，包含共享绑定/norm 延迟变换/运行时与测量差异）；残余不归因于共享基座。
+- **3B 精度口径**：`full_determinism=true` 严格组两臂 3/3 条 768-token 输出逐字一致、精度指标逐位相同；但该组是单 prompt、单步、零梯度、`top_k=1` 下 3 条重复样本，只能表述为“在单 prompt、单步、零梯度配置下，推理/actor 前向未观察到数值差异”。3B 默认组尚无同臂复跑直接证据，只与 27B 同臂非确定性一致，不写成“已证明不是共享基座引入”。
+- **27B 精度口径**：对齐样本 actor 指标逐位相同，vLLM `rollout_log_ppl` 差约 `1.1e-3`，**包含 GDN fused→常规 triton 路径与 norm `add_fp32` 延迟变换差异**；同臂复跑（native a/b 2/3 条不一致、shared a/b 1/3 条不一致）证明存在非确定性，但不能单独排除路径差异；`FULL_DETERMINISM=true` 因 vLLM 不支持 `GDN_ATTN` batch-invariant 失败。结论限定为“未观察到精度退化”，不宣称逐 token 位级一致。
+- **有梯度训练 parity 与扩展样本**：3B/27B 固定响应单 prompt×3 行 3 步 + 4 prompt×4 步（每题 1 正确+2 错误、scores `[1,0,0]`、非零 advantage/梯度）中，对齐 layout 的 native-contig 与 shared 的 gradient/adapter/optimizer hash 与数值 delta 逐位一致；4 prompt 运行 244 个精度/训练指标字段逐位相同（仅 52 个计时/CPU 内存/吞吐字段不同）。正式 native 的 `gqa_interleaved` 与 shared 的 `projection_contiguous` 存在 Megatron actor QKV layout 路径差异，不能当作共享基座退化。
+- **27B 正式 perfmem 口径**：`TEMPERATURE=0` 导致 actor `compute_log_prob` 使用 `1e-8`、step 2–4 `training_ppl=1.0`/`training_log_ppl=0.0`、reward 全 0、`grad_norm=0`；只代表固定零梯度负载，不用于 actor-vs-rollout 精度门槛。精度补充来自独立 precision-only/训练 parity 运行。
 
 ### 最新文档与数据索引
 
 | 内容 | 文件 |
 |---|---|
-| 正式性能/整机内存 A/B 报告（含算法限制、算力/精度、273 GB/s 带宽分析） | [results/PERF_MEMORY_3B_27B.md](results/PERF_MEMORY_3B_27B.md) |
-| 3B/27B 精度 A/B 完整记录与边界 | [results/PRECISION_PARITY_3B_27B.md](results/PRECISION_PARITY_3B_27B.md) |
-| 3B/27B 实验流程 13 条踩坑与复现自检 | [results/PITFALLS_3B_27B.md](results/PITFALLS_3B_27B.md) |
+| 正式性能/整机内存 A/B 报告（含完整配置差异表、4 点质疑核对、算法限制、算力/精度、273 GB/s 带宽分析） | [results/PERF_MEMORY_3B_27B.md](results/PERF_MEMORY_3B_27B.md) |
+| 5 次 run 级统计与自动生成表 | [results/REVISION_5RUN_STATS.json](results/REVISION_5RUN_STATS.json)、[results/REVISION_TABLES.md](results/REVISION_TABLES.md) |
+| 原始 MemTotal/MemAvailable 时间序列（gzip）与索引 | `results/memory_series/*.memory-detail.jsonl.gz`、[results/memory_series/index.json](results/memory_series/index.json) |
+| 3B/27B 精度 A/B、训练 parity 与多 prompt 非零 advantage 样本 | [results/PRECISION_PARITY_3B_27B.md](results/PRECISION_PARITY_3B_27B.md)、[results/TRAIN_PARITY_3B_27B.summary.json](results/TRAIN_PARITY_3B_27B.summary.json)、`results/train_parity/` |
+| 3B/27B 实验流程踩坑与复现自检（23 条） | [results/PITFALLS_3B_27B.md](results/PITFALLS_3B_27B.md) |
 | 三机适配与新模型接入踩坑手册 | [04-verl三机适配与新模型接入踩坑.md](04-verl三机适配与新模型接入踩坑.md) |
 | 27B 单基座 IPC 端到端验收（训练/adapter/checkpoint/resume8/greedy） | [results/q38-27b-bf16-ipc-single-base-validation.md](results/q38-27b-bf16-ipc-single-base-validation.md) |
 | 3B 共享基座 IPC 验证与历史张量审计 | [results/META_IPC_VALIDATION.md](results/META_IPC_VALIDATION.md) |
 | NCCL 单通道、KV 预算与历史进程清理 | [results/MEMORY_REDUCTION_NCCL_KV.md](results/MEMORY_REDUCTION_NCCL_KV.md) |
 | 通用 BF16 IPC 定向测试（142 passed） | [results/generic-bf16-ipc-tests.md](results/generic-bf16-ipc-tests.md) |
-| 逐 run 失败/排除/口径受限索引（25 条） | [results/attempts.json](results/attempts.json) |
-| 机器可读汇总 JSON（perfmem/precision/phase/PSS/失败退出码等） | `results/*.summary.json`、`results/*.json`、`results/*.exit-code` |
+| 逐 run 失败/排除/口径受限索引（31 条） | [results/attempts.json](results/attempts.json) |
+| 机器可读汇总 JSON（perfmem/precision/parity/phase/PSS/失败退出码等） | `results/*.summary.json`、`results/*.json`、`results/*.exit-code` |
 | 当前源码、launcher、诊断与汇总脚本 | `code/verl/`、`scripts/improved/`、`diagnostics/` |
 | 归档完整性校验 | [SHA256SUMS](SHA256SUMS) |
 
@@ -81,8 +87,8 @@
 
 ## 验证范围与未完成项
 
-- 3B/27B 共享路径均已通过：三 rank `copied_base_bytes=0`、`MEGATRON_BASE_AUDIT_OK`、adapter-only 热更新、正式 perfmem 4 步、精度 A/B；27B 另通过非零 LoRA 训练、checkpoint 保存、新进程 `resume8`/IPC rebind 和固定 greedy。
-- 3B 严格精度对照为逐位一致；27B 对齐样本 actor 指标逐位一致、vLLM rollout logprob 约 `1.1e-3` 数值级差，未观察到精度退化但未证明逐 token 位级一致（GDN batch-invariant 不支持）。
+- 3B/27B 共享路径均已通过：三 rank 真实计算的 `copied_base_bytes=0`、`MEGATRON_BASE_AUDIT_OK`、adapter-only 热更新、正式 perfmem 4 步（每臂 5 次）、精度 A/B、训练 parity 与 4 prompt 非零 advantage 样本；27B 另通过非零 LoRA 训练、checkpoint 保存、新进程 `resume8`/IPC rebind 和固定 greedy。
+- 3B 严格组在单 prompt、单步、零梯度、`top_k=1` 重复样本条件下逐位一致；27B 对齐样本 actor 指标逐位一致，vLLM rollout logprob 约 `1.1e-3` 数值级差（含 GDN/norm 实现路径差异），未观察到精度退化但未证明逐 token 位级一致（GDN batch-invariant 不支持）。有梯度训练 parity 与 4 prompt 非零 advantage 样本见 `results/PRECISION_PARITY_3B_27B.md`。
 - 共享路径仍拒绝 FULL CUDA Graph（3B 实测错误 token/NaN logprob），只允许 eager 或 PIECEWISE；3B launcher 仍 fail-closed 禁止 shared resume；27B shared resume 已由 `resume8` 验证，但按模型单独验证前保持默认禁用。
 - 3B 历史回归 169 项通过；通用 BF16 IPC 定向测试 142 项通过（见 `results/generic-bf16-ipc-tests.md`）。
 - 当前结论不覆盖 35B FP8/MoE 或 200B 左右模型；235B 容量评估属于后续独立工作，不混入本轮验收数字。
