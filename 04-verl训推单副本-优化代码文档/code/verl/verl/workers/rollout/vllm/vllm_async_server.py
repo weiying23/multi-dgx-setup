@@ -678,22 +678,46 @@ class vLLMHttpServer:
     async def run_headless(self, args: argparse.Namespace):
         """Run headless server in a separate thread."""
         args.api_server_count = 0
+        self._headless_shutting_down = False
+        self._headless_executors = []
 
         def run_headless_wrapper():
-            with SuppressSignalInThread():
-                run_headless(args)
+            # run_headless constructs a local MultiprocExecutor for this node.
+            # Capture that instance so test teardown can mark its worker monitor
+            # as intentionally shutting down before the head engine stops the
+            # distributed workers (avoids a false "worker died unexpectedly").
+            import vllm.entrypoints.cli.serve as serve_module
+
+            original_executor_cls = serve_module.MultiprocExecutor
+            executors = self._headless_executors
+
+            class _CapturingMultiprocExecutor(original_executor_cls):
+                def __init__(self, *a, **kw):
+                    super().__init__(*a, **kw)
+                    executors.append(self)
+
+            serve_module.MultiprocExecutor = _CapturingMultiprocExecutor
+            try:
+                with SuppressSignalInThread():
+                    run_headless(args)
+            finally:
+                serve_module.MultiprocExecutor = original_executor_cls
 
         def on_run_headless_done(future: asyncio.Future):
+            shutting_down = getattr(self, "_headless_shutting_down", False)
             try:
                 exc = future.exception()
                 if exc:
                     logger.exception(f"run_headless failed with exception: {exc}")
+                elif shutting_down:
+                    logger.info("run_headless exited during requested shutdown.")
                 else:
                     logger.warning("run_headless completed successfully, but it's not expected.")
             except Exception as e:
                 logger.exception(f"get result from run_headless failed: {e}")
             finally:
-                os._exit(1)
+                if not shutting_down:
+                    os._exit(1)
 
         self.task = asyncio.create_task(asyncio.to_thread(run_headless_wrapper))
         self.task.add_done_callback(on_run_headless_done)
@@ -774,7 +798,20 @@ class vLLMHttpServer:
         sampling_params.setdefault("ignore_eos", self.config.get("ignore_eos", False))
         # Inject per-request seed for deterministic sampling when full_determinism is enabled.
         if self.config.full_determinism:
-            sampling_params.setdefault("seed", self.replica_rank + self.config.seed)
+            rollout_seed = self.replica_rank + self.config.seed
+            # Precision-closure B test option: with full determinism, request_id is
+            # ``det-{priority}`` for each sample in the expanded batch. Deriving a
+            # stable per-priority offset gives distinct, reproducible n>1 samples
+            # instead of identical responses for every sample of a prompt.
+            if os.environ.get("VERL_PRECISION_CLOSURE_DISTINCT_SEEDS") == "1" and request_id.startswith("det-"):
+                try:
+                    if "-s" in request_id:
+                        rollout_seed += int(request_id.rsplit("-s", 1)[1])
+                    else:
+                        rollout_seed += int(request_id[4:])
+                except ValueError:
+                    pass
+            sampling_params.setdefault("seed", rollout_seed)
 
         if kv_transfer_params is not None:
             extra_args = dict(sampling_params.pop("extra_args", None) or {})
@@ -1263,6 +1300,29 @@ class vLLMHttpServer:
 
     async def wait_for_requests_to_drain(self):
         await self.engine.wait_for_requests_to_drain()
+
+    async def prepare_shutdown_engine(self):
+        """Mark local headless worker monitors as intentionally shutting down."""
+        self._headless_shutting_down = True
+        for executor in getattr(self, "_headless_executors", []) or []:
+            executor.shutting_down = True
+
+    async def shutdown_engine(self):
+        """Gracefully stop the local HTTP server and vLLM engine during test teardown."""
+        await self.prepare_shutdown_engine()
+        server_task = getattr(self, "_server_task", None)
+        if server_task is not None and not server_task.done():
+            server_task.cancel()
+            try:
+                await server_task
+            except asyncio.CancelledError:
+                pass
+            except Exception:
+                logger.exception("Error while stopping vLLM HTTP server task")
+        engine = getattr(self, "engine", None)
+        if engine is not None:
+            await asyncio.to_thread(engine.shutdown, 60.0)
+            self.engine = None
 
     async def abort_all_requests(
         self,

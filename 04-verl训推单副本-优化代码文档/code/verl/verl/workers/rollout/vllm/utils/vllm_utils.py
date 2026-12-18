@@ -223,6 +223,13 @@ class vLLMColocateWorkerExtension:
 
         # 1. patch for Lora
         VLLMHijack.hijack()
+        if os.getenv("VERL_TEST_NATIVE_NORM_ADD_FP32") == "1" and os.getenv("VERL_MEGATRON_BASE_SHARE") != "1":
+            # Test-only N3 arm: install the same zero-centered RMSNormGated
+            # consumer path used by the shared loader before vLLM creates model
+            # modules (CustomOp caches its dispatch method in __init__).
+            from verl.workers.rollout.vllm.utils.zero_centered_norm import patch_zero_centered_rms_norm_gated
+
+            patch_zero_centered_rms_norm_gated()
         vllm_config = kwargs.get("vllm_config")
 
         # 2. patch the refit of quantized weights, whether the quantization_config comes
@@ -329,6 +336,8 @@ class vLLMColocateWorkerExtension:
             monkey_patch_compute_logits(model, vocab_size, banned_token_ids)
             # patch weight loader to support MoE model
             patch_vllm_moe_model_weight_loader(model)
+        if os.getenv("VERL_TEST_NATIVE_NORM_ADD_FP32") == "1" and os.getenv("VERL_MEGATRON_BASE_SHARE") != "1":
+            self._apply_test_native_norm_add_fp32()
         if self._nvfp4_per_token_config is not None:
             from verl.workers.rollout.vllm.patch.nvfp4_per_token_patch import (
                 attest_nvfp4_per_token_runtime,
@@ -339,6 +348,46 @@ class vLLMColocateWorkerExtension:
             model = self.model_runner.get_model()
             attest_nvfp4_per_token_runtime(model, self._nvfp4_per_token_config)
             clear_kv_cache(model)
+
+    def _apply_test_native_norm_add_fp32(self) -> None:
+        """Test-only N3 arm: reproduce shared raw norm storage + deferred FP32 add."""
+        from vllm.model_executor.layers.layernorm import RMSNormGated
+
+        transform = {"op": "add_fp32", "value": 1.0, "execution": "consumer_per_use"}
+        names = []
+        with torch.no_grad():
+            for model in self._iter_all_models():
+                for name, module in model.named_modules():
+                    if not isinstance(module, RMSNormGated):
+                        continue
+                    weight = getattr(module, "weight", None)
+                    if not isinstance(weight, torch.nn.Parameter):
+                        raise TypeError(f"Native norm transform target has no weight Parameter: {name}")
+                    if weight.dtype != torch.bfloat16:
+                        raise TypeError(f"Native norm transform expects BF16 weight: {name} dtype={weight.dtype}")
+                    # Match Bridge's hf_to_megatron: subtract in storage dtype (BF16).
+                    weight.data -= 1.0
+                    commit = module.prepare_ipc_weight_transform(transform)
+                    commit()
+                    # Reject any fused decode path that reads norm.weight directly.
+                    parent = None
+                    for candidate in model.modules():
+                        if getattr(candidate, "norm", None) is module:
+                            parent = candidate
+                            break
+                    if parent is not None:
+                        if hasattr(parent, "enable_fused_gdn_decode"):
+                            parent.enable_fused_gdn_decode = False
+                        if getattr(parent, "gdn_decode_kernel", None) == "cuda":
+                            parent.gdn_decode_kernel = "triton"
+                    names.append(name)
+        if not names:
+            raise RuntimeError("VERL_TEST_NATIVE_NORM_ADD_FP32 found no RMSNormGated modules")
+        logger.info(
+            "VERL_TEST_NATIVE_NORM_ADD_FP32 applied count=%d names=%s",
+            len(names),
+            names,
+        )
 
     def _audit_shared_base(self, stage: str) -> None:
         for model in self._iter_all_models():

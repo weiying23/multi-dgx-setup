@@ -1097,3 +1097,38 @@ class LLMServerManager:
     async def stop_profile(self):
         """Stop profiling on the rollout replicas of every pool."""
         await asyncio.gather(*[replica.stop_profile() for pool in self._pools.values() for replica in pool.replicas])
+
+    async def shutdown_servers(self) -> dict:
+        """Gracefully shut down every vLLM server actor (node rank order).
+
+        Used by the precision-closure test entry to avoid abrupt actor teardown
+        leaving vLLM engine workers to die with an unexpected-exit error.
+        """
+        results = {}
+        servers = []
+        for pool in list(self._pools.values()):
+            self.global_load_balancer.remove_servers(pool.server_addresses)
+            for replica in pool.replicas:
+                for index, server in enumerate(getattr(replica, "servers", []) or []):
+                    key = f"{pool.name}:{replica.replica_rank}:{index}"
+                    servers.append((key, server))
+        # Phase 1: mark every node's headless worker monitor as shutting down
+        # before the head node asks its engine to tear down distributed workers.
+        for key, server in servers:
+            try:
+                await server.prepare_shutdown_engine.remote()
+                results[key] = "prepared"
+            except Exception as exc:
+                results[key] = f"error: {type(exc).__name__}: {exc}"
+                logger.exception("Failed to prepare rollout server shutdown %s", key)
+        # Phase 2: shut down in server order (node rank 0 / head first).
+        for key, server in servers:
+            try:
+                await server.shutdown_engine.remote()
+                results[key] = "ok"
+            except Exception as exc:
+                results[key] = f"error: {type(exc).__name__}: {exc}"
+                logger.exception("Failed to shut down rollout server %s", key)
+        if any(value != "ok" for value in results.values()):
+            raise RuntimeError(f"Rollout server shutdown failures: {results}")
+        return results

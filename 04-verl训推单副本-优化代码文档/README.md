@@ -93,3 +93,11 @@
 - 3B 历史回归 169 项通过；通用 BF16 IPC 定向测试 142 项通过（见 `results/generic-bf16-ipc-tests.md`）。
 - 当前结论不覆盖 35B FP8/MoE 或 200B 左右模型；235B 容量评估属于后续独立工作，不混入本轮验收数字。
 - 保留 C1 500→700 步结论；PP3 单副本不是性能优化（固定负载可能慢于三副本），本轮 3B/27B A/B 的核心收益是整机内存下降；不声称更大模型或更高并发下的性能/内存结论。
+
+## 2026-12-18 精度闭环补充（不改写历史结论）
+
+详见 `results/precision_closure/REPORT.md`、`ANALYSIS_27B_TF2.json`、`ANALYSIS_3B_C.json`。
+
+- **27B 自然响应 teacher-forcing A 组**：66 个自然响应 prompt、主集 33,160 token；12 个 `clos-27b-tf2-*` 运行全部 `render.exit-code=0`、`exit-code=0`、无 worker death/ERROR；N3−S 最差 macro mean `0.00150444 ≤ 0.00152393`、最差 p95 `0.00653961 ≤ 0.00657127`，signed mean 95% CI `[-4.16e-5, 7.00e-5]` 包含 0，**A 通过**。
+- **3B B 组（real rollout→backward，对齐 `projection_contiguous` + `FULL_DETERMINISM=true` + 非零 reward 方差/advantage）**：2-prompt smoke 4 个干净运行可复现；8-prompt×3-step 主实验 `native-r1` 与 `shared-r1` 的 72 条训练 dump 逐字段一致、9 条 rank parity 记录 grad/adapter/optimizer 全部逐位一致，**B 通过**。
+- **3B C 组（默认配置 native/shared ×3 干净复跑）**：**未通过**。预注册 sample-level mean logprob 判据在 step1/2 均失败；prompt `824ca505...` 的 step1 对齐对照中 `training/rollout_logprobs_diff_mean`（0.0086975 > 0.0041033）、reward、response length、actor entropy 等跨臂差异也超过同臂波动。`clos-3b-c-shared-r3` 因 teardown 出现 worker death 被严格排除并由 `shared-r4` 替代。故历史“3B 默认组尚无同臂复跑直接证据”限制表述不删除、不改写为“已证明不是共享基座引入”；补充事实是已有同臂复跑，但默认组跨臂差异仍超出同臂波动（默认配置仍包含 layout/GDN/norm 路径差异）。

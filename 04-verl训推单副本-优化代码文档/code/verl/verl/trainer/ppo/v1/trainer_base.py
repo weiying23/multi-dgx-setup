@@ -741,6 +741,10 @@ class PPOTrainer(ABC):
         # 7. compute advantage and return
         with marked_timer("adv", timing_raw, color="brown"):
             batch = self._compute_advantage(batch, metrics=metrics)
+        if os.getenv("VERL_PRECISION_CLOSURE_DUMP_DIR"):
+            from verl.trainer.ppo.v1.precision_closure import dump_training_step
+
+            dump_training_step(self, batch)
 
         # 8. [OPTIONAL] update critic
         if self.use_critic:

@@ -192,3 +192,11 @@
 - 3B 张量/内容审计来源：`logs/q25-3b-baseline-content-v26.log`、`logs/q25-3b-meta-raw-base-v29.log`
 - 固定响应 fixture：`diagnostics/make_training_parity_fixtures.py`、`diagnostics/make_multi_prompt_precision_fixtures.py`、`diagnostics/parity_fixtures/`
 - 汇总脚本：`diagnostics/summarize_precision.py`、`diagnostics/summarize_training_parity.py`
+
+---
+
+## 2026-12-18 精度闭环补充：3B 默认组同臂复跑（C 组）
+
+补充运行：3B 默认配置 native ×3（`clos-3b-c-native-r1/r2/r3`）与 shared ×3（`clos-3b-c-shared-r1/r2/r4`）；`shared-r3` 因 teardown 出现 `Worker proc ... died unexpectedly` 按严格规则排除并由 `shared-r4` 替代。详细数据见 `results/precision_closure/REPORT.md` 与 `ANALYSIS_3B_C.json`。
+
+结论：C 组**未通过**预注册判据。预注册 sample-level mean rollout/old logprob 在 step1、step2 均超过同臂波动；共同 prompt `824ca505...` 的 step1 对齐对照中 `training/rollout_logprobs_diff_mean` 跨臂差 `0.0086975 >` 同臂波动 `0.0041033`，reward/长度/熵等也显示系统性差异（shared 三次均出现长响应并降低平均 reward）。默认组存在 `SHUFFLE=true` 跨运行 prompt 选择差异（`native-r3` step1、`shared-r4` step2），且默认 native/shared 本身包含 layout/GDN/norm 路径差异。因此前面“尚无同臂复跑”的旧表述不删除为“已证明不是共享基座引入”：现在已有同臂复跑，但跨臂差异仍超出同臂波动；Phase B 的对齐确定性主实验逐位一致只证明对齐路径，不外推到默认配置。

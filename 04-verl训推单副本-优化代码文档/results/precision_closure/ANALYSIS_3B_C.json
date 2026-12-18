@@ -1,0 +1,916 @@
+{
+  "valid_runs": {
+    "native": [
+      "clos-3b-c-native-r1",
+      "clos-3b-c-native-r2",
+      "clos-3b-c-native-r3"
+    ],
+    "shared": [
+      "clos-3b-c-shared-r1",
+      "clos-3b-c-shared-r2",
+      "clos-3b-c-shared-r4"
+    ]
+  },
+  "excluded_runs": {
+    "clos-3b-c-shared-r3": "worker death at teardown after scoring (strict rule excludes); replacement is shared-r4"
+  },
+  "run_audit": {
+    "clos-3b-c-native-r1": {
+      "run": "clos-3b-c-native-r1",
+      "render_exit_code": "0",
+      "exit_code": "0",
+      "worker_death": false,
+      "error_count": 0
+    },
+    "clos-3b-c-native-r2": {
+      "run": "clos-3b-c-native-r2",
+      "render_exit_code": "0",
+      "exit_code": "0",
+      "worker_death": false,
+      "error_count": 0
+    },
+    "clos-3b-c-native-r3": {
+      "run": "clos-3b-c-native-r3",
+      "render_exit_code": "0",
+      "exit_code": "0",
+      "worker_death": false,
+      "error_count": 0
+    },
+    "clos-3b-c-shared-r1": {
+      "run": "clos-3b-c-shared-r1",
+      "render_exit_code": "0",
+      "exit_code": "0",
+      "worker_death": false,
+      "error_count": 0
+    },
+    "clos-3b-c-shared-r2": {
+      "run": "clos-3b-c-shared-r2",
+      "render_exit_code": "0",
+      "exit_code": "0",
+      "worker_death": false,
+      "error_count": 0
+    },
+    "clos-3b-c-shared-r4": {
+      "run": "clos-3b-c-shared-r4",
+      "render_exit_code": "0",
+      "exit_code": "0",
+      "worker_death": false,
+      "error_count": 0
+    },
+    "clos-3b-c-shared-r3": {
+      "run": "clos-3b-c-shared-r3",
+      "render_exit_code": "0",
+      "exit_code": "0",
+      "worker_death": true,
+      "error_count": 1
+    }
+  },
+  "pre_registered_criterion": "per-step abs(mean_native - mean_shared) <= max(range_native, range_shared) for both primary metrics (mean_rollout_logprob, mean_old_logprob) at every step",
+  "pre_registered_primary_failed_steps": [
+    "1",
+    "2"
+  ],
+  "per_step_log_and_dump_metrics": {
+    "1": {
+      "training/rollout_logprobs_diff_mean": {
+        "native_values": [
+          0.012655694968998432,
+          0.010596892796456814,
+          0.008742845617234707
+        ],
+        "shared_values": [
+          0.018226366490125656,
+          0.02232971601188183,
+          0.020415406674146652
+        ],
+        "native_mean": 0.01066514446089665,
+        "shared_mean": 0.020323829725384712,
+        "native_range": 0.003912849351763725,
+        "shared_range": 0.004103349521756172,
+        "same_arm_fluctuation": 0.004103349521756172,
+        "cross_arm_difference": 0.009658685264488062,
+        "passed": false
+      },
+      "training/rollout_logprobs_diff_max": {
+        "native_values": [
+          0.2839939594268799,
+          0.2839939594268799,
+          0.23004150390625
+        ],
+        "shared_values": [
+          0.2522916793823242,
+          0.27865099906921387,
+          0.23078322410583496
+        ],
+        "native_mean": 0.2660098075866699,
+        "shared_mean": 0.253908634185791,
+        "native_range": 0.05395245552062988,
+        "shared_range": 0.047867774963378906,
+        "same_arm_fluctuation": 0.05395245552062988,
+        "cross_arm_difference": 0.012101173400878906,
+        "passed": true
+      },
+      "training/rollout_probs_diff_mean": {
+        "native_values": [
+          0.004693180788308382,
+          0.004366761073470116,
+          0.0035001332871615887
+        ],
+        "shared_values": [
+          0.005282633937895298,
+          0.00618731090798974,
+          0.005632536485791206
+        ],
+        "native_mean": 0.004186691716313362,
+        "shared_mean": 0.005700827110558748,
+        "native_range": 0.0011930475011467934,
+        "shared_range": 0.0009046769700944424,
+        "same_arm_fluctuation": 0.0011930475011467934,
+        "cross_arm_difference": 0.0015141353942453861,
+        "passed": false
+      },
+      "training/rollout_actor_probs_pearson_corr": {
+        "native_values": [
+          0.9990314841270447,
+          0.9990700483322144,
+          0.9993871450424194
+        ],
+        "shared_values": [
+          0.9994827508926392,
+          0.9993508458137512,
+          0.9994855523109436
+        ],
+        "native_mean": 0.9991628925005595,
+        "shared_mean": 0.9994397163391113,
+        "native_range": 0.00035566091537475586,
+        "shared_range": 0.0001347064971923828,
+        "same_arm_fluctuation": 0.00035566091537475586,
+        "cross_arm_difference": 0.0002768238385518762,
+        "passed": true
+      },
+      "rollout_corr/training_log_ppl": {
+        "native_values": [
+          0.37339162826538086,
+          0.34921035170555115,
+          0.22934657335281372
+        ],
+        "shared_values": [
+          0.609402596950531,
+          0.6377444863319397,
+          0.6389374136924744
+        ],
+        "native_mean": 0.3173161844412486,
+        "shared_mean": 0.6286948323249817,
+        "native_range": 0.14404505491256714,
+        "shared_range": 0.02953481674194336,
+        "same_arm_fluctuation": 0.14404505491256714,
+        "cross_arm_difference": 0.3113786478837331,
+        "passed": false
+      },
+      "rollout_corr/rollout_log_ppl": {
+        "native_values": [
+          0.3719339668750763,
+          0.34727227687835693,
+          0.22845493257045746
+        ],
+        "shared_values": [
+          0.6076011657714844,
+          0.636955201625824,
+          0.6359488368034363
+        ],
+        "native_mean": 0.31588705877463025,
+        "shared_mean": 0.6268350680669149,
+        "native_range": 0.14347903430461884,
+        "shared_range": 0.0293540358543396,
+        "same_arm_fluctuation": 0.14347903430461884,
+        "cross_arm_difference": 0.31094800929228467,
+        "passed": false
+      },
+      "rollout_corr/log_ppl_abs_diff": {
+        "native_values": [
+          0.0022934575099498034,
+          0.0019380748271942139,
+          0.0008916556835174561
+        ],
+        "shared_values": [
+          0.002313723089173436,
+          0.00398544454947114,
+          0.0035008687991648912
+        ],
+        "native_mean": 0.0017077293402204912,
+        "shared_mean": 0.0032666788126031556,
+        "native_range": 0.0014018018264323473,
+        "shared_range": 0.0016717214602977037,
+        "same_arm_fluctuation": 0.0016717214602977037,
+        "cross_arm_difference": 0.0015589494723826645,
+        "passed": true
+      },
+      "rollout_corr/log_ppl_diff": {
+        "native_values": [
+          0.0014577010879293084,
+          0.0019380748271942139,
+          0.0008916556835174561
+        ],
+        "shared_values": [
+          0.0018014212837442756,
+          0.0007892449502833188,
+          0.002988566877320409
+        ],
+        "native_mean": 0.0014291438662136595,
+        "shared_mean": 0.0018597443704493344,
+        "native_range": 0.0010464191436767578,
+        "shared_range": 0.00219932192703709,
+        "same_arm_fluctuation": 0.00219932192703709,
+        "cross_arm_difference": 0.00043060050423567487,
+        "passed": true
+      },
+      "actor/entropy": {
+        "native_values": [
+          0.4002784788608551,
+          0.40893125534057617,
+          0.25887253880500793
+        ],
+        "shared_values": [
+          0.6147447228431702,
+          0.6944422721862793,
+          0.6681858897209167
+        ],
+        "native_mean": 0.35602742433547974,
+        "shared_mean": 0.6591242949167887,
+        "native_range": 0.15005871653556824,
+        "shared_range": 0.07969754934310913,
+        "same_arm_fluctuation": 0.15005871653556824,
+        "cross_arm_difference": 0.30309687058130896,
+        "passed": false
+      },
+      "critic/rewards/mean": {
+        "native_values": [
+          0.6666666865348816,
+          0.6666666865348816,
+          0.6666666865348816
+        ],
+        "shared_values": [
+          0.3333333432674408,
+          0.3333333432674408,
+          0.3333333432674408
+        ],
+        "native_mean": 0.6666666865348816,
+        "shared_mean": 0.3333333432674408,
+        "native_range": 0.0,
+        "shared_range": 0.0,
+        "same_arm_fluctuation": 0.0,
+        "cross_arm_difference": 0.3333333432674408,
+        "passed": false
+      },
+      "response_length/mean": {
+        "native_values": [
+          136.0,
+          110.66666412353516,
+          123.33333587646484
+        ],
+        "shared_values": [
+          261.3333435058594,
+          274.0,
+          223.0
+        ],
+        "native_mean": 123.33333333333333,
+        "shared_mean": 252.77778116861978,
+        "native_range": 25.333335876464844,
+        "shared_range": 51.0,
+        "same_arm_fluctuation": 51.0,
+        "cross_arm_difference": 129.44444783528644,
+        "passed": false
+      },
+      "dump/mean_rollout_logprob": {
+        "native_values": [
+          -0.37193398567148817,
+          -0.3472722858626473,
+          -0.22845493438887637
+        ],
+        "shared_values": [
+          -0.6076011476188676,
+          -0.6369552115585281,
+          -0.6359488298808237
+        ],
+        "native_mean": -0.31588706864100397,
+        "shared_mean": -0.6268350630194065,
+        "native_range": 0.1434790512826118,
+        "shared_range": 0.029354063939660446,
+        "same_arm_fluctuation": 0.1434790512826118,
+        "cross_arm_difference": 0.31094799437840254,
+        "passed": false
+      },
+      "dump/mean_old_logprob": {
+        "native_values": [
+          -0.3733916643729515,
+          -0.3492103332957226,
+          -0.22934657573730197
+        ],
+        "shared_values": [
+          -0.6094025658420459,
+          -0.6377445081033815,
+          -0.6389373904193587
+        ],
+        "native_mean": -0.3173161911353254,
+        "shared_mean": -0.6286948214549287,
+        "native_range": 0.14404508863564955,
+        "shared_range": 0.029534824577312824,
+        "same_arm_fluctuation": 0.14404508863564955,
+        "cross_arm_difference": 0.31137863031960333,
+        "passed": false
+      },
+      "dump/mean_abs_rollout_old_diff": {
+        "native_values": [
+          0.012717591328962387,
+          0.010620292060401248,
+          0.008619833298517962
+        ],
+        "shared_values": [
+          0.016405192541259977,
+          0.020276027830047352,
+          0.017739241084368196
+        ],
+        "native_mean": 0.010652572229293866,
+        "shared_mean": 0.01814015381855851,
+        "native_range": 0.004097758030444425,
+        "shared_range": 0.0038708352887873755,
+        "same_arm_fluctuation": 0.004097758030444425,
+        "cross_arm_difference": 0.007487581589264642,
+        "passed": false
+      }
+    },
+    "2": {
+      "training/rollout_logprobs_diff_mean": {
+        "native_values": [
+          0.010380523279309273,
+          0.00868172012269497,
+          0.010805095545947552
+        ],
+        "shared_values": [
+          0.012021716684103012,
+          0.011283979751169682,
+          0.014180236496031284
+        ],
+        "native_mean": 0.009955779649317265,
+        "shared_mean": 0.012495310977101326,
+        "native_range": 0.0021233754232525826,
+        "shared_range": 0.002896256744861603,
+        "same_arm_fluctuation": 0.002896256744861603,
+        "cross_arm_difference": 0.0025395313277840614,
+        "passed": true
+      },
+      "training/rollout_logprobs_diff_max": {
+        "native_values": [
+          0.34839725494384766,
+          0.17497694492340088,
+          0.24013710021972656
+        ],
+        "shared_values": [
+          0.23961305618286133,
+          0.3615727424621582,
+          0.24908214807510376
+        ],
+        "native_mean": 0.2545037666956584,
+        "shared_mean": 0.28342264890670776,
+        "native_range": 0.17342031002044678,
+        "shared_range": 0.12195968627929688,
+        "same_arm_fluctuation": 0.17342031002044678,
+        "cross_arm_difference": 0.02891888221104938,
+        "passed": true
+      },
+      "training/rollout_probs_diff_mean": {
+        "native_values": [
+          0.0029737481381744146,
+          0.0031419782899320126,
+          0.0037064349744468927
+        ],
+        "shared_values": [
+          0.0039130025543272495,
+          0.003406667849048972,
+          0.0050589414313435555
+        ],
+        "native_mean": 0.0032740538008511066,
+        "shared_mean": 0.004126203944906592,
+        "native_range": 0.0007326868362724781,
+        "shared_range": 0.0016522735822945833,
+        "same_arm_fluctuation": 0.0016522735822945833,
+        "cross_arm_difference": 0.0008521501440554857,
+        "passed": true
+      },
+      "training/rollout_actor_probs_pearson_corr": {
+        "native_values": [
+          0.9994750022888184,
+          0.9994569420814514,
+          0.9994550347328186
+        ],
+        "shared_values": [
+          0.9994598627090454,
+          0.9996077418327332,
+          0.9990975856781006
+        ],
+        "native_mean": 0.9994623263676962,
+        "shared_mean": 0.9993883967399597,
+        "native_range": 1.996755599975586e-05,
+        "shared_range": 0.0005101561546325684,
+        "same_arm_fluctuation": 0.0005101561546325684,
+        "cross_arm_difference": 7.392962773644651e-05,
+        "passed": true
+      },
+      "rollout_corr/training_log_ppl": {
+        "native_values": [
+          0.3041553497314453,
+          0.3054839074611664,
+          0.31823238730430603
+        ],
+        "shared_values": [
+          0.34748753905296326,
+          0.3559422194957733,
+          0.36074575781822205
+        ],
+        "native_mean": 0.3092905481656392,
+        "shared_mean": 0.3547251721223195,
+        "native_range": 0.014077037572860718,
+        "shared_range": 0.013258218765258789,
+        "same_arm_fluctuation": 0.014077037572860718,
+        "cross_arm_difference": 0.0454346239566803,
+        "passed": false
+      },
+      "rollout_corr/rollout_log_ppl": {
+        "native_values": [
+          0.3044065535068512,
+          0.3038623332977295,
+          0.31882134079933167
+        ],
+        "shared_values": [
+          0.34677854180336,
+          0.35478195548057556,
+          0.35933157801628113
+        ],
+        "native_mean": 0.30903007586797077,
+        "shared_mean": 0.3536306917667389,
+        "native_range": 0.014959007501602173,
+        "shared_range": 0.012553036212921143,
+        "same_arm_fluctuation": 0.014959007501602173,
+        "cross_arm_difference": 0.044600615898768126,
+        "passed": false
+      },
+      "rollout_corr/log_ppl_abs_diff": {
+        "native_values": [
+          0.0011508464813232422,
+          0.0016215493669733405,
+          0.000956803560256958
+        ],
+        "shared_values": [
+          0.0014253308763727546,
+          0.0018446942558512092,
+          0.005001157522201538
+        ],
+        "native_mean": 0.0012430664695178468,
+        "shared_mean": 0.0027570608848085008,
+        "native_range": 0.0006647458067163825,
+        "shared_range": 0.0035758266458287835,
+        "same_arm_fluctuation": 0.0035758266458287835,
+        "cross_arm_difference": 0.001513994415290654,
+        "passed": true
+      },
+      "rollout_corr/log_ppl_diff": {
+        "native_values": [
+          -0.00025121369981206954,
+          0.0016215493669733405,
+          -0.000588963448535651
+        ],
+        "shared_values": [
+          0.0007089624996297061,
+          0.0011602739105001092,
+          0.0014141499996185303
+        ],
+        "native_mean": 0.00026045740620854,
+        "shared_mean": 0.0010944621365827818,
+        "native_range": 0.0022105128155089915,
+        "shared_range": 0.0007051874999888241,
+        "same_arm_fluctuation": 0.0022105128155089915,
+        "cross_arm_difference": 0.0008340047303742417,
+        "passed": true
+      },
+      "actor/entropy": {
+        "native_values": [
+          0.2874728739261627,
+          0.28816166520118713,
+          0.3256304860115051
+        ],
+        "shared_values": [
+          0.35843682289123535,
+          0.3577265739440918,
+          0.4075254201889038
+        ],
+        "native_mean": 0.300421675046285,
+        "shared_mean": 0.37456293900807697,
+        "native_range": 0.03815761208534241,
+        "shared_range": 0.04979884624481201,
+        "same_arm_fluctuation": 0.04979884624481201,
+        "cross_arm_difference": 0.07414126396179199,
+        "passed": false
+      },
+      "critic/rewards/mean": {
+        "native_values": [
+          0.6666666865348816,
+          0.6666666865348816,
+          0.3333333432674408
+        ],
+        "shared_values": [
+          0.6666666865348816,
+          0.6666666865348816,
+          0.3333333432674408
+        ],
+        "native_mean": 0.5555555721124014,
+        "shared_mean": 0.5555555721124014,
+        "native_range": 0.3333333432674408,
+        "shared_range": 0.3333333432674408,
+        "same_arm_fluctuation": 0.3333333432674408,
+        "cross_arm_difference": 0.0,
+        "passed": true
+      },
+      "response_length/mean": {
+        "native_values": [
+          243.3333282470703,
+          243.3333282470703,
+          205.0
+        ],
+        "shared_values": [
+          256.6666564941406,
+          254.6666717529297,
+          125.66666412353516
+        ],
+        "native_mean": 230.55555216471353,
+        "shared_mean": 212.3333307902018,
+        "native_range": 38.33332824707031,
+        "shared_range": 130.99999237060547,
+        "same_arm_fluctuation": 130.99999237060547,
+        "cross_arm_difference": 18.22222137451172,
+        "passed": true
+      },
+      "dump/mean_rollout_logprob": {
+        "native_values": [
+          -0.30440656733193405,
+          -0.30386236317144444,
+          -0.3188213956347271
+        ],
+        "shared_values": [
+          -0.3467785552556534,
+          -0.35478193158373234,
+          -0.35933159296044553
+        ],
+        "native_mean": -0.30903010871270187,
+        "shared_mean": -0.3536306932666104,
+        "native_range": 0.014959032463282673,
+        "shared_range": 0.012553037704792158,
+        "same_arm_fluctuation": 0.014959032463282673,
+        "cross_arm_difference": 0.04460058455390853,
+        "passed": false
+      },
+      "dump/mean_old_logprob": {
+        "native_values": [
+          -0.3041553862917406,
+          -0.3054839229531439,
+          -0.3182324064023515
+        ],
+        "shared_values": [
+          -0.3474875226542887,
+          -0.3559422152210148,
+          -0.36074572504433994
+        ],
+        "native_mean": -0.309290571882412,
+        "shared_mean": -0.35472515430654783,
+        "native_range": 0.014077020110610905,
+        "shared_range": 0.01325820239005121,
+        "same_arm_fluctuation": 0.014077020110610905,
+        "cross_arm_difference": 0.04543458242413584,
+        "passed": false
+      },
+      "dump/mean_abs_rollout_old_diff": {
+        "native_values": [
+          0.010139714973612012,
+          0.008654595395600642,
+          0.010793404386444497
+        ],
+        "shared_values": [
+          0.011436268948667278,
+          0.010694987733113762,
+          0.014180231922807464
+        ],
+        "native_mean": 0.00986257158521905,
+        "shared_mean": 0.012103829534862835,
+        "native_range": 0.0021388089908438556,
+        "shared_range": 0.003485244189693702,
+        "same_arm_fluctuation": 0.003485244189693702,
+        "cross_arm_difference": 0.0022412579496437837,
+        "passed": true
+      }
+    }
+  },
+  "prompt824_native_observations": [
+    {
+      "run": "clos-3b-c-native-r1",
+      "step": "1",
+      "rewards": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "lengths": [
+        110.0,
+        133.0,
+        165.0
+      ]
+    },
+    {
+      "run": "clos-3b-c-native-r2",
+      "step": "1",
+      "rewards": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "lengths": [
+        110.0,
+        107.0,
+        115.0
+      ]
+    }
+  ],
+  "prompt824_shared_observations": [
+    {
+      "run": "clos-3b-c-shared-r1",
+      "step": "1",
+      "rewards": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "lengths": [
+        139.0,
+        118.0,
+        527.0
+      ]
+    },
+    {
+      "run": "clos-3b-c-shared-r2",
+      "step": "1",
+      "rewards": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "lengths": [
+        118.0,
+        563.0,
+        141.0
+      ]
+    },
+    {
+      "run": "clos-3b-c-shared-r4",
+      "step": "1",
+      "rewards": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "lengths": [
+        139.0,
+        412.0,
+        118.0
+      ]
+    },
+    {
+      "run": "clos-3b-c-shared-r4",
+      "step": "2",
+      "rewards": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "lengths": [
+        122.0,
+        143.0,
+        112.0
+      ]
+    }
+  ],
+  "prompt824_step1_metrics": {
+    "training/rollout_logprobs_diff_mean": {
+      "native_values": [
+        0.012655694968998432,
+        0.010596892796456814
+      ],
+      "shared_values": [
+        0.018226366490125656,
+        0.02232971601188183,
+        0.020415406674146652
+      ],
+      "native_mean": 0.011626293882727623,
+      "shared_mean": 0.020323829725384712,
+      "native_range": 0.0020588021725416183,
+      "shared_range": 0.004103349521756172,
+      "same_arm_fluctuation": 0.004103349521756172,
+      "cross_arm_difference": 0.00869753584265709,
+      "passed": false
+    },
+    "training/rollout_logprobs_diff_max": {
+      "native_values": [
+        0.2839939594268799,
+        0.2839939594268799
+      ],
+      "shared_values": [
+        0.2522916793823242,
+        0.27865099906921387,
+        0.23078322410583496
+      ],
+      "native_mean": 0.2839939594268799,
+      "shared_mean": 0.253908634185791,
+      "native_range": 0.0,
+      "shared_range": 0.047867774963378906,
+      "same_arm_fluctuation": 0.047867774963378906,
+      "cross_arm_difference": 0.030085325241088867,
+      "passed": true
+    },
+    "training/rollout_probs_diff_mean": {
+      "native_values": [
+        0.004693180788308382,
+        0.004366761073470116
+      ],
+      "shared_values": [
+        0.005282633937895298,
+        0.00618731090798974,
+        0.005632536485791206
+      ],
+      "native_mean": 0.004529970930889249,
+      "shared_mean": 0.005700827110558748,
+      "native_range": 0.00032641971483826637,
+      "shared_range": 0.0009046769700944424,
+      "same_arm_fluctuation": 0.0009046769700944424,
+      "cross_arm_difference": 0.0011708561796694994,
+      "passed": false
+    },
+    "training/rollout_actor_probs_pearson_corr": {
+      "native_values": [
+        0.9990314841270447,
+        0.9990700483322144
+      ],
+      "shared_values": [
+        0.9994827508926392,
+        0.9993508458137512,
+        0.9994855523109436
+      ],
+      "native_mean": 0.9990507662296295,
+      "shared_mean": 0.9994397163391113,
+      "native_range": 3.8564205169677734e-05,
+      "shared_range": 0.0001347064971923828,
+      "same_arm_fluctuation": 0.0001347064971923828,
+      "cross_arm_difference": 0.0003889501094818115,
+      "passed": false
+    },
+    "rollout_corr/training_log_ppl": {
+      "native_values": [
+        0.37339162826538086,
+        0.34921035170555115
+      ],
+      "shared_values": [
+        0.609402596950531,
+        0.6377444863319397,
+        0.6389374136924744
+      ],
+      "native_mean": 0.361300989985466,
+      "shared_mean": 0.6286948323249817,
+      "native_range": 0.024181276559829712,
+      "shared_range": 0.02953481674194336,
+      "same_arm_fluctuation": 0.02953481674194336,
+      "cross_arm_difference": 0.2673938423395157,
+      "passed": false
+    },
+    "rollout_corr/rollout_log_ppl": {
+      "native_values": [
+        0.3719339668750763,
+        0.34727227687835693
+      ],
+      "shared_values": [
+        0.6076011657714844,
+        0.636955201625824,
+        0.6359488368034363
+      ],
+      "native_mean": 0.3596031218767166,
+      "shared_mean": 0.6268350680669149,
+      "native_range": 0.02466168999671936,
+      "shared_range": 0.0293540358543396,
+      "same_arm_fluctuation": 0.0293540358543396,
+      "cross_arm_difference": 0.2672319461901983,
+      "passed": false
+    },
+    "rollout_corr/log_ppl_abs_diff": {
+      "native_values": [
+        0.0022934575099498034,
+        0.0019380748271942139
+      ],
+      "shared_values": [
+        0.002313723089173436,
+        0.00398544454947114,
+        0.0035008687991648912
+      ],
+      "native_mean": 0.0021157661685720086,
+      "shared_mean": 0.0032666788126031556,
+      "native_range": 0.0003553826827555895,
+      "shared_range": 0.0016717214602977037,
+      "same_arm_fluctuation": 0.0016717214602977037,
+      "cross_arm_difference": 0.001150912644031147,
+      "passed": true
+    },
+    "rollout_corr/log_ppl_diff": {
+      "native_values": [
+        0.0014577010879293084,
+        0.0019380748271942139
+      ],
+      "shared_values": [
+        0.0018014212837442756,
+        0.0007892449502833188,
+        0.002988566877320409
+      ],
+      "native_mean": 0.0016978879575617611,
+      "shared_mean": 0.0018597443704493344,
+      "native_range": 0.00048037373926490545,
+      "shared_range": 0.00219932192703709,
+      "same_arm_fluctuation": 0.00219932192703709,
+      "cross_arm_difference": 0.00016185641288757324,
+      "passed": true
+    },
+    "actor/entropy": {
+      "native_values": [
+        0.4002784788608551,
+        0.40893125534057617
+      ],
+      "shared_values": [
+        0.6147447228431702,
+        0.6944422721862793,
+        0.6681858897209167
+      ],
+      "native_mean": 0.40460486710071564,
+      "shared_mean": 0.6591242949167887,
+      "native_range": 0.00865277647972107,
+      "shared_range": 0.07969754934310913,
+      "same_arm_fluctuation": 0.07969754934310913,
+      "cross_arm_difference": 0.25451942781607306,
+      "passed": false
+    },
+    "critic/rewards/mean": {
+      "native_values": [
+        0.6666666865348816,
+        0.6666666865348816
+      ],
+      "shared_values": [
+        0.3333333432674408,
+        0.3333333432674408,
+        0.3333333432674408
+      ],
+      "native_mean": 0.6666666865348816,
+      "shared_mean": 0.3333333432674408,
+      "native_range": 0.0,
+      "shared_range": 0.0,
+      "same_arm_fluctuation": 0.0,
+      "cross_arm_difference": 0.3333333432674408,
+      "passed": false
+    },
+    "response_length/mean": {
+      "native_values": [
+        136.0,
+        110.66666412353516
+      ],
+      "shared_values": [
+        261.3333435058594,
+        274.0,
+        223.0
+      ],
+      "native_mean": 123.33333206176758,
+      "shared_mean": 252.77778116861978,
+      "native_range": 25.333335876464844,
+      "shared_range": 51.0,
+      "same_arm_fluctuation": 51.0,
+      "cross_arm_difference": 129.4444491068522,
+      "passed": false
+    }
+  },
+  "prompt824_step1_failed_metrics": [
+    "training/rollout_logprobs_diff_mean",
+    "training/rollout_probs_diff_mean",
+    "training/rollout_actor_probs_pearson_corr",
+    "rollout_corr/training_log_ppl",
+    "rollout_corr/rollout_log_ppl",
+    "actor/entropy",
+    "critic/rewards/mean",
+    "response_length/mean"
+  ],
+  "all_logged_metrics_step1_pass": false,
+  "phase_c_passed": false,
+  "notes": [
+    "Default runs have SHUFFLE=true; prompt selection/order varied across runs (native-r3 step1 got another prompt; shared-r4 step2 repeated prompt 824ca...). Step-index comparison is partly confounded; prompt-824 comparison is provided separately.",
+    "shared-r3 completed exit 0 but its log contains 'Worker proc VllmWorker-1 died unexpectedly' at teardown; strict rule excludes it; shared-r4 is the clean replacement.",
+    "Primary pre-registered metrics are sample-level mean logprobs and are content-sensitive under non-deterministic sampling; logged precision discrepancy metrics are also reported."
+  ]
+}

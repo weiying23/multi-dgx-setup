@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import hashlib
 import logging
 import os
 from typing import Any
@@ -66,7 +67,15 @@ class SingleTurnAgentLoop(AgentLoopBase):
         # 3. generate sequences
         metrics = {}
         with simple_timer("generate_sequences", metrics):
-            request_id = f"det-{priority}" if getattr(self.rollout_config, "full_determinism", False) else uuid4().hex
+            if getattr(self.rollout_config, "full_determinism", False):
+                if os.environ.get("VERL_PRECISION_CLOSURE_DISTINCT_SEEDS") == "1":
+                    session_id = kwargs.get("session_id", 0)
+                    prompt_hash = hashlib.sha256(",".join(map(str, prompt_ids)).encode()).hexdigest()[:12]
+                    request_id = f"det-{priority}-{prompt_hash}-s{session_id}"
+                else:
+                    request_id = f"det-{priority}"
+            else:
+                request_id = uuid4().hex
             output: TokenOutput = await self.server_manager.generate(
                 request_id=request_id,
                 prompt_ids=prompt_ids,

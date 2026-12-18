@@ -198,6 +198,16 @@ class TaskRunnerV1:
             self.trainer.init_tokenizer()
             self.init_streaming_dataloader()
             self.trainer.init(streaming_dataloader=self.streaming_dataloader)
+            fixture_path = os.getenv("VERL_PRECISION_CLOSURE_FIXTURE")
+            if fixture_path:
+                from verl.trainer.ppo.v1.precision_closure import run_teacher_forcing_scoring
+
+                output_path = os.getenv("VERL_PRECISION_CLOSURE_OUTPUT")
+                if not output_path:
+                    raise RuntimeError("VERL_PRECISION_CLOSURE_OUTPUT is required with VERL_PRECISION_CLOSURE_FIXTURE")
+                run_teacher_forcing_scoring(self.trainer, fixture_path, output_path)
+                succeeded = True
+                return
             self.trainer.fit(streaming_dataloader=self.streaming_dataloader)
             succeeded = True
 

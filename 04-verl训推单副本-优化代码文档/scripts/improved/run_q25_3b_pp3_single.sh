@@ -12,6 +12,10 @@ MODEL=${MODEL:-$ROOT/models/Qwen2.5-3B-Instruct}
 ADAPTER=$ROOT/output/q38-mg-q25-sft-init-20261205-072637/v0-20261205-152647/checkpoint-1
 DATA=${DATA:-$ROOT/rsi-q38/verl/datasets/train-pool-v2.parquet}
 TOTAL_STEPS=${TOTAL_STEPS:-2}
+TOTAL_EPOCHS=${TOTAL_EPOCHS:-1}
+TRAIN_BATCH_SIZE=${TRAIN_BATCH_SIZE:-1}
+GEN_BATCH_SIZE=${GEN_BATCH_SIZE:-${TRAIN_BATCH_SIZE}}
+PPO_MINI_BATCH_SIZE=${PPO_MINI_BATCH_SIZE:-${TRAIN_BATCH_SIZE}}
 SAVE_FREQ=${SAVE_FREQ:-2}
 MAX_RESPONSE_LENGTH=${MAX_RESPONSE_LENGTH:-768}
 TEMPERATURE=${TEMPERATURE:-1.0}
@@ -22,6 +26,11 @@ SHUFFLE=${SHUFFLE:-true}
 VERL_TRAIN_PARITY_DUMP_DIR=${VERL_TRAIN_PARITY_DUMP_DIR:-}
 VERL_TRAIN_PARITY_FIXED_RESPONSES=${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}
 VERL_BASE_CONTENT_AUDIT=${VERL_BASE_CONTENT_AUDIT:-0}
+VERL_PRECISION_CLOSURE_FIXTURE=${VERL_PRECISION_CLOSURE_FIXTURE:-}
+VERL_PRECISION_CLOSURE_OUTPUT=${VERL_PRECISION_CLOSURE_OUTPUT:-}
+VERL_PRECISION_CLOSURE_DUMP_DIR=${VERL_PRECISION_CLOSURE_DUMP_DIR:-}
+VERL_TEST_NATIVE_NORM_ADD_FP32=${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}
+VERL_PRECISION_CLOSURE_DISTINCT_SEEDS=${VERL_PRECISION_CLOSURE_DISTINCT_SEEDS:-0}
 FULL_DETERMINISM=${FULL_DETERMINISM:-false}
 ROLLOUT_DATA_DIR=${ROLLOUT_DATA_DIR:-}
 ROLLOUT_PP=${ROLLOUT_PP:-3}
@@ -36,6 +45,7 @@ IGNORE_EOS=${IGNORE_EOS:-false}
 # Independent bounded KV allocation: 64 MiB/PP rank gives 5,456 global tokens for this model,
 # above this launcher's max_num_seqs(3) * max_model_len(1024) requirement without wasting memory.
 KV_CACHE_BYTES=${KV_CACHE_BYTES:-67108864}
+MAX_NUM_SEQS=${MAX_NUM_SEQS:-3}
 ENFORCE_EAGER=${ENFORCE_EAGER:-false}
 VLLM_CUDAGRAPH_MODE=${VLLM_CUDAGRAPH_MODE:-}
 SHARE_MEGATRON_BASE=${SHARE_MEGATRON_BASE:-false}
@@ -77,7 +87,7 @@ if [[ -n $RESUME_FROM_PATH ]]; then
 fi
 LAYOUT='Et*12|t*12|t*12L'
 TARGETS='["linear_qkv", "linear_proj", "linear_fc1", "linear_fc2"]'
-RUNTIME_ENV='{"env_vars":{"RAY_AUTH_MODE":"disabled","RAY_DEDUP_LOGS":"0","RAY_OVERRIDE_JOB_RUNTIME_ENV":"1","PYTHONPATH":"/workspace/learning/pp3-single-opt/verl:/workspace/learning/RSI-agent","VLLM_ALLOW_RUNTIME_LORA_UPDATING":"true","VLLM_LOGGING_LEVEL":"INFO","VERL_LOGGING_LEVEL":"INFO","VERL_MEMORY_TRACE":"'${VERL_MEMORY_TRACE:-0}'","VERL_MEMORY_PHASE_MARKERS":"'${VERL_MEMORY_PHASE_MARKERS:-0}'","NCCL_MIN_NCHANNELS":"'$NCCL_MIN_NCHANNELS'","NCCL_MAX_NCHANNELS":"'$NCCL_MAX_NCHANNELS'","CUDA_DEVICE_MAX_CONNECTIONS":"1","TOKENIZERS_PARALLELISM":"false","NVTE_DEBUG":"1","NVTE_DEBUG_LEVEL":"2","VERL_QKV_STORAGE_LAYOUT":"'$QKV_STORAGE_LAYOUT'","PYTORCH_CUDA_ALLOC_CONF":"'$ALLOC_CONF'","VERL_TRAIN_PARITY_DUMP_DIR":"'$VERL_TRAIN_PARITY_DUMP_DIR'","VERL_TRAIN_PARITY_FIXED_RESPONSES":"'$VERL_TRAIN_PARITY_FIXED_RESPONSES'","VERL_BASE_CONTENT_AUDIT":"'$VERL_BASE_CONTENT_AUDIT'"}}'
+RUNTIME_ENV='{"env_vars":{"RAY_AUTH_MODE":"disabled","RAY_DEDUP_LOGS":"0","RAY_OVERRIDE_JOB_RUNTIME_ENV":"1","PYTHONPATH":"/workspace/learning/pp3-single-opt/verl:/workspace/learning/RSI-agent","VLLM_ALLOW_RUNTIME_LORA_UPDATING":"true","VLLM_LOGGING_LEVEL":"INFO","VERL_LOGGING_LEVEL":"INFO","VERL_MEMORY_TRACE":"'${VERL_MEMORY_TRACE:-0}'","VERL_MEMORY_PHASE_MARKERS":"'${VERL_MEMORY_PHASE_MARKERS:-0}'","NCCL_MIN_NCHANNELS":"'$NCCL_MIN_NCHANNELS'","NCCL_MAX_NCHANNELS":"'$NCCL_MAX_NCHANNELS'","CUDA_DEVICE_MAX_CONNECTIONS":"1","TOKENIZERS_PARALLELISM":"false","VERL_QKV_STORAGE_LAYOUT":"'$QKV_STORAGE_LAYOUT'","PYTORCH_CUDA_ALLOC_CONF":"'$ALLOC_CONF'","VERL_TRAIN_PARITY_DUMP_DIR":"'$VERL_TRAIN_PARITY_DUMP_DIR'","VERL_TRAIN_PARITY_FIXED_RESPONSES":"'$VERL_TRAIN_PARITY_FIXED_RESPONSES'","VERL_BASE_CONTENT_AUDIT":"'$VERL_BASE_CONTENT_AUDIT'","VERL_PRECISION_CLOSURE_FIXTURE":"'$VERL_PRECISION_CLOSURE_FIXTURE'","VERL_PRECISION_CLOSURE_OUTPUT":"'$VERL_PRECISION_CLOSURE_OUTPUT'","VERL_PRECISION_CLOSURE_DUMP_DIR":"'$VERL_PRECISION_CLOSURE_DUMP_DIR'","VERL_TEST_NATIVE_NORM_ADD_FP32":"'$VERL_TEST_NATIVE_NORM_ADD_FP32'","VERL_PRECISION_CLOSURE_DISTINCT_SEEDS":"'$VERL_PRECISION_CLOSURE_DISTINCT_SEEDS'"}}'
 ARGS=(
   --config-path=$EXPERIMENT_ROOT/verl/verl/trainer/config --config-name=ppo_trainer model_engine=megatron
   algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=false algorithm.norm_adv_by_std_in_grpo=true
@@ -86,7 +96,7 @@ ARGS=(
   algorithm.filter_groups.max_inflight_gen_batches=1 algorithm.filter_groups.max_num_gen_batches=3
   critic.enable=false
   data.train_files=$DATA data.val_files=$DATA data.prompt_key=prompt data.reward_fn_key=data_source
-  data.train_batch_size=1 data.gen_batch_size=1 data.shuffle=$SHUFFLE data.seed=42
+  data.train_batch_size=$TRAIN_BATCH_SIZE data.gen_batch_size=$GEN_BATCH_SIZE data.shuffle=$SHUFFLE data.seed=42
   data.max_prompt_length=256 data.max_response_length=$MAX_RESPONSE_LENGTH
   data.return_raw_chat=true data.return_multi_modal_inputs=true
   data.truncation=left data.filter_overlong_prompts=false
@@ -112,7 +122,7 @@ ARGS=(
   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_beta1=0.9
   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_beta2=0.95
   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_eps=1e-8
-  actor_rollout_ref.actor.ppo_mini_batch_size=1 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1
+  actor_rollout_ref.actor.ppo_mini_batch_size=$PPO_MINI_BATCH_SIZE actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1
   actor_rollout_ref.actor.loss_agg_mode=seq-mean-token-mean actor_rollout_ref.actor.clip_ratio_c=null
   actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.ppo_epochs=1
   actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.kl_loss_coef=0.0
@@ -167,7 +177,7 @@ ARGS=(
   actor_rollout_ref.rollout.calculate_log_probs=$CALCULATE_LOG_PROBS
   actor_rollout_ref.rollout.gpu_memory_utilization=0.30
   actor_rollout_ref.rollout.max_model_len=1024 actor_rollout_ref.rollout.max_num_batched_tokens=1024
-  actor_rollout_ref.rollout.max_num_seqs=3 actor_rollout_ref.rollout.enforce_eager=$ENFORCE_EAGER
+  actor_rollout_ref.rollout.max_num_seqs=$MAX_NUM_SEQS actor_rollout_ref.rollout.enforce_eager=$ENFORCE_EAGER
   actor_rollout_ref.rollout.enable_chunked_prefill=true actor_rollout_ref.rollout.enable_prefix_caching=true
   actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1
   actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false
@@ -180,7 +190,7 @@ ARGS=(
   transfer_queue.backend.SimpleStorage.num_data_storage_units=3
   trainer.device=cuda trainer.nnodes=3 trainer.n_gpus_per_node=1 trainer.balance_batch=true
   trainer.logger='["console"]' trainer.project_name=verl_grpo trainer.experiment_name=$RUN_NAME
-  trainer.total_epochs=1 trainer.total_training_steps=$TOTAL_STEPS
+  trainer.total_epochs=$TOTAL_EPOCHS trainer.total_training_steps=$TOTAL_STEPS
   trainer.save_freq=$SAVE_FREQ trainer.test_freq=-1 trainer.val_before_train=false
   trainer.default_local_dir=$OUTPUT trainer.default_hdfs_dir=null "${RESUME_ARGS[@]}"
   trainer.v1.sampler.sync_refill_failed_groups=true
@@ -198,13 +208,16 @@ ARGS=(
   "+ray_kwargs.ray_init.runtime_env.env_vars.NCCL_MAX_NCHANNELS='$NCCL_MAX_NCHANNELS'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.CUDA_DEVICE_MAX_CONNECTIONS='1'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.TOKENIZERS_PARALLELISM='false'"
-  "+ray_kwargs.ray_init.runtime_env.env_vars.NVTE_DEBUG='1'"
-  "+ray_kwargs.ray_init.runtime_env.env_vars.NVTE_DEBUG_LEVEL='2'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_QKV_STORAGE_LAYOUT='$QKV_STORAGE_LAYOUT'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.PYTORCH_CUDA_ALLOC_CONF='$ALLOC_CONF'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TRAIN_PARITY_DUMP_DIR='${VERL_TRAIN_PARITY_DUMP_DIR:-}'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TRAIN_PARITY_FIXED_RESPONSES='${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_BASE_CONTENT_AUDIT='${VERL_BASE_CONTENT_AUDIT:-0}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_FIXTURE='${VERL_PRECISION_CLOSURE_FIXTURE:-}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_OUTPUT='${VERL_PRECISION_CLOSURE_OUTPUT:-}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_DUMP_DIR='${VERL_PRECISION_CLOSURE_DUMP_DIR:-}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TEST_NATIVE_NORM_ADD_FP32='${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_DISTINCT_SEEDS='${VERL_PRECISION_CLOSURE_DISTINCT_SEEDS:-0}'"
 )
 if [[ -n $KV_CACHE_BYTES && $KV_CACHE_BYTES != auto ]]; then
   ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.kv_cache_memory=$KV_CACHE_BYTES)
