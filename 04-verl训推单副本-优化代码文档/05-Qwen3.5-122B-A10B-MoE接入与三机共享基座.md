@@ -205,3 +205,17 @@ docker exec q38-mg bash -lc 'cd /workspace/learning/pp3-single-opt && .venv/bin/
 3. 122B 保存/恢复（checkpoint save/resume/rebind）未验证，本阶段按约定不做；3B 的共享 resume/rebind 也不在本次回归范围。
 4. `use_remove_padding=true` 已在 1-step 冒烟跑通，但官方示例为 `remove_padding=false`/BSHD；长序列/变长 batch 需后续验证。
 5. 更长训练/吞吐/内存稳定性（本阶段仅 `TOTAL_STEPS=1`、`SAVE_FREQ=-1`、`MAX_RESPONSE_LENGTH=128` 有界冒烟）。
+
+> 2026-12-19 更新：上述第 1、3 项中的“非零 LoRA 训练”和“122B checkpoint save/resume/rebind”已由本章第 9 节第一版验收覆盖（Run A/Run B PASS）；外部 adapter 激活、fixed greedy 与更长训练仍待后续。第 8 节原文保留为 2026-12-18 当时边界。
+
+## 9. 按 27B/3B 标准验收（第一版：非零训练、保存、resume/rebind PASS；greedy 待跑）
+
+完整证据见 `results/qwen35_122b_bringup_20261218/acceptance/ACCEPTANCE_SUMMARY.md`、`RUN_A_SUMMARY.json`、`RUN_B_SUMMARY.json`、`ACCEPTANCE_STATUS.json`、`runA-metadata/`、`runB-metadata/`、`fixtures/`、`cpu_tests_full.log`；验收 runner 已归档到 `scripts/improved/run_q35_122b_acceptance_case.sh`。
+
+- **对照标准**：沿用 27B probe12/resume8/greedy 与 3B/27B 4-prompt fixed-response 扩展样本的做法。**native-contig vs shared 双基座 A/B 对 122B 现硬件不适用**：每节点 128 GB 统一内存、单个 actor stage 已约 80 GB，双基座约 160 GB/node，无法同时常驻；不伪造 parity 对照。
+- **CPU 全量定向测试**：12 个文件（27B 的 11 个 + 122B 新增 `test_moe_storage_on_cpu.py`）**150 passed, 63 warnings in 14.07s**（`cpu_tests_full.log`）。
+- **Run A（4 prompt×4 步非零训练 + adapter 同步 + checkpoint）PASS**：`acc122b-train4fixedsave2-20261218-234045`，Ray job `raysubmit_E7fW5XzZrbKL8zFQ`；`render.exit-code=0`、`exit-code=0`、0 worker death/Traceback/ERROR。fixture 用 122B tokenizer 生成（4 prompts，fixed 64-token 响应 scores `[1,0,0]`，`CALCULATE_LOG_PROBS=false`、`IGNORE_EOS=true`、`SHUFFLE=false`、`SAVE_FREQ=2`）。4 步 `grad_norm=3.8954/4.5812/3.6649/4.3680`、reward mean `0.3333`（min/max `0/1`）、advantage max/min `1.1547/-0.5773`；每步每 rank `adapter_delta_l2`（如 rank0 `0.01681/0.01349/0.01512/0.01532`）和 optimizer delta 均非零；`MEGATRON_META_BASE_BOUND` 三 rank `copied_base_bytes=0`（82.82/80.39/81.92 GB），`MEGATRON_BASE_AUDIT_OK=30`、FAIL=0、`MEGATRON_BASE_CONTENT_AUDIT=33`，base content/version hash 全程稳定。实际保存 `global_step_2`/`global_step_4`，adapter 文件 32,780,400 B（无完整基座）；合并 `global_step_2` 快照 26 文件/约 240 MB，三节点同路径 sha256 一致。
+- **Run B（新进程 resume/rebind）PASS**：`acc122b-resume3-snap-20261218-235129`，`TOTAL_STEPS=3`、`RESUME_MODE=resume_path` 从合并快照 `global_step_2` 启动；`render.exit-code=0`、`exit-code=0`、0 worker death/Traceback/ERROR。日志确认三 rank `Resuming from ... global_step_2`、`Loaded PEFT adapter checkpoint`/`Loaded optimizer checkpoint`/`Loaded RNG states` 各 3 条、重新 IPC bind（`copied_base_bytes=0`）、`MEGATRON_BASE_AUDIT_OK=12`/FAIL=0/`MEGATRON_BASE_CONTENT_AUDIT=15`。续训 step3 `grad_norm=3.9689`、reward mean `0.3333`、advantage 非零，保存 `global_step_3`（adapter SHA256 `2e745d27...`）；三 rank `adapter_before` sha256 与 Run A step2 `adapter_after` 完全一致。边界：续训 step3 指标与 Run A 未中断 step3 不完全一致（固定响应 fixture 的 step 索引/本地步计数在 resume 后记录为 dump step 1、日志 step:3），本验收按 27B resume8 标准只确认加载+rebind+完成 step3+审计，不声称续训 step3 与未中断 run 逐位一致。
+- **内存峰值（2 s 整节点监控）**：Run A node1/2/3 `106.592/103.118/103.203 GiB`，8 s 对齐合计 `308.111 GiB`；Run B node1/2/3 `108.585/101.095/103.131 GiB`，逐节点峰值和 `312.812 GiB`；均在 121.69 GiB/node 内。
+- **过程记录**：首次 Run A 尝试 `acc122b-train4fixedsave2-20261218-233936` 因 fixture 仅同步到 node1、node2 TaskRunner `FileNotFoundError` 退出（render 0/exit 1）；目录保留不复用，同步 fixtures 到三节点核对 sha256 后以全新 run 名重跑通过；失败元数据见 `failed-attempt-metadata/`。
+- **仍待跑**：fixed greedy（`TEMPERATURE=0`、`MAX_RESPONSE_LENGTH=64`、3 输出一致性）尚未启动；第二版完成后追加结果，不改写本版。

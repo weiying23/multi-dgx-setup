@@ -1,0 +1,92 @@
+{
+  "run": "acc122b-resume3-snap-20261218-235129",
+  "status": "PASS_RESUME_REBIND",
+  "render_exit_code": 0,
+  "exit_code": 0,
+  "counts": {
+    "resume_line": 1,
+    "loaded_peft": 3,
+    "loaded_optimizer": 3,
+    "loaded_rng": 3,
+    "fixed_responses_applied": 1,
+    "meta_base_bound": 3,
+    "base_audit_ok": 12,
+    "base_audit_fail": 0,
+    "base_content_audit": 15,
+    "worker_died": 0,
+    "traceback": 0,
+    "error": 0
+  },
+  "steps": {
+    "3": {
+      "global_seqlen/mean": 456.0,
+      "actor/entropy": 0.42244753241539,
+      "actor/pg_loss": 5.960464477539063e-08,
+      "actor/loss": 5.960464477539063e-08,
+      "actor/grad_norm": 3.9689102172851562,
+      "actor/perf/max_memory_allocated_gb": 76.96662616729736,
+      "actor/perf/max_memory_reserved_gb": 79.056640625,
+      "critic/rewards/mean": 0.3333333432674408,
+      "critic/rewards/max": 1.0,
+      "critic/rewards/min": 0.0,
+      "critic/advantages/max": 1.1546984910964966,
+      "critic/advantages/min": -0.5773493051528931,
+      "response_length/mean": 64.0,
+      "response_length/clip_ratio": 1.0,
+      "timing_s/gen": 24.131957329111174,
+      "timing_s/update_actor": 18.61159469000995,
+      "timing_s/step": 71.53782590199262
+    }
+  },
+  "parity_dump_summary": {
+    "1": {
+      "0": {
+        "grad_norm_returned": 3.9689102172851562,
+        "update_successful": true,
+        "grad_sha256": "f7859d6176bcdaf5024aa8701f3a36dcb65ef355f2a3757daba15e447952931e",
+        "adapter_before_sha256": "68e57114491f8e7b45b257f8e16886b77efb573449d43715c2e1bbdd483d53c4",
+        "adapter_after_sha256": "61ba8c3299f041d6a486642b58a99e22b4defbf4090b0a020b59d47fb0acf551",
+        "adapter_delta_l2": 0.014535505294206198,
+        "optimizer_state_delta_l2": 0.023171435611859074
+      },
+      "1": {
+        "grad_norm_returned": 3.9689102172851562,
+        "update_successful": true,
+        "grad_sha256": "0a0e130b3d4dc7e11d42133c83aab91642134b1c830df81662985307bf2169c6",
+        "adapter_before_sha256": "4525c727c64875652f31620b16118a0ef95f12bc617e45bf2f3d7be22b535200",
+        "adapter_after_sha256": "a0099f3cf530e6449741f2ac29a43f71296fabe10226b8d5a7ff4f7db2a67f41",
+        "adapter_delta_l2": 0.014795646879186343,
+        "optimizer_state_delta_l2": 0.05423838427077131
+      },
+      "2": {
+        "grad_norm_returned": 3.9689102172851562,
+        "update_successful": true,
+        "grad_sha256": "045f2d36b9c52acb1cce4bcc0de8e446d76ad95ed46724016cafa8e04ddba5d1",
+        "adapter_before_sha256": "0ad588074aa26cb985c45c404fc398aadcb5cd05b0aaa2aec936d1ab6f2c639c",
+        "adapter_after_sha256": "b3459cbf73e55462acd0c3cd2ae773b82b2783f205e2c7003a80313a063c7b53",
+        "adapter_delta_l2": 0.015347240515821358,
+        "optimizer_state_delta_l2": 0.07579304767079803
+      }
+    }
+  },
+  "memory": {
+    "nodes": {
+      "node1": {
+        "max_used_gib": 108.585,
+        "max_time_local": "2026-12-18T23:57:37.948503"
+      },
+      "node2": {
+        "max_used_gib": 101.095,
+        "max_time_local": "2026-12-18T23:54:26.564002"
+      },
+      "node3": {
+        "max_used_gib": 103.131,
+        "max_time_local": "2026-12-18T23:57:39.103919"
+      }
+    },
+    "sum_node_peaks_gib": 312.812
+  },
+  "checkpoint_global_step_3_adapter_sha256": "2e745d27f0111d657f09a86cb8524e527db783b229018ac6ea78116107f7e66c",
+  "resume_checkpoint_load_check": "adapter_before sha256 equals Run A step2 adapter_after on all 3 ranks; exact uninterrupted-step3 continuity is NOT claimed (fixed-response fixture step indexing/local step dump shows step 1; gnorm differs)",
+  "greedy_fixed_generation": "pending"
+}

@@ -1,0 +1,25 @@
+{
+  "nodes": {
+    "node1": {
+      "max_used_gib": 106.592,
+      "max_time_local": "2026-12-18T23:45:47.118206",
+      "baseline_gib": 9.021,
+      "samples": 203
+    },
+    "node2": {
+      "max_used_gib": 103.118,
+      "max_time_local": "2026-12-18T23:45:08.010320",
+      "baseline_gib": 6.554,
+      "samples": 203
+    },
+    "node3": {
+      "max_used_gib": 103.203,
+      "max_time_local": "2026-12-18T23:45:05.255197",
+      "baseline_gib": 6.06,
+      "samples": 203
+    }
+  },
+  "aligned_peak_gib": 308.111,
+  "aligned_peak_local": "2026-12-18T23:45:04.510031",
+  "sum_node_peaks_gib": 312.913
+}

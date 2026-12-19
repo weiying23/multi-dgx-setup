@@ -1,0 +1,9 @@
+{
+  "updated": "2026-12-19",
+  "phase": "first_version_resume_passed_greedy_pending",
+  "run_a": "PASS",
+  "run_b": "PASS",
+  "greedy": "pending",
+  "cpu_full_tests": "150 passed",
+  "native_dual_base_ab": "not_applicable_on_128GB_unified_memory"
+}
