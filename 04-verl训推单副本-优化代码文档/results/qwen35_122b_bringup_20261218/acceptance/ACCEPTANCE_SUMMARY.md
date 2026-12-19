@@ -1,8 +1,8 @@
-# Qwen3.5-122B-A10B 按 27B/3B 标准的验收记录（第一版，进行中）
+# Qwen3.5-122B-A10B 按 27B/3B 标准的验收记录（第一版历史 + 2026-12-19 第二版追加）
 
 日期：2026-12-19（宿主本地时间 2026-12-18 深夜/2026-12-19 凌晨；容器日志时区为 UTC+8 的 2026-12-19 07:xx）。
 
-本文件是**第一版增量更新**，先把已完成并核对的证据归档；Run A（4 步非零训练+保存）与 Run B（新进程 resume/rebind）均已 PASS，fixed greedy 尚未运行，完成后在同一目录追加第二版，不覆盖本版历史。
+本文件保留**第一版增量归档**（Run A 4 步非零训练+保存、Run B 新进程 resume/rebind 均 PASS），并在第 8/9 节追加第二版：Run B 诊断、`CALCULATE_LOG_PROBS=true` 非零梯度训练、fixed greedy 重试、外部 `ADAPTER` 加载、`PIECEWISE` CUDA Graph、共享基座 IPC 关闭顺序修复与 fresh 4-step 诊断。第一版历史叙述不覆盖；失败尝试现场均保留不复用。
 
 ## 0. 对照 27B/3B 验收标准与本轮范围
 
@@ -13,8 +13,8 @@
 | adapter-only 热更新与 base 不变 | `MEGATRON_BASE_AUDIT_OK`、base content/version audit、无 base copy | **通过（Run A）**：`MEGATRON_BASE_AUDIT_OK=30`、FAIL=0、`MEGATRON_BASE_CONTENT_AUDIT=33`，3 个 rank 的 `content_sha256`/`version_sha256` 跨步稳定 |
 | checkpoint 保存（不存完整基座） | 27B probe12 保存 `global_step_2`；HF 目录仅 PEFT adapter/config/tokenizer，无完整基座 | **通过（Run A）**：保存 `global_step_2`、`global_step_4`；adapter 32,780,400 B，合并后 26 文件/240 MB，无完整基座 |
 | 新进程 resume/rebind | 27B resume8 从 `global_step_2` 加载 PEFT/optimizer/RNG，重新 IPC bind，完成 step 3 | **通过（Run B）**：三 rank 加载 PEFT/optimizer/RNG，重新 IPC bind，完成 step 3 并保存 `global_step_3`；`exit-code=0`、`MEGATRON_BASE_AUDIT_OK=12`、候选 base content audit 15 |
-| 固定 greedy | 27B `TEMPERATURE=0`，`MAX_RESPONSE_LENGTH=64`，同组 3 输出逐字一致 | **待跑** |
-| CPU/回归单测 | 27B 定向单测 142 passed；122B 已补 MoE storage 测试 | **通过**：12 个测试文件共 **150 passed**（`cpu_tests_full.log`） |
+| 固定 greedy | 27B `TEMPERATURE=0`，`MAX_RESPONSE_LENGTH=64`，同组 3 输出逐字一致 | **通过（第二次尝试）**：`acc122b-greedy-retry-20261219-010258` 三输出逐字一致（sha256 `d8ca5699...`），`exit-code=0`、0 错误；第一次尝试因收尾 worker death 严格判 FAIL 并保留现场（见 8.3/8.5） |
+| CPU/回归单测 | 27B 定向单测 142 passed；122B 已补 MoE storage 测试 | **通过**：12 个测试文件共 **150 passed**；IPC/护栏/日志修改后重跑最终 **150 passed, 63 warnings in 17.20s**（`cpu_tests_full.log`、`cpu_tests_full_after_fixes.log`、`cpu_tests_full_final.log`） |
 | native-contig vs shared 双基座 parity | 3B/27B 可对齐 native-contig/shared 并比较哈希/数值 delta | **不适用于 122B 现硬件**：每节点仅 128 GB 统一内存，actor 单个 stage 约 80 GB；双基座需约 160 GB/node，无法在 128 GB 上同时常驻（记录为边界，不伪造 A/B） |
 | 3B/27B 回归 | 27B A 组 12/12 + 3B B 组 main pair + CPU | **已通过（历史提交 0e238e5）**，本轮未重跑、未改写 |
 
@@ -57,7 +57,7 @@
 
 - 三 rank `MOE_CONTIGUOUS_EXPERT_STORAGE modules=32 experts=8192 bytes=77309411328`。
 - `MEGATRON_META_BASE_BOUND`：rank0/1/2 `bound_tensors=562/228/230`、`bound_bytes=82,818,825,184 / 80,390,565,376 / 81,916,249,600`、`copied_base_bytes=0`。
-- `TRAIN_PARITY_FIXED_RESPONSES applied=4`；`MEGATRON_BASE_AUDIT_OK=30`（3 rank×? 同步阶段）、`MEGATRON_BASE_AUDIT_FAIL=0`；`MEGATRON_BASE_CONTENT_AUDIT=33`。
+- `TRAIN_PARITY_FIXED_RESPONSES applied=4`；`MEGATRON_BASE_AUDIT_OK=30`（3 rank×(after_adapter_sync 5 次 + before_remove_lora 5 次)）、`MEGATRON_BASE_AUDIT_FAIL=0`；`MEGATRON_BASE_CONTENT_AUDIT=33`（after_bind 3 + before_remove_lora 15 + after_adapter_sync 15）。
 - 每个 rank 的 base `content_sha256`/`version_sha256` 在 `after_bind`、`before_remove_lora`、`after_adapter_sync` 全程稳定（例如 rank1 308 params content `9fb2422f...`/version `3de09944...`；rank2 310 params content `341bd24f...`/version `e2d6205e...`；rank0 642 params content `813515f3...`/version `e5ef4d50...`）。
 - vLLM 三 rank 均加载 `Using TRITON Unquantized MoE LoRA backend`。
 
@@ -99,7 +99,7 @@
 - 续训 step 3 指标：`global_seqlen=456`、reward mean/min/max=`0.3333/0/1`、advantages max/min=`1.1547/-0.5773`、`actor/grad_norm=3.9689`、`actor/entropy=0.4224`、`response_length=64`（clip_ratio 1.0），非零梯度/非零 advantage。step 3 保存 `global_step_3`，adapter SHA256 `2e745d27f0111d657f09a86cb8524e527db783b229018ac6ea78116107f7e66c`。
 - checkpoint 加载证据：Run B 三 rank parity dump 的 `adapter_before` sha256 与 Run A step2 `adapter_after` 完全一致（rank0 `68e571...`、rank1 `4525c7...`、rank2 `0ad588...`），三 rank adapter delta/optimizer delta 均非零。
 - 精度边界说明：Run B 的续训 step3 指标（entropy/grad_norm）与 Run A 未中断 step3 不完全相同；Run B parity dump 内部把续训步记为 step 1（日志训练步为 step:3），固定响应 fixture 的 step 索引/本地步计数与 sampler 状态在 resume 后并非与原 run 同一路径。因此本验收按 27B resume8 标准确认“PEFT/optimizer/RNG 加载 + 重新 IPC bind + 完成 step 3 + base audit 通过”，**不声称**与未中断 4 步 run 的 step3 逐位一致。
-- 整节点内存峰值（2 s 监控）：node1 `108.585 GiB`、node2 `101.095 GiB`、node3 `103.131 GiB`，逐节点峰值和 `312.812 GiB`；actor `max_memory_allocated=76.97 GiB`、`max_memory_reserved=79.06 GiB`。均在 121.69 GiB/node 上限内。
+- 整节点内存峰值（2 s 监控）：node1 `108.585 GiB`、node2 `101.095 GiB`、node3 `103.131 GiB`，逐节点峰值和 `312.812 GiB`，8 秒对齐三节点合计峰值 `312.426 GiB`；actor `max_memory_allocated=76.97 GiB`、`max_memory_reserved=79.06 GiB`。均在 121.69 GiB/node 上限内。
 
 ## 4. fixed greedy（待跑）
 
@@ -119,3 +119,152 @@
 - fixtures：`fixtures/`（122B tokenizer 生成）
 - 新验收 runner：`scripts/improved/run_q35_122b_acceptance_case.sh`（实验根目录 `scripts/run_q35_122b_acceptance_case.sh`）
 - 原始大日志/2 s memory-detail/完整 checkpoint 位于实验根目录 `results/qwen35_122b_bringup_20261218/acceptance/`、`logs/`、`output/`，按约定不全部放入 Git。
+
+## 7. 2026-12-19 评审反馈修复（第二版增量，部分待跑项见下）
+
+### 7.1 launcher 护栏与 seed
+
+`scripts/run_q35_122b_a10b_bf16_ipc.sh` 已增加并验证：
+
+- `SHARE_MEGATRON_BASE=true` 时强制：`PARAM_OFFLOAD=false`、`VERL_CONTIGUOUS_MOE_EXPERTS=1`、`MOE_BACKEND=triton`、`VERL_TEST_NATIVE_NORM_ADD_FP32=0/false`、无 `expandable_segments`；违反时在提交 Ray 前退出 `2`。实测：
+  - `VERL_CONTIGUOUS_MOE_EXPERTS=0` → rc=2，`Shared base requires VERL_CONTIGUOUS_MOE_EXPERTS=1 (zero-copy MoE storage)`
+  - `MOE_BACKEND=flashinfer` → rc=2，`Shared base requires MOE_BACKEND=triton (no FlashInfer swap_w13_to_w31 copy)`
+  - `VERL_TEST_NATIVE_NORM_ADD_FP32=1` → rc=2，`Shared base is incompatible with VERL_TEST_NATIVE_NORM_ADD_FP32=1`
+  - `PARAM_OFFLOAD=true` → rc=2，`Shared base requires PARAM_OFFLOAD=false`
+  - `VERL_TEST_NATIVE_NORM_ADD_FP32=false` → render rc=0。
+  - 证据：`guardrail-checks/guard_tests.txt`。
+- 去掉硬编码 seed：`SEED=${SEED:-42}`，并传给 `data.seed`、`actor_rollout_ref.actor.data_loader_seed`、`actor_rollout_ref.actor.megatron.seed`（ref 通过 Hydra select 继承）、`actor_rollout_ref.rollout.seed`、`critic.megatron.seed`、`reward.reward_model.rollout.seed`。`SEED=123` render 验证值均为 123（证据：`guardrail-checks/seed_render_123.txt`）。
+
+### 7.2 acceptance runner 三节点 fixture 同步预检
+
+`scripts/run_q35_122b_acceptance_case.sh` 在创建 output/render/提交 Ray 之前，对 `DATA`、`VERL_TRAIN_PARITY_FIXED_RESPONSES`、`VERL_PRECISION_CLOSURE_FIXTURE`（非空时）在三节点容器内执行 `sha256sum`，任一节点缺失或 sha 不一致即写 `precheck.log`、`exit-code=4` 并退出，不启动模型。实测仅 node1/node3 有临时文件、node2 缺失时：
+
+`PRECHECK_FAIL label=DATA ... missing node1=7f9d6e24... node2=MISSING node3=7f9d6e24...`，rc=4，未提交 Ray（证据：`guardrail-checks/precheck_node2_missing.log`）。runner 也新增 `SEED`、`VERL_TEST_NATIVE_NORM_ADD_FP32`、`FULL_DETERMINISM`、`VLLM_CUDAGRAPH_MODE`、`VLLM_GDN_DECODE_KERNEL` 透传。
+
+### 7.3 第一版归档小瑕疵修复
+
+- `RUN_A_SUMMARY.json` 的 `resume_run_snapshot` 已从旧的 `running_or_not_finalized` 更新为 Run B 最终 `exit_code=0`、`state=PASS_RESUME_REBIND`、PEFT/optimizer/RNG 加载与审计计数、以及 `optimizer_state_before`/`adapter_before` 与 Run A step2 一致的核对结果。
+- `RUN_B_SUMMARY.json` 已补 `memory.aligned_peak_gib=312.426`、`memory.aligned_peak_local=2026-12-18T23:57:37.948503`，逐节点峰值和 `312.812 GiB`。
+- `ACCEPTANCE_SUMMARY.md` 的 `3 rank×?` 已改为精确计数：Run A `MEGATRON_BASE_AUDIT_OK=30 = 3 rank×(after_adapter_sync 5 次 + before_remove_lora 5 次)`；content audit `33 = after_bind 3 + before_remove_lora 15 + after_adapter_sync 15`；Run B `MEGATRON_BASE_AUDIT_OK=12 = 3 rank×2 类阶段各 2 次`，content audit `15`。
+- 修复后重跑 12 文件 CPU 定向测试：**150 passed, 63 warnings in 24.96s**，见 `cpu_tests_full_after_fixes.log`；launcher 改动不涉及 3B/27B 脚本。
+
+### 7.4 余量与未覆盖边界（不夸大结论）
+
+- **内存余量小**：121.69 GiB/node 上限下，Run A node1 峰值 106.592 GiB（余量约 15.1 GiB），Run B node1 峰值 108.585 GiB（余量约 13.1 GiB）；这是 64-token 固定响应小负载。长序列、更大 batch、更多并发序列会显著提高激活/optimizer/KV 占用，存在 OOM 风险，当前未做长序列/大 batch 压力验收。
+- **训练覆盖范围**：LoRA 仅覆盖 attention/GDN 投影（`linear_qkv`、`linear_proj`、`in_proj`、`out_proj`，rank 8/alpha 32），未启用 routed experts 的 `linear_fc1`/`linear_fc2` LoRA（刻意保持 MoE 共享基座零拷贝）；不声称 MoE router/expert 微调精度。
+- **待补测试**：真实 `CALCULATE_LOG_PROBS=true` 非零梯度、fixed greedy、外部 `ADAPTER` 加载、PIECEWISE CUDA Graph 尚未完成（截至本节写入时；后续结果见追加节，不改写本节历史）。第一版已完成的 Run A/B 固定响应训练使用 `CALCULATE_LOG_PROBS=false`，只证明固定响应下的非零梯度/更新/恢复路径，不等同于真实 rollout logprob 路径。
+
+## 8. 第二版追加验收（2026-12-19 宿主机 00:13–）
+
+本节只追加后续实测结果，不覆盖前面历史记录；失败或中止的 run 目录原样保留、不复用。
+
+### 8.1 Run B resume 差异诊断（PASS，精确复现 Run B）
+
+- 诊断 run：`acc122b-resume3-diag-20261219-001301`（与 Run B 相同的 step2 快照、`TOTAL_STEPS=3`、`SAVE_FREQ=3`；新增固定响应 `step_index`/`input_sha256` 日志）。
+- 验收：`render.exit-code=0`、`exit-code=0`；`Worker proc ... died unexpectedly=0`、`Traceback=0`、`ERROR=0`。
+- 固定响应日志：`TRAIN_PARITY_FIXED_RESPONSES applied count=3 step_index=2 scores=[1.0, 0.0, 0.0] input_sha256=9f41e6d6...`；按 `apply_chat_template(add_generation_prompt=True, enable_thinking=False)` 独立计算 prompt2 + fixture index2 的 88+64 token 拼接哈希与它完全一致，排除了 step 索引/输入行选择错误。
+- 与 Run B 对比：step3 的全部日志指标一致（`global_seqlen/mean=456.0`、`actor/entropy=0.42244753241539`、`actor/grad_norm=3.9689102172851562`、reward mean `0.33333334`、advantages max/min `1.1546985/-0.5773493`、`timing_s/step=56.08`），三个 rank 的完整 parity dump JSON 与 Run B 逐字节相等。
+- 关键状态核对：Run B/诊断 run 的 `adapter_before`、`optimizer_state_before`（9,330,688 元素、176 tensor）sha256 均与 Run A step2 结束态在三 rank 逐项一致；三 run 的 9 个 `(stage, sampled_elements)` base `content_sha256`/`version_sha256` 组合也全部一致。
+- 诊断 run 整节点内存峰值：node1/2/3 `110.347/99.445/101.728 GiB`，逐节点峰值和 `311.519 GiB`，8 秒对齐峰值 `307.602 GiB`；node1 余量约 `11.3 GiB`。
+- 结论边界：resume 路径本身是确定可复现的；目前差异只缩小到 **fresh 连续运行到 step3** 与 **resume 到 step3** 之间未被 adapter/base/optimizer/输入哈希覆盖的隐藏状态或数值路径差异，fresh 4-step 诊断正在重试确认，尚未把它归因到某个具体组件。证据：`runB-diag-metadata/`、`RUN_B_DIAG_SUMMARY.json`。
+
+### 8.2 `CALCULATE_LOG_PROBS=true` 固定响应非零梯度（PASS）
+
+- Run：`acc122b-logprob-true-20261219-004059`
+- 配置：`DATA=train-parity-4prompts.parquet`、`VERL_TRAIN_PARITY_FIXED_RESPONSES=fixed-responses-122b.json`（单步 3 条 64-token 响应，scores `[1,0,0]`）、`TOTAL_STEPS=1`、`SAVE_FREQ=-1`、`MAX_RESPONSE_LENGTH=64`、`TEMPERATURE=1.0`、`IGNORE_EOS=true`、`CALCULATE_LOG_PROBS=true`、`SHUFFLE=false`、`ENFORCE_EAGER=true`、`RESUME_MODE=disable`、seed 42。
+- 验收：`render.exit-code=0`、`exit-code=0`；`Worker proc ... died unexpectedly=0`、`Traceback=0`、`ERROR=0`。
+- 固定响应/rollout：`TRAIN_PARITY_FIXED_RESPONSES applied count=3 step_index=None scores=[1.0, 0.0, 0.0] input_sha256=cf70ab45...`；3 条 rollout 输出为 `The final answer is \boxed{917}.`、`The final answer is \boxed{0}.`、`The final answer is \boxed{1}.`，score `1/0/0`；`actor/old_logprobs_mismatch_count=0`。
+- 训练指标：`global_seqlen/mean=447.0`、`prompt_length/mean=85.0`、`response_length=64`、`actor/entropy=0.42552241683006287`、`actor/grad_norm=3.895411968231201`、reward mean `0.33333334`（min/max `0/1`）、advantages max/min `1.1546985/-0.5773493`、`timing_s/step=56.50`（gen `24.00`、old_log_prob `20.99`、update_actor `9.55`、update_weights `0.85`）。
+- 非零更新（parity dump，三 rank 全部 `update_successful=true`）：`adapter_before` 与 `adapter_after` sha256 全部改变，adapter delta l2 rank0/1/2 = `0.016810/0.017052/0.017120`（max_abs 约 `1.0e-5`）；optimizer 从初始空态更新为 9,330,688 元素/176 tensors，optimizer delta l2 = `0.037509/0.056415/0.073557`；三 rank grad l2 = `1.461140/2.197581/2.865299`。
+- 单基座审计：三 rank `MEGATRON_META_BASE_BOUND` 且 `copied_base_bytes=0`；`MEGATRON_BASE_AUDIT_OK=12`、`FAIL=0`、`MEGATRON_BASE_CONTENT_AUDIT=15`，`before_remove_lora`/`after_adapter_sync` 的 base content/version hash 均稳定。
+- 整节点内存峰值（2 s 监控）：node1 `109.322 GiB`、node2 `100.277 GiB`、node3 `106.689 GiB`；逐节点峰值和 `316.288 GiB`；8 秒对齐峰值 `315.438 GiB`（node1/2/3 分量 `108.472/100.277/106.689 GiB`）。node1 峰值余量约 `12.37 GiB`（121.69 GiB 上限）。
+- 证据：`logprob-true-metadata/`（含 `run.log.gz`、三 rank parity dump、rollout、command/env）；机器摘要 `LOGP_TRUE_SUMMARY.json`。
+
+### 8.3 fixed greedy 第一次尝试（FAIL，保留不复用）
+
+- Run：`acc122b-greedy-20261219-002116`
+- 配置：`DATA=train-parity-4prompts.parquet`、`TEMPERATURE=0`、`MAX_RESPONSE_LENGTH=64`、`IGNORE_EOS=false`、`TOTAL_STEPS=1`、`SAVE_FREQ=-1`、`SHUFFLE=false`、`CALCULATE_LOG_PROBS=true`、`ENFORCE_EAGER=true`、`RESUME_MODE=disable`，rollout 写入 `output/$RUN/rollout`；无固定响应覆盖。
+- 生成结果：3 条输出逐字一致，文本长度 101、文本 sha256 `d8ca569960beff1c63b7e801f7a38b57734d9aaab5e0a4cd68e06cc03d76a921`（3 条在 `rollout-1.jsonl`），因 64-token 截断未写出 `\boxed{}`，score 均为 0；`actor/entropy=0.0`、`global_seqlen/mean=447`。
+- 严格判据结果：虽然 `render.exit-code=0` 且 `exit-code=0`，但日志在收尾阶段出现 `Worker proc VllmWorker-1 died unexpectedly (exit code: None)`，按既定“任意 worker died unexpectedly 即失败”的规则记为 **FAIL**，不宣称 greedy PASS。
+- 内存峰值：node1/2/3 `107.773/99.189/101.812 GiB`，逐节点峰值和 `308.774 GiB`，8 秒对齐峰值 `302.663 GiB`。
+- 处理：证据保留在 `failed-greedy-attempts/acc122b-greedy-20261219-002116/`，不复用该目录；相同配置用新 run 名重试的结果在后续追加节记录。
+
+### 8.4 fresh 4-step 诊断第一次尝试（FAIL，启动阶段 vLLM IPC 超时，保留不复用）
+
+- Run：`acc122b-fresh4-diag-20261219-002914`（`TOTAL_STEPS=4`、`SAVE_FREQ=2`、固定响应 multi fixture、parity dump）。
+- 结果：`render.exit-code=0`、`exit-code=1`；训练尚未开始。node2 的 vLLM `Worker_PP1` 在 `request_base_ipc` 接收 handle 时 300 s 超时（`zmq.error.Again: Resource temporarily unavailable`），尽管 actor 侧记录已向 `pp-1.sock` 交付 handles；node1/node3 vLLM bind 成功。失败发生在 IPC 初始化阶段，不是训练/数值错误。
+- 处理：元数据与 `run.log.gz` 保留在 `failed-attempt-metadata/fresh4-ipc-timeout-acc122b-fresh4-diag-20261219-002914/`，不复用目录；使用全新 run 名重试（结果见后续追加节）。
+
+### 8.5 fixed greedy 重试（PASS）
+
+- Run：`acc122b-greedy-retry-20261219-010258`
+- 配置与第一次失败尝试相同（`TEMPERATURE=0`、`MAX_RESPONSE_LENGTH=64`、`IGNORE_EOS=false`、`TOTAL_STEPS=1`、`SAVE_FREQ=-1`、`SHUFFLE=false`、`CALCULATE_LOG_PROBS=true`、`ENFORCE_EAGER=true`、`RESUME_MODE=disable`，新 run 名）。
+- 验收：`render.exit-code=0`、`exit-code=0`；`Worker proc ... died unexpectedly=0`、`Traceback=0`、`ERROR=0`（收尾没有再出现第一次尝试的 worker death）。
+- 输出：3 条输出逐字一致（unique=1），文本长度 101、sha256 `d8ca569960beff1c63b7e801f7a38b57734d9aaab5e0a4cd68e06cc03d76a921`，score `0/0/0`（64-token 截断），与第一次尝试以及同一 tokenizer/prompt 的贪心输出一致；`actor/entropy=0.0`、`actor/grad_norm=0.0`、`global_seqlen/mean=447`。
+- 内存峰值（2 s 监控）：node1 `106.715 GiB`、node2 `100.217 GiB`、node3 `102.563 GiB`；逐节点峰值和 `309.495 GiB`；8 秒对齐峰值 `309.202 GiB`（分量 `106.421/100.217/102.563 GiB`）。
+- 证据：`greedy-metadata/`、`GREEDY_RETRY_SUMMARY.json`；第一次失败的目录仍保留在 `failed-greedy-attempts/`。
+
+### 8.6 fresh 4-step 诊断第二次尝试（FAIL，启动阶段 vLLM IPC 超时，保留不复用）
+
+- Run：`acc122b-fresh4-diag-retry-20261219-005043`（相同 fresh 4-step 配置、全新 run 名）。
+- 结果：`render.exit-code=0`、`exit-code=1`；训练尚未开始。这次是 node3 的 vLLM `Worker_PP2` 在 `request_base_ipc` 300 s 超时（`zmq.error.Again: Resource temporarily unavailable`），actor 侧同样已记录向 `pp-2.sock` 发送 handles，node1/node2 bind 成功。
+- 两次失败的共同特征：actor 的 `send_pyobj` 返回并打印 `handles delivered` 后 socket 立即 `close(0)`；最大可能是大 payload 尚未完全传给 receiver 时被 linger=0 丢弃。证据保留在 `failed-attempt-metadata/fresh4-ipc-timeout-acc122b-fresh4-diag-retry-20261219-005043/`，不复用目录。
+
+### 8.7 共享基座 IPC server 关闭顺序修复（代码已同步，待重跑验证）
+
+- 改动文件：`code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py`（实验根目录三节点同 sha256 `0524ec0b972c446ba0822c692954a58b43abccc9c1a6b01ed1109404e3dcf0be`）。
+- `MegatronBaseIPCServer` 在 `bind()` 前设置 `zmq.LINGER=300000`，发送后使用 `close()` 而不是 `close(0)`，让较大的 CUDA handle payload 在关闭前传输完；不改协议、不改训练数值路径，3B/27B 共享基座同样受益于该稳定性修复。
+- 验证：IPC 修复后的 fresh 4-step 诊断 run 已排队，结果见第 9 节。
+
+### 8.8 第二版追加项完成情况（详见第 9 节）
+
+- 外部 `ADAPTER` 加载与 `ENFORCE_EAGER=false`/`VLLM_CUDAGRAPH_MODE=PIECEWISE` 的单步组合测试已 PASS（见 9.1）。
+- IPC 修复后的 fresh 4-step 诊断已完成：启动不再超时、4 步与 Run A 逐位一致，但收尾出现 vLLM worker death，严格判据记为 FAIL 并保留现场（见 9.2）。
+- 最终 CPU 回归、README/05 文档、patch、SHA256SUMS 已在本目录与归档根目录统一更新。
+
+## 9. 第二版追加验收（2026-12-19）
+
+### 9.1 外部 `ADAPTER` + `PIECEWISE` CUDA Graph 单步（PASS）
+
+- Run：`acc122b-adapter-piecewise-20261219-011131`
+- 配置：`ADAPTER=/workspace/learning/pp3-single-opt/acceptance_snapshots/acc122b-step2-snapshot-20261218-234045/global_step_2/actor/model/huggingface/adapter`、`DATA=train-parity-4prompts.parquet`、`VERL_TRAIN_PARITY_FIXED_RESPONSES=fixed-responses-122b.json`（单步 3 条 64-token 响应，scores `[1,0,0]`）、`TOTAL_STEPS=1`、`SAVE_FREQ=-1`、`CALCULATE_LOG_PROBS=true`、`ENFORCE_EAGER=false`、`VLLM_CUDAGRAPH_MODE=PIECEWISE`、`MAX_RESPONSE_LENGTH=64`、`TEMPERATURE=1.0`、`IGNORE_EOS=true`、`SHUFFLE=false`、`RESUME_MODE=disable`、seed 42。
+- 验收：`render.exit-code=0`、`exit-code=0`；`Worker proc ... died unexpectedly=0`、`Traceback=0`、`ERROR=0`。
+- 外部 adapter 加载：3 个 rank 均出现 `Loading adapter weights from: .../global_step_2/.../adapter`；三 rank parity dump `adapter_before.sha256` 分别为 `68e57114...`、`4525c727...`、`0ad58807...`，与 Run A step2 `adapter_after` 逐位一致。新进程 optimizer 初始为空（`optimizer_state_before.numel=0`），更新后为 `9,330,688` 元素且 `optimizer_state_delta.l2` 三 rank `0.029752/0.055910/0.077392`；`update_successful=true`×3，`adapter_delta.l2=0.017923/0.018230/0.018356`，`grad.l2=1.308912/2.459613/3.404744`。
+- 训练指标：`global_seqlen/mean=447.0`、`prompt_length/mean=85.0`、`response_length=64`、`actor/old_logprobs_mismatch_count=0`、`actor/entropy=0.44893530011177063`（外部 step2 adapter 权重，故与 fresh 初始 LoRA 的 0.425522 不同）、`actor/grad_norm=4.399457931518555`、`actor/pg_loss=5.960464477539063e-08`、`critic/rewards/mean=0.3333333432674408`（min/max `0/1`）、advantages max/min `1.1546985/-0.5773493`。3 条 rollout 输出为 `\boxed{0}.`、`\boxed{1}.`、`\boxed{917}.`（与 logprob-true 同一输出集合，行顺序不同，score 均值 1/3；训练使用的 fixed override 仍为 3 条 `[1,0,0]` 响应）。
+- PIECEWISE 验证：三 rank 均确认 `cudagraph_mode=PIECEWISE`；`Capturing CUDA graphs (PIECEWISE) 8/8`，`Graph capturing finished in 8 secs`，capture 内存增量分别 `0.06 GiB`（PP0）/`0.27 GiB`（PP1）/`0.16 GiB`（PP2），无 OOM/图捕获失败。该 run 仅有 1 个冷启动 step，`timing_s/gen=28.795`、`old_log_prob=12.409`、`update_actor=8.631`、`update_weights=0.824`、`step=51.808`，不能据此单独声称相对 eager 的稳态加速倍数；需按方案用 4-step 稳态中位数做对照。
+- 共享基座审计：`MEGATRON_META_BASE_BOUND`×3，`bound_bytes=82.819/80.391/81.916 GB`，`copied_base_bytes=0`；`MEGATRON_BASE_AUDIT_OK=12`、`FAIL=0`、`MEGATRON_BASE_CONTENT_AUDIT=15`；三 rank base content/version hash 在 bind/adapter sync/remove-lora 阶段保持一致。
+- 内存峰值（2 s 整节点监控）：node1 `106.936 GiB`、node2 `99.849 GiB`、node3 `102.719 GiB`；逐节点峰值和 `309.504 GiB`；8 秒对齐峰值 `309.018 GiB`（分量 `106.936/99.849/102.234 GiB`）；node1 距 121.69 GiB 上限余量约 `14.75 GiB`。证据：`adapter-piecewise-metadata/`、`ADAPTER_PIECEWISE_SUMMARY.json`。
+
+### 9.2 IPC 修复后的 fresh 4-step 诊断（IPC 修复有效；全部 4 步与 Run A 逐位一致；收尾 worker death 使严格判据为 FAIL）
+
+- Run：`acc122b-fresh4-diag-ipcfix-20261219-012040`（新 run 名；不覆盖此前两次 IPC 超时失败现场）。
+- 配置：`TOTAL_STEPS=4`、`SAVE_FREQ=2`、`CALCULATE_LOG_PROBS=false`、`DATA=train-parity-4prompts.parquet`、`VERL_TRAIN_PARITY_FIXED_RESPONSES=fixed-responses-multi-122b.json`、`MAX_RESPONSE_LENGTH=64`、`TEMPERATURE=1.0`、`IGNORE_EOS=true`、`SHUFFLE=false`、`ENFORCE_EAGER=true`、`RESUME_MODE=disable`、seed 42；`direct_base_ipc.py` linger 修复在宿主 experiment/archive 及三节点同 sha256 `0524ec0b...`。
+- IPC 修复验证：启动阶段不再出现 `request_base_ipc` 300 s 超时或 `zmq.error.Again`；三节点均 `Megatron base IPC handles delivered`，训练完成全部 4 步并保存 `global_step_2`/`global_step_4`；`MEGATRON_META_BASE_BOUND`×3、`MEGATRON_BASE_AUDIT_OK=30`、`FAIL=0`、`MEGATRON_BASE_CONTENT_AUDIT=33`。
+- 四步训练指标（与 Run A 逐项一致）：
+  - step1：`global_seqlen/mean=447`、`actor/entropy=0.42552241683006287`、`actor/grad_norm=3.895411968231201`、`timing_s/step=47.786`（gen 22.844、old_log_prob 14.341、update_actor 8.625、update_weights 0.865）。
+  - step2：`global_seqlen/mean=444`、`actor/entropy=0.45237764716148376`、`actor/grad_norm=4.581155776977539`、`timing_s/step=31.291`（gen 12.089、old_log_prob 5.900、update_actor 8.378、update_weights 0.837）。
+  - step3：`global_seqlen/mean=456`、`actor/entropy=0.4106636345386505`、`actor/grad_norm=3.664928674697876`、`timing_s/step=19.308`（gen 12.103、old_log_prob 1.646、update_actor 4.674、update_weights 0.817）。
+  - step4：`global_seqlen/mean=480`、`actor/entropy=0.45999374985694885`、`actor/grad_norm=4.367954254150391`、`timing_s/step=21.772`（gen 12.090、old_log_prob 1.642、update_actor 4.646、update_weights 0.823）。
+- parity/结论：三 rank × 4 步共 12 条 parity dump 记录与 Run A **逐字段、逐字节相等**（`all_3ranks_4steps_exact_equal_to_runA=true`）；step3 `adapter_before` 三 rank 哈希与 Run A step2 `adapter_after` 一致（`68e57114.../4525c727.../0ad58807...`），step3 `adapter_after` 三 rank 哈希与 Run A step3 一致（`a0e15b44.../c440b563.../02fdf2dc...`）。结合 Run B 与 Run B 诊断逐字节一致、而 Run B/诊断 step3 `entropy=0.42244753241539`/`grad_norm=3.9689102172851562` 不同，**差异确定缩小到 resume 路径的隐藏状态/数值路径，不是 fresh 启动、vLLM rollout、输入哈希或步计数本身**；仍未定位到具体隐藏状态（列为未决边界，不伪造归因）。
+- 严格判据：`render.exit-code=0`、`exit-code=0`、`Traceback=0`，但 `run.log` 在 step4 完成、`Final validation metrics: None` 之后的 vLLM teardown 阶段出现 1 条 `ERROR ... Worker proc VllmWorker-2 died unexpectedly (exit code: None)`（`Worker proc ... died unexpectedly=1`、`ERROR=1`；Ray job 仍 `SUCC`）。按“不得出现 Worker proc died unexpectedly/Traceback/ERROR”的严格成功判据统计为 **FAIL_STRICT_TEARDOWN_WORKER_DEATH**，不计入干净验收 PASS，不复用目录；这与第一次 greedy 的收尾 worker death 类似但未影响四步数值/parity 证据。现场保留在 `failed-attempt-metadata/fresh4c-teardown-worker-death-acc122b-fresh4-diag-ipcfix-20261219-012040/`、`FRESH4_IPC_FIX_SUMMARY.json`。
+- 内存峰值（2 s 整节点监控）：node1 `108.841 GiB`、node2 `101.647 GiB`、node3 `107.244 GiB`；逐节点峰值和 `317.732 GiB`；8 秒对齐 `304.935 GiB`（分量 `96.044/101.647/107.244 GiB`）；node1 距 121.69 GiB 余量约 `12.85 GiB`（4 步含保存的观测边界）。
+
+### 9.3 第二版最终状态与边界
+
+| 验收项 | 结果 | 关键证据/说明 |
+|---|---|---|
+| Run A（4 步非零训练+保存） | PASS | `acc122b-train4fixedsave2-20261218-234045`；`RUN_A_SUMMARY.json`、`runA-metadata/` |
+| Run B（resume/rebind） | PASS | `acc122b-resume3-snap-20261218-235129`；`RUN_B_SUMMARY.json`、`runB-metadata/` |
+| Run B 诊断（resume 可复现） | PASS | `acc122b-resume3-diag-20261219-001301`；与 Run B parity 逐字节一致；`RUN_B_DIAG_SUMMARY.json`、`runB-diag-metadata/` |
+| `CALCULATE_LOG_PROBS=true` 非零梯度 | PASS | `acc122b-logprob-true-20261219-004059`；`LOGP_TRUE_SUMMARY.json`、`logprob-true-metadata/` |
+| 固定 greedy | PASS（重试）；首次 FAIL 保留 | `acc122b-greedy-retry-20261219-010258`；`GREEDY_RETRY_SUMMARY.json`、`greedy-metadata/`、`failed-greedy-attempts/` |
+| 外部 `ADAPTER` + `PIECEWISE` CUDA Graph | PASS | `acc122b-adapter-piecewise-20261219-011131`；`ADAPTER_PIECEWISE_SUMMARY.json`、`adapter-piecewise-metadata/` |
+| fresh 4-step 诊断 + IPC 修复验证 | parity 与 Run A 全等；严格判据 FAIL（收尾 worker death） | `acc122b-fresh4-diag-ipcfix-20261219-012040`；`FRESH4_IPC_FIX_SUMMARY.json`、`failed-attempt-metadata/fresh4c-teardown-worker-death-*/`；IPC 超时已消除 |
+| CPU 12 文件定向回归（最终） | **150 passed, 63 warnings in 17.20s** | `cpu_tests_full_final.log` |
+| native-contig/shared 双基座 parity | 不适用（128 GB/node 无法同时容纳双 stage） | 不伪造 A/B |
+| 1410-prompt one-epoch 长训练 | 未启动 | 等待用户选择 |
+| 其余运行边界 | 记录 | node 余量约 12.85–14.75 GiB（依 run 配置）；PIECEWISE 仅单步验证，未做稳态加速 A/B；resume 隐藏状态未定位；fresh4c 收尾 worker death 按严格判据保留为 FAIL；未覆盖更长序列/大 batch/更高并发压力验收 |
+
+- 代码/脚本同步：`trainer_base.py`（debug log 字段，三节点+archive 同 sha256 `a18eefc2...`）、`direct_base_ipc.py`（linger 修复，四份同 `0524ec0b...`）、launcher（`fe0f29eb...`）、acceptance runner（`5b8a1b20...`）均已同步三节点与 archive；没有修改已验证的 3B/27B launcher 或 precision-closure 脚本。
+- 归档补丁：`patches/05-qwen35-122b-moe-ipc.diff` / `.stat` 由 base commit `065f5d3` 重新生成，覆盖本轮 16 个源码/脚本/诊断文件（含 acceptance runner、trainer_base debug logging、direct_base_ipc linger 修复）。`SHA256SUMS` 按当前归档全量文件重算。
+

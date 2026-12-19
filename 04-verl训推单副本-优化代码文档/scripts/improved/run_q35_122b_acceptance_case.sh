@@ -23,11 +23,38 @@ for n in node2 node3; do
   fi
 done
 mkdir -p "$RESULT_DIR"
+PRECHECK_LOG="$RESULT_DIR/precheck.log"
+: > "$PRECHECK_LOG"
+precheck_fixture() {
+  local label="$1" path="$2" h1 h2 h3
+  h1=$(docker exec q38-mg sha256sum -- "$path" 2>/dev/null | awk '{print $1}')
+  h2=$(ssh -o BatchMode=yes node2 "docker exec q38-mg sha256sum -- '$path' 2>/dev/null" | awk '{print $1}')
+  h3=$(ssh -o BatchMode=yes node3 "docker exec q38-mg sha256sum -- '$path' 2>/dev/null" | awk '{print $1}')
+  if [[ -z $h1 || -z $h2 || -z $h3 ]]; then
+    echo "PRECHECK_FAIL label=$label path=$path missing node1=${h1:-MISSING} node2=${h2:-MISSING} node3=${h3:-MISSING}" | tee -a "$PRECHECK_LOG" >&2
+    return 1
+  fi
+  if [[ $h1 != "$h2" || $h1 != "$h3" ]]; then
+    echo "PRECHECK_FAIL label=$label path=$path sha_mismatch node1=$h1 node2=$h2 node3=$h3" | tee -a "$PRECHECK_LOG" >&2
+    return 1
+  fi
+  echo "PRECHECK_OK label=$label path=$path sha256=$h1 node1=node2=node3" | tee -a "$PRECHECK_LOG"
+  return 0
+}
+precheck_rc=0
+[[ -z ${DATA:-} ]] || precheck_fixture DATA "$DATA" || precheck_rc=4
+[[ -z ${VERL_TRAIN_PARITY_FIXED_RESPONSES:-} ]] || precheck_fixture FIXED_RESPONSES "$VERL_TRAIN_PARITY_FIXED_RESPONSES" || precheck_rc=4
+[[ -z ${VERL_PRECISION_CLOSURE_FIXTURE:-} ]] || precheck_fixture PRECISION_CLOSURE_FIXTURE "$VERL_PRECISION_CLOSURE_FIXTURE" || precheck_rc=4
+if [[ $precheck_rc -ne 0 ]]; then
+  echo "$precheck_rc" > "$RESULT_DIR/exit-code"
+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) PRECHECK_FAILED rc=$precheck_rc" > "$RESULT_DIR/status.txt"
+  exit "$precheck_rc"
+fi
 cat > "$RESULT_DIR/command.txt" <<EOF
 run=$RUN
 cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
 render=PRINT_ONLY=1
-seed=42
+seed=${SEED:-42}
 total_steps=${TOTAL_STEPS:-1}
 save_freq=${SAVE_FREQ:--1}
 max_response_length=${MAX_RESPONSE_LENGTH:-128}
@@ -43,8 +70,9 @@ resume_from_path=${RESUME_FROM_PATH:-}
 base_content_audit=${VERL_BASE_CONTENT_AUDIT:-0}
 model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
 layout=Et*16|t*16|t*16L
-moe_backend=triton
-contiguous_moe_experts=1
+moe_backend=${MOE_BACKEND:-triton}
+contiguous_moe_experts=${VERL_CONTIGUOUS_MOE_EXPERTS:-1}
+native_norm_add_fp32=${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}
 EOF
 env | sort > "$RESULT_DIR/env.host.node1.txt"
 docker exec q38-mg bash -lc 'env | sort' > "$RESULT_DIR/env.container.node1.txt"
@@ -60,6 +88,7 @@ done
 
 DOCKER_ENV=(
   -e RUN_NAME="$RUN"
+  -e SEED="${SEED:-42}"
   -e TOTAL_STEPS="${TOTAL_STEPS:-1}"
   -e SAVE_FREQ="${SAVE_FREQ:--1}"
   -e MAX_RESPONSE_LENGTH="${MAX_RESPONSE_LENGTH:-128}"
@@ -73,6 +102,10 @@ DOCKER_ENV=(
   -e MAX_NUM_SEQS="${MAX_NUM_SEQS:-3}"
   -e AGENT_WORKERS="${AGENT_WORKERS:-1}"
   -e ENFORCE_EAGER="${ENFORCE_EAGER:-true}"
+  -e VLLM_CUDAGRAPH_MODE="${VLLM_CUDAGRAPH_MODE:-}"
+  -e VLLM_GDN_DECODE_KERNEL="${VLLM_GDN_DECODE_KERNEL:-}"
+  -e FULL_DETERMINISM="${FULL_DETERMINISM:-false}"
+  -e VERL_TEST_NATIVE_NORM_ADD_FP32="${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}"
   -e KV_CACHE_BYTES="${KV_CACHE_BYTES:-536870912}"
   -e GPU_MEMORY_UTILIZATION="${GPU_MEMORY_UTILIZATION:-0.20}"
   -e NCCL_MIN_NCHANNELS=1

@@ -84,9 +84,11 @@
         "max_time_local": "2026-12-18T23:57:39.103919"
       }
     },
-    "sum_node_peaks_gib": 312.812
+    "sum_node_peaks_gib": 312.812,
+    "aligned_peak_gib": 312.426,
+    "aligned_peak_local": "2026-12-18T23:57:37.948503"
   },
   "checkpoint_global_step_3_adapter_sha256": "2e745d27f0111d657f09a86cb8524e527db783b229018ac6ea78116107f7e66c",
   "resume_checkpoint_load_check": "adapter_before sha256 equals Run A step2 adapter_after on all 3 ranks; exact uninterrupted-step3 continuity is NOT claimed (fixed-response fixture step indexing/local step dump shows step 1; gnorm differs)",
-  "greedy_fixed_generation": "pending"
+  "greedy_fixed_generation": "PASS (retry acc122b-greedy-retry-20261219-010258; see GREEDY_RETRY_SUMMARY.json; first attempt failed and preserved)"
 }

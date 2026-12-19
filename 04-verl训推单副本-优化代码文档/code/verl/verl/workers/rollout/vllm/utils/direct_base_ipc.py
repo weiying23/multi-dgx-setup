@@ -32,6 +32,9 @@ class MegatronBaseIPCServer:
         self.endpoint = endpoint
         self.context = zmq.Context.instance()
         self.socket = self.context.socket(zmq.REP)
+        # send_pyobj only queues the potentially large CUDA-handle payload; wait for
+        # it to drain before closing so the receiver cannot lose it on shutdown.
+        self.socket.setsockopt(zmq.LINGER, 300_000)
         self.socket.bind(endpoint)
         # CUDA IPC exports storage handles, not stream-ordered values. Finish all
         # producer-side checkpoint copies before another process can read them.
@@ -58,7 +61,7 @@ class MegatronBaseIPCServer:
             logger.exception("Megatron base IPC server failed at %s", self.endpoint)
             raise
         finally:
-            self.socket.close(0)
+            self.socket.close()
 
 
 def request_base_ipc(endpoint: str, pp_rank: int, timeout_ms: int = 300_000):

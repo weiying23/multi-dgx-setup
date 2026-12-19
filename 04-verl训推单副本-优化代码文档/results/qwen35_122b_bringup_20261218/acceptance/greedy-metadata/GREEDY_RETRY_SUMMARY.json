@@ -1,0 +1,71 @@
+{
+  "run": "acc122b-greedy-retry-20261219-010258",
+  "state": "PASS_STRICT",
+  "render_exit_code": 0,
+  "exit_code": 0,
+  "error_counts": {
+    "worker_proc_died_unexpectedly": 0,
+    "traceback": 0,
+    "error": 0
+  },
+  "config": {
+    "data": "train-parity-4prompts.parquet",
+    "temperature": 0,
+    "max_response_length": 64,
+    "ignore_eos": false,
+    "total_steps": 1,
+    "save_freq": -1,
+    "calculate_log_probs": true,
+    "enforce_eager": true,
+    "resume_mode": "disable",
+    "seed": 42
+  },
+  "outputs": {
+    "count": 3,
+    "unique_texts": 1,
+    "text_length": 101,
+    "text_sha256": "d8ca569960beff1c63b7e801f7a38b57734d9aaab5e0a4cd68e06cc03d76a921",
+    "scores": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "truncated_at_64_tokens": true
+  },
+  "metrics": {
+    "global_seqlen_mean": 447.0,
+    "actor_entropy": 0.0,
+    "actor_grad_norm": 0.0
+  },
+  "memory": {
+    "nodes": {
+      "node1": {
+        "max_used_gib": 106.715,
+        "max_time_local": "2026-12-19T01:08:04.427624",
+        "baseline_gib": 7.869,
+        "samples": 167
+      },
+      "node2": {
+        "max_used_gib": 100.217,
+        "max_time_local": "2026-12-19T01:09:23.416167",
+        "baseline_gib": 6.011,
+        "samples": 167
+      },
+      "node3": {
+        "max_used_gib": 102.563,
+        "max_time_local": "2026-12-19T01:09:24.188328",
+        "baseline_gib": 5.549,
+        "samples": 167
+      }
+    },
+    "sum_node_peaks_gib": 309.495,
+    "aligned_peak_gib": 309.202,
+    "aligned_bucket_start_local": "2026-12-19T01:09:21.624470",
+    "aligned_components_gib": {
+      "node1": 106.421,
+      "node2": 100.217,
+      "node3": 102.563
+    }
+  },
+  "evidence_dir": "greedy-metadata/"
+}

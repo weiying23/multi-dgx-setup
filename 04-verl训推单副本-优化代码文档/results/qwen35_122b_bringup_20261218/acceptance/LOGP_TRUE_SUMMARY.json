@@ -1,0 +1,129 @@
+{
+  "run": "acc122b-logprob-true-20261219-004059",
+  "state": "PASS_CALCULATE_LOG_PROBS_TRUE_NONZERO_TRAIN",
+  "render_exit_code": 0,
+  "exit_code": 0,
+  "error_counts": {
+    "worker_proc_died_unexpectedly": 0,
+    "traceback": 0,
+    "error": 0
+  },
+  "config": {
+    "DATA": "train-parity-4prompts.parquet",
+    "fixed_responses": "fixed-responses-122b.json",
+    "total_steps": 1,
+    "save_freq": -1,
+    "max_response_length": 64,
+    "temperature": 1.0,
+    "ignore_eos": true,
+    "calculate_log_probs": true,
+    "enforce_eager": true,
+    "resume_mode": "disable",
+    "seed": 42
+  },
+  "fixed_responses_applied": {
+    "count": 3,
+    "step_index": null,
+    "scores": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "input_sha256": "cf70ab455e9a2ae14c4733a9167d2373d4624e95db0d225289c51c56079cf18c"
+  },
+  "step1_metrics": {
+    "global_seqlen_mean": 447.0,
+    "reward_mean": 0.3333333432674408,
+    "reward_min": 0.0,
+    "reward_max": 1.0,
+    "advantages_max": 1.1546984910964966,
+    "advantages_min": -0.5773493051528931,
+    "actor_entropy": 0.42552241683006287,
+    "actor_grad_norm": 3.895411968231201,
+    "actor_pg_loss": 5.960464477539063e-08,
+    "actor_old_logprobs_mismatch_count": 0.0,
+    "response_length_mean": 64.0,
+    "prompt_length_mean": 85.0,
+    "timing_s_step": 56.49584221490659
+  },
+  "base_audit": {
+    "MEGATRON_META_BASE_BOUND": 3,
+    "copied_base_bytes": 0,
+    "MEGATRON_BASE_AUDIT_OK": 12,
+    "MEGATRON_BASE_AUDIT_FAIL": 0,
+    "MEGATRON_BASE_CONTENT_AUDIT": 15,
+    "content_audit_all_matched": true
+  },
+  "parity": {
+    "rank0": {
+      "adapter_before_sha256": "9f824ce01bd6f72449099561f4f681ac7995c783551861d5cfa9e69de25dd46a",
+      "adapter_after_sha256": "58f2b3a8f444d6b8590635956783740a1842cbfe77d645f42e69a41d63b17603",
+      "adapter_delta_l2": 0.016810369761940957,
+      "adapter_delta_max_abs": 1.0013580322265625e-05,
+      "grad_l2": 1.4611403881311187,
+      "grad_norm_returned": 3.895411968231201,
+      "optimizer_state_before_numel": 0,
+      "optimizer_state_after_numel": 9330688,
+      "optimizer_state_after_tensors": 176,
+      "optimizer_state_delta_l2": 0.037509475503294025,
+      "optimizer_state_delta_max_abs": 0.002850923454388976,
+      "update_successful": true
+    },
+    "rank1": {
+      "adapter_before_sha256": "7120ddbe84966a6f44ee0574b5660c204577e3c768b4286ba4ef2b3980e5cea3",
+      "adapter_after_sha256": "c1e6f78897f56dd3ab2696ce837f39368726280be5f28e66d15f27e0aa2b98cc",
+      "adapter_delta_l2": 0.0170520916097908,
+      "adapter_delta_max_abs": 1.0013580322265625e-05,
+      "grad_l2": 2.1975812855849037,
+      "grad_norm_returned": 3.895411968231201,
+      "optimizer_state_before_numel": 0,
+      "optimizer_state_after_numel": 9330688,
+      "optimizer_state_after_tensors": 176,
+      "optimizer_state_delta_l2": 0.056414938999137174,
+      "optimizer_state_delta_max_abs": 0.0036420414689928293,
+      "update_successful": true
+    },
+    "rank2": {
+      "adapter_before_sha256": "78fbead2359855f7ac1e7a5e1d879b3a6ce6e5f91fdc5d7e5bbb6f5dee5dfae7",
+      "adapter_after_sha256": "8aff1fedf5bfb93099ef8d17070f08d2258d58cd6d3a13f7c720ae91a88bfd19",
+      "adapter_delta_l2": 0.01711996744988766,
+      "adapter_delta_max_abs": 1.0013580322265625e-05,
+      "grad_l2": 2.86529924874105,
+      "grad_norm_returned": 3.895411968231201,
+      "optimizer_state_before_numel": 0,
+      "optimizer_state_after_numel": 9330688,
+      "optimizer_state_after_tensors": 176,
+      "optimizer_state_delta_l2": 0.07355697181570375,
+      "optimizer_state_delta_max_abs": 0.007701979950070381,
+      "update_successful": true
+    }
+  },
+  "memory": {
+    "nodes": {
+      "node1": {
+        "max_used_gib": 109.322,
+        "baseline_gib": 8.311,
+        "samples": 180
+      },
+      "node2": {
+        "max_used_gib": 100.277,
+        "baseline_gib": 6.012,
+        "samples": 180
+      },
+      "node3": {
+        "max_used_gib": 106.689,
+        "baseline_gib": 5.547,
+        "samples": 180
+      }
+    },
+    "sum_node_peaks_gib": 316.288,
+    "aligned_peak_gib": 315.438,
+    "aligned_bucket_start_local": "2026-12-19T00:47:30.478293",
+    "aligned_components_gib": {
+      "node1": 108.472,
+      "node2": 100.277,
+      "node3": 106.689
+    }
+  },
+  "evidence_dir": "logprob-true-metadata/"
+}

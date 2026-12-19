@@ -1,0 +1,2 @@
+PRECHECK_OK label=DATA path=/workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/fixtures/train-parity-4prompts.parquet sha256=d996f5f2088d6cd235dc13bfa57808546e9feba0cbfb4389baeb6c065e813363 node1=node2=node3
+PRECHECK_OK label=FIXED_RESPONSES path=/workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/fixtures/fixed-responses-multi-122b.json sha256=dfef6518e002d2bdd35d81e602e0ebf03255ad4ee5a6b078d217025811173c50 node1=node2=node3

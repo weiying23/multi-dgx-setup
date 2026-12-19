@@ -1,0 +1,5 @@
+VERL_CONTIGUOUS_MOE_EXPERTS=0 rc=2 msg=Shared base requires VERL_CONTIGUOUS_MOE_EXPERTS=1 (zero-copy MoE storage)
+MOE_BACKEND=flashinfer rc=2 msg=Shared base requires MOE_BACKEND=triton (no FlashInfer swap_w13_to_w31 copy)
+VERL_TEST_NATIVE_NORM_ADD_FP32=1 rc=2 msg=Shared base is incompatible with VERL_TEST_NATIVE_NORM_ADD_FP32=1
+PARAM_OFFLOAD=true rc=2 msg=Shared base requires PARAM_OFFLOAD=false
+VERL_TEST_NATIVE_NORM_ADD_FP32=false rc=0

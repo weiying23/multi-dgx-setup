@@ -1,0 +1,8 @@
+actor_rollout_ref.actor.megatron.seed = 123
+actor_rollout_ref.actor.data_loader_seed = 123
+actor_rollout_ref.ref.megatron.seed = ${oc.select:actor_rollout_ref.actor.megatron.seed,42}
+actor_rollout_ref.rollout.seed = 123
+data.seed = 123
+critic.megatron.seed = 123
+critic.data_loader_seed = ${oc.select:actor_rollout_ref.actor.data_loader_seed,null}
+reward.reward_model.rollout.seed = 123

@@ -1,6 +1,6 @@
 {
   "run": "acc122b-train4fixedsave2-20261218-234045",
-  "status": "PASS_PARTIAL_ACCEPTANCE_FIRST_VERSION",
+  "status": "PASS_TRAIN_SAVE_AND_RESUME_FIRST_VERSION",
   "render_exit_code": 0,
   "exit_code": 0,
   "counts": {
@@ -284,14 +284,19 @@
   },
   "resume_run_snapshot": {
     "run": "acc122b-resume3-snap-20261218-235129",
-    "exit_code": null,
-    "state": "running_or_not_finalized",
+    "exit_code": 0,
+    "render_exit_code": 0,
+    "state": "PASS_RESUME_REBIND",
     "resume_line": true,
     "loaded_peft": 3,
     "loaded_optimizer": 3,
     "loaded_rng": 3,
-    "base_audit_ok": 12
+    "base_audit_ok": 12,
+    "base_audit_fail": 0,
+    "base_content_audit": 15,
+    "optimizer_state_before_equals_run_a_step2_optimizer_state_after": true,
+    "adapter_before_equals_run_a_step2_adapter_after": true
   },
-  "greedy_fixed_generation": "pending",
+  "greedy_fixed_generation": "PASS (retry acc122b-greedy-retry-20261219-010258; see GREEDY_RETRY_SUMMARY.json; first attempt failed and preserved)",
   "native_dual_base_parity": "not_applicable_on_128GB_unified_memory (native vLLM + Megatron would hold two ~80 GB stages per node)"
 }

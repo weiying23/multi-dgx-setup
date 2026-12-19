@@ -208,6 +208,8 @@ docker exec q38-mg bash -lc 'cd /workspace/learning/pp3-single-opt && .venv/bin/
 
 > 2026-12-19 更新：上述第 1、3 项中的“非零 LoRA 训练”和“122B checkpoint save/resume/rebind”已由本章第 9 节第一版验收覆盖（Run A/Run B PASS）；外部 adapter 激活、fixed greedy 与更长训练仍待后续。第 8 节原文保留为 2026-12-18 当时边界。
 
+> 2026-12-19 第二版补充：外部 adapter、fixed greedy、`CALCULATE_LOG_PROBS=true`、PIECEWISE 与 IPC 修复后的 fresh 4-step 诊断已由第 10 节覆盖；1410-prompt one-epoch 长训练仍未启动。
+
 ## 9. 按 27B/3B 标准验收（第一版：非零训练、保存、resume/rebind PASS；greedy 待跑）
 
 完整证据见 `results/qwen35_122b_bringup_20261218/acceptance/ACCEPTANCE_SUMMARY.md`、`RUN_A_SUMMARY.json`、`RUN_B_SUMMARY.json`、`ACCEPTANCE_STATUS.json`、`runA-metadata/`、`runB-metadata/`、`fixtures/`、`cpu_tests_full.log`；验收 runner 已归档到 `scripts/improved/run_q35_122b_acceptance_case.sh`。
@@ -219,3 +221,15 @@ docker exec q38-mg bash -lc 'cd /workspace/learning/pp3-single-opt && .venv/bin/
 - **内存峰值（2 s 整节点监控）**：Run A node1/2/3 `106.592/103.118/103.203 GiB`，8 s 对齐合计 `308.111 GiB`；Run B node1/2/3 `108.585/101.095/103.131 GiB`，逐节点峰值和 `312.812 GiB`；均在 121.69 GiB/node 内。
 - **过程记录**：首次 Run A 尝试 `acc122b-train4fixedsave2-20261218-233936` 因 fixture 仅同步到 node1、node2 TaskRunner `FileNotFoundError` 退出（render 0/exit 1）；目录保留不复用，同步 fixtures 到三节点核对 sha256 后以全新 run 名重跑通过；失败元数据见 `failed-attempt-metadata/`。
 - **仍待跑**：fixed greedy（`TEMPERATURE=0`、`MAX_RESPONSE_LENGTH=64`、3 输出一致性）尚未启动；第二版完成后追加结果，不改写本版。
+
+## 10. 第二版验收补充（2026-12-19）
+
+第一版第 9 节末尾“仍待跑”的 fixed greedy 已由本节覆盖；完整证据仍以 `results/qwen35_122b_bringup_20261218/acceptance/ACCEPTANCE_SUMMARY.md` 第 8/9 节、`ACCEPTANCE_STATUS.json` 与各 `*_SUMMARY.json` 为准。
+
+- **Run B 诊断（PASS）**：`acc122b-resume3-diag-20261219-001301` 三 rank parity dump 与 Run B 逐字节一致，`adapter_before`/`optimizer_state_before` 与 Run A step2 结束态三 rank sha256 一致；resume 路径确定可复现，但 Run B/诊断 step3（`entropy=0.4224475`、`grad_norm=3.9689102`）与 Run A step3（`0.4106636`、`3.6649287`）的差异仍未定位到具体隐藏状态。
+- **`CALCULATE_LOG_PROBS=true` 非零训练（PASS）**：`acc122b-logprob-true-20261219-004059` 严格通过；3 条 rollout scores `[1,0,0]`、`old_logprobs_mismatch_count=0`、`grad_norm=3.895411968231201`、`entropy=0.42552241683006287`；三 rank adapter delta l2 `0.016810/0.017052/0.017120`、optimizer 初始空态→9,330,688 元素、optimizer delta l2 `0.037509/0.056415/0.073557`、grad l2 `1.461140/2.197581/2.865299`；`MEGATRON_BASE_AUDIT_OK=12`/FAIL=0/content=15、`copied_base_bytes=0`；峰值 `109.322/100.277/106.689 GiB`，8 秒对齐 `315.438 GiB`。
+- **fixed greedy（重试 PASS）**：第一次 `acc122b-greedy-20261219-002116` 收尾出现 `Worker proc VllmWorker-1 died unexpectedly`，严格判 FAIL 并保留到 `failed-greedy-attempts/`；新 run `acc122b-greedy-retry-20261219-010258` 三输出逐字一致（长度 101、sha256 `d8ca569960beff1c63b7e801f7a38b57734d9aaab5e0a4cd68e06cc03d76a921`，64-token 截断 score=0）、`exit-code=0`/`render.exit-code=0`、0 错误；峰值 `106.715/100.217/102.563 GiB`，8 秒对齐 `309.202 GiB`。
+- **外部 `ADAPTER` + `PIECEWISE` CUDA Graph 单步（PASS）**：`acc122b-adapter-piecewise-20261219-011131` 三 rank 外部 adapter 哈希与 Run A step2 `adapter_after` 完全一致；`update_successful=true`×3、`adapter_delta.l2=0.017923/0.018230/0.018356`、optimizer 初始空态→9,330,688 元素、`grad_norm=4.399457931518555`、`entropy=0.4489353`；三 rank `cudagraph_mode=PIECEWISE`，8/8 图捕获完成耗时 8 s，capture 增量 `0.06/0.27/0.16 GiB`；`MEGATRON_BASE_AUDIT_OK=12`/FAIL=0/content=15、`copied_base_bytes=0`；峰值 `106.936/99.849/102.719 GiB`，8 秒对齐 `309.018 GiB`。仅 1 个冷启动步，不声称稳态加速倍数。
+- **IPC 修复与 fresh 4-step 诊断**：`direct_base_ipc.py` 对 ZMQ server 设置 `LINGER=300000` 并用 `close()` 替代 `close(0)`，修复前两次 fresh4 均因 vLLM `request_base_ipc` 300 s 超时失败（现场保留）；修复后 `acc122b-fresh4-diag-ipcfix-20261219-012040` 启动无超时、完成 4 步并保存 `global_step_2/4`；三 rank × 4 步 parity dump 与 Run A **完全相等**，step1–4 指标与 Run A 逐项一致（step3 `entropy=0.4106636345386505`/`grad_norm=3.664928674697876`），证明 fresh 路径完全可复现，差异仅在 resume 路径。但该 run 在 step4 完成后的 vLLM teardown 出现 1 条 `Worker proc VllmWorker-2 died unexpectedly`（`ERROR=1`、Traceback=0，Ray job 仍 SUCC），按严格判据统计为 `FAIL_STRICT_TEARDOWN_WORKER_DEATH` 并保留在 `failed-attempt-metadata/fresh4c-teardown-worker-death-*/`，不计为干净 PASS；峰值 `108.841/101.647/107.244 GiB`，8 秒对齐 `304.935 GiB`。
+- **同步、CPU 与补丁**：`trainer_base.py`（debug 日志字段）、`direct_base_ipc.py`、122B launcher 与 acceptance runner 已同步三节点和 archive；最终 12 文件 CPU 定向测试 **150 passed, 63 warnings in 17.20s**（`cpu_tests_full_final.log`）。`patches/05-qwen35-122b-moe-ipc.diff` / `.stat` 由 `065f5d3` 重新生成（16 文件），`SHA256SUMS` 全量重算。
+- **尚未覆盖**：1410-prompt one-epoch 长训练未启动；node 余量约 12.85–14.75 GiB；PIECEWISE 仅单步验证、未做稳态 A/B；resume 隐藏状态未定位；fresh4c 严格判据未通过；长序列/大 batch/更高并发未做压力验收。

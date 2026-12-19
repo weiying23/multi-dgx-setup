@@ -14,6 +14,7 @@ MODEL=${MODEL:-/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT}
 ADAPTER=${ADAPTER:-}
 DATA=${DATA:-$ROOT/rsi-q38/verl/datasets/train-pool-v2.parquet}
 TOTAL_STEPS=${TOTAL_STEPS:-1}
+SEED=${SEED:-42}
 SAVE_FREQ=${SAVE_FREQ:--1}
 MAX_RESPONSE_LENGTH=${MAX_RESPONSE_LENGTH:-128}
 TEMPERATURE=${TEMPERATURE:-1.0}
@@ -54,6 +55,12 @@ VLLM_GDN_DECODE_KERNEL=${VLLM_GDN_DECODE_KERNEL:-}
 ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-}
 if [[ $SHARE_MEGATRON_BASE == true ]]; then
   [[ $PARAM_OFFLOAD == false ]] || { echo 'Shared base requires PARAM_OFFLOAD=false' >&2; exit 2; }
+  [[ $CONTIGUOUS_MOE_EXPERTS == 1 ]] || { echo 'Shared base requires VERL_CONTIGUOUS_MOE_EXPERTS=1 (zero-copy MoE storage)' >&2; exit 2; }
+  [[ $MOE_BACKEND == triton ]] || { echo 'Shared base requires MOE_BACKEND=triton (no FlashInfer swap_w13_to_w31 copy)' >&2; exit 2; }
+  case ${VERL_TEST_NATIVE_NORM_ADD_FP32,,} in
+    0|false) ;;
+    *) echo 'Shared base is incompatible with VERL_TEST_NATIVE_NORM_ADD_FP32=1' >&2; exit 2 ;;
+  esac
   if [[ $ALLOC_CONF == *expandable_segments:True* || $ALLOC_CONF == *expandable_segments:true* ]]; then
     echo 'Shared base is incompatible with expandable_segments' >&2
     exit 2
@@ -100,9 +107,9 @@ ARGS=(
   algorithm.grpo_adv_epsilon=1e-4
   algorithm.filter_groups.enable=$FILTER_GROUPS algorithm.filter_groups.metric=reward
   algorithm.filter_groups.max_inflight_gen_batches=1 algorithm.filter_groups.max_num_gen_batches=3
-  critic.enable=false
+  critic.enable=false critic.megatron.seed=$SEED
   data.train_files=$DATA data.val_files=$DATA data.prompt_key=prompt data.reward_fn_key=data_source
-  data.train_batch_size=1 data.gen_batch_size=1 data.shuffle=$SHUFFLE data.seed=42
+  data.train_batch_size=1 data.gen_batch_size=1 data.shuffle=$SHUFFLE data.seed=$SEED
   data.max_prompt_length=256 data.max_response_length=$MAX_RESPONSE_LENGTH
   data.return_raw_chat=true data.return_multi_modal_inputs=true
   +data.apply_chat_template_kwargs.enable_thinking=false
@@ -134,8 +141,8 @@ ARGS=(
   actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.ppo_epochs=1
   actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.kl_loss_coef=0.0
   actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.use_torch_compile=false
-  actor_rollout_ref.actor.data_loader_seed=42
-  actor_rollout_ref.actor.megatron.seed=42 actor_rollout_ref.actor.megatron.dtype=bfloat16
+  actor_rollout_ref.actor.data_loader_seed=$SEED
+  actor_rollout_ref.actor.megatron.seed=$SEED actor_rollout_ref.actor.megatron.dtype=bfloat16
   actor_rollout_ref.actor.megatron.tensor_model_parallel_size=1
   actor_rollout_ref.actor.megatron.pipeline_model_parallel_size=3
   actor_rollout_ref.actor.megatron.context_parallel_size=1
@@ -178,7 +185,7 @@ ARGS=(
   actor_rollout_ref.rollout.ignore_eos=$IGNORE_EOS
   actor_rollout_ref.rollout.agent.num_workers=$AGENT_WORKERS
   actor_rollout_ref.rollout.temperature=$TEMPERATURE actor_rollout_ref.rollout.top_p=1.0
-  actor_rollout_ref.rollout.top_k=$TOP_K actor_rollout_ref.rollout.seed=42
+  actor_rollout_ref.rollout.top_k=$TOP_K actor_rollout_ref.rollout.seed=$SEED
   actor_rollout_ref.rollout.full_determinism=$FULL_DETERMINISM
   actor_rollout_ref.rollout.logprobs_mode=$LOGP_PROBS_MODE
   actor_rollout_ref.rollout.calculate_log_probs=$CALCULATE_LOG_PROBS
@@ -194,6 +201,7 @@ ARGS=(
   actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=512
   reward.custom_reward_function.path=$ROOT/RSI-agent/rl/verl/rewards/q38_reward.py
   reward.custom_reward_function.name=compute_score reward.num_workers=1 reward.reward_model.enable=false
+  reward.reward_model.rollout.seed=$SEED
   transfer_queue.backend.SimpleStorage.num_data_storage_units=3
   trainer.device=cuda trainer.nnodes=3 trainer.n_gpus_per_node=1 trainer.balance_batch=true
   trainer.logger='["console"]' trainer.project_name=verl_grpo trainer.experiment_name=$RUN_NAME

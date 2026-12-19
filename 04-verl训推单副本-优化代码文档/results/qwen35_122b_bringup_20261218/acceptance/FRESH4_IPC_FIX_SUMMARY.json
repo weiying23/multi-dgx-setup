@@ -1,0 +1,284 @@
+{
+  "run": "acc122b-fresh4-diag-ipcfix-20261219-012040",
+  "state": "FAIL_STRICT_TEARDOWN_WORKER_DEATH",
+  "parity_conclusion": "FRESH_PATH_EXACTLY_MATCHES_RUN_A",
+  "render_exit_code": 0,
+  "exit_code": 0,
+  "error_counts": {
+    "Worker proc .* died unexpectedly": 1,
+    "Traceback": 0,
+    "ERROR": 1
+  },
+  "error_lines": [
+    "(vLLMHttpServer pid=640060, ip=192.168.2.2) (MainProcess pid=640060) ERROR 12-19 09:29:28 [multiproc_executor.py:314] Worker proc VllmWorker-2 died unexpectedly (exit code: None), shutting down executor."
+  ],
+  "start_utc": "2026-12-19T09:20:41Z",
+  "end_utc": "2026-12-19T09:29:51Z",
+  "config": {
+    "data": "train-parity-4prompts.parquet",
+    "fixed_responses": "fixed-responses-multi-122b.json",
+    "temperature": 1.0,
+    "max_response_length": 64,
+    "ignore_eos": true,
+    "total_steps": 4,
+    "save_freq": 2,
+    "calculate_log_probs": false,
+    "shuffle": false,
+    "enforce_eager": true,
+    "resume_mode": "disable",
+    "seed": 42,
+    "layout": "Et*16|t*16|t*16L"
+  },
+  "ipc": {
+    "actor_handles_delivered_logs": 3,
+    "request_base_ipc_or_timeout_logs": 0,
+    "note": "IPC linger fix present on three nodes; no IPC timeout at startup; all 4 steps completed"
+  },
+  "audit": {
+    "MEGATRON_META_BASE_BOUND_count": 3,
+    "MEGATRON_BASE_AUDIT_OK": 30,
+    "MEGATRON_BASE_AUDIT_FAIL": 0,
+    "MEGATRON_BASE_CONTENT_AUDIT": 33
+  },
+  "steps": {
+    "1": {
+      "global_seqlen/mean": 447.0,
+      "actor/entropy": 0.42552241683006287,
+      "actor/grad_norm": 3.895411968231201,
+      "actor/pg_loss": 5.960464477539063e-08,
+      "critic/rewards/mean": 0.3333333432674408,
+      "critic/advantages/max": 1.1546984910964966,
+      "critic/advantages/min": -0.5773493051528931,
+      "timing_s/gen": 22.843999854056165,
+      "timing_s/old_log_prob": 14.341241906164214,
+      "timing_s/update_actor": 8.62462032912299,
+      "timing_s/update_weights": 0.8647447139956057,
+      "timing_s/step": 47.78570283087902
+    },
+    "2": {
+      "global_seqlen/mean": 444.0,
+      "actor/entropy": 0.45237764716148376,
+      "actor/grad_norm": 4.581155776977539,
+      "actor/pg_loss": 5.960464477539063e-08,
+      "critic/rewards/mean": 0.3333333432674408,
+      "critic/advantages/max": 1.1546984910964966,
+      "critic/advantages/min": -0.5773493051528931,
+      "timing_s/gen": 12.089451009174809,
+      "timing_s/old_log_prob": 5.899946122197434,
+      "timing_s/update_actor": 8.37843467714265,
+      "timing_s/update_weights": 0.8365056419279426,
+      "timing_s/step": 31.290839114924893
+    },
+    "3": {
+      "global_seqlen/mean": 456.0,
+      "actor/entropy": 0.4106636345386505,
+      "actor/grad_norm": 3.664928674697876,
+      "actor/pg_loss": 5.960464477539063e-08,
+      "critic/rewards/mean": 0.3333333432674408,
+      "critic/advantages/max": 1.1546984910964966,
+      "critic/advantages/min": -0.5773493051528931,
+      "timing_s/gen": 12.103362987050787,
+      "timing_s/old_log_prob": 1.6457583010196686,
+      "timing_s/update_actor": 4.674052029149607,
+      "timing_s/update_weights": 0.8170959670096636,
+      "timing_s/step": 19.307518856832758
+    },
+    "4": {
+      "global_seqlen/mean": 480.0,
+      "actor/entropy": 0.45999374985694885,
+      "actor/grad_norm": 4.367954254150391,
+      "actor/pg_loss": 5.960464477539063e-08,
+      "critic/rewards/mean": 0.3333333432674408,
+      "critic/advantages/max": 1.1546984910964966,
+      "critic/advantages/min": -0.5773493051528931,
+      "timing_s/gen": 12.089889236027375,
+      "timing_s/old_log_prob": 1.6424002200365067,
+      "timing_s/update_actor": 4.645986516028643,
+      "timing_s/update_weights": 0.8229459358844906,
+      "timing_s/step": 21.771811489015818
+    }
+  },
+  "parity": {
+    "all_3ranks_4steps_exact_equal_to_runA": true,
+    "details": {
+      "rank0": {
+        "records": 4,
+        "steps": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "exact_vs_runA_by_step": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "step3_adapter_before_sha256": "68e57114491f8e7b45b257f8e16886b77efb573449d43715c2e1bbdd483d53c4",
+        "step3_grad_l2": 1.0807859186132092,
+        "step3_adapter_delta_l2": 0.015118119129644933,
+        "step3_adapter_after_sha256": "a0e15b444b1e8f6cda64753c52d936d014e9947e9b56d6464aa455927873595c"
+      },
+      "rank1": {
+        "records": 4,
+        "steps": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "exact_vs_runA_by_step": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "step3_adapter_before_sha256": "4525c727c64875652f31620b16118a0ef95f12bc617e45bf2f3d7be22b535200",
+        "step3_grad_l2": 2.0248557472825097,
+        "step3_adapter_delta_l2": 0.015420657896544697,
+        "step3_adapter_after_sha256": "c440b563a77a364e572d41b585552d334f51b71dbd81550b9ef2e15b415d25bc"
+      },
+      "rank2": {
+        "records": 4,
+        "steps": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "exact_vs_runA_by_step": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "step3_adapter_before_sha256": "0ad588074aa26cb985c45c404fc398aadcb5cd05b0aaa2aec936d1ab6f2c639c",
+        "step3_grad_l2": 2.857194907048039,
+        "step3_adapter_delta_l2": 0.01565833683200366,
+        "step3_adapter_after_sha256": "02fdf2dc81a98fa22b922b4a2591494830c324aa53a13cf1996c198f711cb521"
+      }
+    }
+  },
+  "runB_vs_runA": {
+    "runA_step3_entropy": 0.4106636345386505,
+    "runA_step3_grad_norm": 3.664928674697876,
+    "fresh4c_step3_matches_runA": true,
+    "runB_or_diag_step3_entropy": 0.42244753241539,
+    "runB_or_diag_step3_grad_norm": 3.9689102172851562,
+    "conclusion": "fresh 4-step (IPC-fixed) reproduces Run A step1-4 metrics and full parity dumps exactly; Run B/Diag resume path step3 differs; hidden difference localized to resume path, not fresh startup/iteration."
+  },
+  "rollout": {
+    "1": [
+      {
+        "length": 32,
+        "score": 1.0,
+        "sha256": "5c3699be7bece5007fc86a139c8bc87e2f5b5b52a3bd26edcc5a42dc81731c13",
+        "text": "The final answer is \\boxed{917}."
+      },
+      {
+        "length": 30,
+        "score": 0.0,
+        "sha256": "955b3bdbe5ce52123fed2ef14b09b8e941ee37b50b25f5a402bf3a51941e1ce5",
+        "text": "The final answer is \\boxed{0}."
+      },
+      {
+        "length": 30,
+        "score": 0.0,
+        "sha256": "699890343ed31bff12da6d440fe6e2557cca129e0313774e22544ea797662be4",
+        "text": "The final answer is \\boxed{1}."
+      }
+    ],
+    "2": [
+      {
+        "length": 30,
+        "score": 0.0,
+        "sha256": "699890343ed31bff12da6d440fe6e2557cca129e0313774e22544ea797662be4",
+        "text": "The final answer is \\boxed{1}."
+      },
+      {
+        "length": 33,
+        "score": 1.0,
+        "sha256": "d9091073a62bfed3bc0f7c2149e105e6302a14fc228c386c514bc84f5dc746bc",
+        "text": "The final answer is \\boxed{1760}."
+      },
+      {
+        "length": 30,
+        "score": 0.0,
+        "sha256": "955b3bdbe5ce52123fed2ef14b09b8e941ee37b50b25f5a402bf3a51941e1ce5",
+        "text": "The final answer is \\boxed{0}."
+      }
+    ],
+    "3": [
+      {
+        "length": 31,
+        "score": 1.0,
+        "sha256": "b649adf9476f2fbc4d5a9a2d0d9c6d20fb1a46ad9d93e132190201738c5f7898",
+        "text": "The final answer is \\boxed{44}."
+      },
+      {
+        "length": 30,
+        "score": 0.0,
+        "sha256": "955b3bdbe5ce52123fed2ef14b09b8e941ee37b50b25f5a402bf3a51941e1ce5",
+        "text": "The final answer is \\boxed{0}."
+      },
+      {
+        "length": 30,
+        "score": 0.0,
+        "sha256": "699890343ed31bff12da6d440fe6e2557cca129e0313774e22544ea797662be4",
+        "text": "The final answer is \\boxed{1}."
+      }
+    ],
+    "4": [
+      {
+        "length": 30,
+        "score": 0.0,
+        "sha256": "699890343ed31bff12da6d440fe6e2557cca129e0313774e22544ea797662be4",
+        "text": "The final answer is \\boxed{1}."
+      },
+      {
+        "length": 30,
+        "score": 0.0,
+        "sha256": "955b3bdbe5ce52123fed2ef14b09b8e941ee37b50b25f5a402bf3a51941e1ce5",
+        "text": "The final answer is \\boxed{0}."
+      },
+      {
+        "length": 33,
+        "score": 1.0,
+        "sha256": "8dfec3f192e3f13913ba7f5f9bae61ae7d7803dbb3b05702b78556c61f147518",
+        "text": "The final answer is \\boxed{3901}."
+      }
+    ]
+  },
+  "memory": {
+    "nodes": {
+      "node1": {
+        "max_used_gib": 108.841,
+        "max_time_local": "2026-12-19T01:26:55.732700",
+        "baseline_gib": 8.518,
+        "samples": 187
+      },
+      "node2": {
+        "max_used_gib": 101.647,
+        "max_time_local": "2026-12-19T01:26:56.225508",
+        "baseline_gib": 6.454,
+        "samples": 187
+      },
+      "node3": {
+        "max_used_gib": 107.244,
+        "max_time_local": "2026-12-19T01:26:56.536909",
+        "baseline_gib": 5.573,
+        "samples": 187
+      }
+    },
+    "sum_node_peaks_gib": 317.732,
+    "aligned_peak_gib": 304.935,
+    "aligned_bucket_start_local": "2026-12-19T01:26:55.817088",
+    "aligned_components_gib": {
+      "node1": 96.044,
+      "node2": 101.647,
+      "node3": 107.244
+    }
+  },
+  "evidence_dir": "failed-attempt-metadata/fresh4c-teardown-worker-death-acc122b-fresh4-diag-ipcfix-20261219-012040/"
+}

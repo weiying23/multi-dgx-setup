@@ -1,0 +1,178 @@
+{
+  "run": "acc122b-adapter-piecewise-20261219-011131",
+  "state": "PASS_STRICT",
+  "render_exit_code": 0,
+  "exit_code": 0,
+  "error_counts": {
+    "Worker proc .* died unexpectedly": 0,
+    "Traceback": 0,
+    "ERROR": 0
+  },
+  "start_utc": "2026-12-19T09:11:31Z",
+  "end_utc": "2026-12-19T09:20:19Z",
+  "config": {
+    "adapter": "acceptance_snapshots/acc122b-step2-snapshot-20261218-234045/global_step_2/actor/model/huggingface/adapter",
+    "data": "train-parity-4prompts.parquet",
+    "fixed_responses": "fixed-responses-122b.json",
+    "temperature": 1.0,
+    "max_response_length": 64,
+    "ignore_eos": true,
+    "total_steps": 1,
+    "save_freq": -1,
+    "calculate_log_probs": true,
+    "shuffle": false,
+    "enforce_eager": false,
+    "vllm_cudagraph_mode": "PIECEWISE",
+    "resume_mode": "disable",
+    "seed": 42
+  },
+  "adapter": {
+    "loading_weights_logs": 3,
+    "adapter_before_matches_runA_step2_adapter_after": [
+      true,
+      true,
+      true
+    ],
+    "adapter_before_sha256": [
+      "68e57114491f8e7b45b257f8e16886b77efb573449d43715c2e1bbdd483d53c4",
+      "4525c727c64875652f31620b16118a0ef95f12bc617e45bf2f3d7be22b535200",
+      "0ad588074aa26cb985c45c404fc398aadcb5cd05b0aaa2aec936d1ab6f2c639c"
+    ],
+    "adapter_delta_l2": [
+      0.017922732182502347,
+      0.0182301566843594,
+      0.018356400975136432
+    ],
+    "adapter_after_sha256": [
+      "e742549f30bf7238c2b6688f3cef8aeecfbbbe1346e6434bb40300fbc4c7c09b",
+      "faca175fda52e3dd91f71be35b36e71fd98fc5dda862de335a08b4147ba029bb",
+      "ac32104ee440b1c06c521c576c3037b1a018f01e444f1784a4b850e5885bc66c"
+    ],
+    "grad_l2": [
+      1.3089121474611929,
+      2.4596130028467216,
+      3.4047439663231884
+    ],
+    "optimizer_state_before_numel": [
+      0,
+      0,
+      0
+    ],
+    "optimizer_state_after_numel": [
+      9330688,
+      9330688,
+      9330688
+    ],
+    "optimizer_delta_l2": [
+      0.029751771699027343,
+      0.055910013667011316,
+      0.07739151250996511
+    ],
+    "update_successful": [
+      true,
+      true,
+      true
+    ]
+  },
+  "audit": {
+    "MEGATRON_META_BASE_BOUND_count": 3,
+    "MEGATRON_BASE_AUDIT_OK": 12,
+    "MEGATRON_BASE_AUDIT_FAIL": 0,
+    "MEGATRON_BASE_CONTENT_AUDIT": 15,
+    "copied_base_bytes": 0
+  },
+  "piecewise": {
+    "cudagraph_mode": "PIECEWISE",
+    "graph_capture_finished_secs_per_rank": 8,
+    "graph_capture_memory_gib_per_rank": [
+      0.06,
+      0.27,
+      0.16
+    ]
+  },
+  "metrics": {
+    "global_seqlen/mean": 447.0,
+    "actor/entropy": 0.44893530011177063,
+    "actor/pg_loss": 5.960464477539063e-08,
+    "actor/old_logprobs_mismatch_count": 0.0,
+    "actor/grad_norm": 4.399457931518555,
+    "critic/advantages/max": 1.1546984910964966,
+    "critic/advantages/min": -0.5773493051528931,
+    "response_length/mean": 64.0,
+    "response_length/max": 64.0,
+    "response_length/min": 64.0,
+    "prompt_length/mean": 85.0,
+    "timing_s/gen": 28.79504930204712,
+    "timing_s/old_log_prob": 12.409042500890791,
+    "timing_s/adv": 0.07030622800812125,
+    "timing_s/update_actor": 8.631155866896734,
+    "timing_s/dump_rollout_generations": 0.08219607290811837,
+    "timing_s/update_weights": 0.8243674060795456,
+    "timing_s/step": 51.80770812812261,
+    "critic/score/mean": 0.3333333432674408,
+    "critic/score/max": 1.0,
+    "critic/score/min": 0.0,
+    "critic/rewards/mean": 0.3333333432674408,
+    "critic/rewards/max": 1.0,
+    "critic/rewards/min": 0.0
+  },
+  "reward_mean": 0.3333333432674408,
+  "rollout": {
+    "count": 3,
+    "texts_same_set_as_logprob_true": true,
+    "outputs": [
+      {
+        "index": 0,
+        "length": 30,
+        "score": 0.0,
+        "sha256": "955b3bdbe5ce52123fed2ef14b09b8e941ee37b50b25f5a402bf3a51941e1ce5",
+        "text": "The final answer is \\boxed{0}."
+      },
+      {
+        "index": 1,
+        "length": 30,
+        "score": 0.0,
+        "sha256": "699890343ed31bff12da6d440fe6e2557cca129e0313774e22544ea797662be4",
+        "text": "The final answer is \\boxed{1}."
+      },
+      {
+        "index": 2,
+        "length": 32,
+        "score": 1.0,
+        "sha256": "5c3699be7bece5007fc86a139c8bc87e2f5b5b52a3bd26edcc5a42dc81731c13",
+        "text": "The final answer is \\boxed{917}."
+      }
+    ]
+  },
+  "memory": {
+    "nodes": {
+      "node1": {
+        "max_used_gib": 106.936,
+        "max_time_local": "2026-12-19T01:17:47.048266",
+        "baseline_gib": 8.483,
+        "samples": 182
+      },
+      "node2": {
+        "max_used_gib": 99.849,
+        "max_time_local": "2026-12-19T01:17:47.884576",
+        "baseline_gib": 6.053,
+        "samples": 182
+      },
+      "node3": {
+        "max_used_gib": 102.719,
+        "max_time_local": "2026-12-19T01:14:26.485472",
+        "baseline_gib": 5.56,
+        "samples": 182
+      }
+    },
+    "sum_node_peaks_gib": 309.504,
+    "aligned_peak_gib": 309.018,
+    "aligned_bucket_start_local": "2026-12-19T01:17:45.873754",
+    "aligned_components_gib": {
+      "node1": 106.936,
+      "node2": 99.849,
+      "node3": 102.234
+    }
+  },
+  "evidence_dir": "adapter-piecewise-metadata/"
+}

@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import hashlib
 import json
 import logging
 import math
@@ -1594,6 +1595,7 @@ class PPOTrainer(ABC):
             return
         with open(path, encoding="utf-8") as stream:
             payload = json.load(stream)
+        step_index = None
         if isinstance(payload, dict) and "steps" in payload:
             steps = payload["steps"]
             step_index = max(0, int(self.global_steps) - 1) % len(steps)
@@ -1629,6 +1631,7 @@ class PPOTrainer(ABC):
             "loss_mask": [],
             "rm_scores": [],
         }
+        input_hash = hashlib.sha256()
         for idx, (seq, expected_len) in enumerate(zip(fixed, lengths, strict=True)):
             seq_tensor = torch.tensor(seq, dtype=torch.long)
             if seq_tensor.numel() != expected_len:
@@ -1636,6 +1639,8 @@ class PPOTrainer(ABC):
                     f"Parity fixed response {idx} length {seq_tensor.numel()} != sampled response length {expected_len}"
                 )
             prompt_tensor = prompts_padded[idx, : prompt_lengths[idx]].to(dtype=torch.long).cpu()
+            input_hash.update(seq_tensor.numpy().tobytes())
+            input_hash.update(prompt_tensor.numpy().tobytes())
             input_ids = torch.cat([prompt_tensor, seq_tensor], dim=0)
             ones_response = torch.ones(expected_len, dtype=torch.long)
             rm_scores = torch.zeros(expected_len, dtype=torch.float32)
@@ -1656,7 +1661,14 @@ class PPOTrainer(ABC):
             partition_id=batch.partition_id,
             fields=tu.get_tensordict(nested_fields),
         )
-        logger.info("TRAIN_PARITY_FIXED_RESPONSES applied count=%d scores=%s path=%s", len(lengths), scores, path)
+        logger.info(
+            "TRAIN_PARITY_FIXED_RESPONSES applied count=%d step_index=%s scores=%s input_sha256=%s path=%s",
+            len(lengths),
+            step_index,
+            scores,
+            input_hash.hexdigest(),
+            path,
+        )
 
     def _compute_reward_colocate(self, batch: KVBatchMeta, metrics: dict | None = None) -> KVBatchMeta:
         """Compute the reward score with a colocated reward model."""

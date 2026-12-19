@@ -1,0 +1,73 @@
+{
+  "run": "acc122b-resume3-diag-20261219-001301",
+  "state": "PASS_DIAG_RESUME_REPRODUCES_RUN_B_EXACTLY",
+  "render_exit_code": 0,
+  "exit_code": 0,
+  "error_counts": {
+    "worker_proc_died_unexpectedly": 0,
+    "traceback": 0,
+    "error": 0
+  },
+  "fixed_responses_applied_line": "TRAIN_PARITY_FIXED_RESPONSES applied count=3 step_index=2 scores=[1.0, 0.0, 0.0] input_sha256=9f41e6d6ec96a0d07e7184170d11f4df3cd5f61768f4121137e35a9441e59536 path=/workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/fixtures/fixed-responses-multi-122b.json",
+  "step3_metrics": {
+    "global_seqlen_mean": 456.0,
+    "actor_entropy": 0.42244753241539,
+    "actor_grad_norm": 3.9689102172851562,
+    "critic_rewards_mean": 0.3333333432674408,
+    "critic_advantages_max": 1.1546984910964966,
+    "critic_advantages_min": -0.5773493051528931,
+    "timing_s_step": 56.079660484800115
+  },
+  "runB_comparison": {
+    "step3_metrics_equal": true,
+    "parity_dump_full_bytes_equal_all_ranks": true,
+    "parity_dump_sha_snapshot": {
+      "rank0": {
+        "adapter_before_sha256": "68e57114491f8e7b45b257f8e16886b77efb573449d43715c2e1bbdd483d53c4",
+        "adapter_after_sha256": "61ba8c3299f041d6a486642b58a99e22b4defbf4090b0a020b59d47fb0acf551",
+        "optimizer_state_before_sha256": "70a530cad569d83b53e476df788fd75855960738f6207fc023cc6662ad838549",
+        "optimizer_state_after_sha256": "65ade70e56db379060baf07318184a8250e47d72f4c2c8a0038a56ef419616be"
+      },
+      "rank1": {
+        "adapter_before_sha256": "4525c727c64875652f31620b16118a0ef95f12bc617e45bf2f3d7be22b535200",
+        "adapter_after_sha256": "a0099f3cf530e6449741f2ac29a43f71296fabe10226b8d5a7ff4f7db2a67f41",
+        "optimizer_state_before_sha256": "a77621417a209f5e68aad3f6f2bb1010cbc7882dd753023a155eb2c333495b32",
+        "optimizer_state_after_sha256": "83a3e5d74145ce875c1612dcd1f09627a5bd1794d3badcb3eef20d8327e76c66"
+      },
+      "rank2": {
+        "adapter_before_sha256": "0ad588074aa26cb985c45c404fc398aadcb5cd05b0aaa2aec936d1ab6f2c639c",
+        "adapter_after_sha256": "b3459cbf73e55462acd0c3cd2ae773b82b2783f205e2c7003a80313a063c7b53",
+        "optimizer_state_before_sha256": "67a55c306231584f19b688753f5489560bd8c04b1f351b2e6b32bfece4ef7088",
+        "optimizer_state_after_sha256": "08051db570932775fcc75755d62ae2a7685523ffa07392f7425dfc8044604889"
+      }
+    }
+  },
+  "runA_state_comparison": {
+    "adapter_before_equals_runA_step2_adapter_after": true,
+    "optimizer_state_before_equals_runA_step2_optimizer_state_after": true
+  },
+  "base_audit": {
+    "MEGATRON_META_BASE_BOUND": 3,
+    "copied_base_bytes": 0,
+    "MEGATRON_BASE_AUDIT_OK": 12,
+    "MEGATRON_BASE_AUDIT_FAIL": 0,
+    "MEGATRON_BASE_CONTENT_AUDIT": 15,
+    "base_content_version_hashes_equal_runA_and_runB": true
+  },
+  "memory": {
+    "nodes": {
+      "node1": 110.347,
+      "node2": 99.445,
+      "node3": 101.728
+    },
+    "sum_node_peaks_gib": 311.519,
+    "aligned_peak_gib": 307.602
+  },
+  "evidence_dir": "runB-diag-metadata/",
+  "fresh4_ipc_fix_comparison": {
+    "run": "acc122b-fresh4-diag-ipcfix-20261219-012040",
+    "strict_state": "FAIL_STRICT_TEARDOWN_WORKER_DEATH",
+    "parity_vs_run_a": "exact_equal_all_3_ranks_4_steps",
+    "conclusion": "fresh4 exactly matches Run A; Run B/Diag resume path difference localized to resume path hidden state"
+  }
+}

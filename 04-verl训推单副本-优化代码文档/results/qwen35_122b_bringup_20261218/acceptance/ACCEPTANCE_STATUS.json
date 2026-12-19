@@ -1,9 +1,55 @@
 {
   "updated": "2026-12-19",
-  "phase": "first_version_resume_passed_greedy_pending",
+  "phase": "second_version_completed",
   "run_a": "PASS",
   "run_b": "PASS",
-  "greedy": "pending",
-  "cpu_full_tests": "150 passed",
-  "native_dual_base_ab": "not_applicable_on_128GB_unified_memory"
+  "run_b_diag": "PASS",
+  "logprob_true": "PASS",
+  "greedy": "PASS (retry acc122b-greedy-retry-20261219-010258; first attempt FAIL preserved)",
+  "external_adapter": "PASS (acc122b-adapter-piecewise-20261219-011131)",
+  "piecewise_cuda_graph": {
+    "state": "PASS",
+    "run": "acc122b-adapter-piecewise-20261219-011131",
+    "capture_seconds": 8,
+    "capture_memory_gib_pp0_pp1_pp2": [
+      0.06,
+      0.27,
+      0.16
+    ],
+    "note": "single cold step; no steady-state speedup claim"
+  },
+  "fresh4_diag": {
+    "run": "acc122b-fresh4-diag-ipcfix-20261219-012040",
+    "strict_state": "FAIL_STRICT_TEARDOWN_WORKER_DEATH",
+    "parity_vs_run_a": "exact_equal_all_3_ranks_4_steps",
+    "ipc_linger_fix_verified": true,
+    "ipc_timeout_logs": 0,
+    "error_counts": {
+      "worker_proc_died_unexpectedly": 1,
+      "traceback": 0,
+      "error": 1
+    },
+    "conclusion": "fresh 4-step exactly reproduces Run A; Run B/Diag step3 difference localized to resume path hidden state; exact hidden state still unresolved"
+  },
+  "cpu_full_tests": "150 passed, 63 warnings in 17.20s (cpu_tests_full_final.log)",
+  "native_dual_base_ab": "not_applicable_on_128GB_unified_memory",
+  "remaining_boundaries": [
+    "1410-prompt one-epoch training not started",
+    "node headroom ~12.85-14.75 GiB depending run",
+    "PIECEWISE only single-step validated",
+    "resume hidden state not identified",
+    "fresh4c strict FAIL due teardown worker death",
+    "long sequence / large batch / higher concurrency not stress-validated"
+  ],
+  "evidence": [
+    "ACCEPTANCE_SUMMARY.md",
+    "RUN_A_SUMMARY.json",
+    "RUN_B_SUMMARY.json",
+    "RUN_B_DIAG_SUMMARY.json",
+    "LOGP_TRUE_SUMMARY.json",
+    "GREEDY_RETRY_SUMMARY.json",
+    "ADAPTER_PIECEWISE_SUMMARY.json",
+    "FRESH4_IPC_FIX_SUMMARY.json",
+    "cpu_tests_full_final.log"
+  ]
 }
