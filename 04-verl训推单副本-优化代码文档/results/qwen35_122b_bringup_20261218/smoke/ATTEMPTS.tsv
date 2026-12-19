@@ -1,0 +1,4 @@
+run	status	render.exit-code	exit-code	note
+q35-122b-a10b-bf16-ipc-smoke1-20261218-212014	failed	0	1	old+new consolidation copy doubled unified memory; Ray OOM kill; dir preserved not reused
+q35-122b-a10b-bf16-ipc-smoke2-20261218-212417	failed	0	1	vLLM gpu_memory_utilization=0.30 initial free-memory check; fix 0.20; dir preserved not reused
+q35-122b-a10b-bf16-ipc-smoke3-20261218-213127	passed	0	0	first clean bounded pass; no worker death/traceback/ERROR

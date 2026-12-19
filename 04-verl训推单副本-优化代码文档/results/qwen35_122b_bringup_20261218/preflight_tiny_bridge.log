@@ -1,0 +1,179 @@
+/usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+W1219 05:11:26.225000 278121 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1219 05:11:26.226000 278121 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1219 05:11:26.226000 278121 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/modelopt/torch/__init__.py:54: UserWarning: transformers 5.22.2 is not tested with current version of modelopt and may cause issues. Please install recommended version with `pip install -U nvidia-modelopt[hf]` if working with HF models.
+  _warnings.warn(
+/workspace/learning/Megatron-LM/megatron/core/models/mimo/config/base_configs.py:12: UserWarning: MimoModelConfig is experimental and still under active development. The API may change without notice in future releases.
+  class MimoModelConfig:
+[transformers] Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 1023), got 248044. This may result in unexpected behavior.
+/workspace/learning/Megatron-Bridge/src/megatron/bridge/models/conversion/auto_bridge.py:2618: FutureWarning: Qwen35VLMoEBridge.provider_bridge() and AutoBridge.to_megatron_provider() are deprecated for builder-backed models. Use AutoBridge.get_model_config() for training recipes or AutoBridge.get_model() to construct a model. Legacy provider support will be removed in a future release.
+  provider: ModelProviderMixin = self._model_bridge.provider_bridge(provider_input)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+TINY_DIR /tmp/qwen35_tiny_vllm
+provider Qwen35VLMoEModelProvider num_layers 8 mtp 0
+INFO:megatron.core.transformer.pipeline_parallel_layer_layout:Parse pipeline model parallel layout Et*8L to:
+PP rank 0        embedding,decoder*8,loss
+/workspace/learning/Megatron-LM/megatron/core/transformer/transformer_config.py:4364: UserWarning: full scope is deprecated. Use empty cuda_graph_modules to capture the whole layer.
+  warnings.warn(
+/workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/preflight_tiny_bridge.py:114: DeprecationWarning: ModelProviderMixin-based model configuration is deprecated. Migrate to ModelConfig + ModelBuilder.
+  models = provider.provide_distributed_model(
+/workspace/learning/Megatron-LM/megatron/core/transformer/transformer_config.py:4364: UserWarning: full scope is deprecated. Use empty cuda_graph_modules to capture the whole layer.
+  warnings.warn(
+finalized Qwen35VLMoEModelProvider layout Et*8L
+Model parallel not initialized, initializing...
+INFO:megatron.core.models.hybrid.hybrid_layer_allocation:HybridModel: pp_rank=0/1, vp_stage=0, segment_index=0/1, layers='GEGEGE*EGEGEGE*E' (16 layers), layer_offset=0
+MOE_CONTIGUOUS_EXPERT_STORAGE modules=16 experts=64 bytes=1572864
+INFO:verl.workers.engine.megatron.utils.moe_storage:MOE_CONTIGUOUS_EXPERT_STORAGE modules=16 experts=64 bytes=1572864
+ > number of parameters on (tensor, gtp_remat, pipeline) model parallel rank (0, 0, 0): 4035296
+models 1 <class 'megatron.core.transformer.module.Float16Module'>
+PARAM ('module.vision_model.decoder.layers.0.self_attention.linear_proj.weight', (64, 64), 'torch.bfloat16', False, 2111381165568, 2111381165568, 0)
+PARAM ('module.vision_model.decoder.layers.0.self_attention.linear_proj.bias', (64,), 'torch.bfloat16', False, 2111327974400, 2111327974400, 0)
+PARAM ('module.vision_model.decoder.layers.0.self_attention.linear_qkv.layer_norm_weight', (64,), 'torch.bfloat16', False, 2111381164032, 2111381164032, 0)
+PARAM ('module.vision_model.decoder.layers.0.self_attention.linear_qkv.layer_norm_bias', (64,), 'torch.bfloat16', False, 2111381164544, 2111381164544, 0)
+PARAM ('module.vision_model.decoder.layers.0.self_attention.linear_qkv.weight', (192, 64), 'torch.bfloat16', False, 2111382872064, 2111382872064, 0)
+PARAM ('module.vision_model.decoder.layers.0.self_attention.linear_qkv.bias', (192,), 'torch.bfloat16', False, 2111381173760, 2111381173760, 0)
+PARAM ('module.language_model.decoder.layers.0.self_attention.dt_bias', (8,), 'torch.bfloat16', False, 2111327973888, 2111327973888, 0)
+PARAM ('module.language_model.decoder.layers.0.self_attention.A_log', (8,), 'torch.float32', False, 2111328380416, 2111328380416, 0)
+PARAM ('module.language_model.decoder.layers.0.self_attention.in_proj.layer_norm_weight', (256,), 'torch.bfloat16', False, 2111327973376, 2111327973376, 0)
+PARAM ('module.language_model.decoder.layers.0.self_attention.in_proj.weight', (784, 256), 'torch.bfloat16', False, 2111327974912, 2111327974912, 0)
+PARAM ('module.language_model.decoder.layers.0.self_attention.conv1d.weight', (512, 1, 4), 'torch.bfloat16', False, 2111328376320, 2111328376320, 0)
+PARAM ('module.language_model.decoder.layers.0.self_attention.out_norm.weight', (32,), 'torch.bfloat16', False, 2111328380928, 2111328380928, 0)
+PARAM ('module.language_model.decoder.layers.0.self_attention.out_proj.weight', (256, 256), 'torch.bfloat16', False, 2111328381440, 2111328381440, 0)
+PARAM ('module.language_model.decoder.layers.1.mlp.router.weight', (4, 256), 'torch.bfloat16', False, 2111379210752, 2111379210752, 0)
+PARAM ('module.language_model.decoder.layers.1.mlp.experts.linear_fc1.weight0', (64, 256), 'torch.bfloat16', False, 2111382897152, 2111382897152, 0)
+PARAM ('module.language_model.decoder.layers.1.mlp.experts.linear_fc1.weight1', (64, 256), 'torch.bfloat16', False, 2111382929920, 2111382897152, 16384)
+PARAM ('module.language_model.decoder.layers.1.mlp.experts.linear_fc1.weight2', (64, 256), 'torch.bfloat16', False, 2111382962688, 2111382897152, 32768)
+PARAM ('module.language_model.decoder.layers.1.mlp.experts.linear_fc1.weight3', (64, 256), 'torch.bfloat16', False, 2111382995456, 2111382897152, 49152)
+PARAM ('module.language_model.decoder.layers.1.mlp.experts.linear_fc2.weight0', (256, 32), 'torch.bfloat16', False, 2111328513536, 2111328513536, 0)
+PARAM ('module.language_model.decoder.layers.1.mlp.experts.linear_fc2.weight1', (256, 32), 'torch.bfloat16', False, 2111328529920, 2111328513536, 8192)
+PARAM ('module.language_model.decoder.layers.1.mlp.experts.linear_fc2.weight2', (256, 32), 'torch.bfloat16', False, 2111328546304, 2111328513536, 16384)
+PARAM ('module.language_model.decoder.layers.1.mlp.experts.linear_fc2.weight3', (256, 32), 'torch.bfloat16', False, 2111328562688, 2111328513536, 24576)
+PARAM ('module.language_model.decoder.layers.1.mlp.shared_experts.gate_weight', (1, 256), 'torch.bfloat16', False, 2111379212800, 2111379212800, 0)
+PARAM ('module.language_model.decoder.layers.1.mlp.shared_experts.linear_fc1.weight', (64, 256), 'torch.bfloat16', False, 2111328710144, 2111328710144, 0)
+PARAM ('module.language_model.decoder.layers.1.mlp.shared_experts.linear_fc2.weight', (256, 32), 'torch.bfloat16', False, 2111376982016, 2111376982016, 0)
+PARAM ('module.language_model.decoder.layers.3.mlp.router.weight', (4, 256), 'torch.bfloat16', False, 2111379213312, 2111379213312, 0)
+PARAM ('module.language_model.decoder.layers.3.mlp.experts.linear_fc1.weight0', (64, 256), 'torch.bfloat16', False, 2111328579072, 2111328579072, 0)
+PARAM ('module.language_model.decoder.layers.3.mlp.experts.linear_fc1.weight1', (64, 256), 'torch.bfloat16', False, 2111328611840, 2111328579072, 16384)
+PARAM ('module.language_model.decoder.layers.3.mlp.experts.linear_fc1.weight2', (64, 256), 'torch.bfloat16', False, 2111328644608, 2111328579072, 32768)
+PARAM ('module.language_model.decoder.layers.3.mlp.experts.linear_fc1.weight3', (64, 256), 'torch.bfloat16', False, 2111328677376, 2111328579072, 49152)
+PARAM ('module.language_model.decoder.layers.3.mlp.experts.linear_fc2.weight0', (256, 32), 'torch.bfloat16', False, 2111377533440, 2111377533440, 0)
+PARAM ('module.language_model.decoder.layers.3.mlp.experts.linear_fc2.weight1', (256, 32), 'torch.bfloat16', False, 2111377549824, 2111377533440, 8192)
+PARAM ('module.language_model.decoder.layers.3.mlp.experts.linear_fc2.weight2', (256, 32), 'torch.bfloat16', False, 2111377566208, 2111377533440, 16384)
+PARAM ('module.language_model.decoder.layers.3.mlp.experts.linear_fc2.weight3', (256, 32), 'torch.bfloat16', False, 2111377582592, 2111377533440, 24576)
+PARAM ('module.language_model.decoder.layers.3.mlp.shared_experts.gate_weight', (1, 256), 'torch.bfloat16', False, 2111379215360, 2111379215360, 0)
+PARAM ('module.language_model.decoder.layers.3.mlp.shared_experts.linear_fc1.weight', (64, 256), 'torch.bfloat16', False, 2111377730048, 2111377730048, 0)
+PARAM ('module.language_model.decoder.layers.3.mlp.shared_experts.linear_fc2.weight', (256, 32), 'torch.bfloat16', False, 2111377762816, 2111377762816, 0)
+PARAM ('module.language_model.decoder.layers.5.mlp.router.weight', (4, 256), 'torch.bfloat16', False, 2111379215872, 2111379215872, 0)
+PARAM ('module.language_model.decoder.layers.5.mlp.experts.linear_fc1.weight0', (64, 256), 'torch.bfloat16', False, 2111377598976, 2111377598976, 0)
+PARAM ('module.language_model.decoder.layers.5.mlp.experts.linear_fc1.weight1', (64, 256), 'torch.bfloat16', False, 2111377631744, 2111377598976, 16384)
+PARAM ('module.language_model.decoder.layers.5.mlp.experts.linear_fc1.weight2', (64, 256), 'torch.bfloat16', False, 2111377664512, 2111377598976, 32768)
+PARAM ('module.language_model.decoder.layers.5.mlp.experts.linear_fc1.weight3', (64, 256), 'torch.bfloat16', False, 2111377697280, 2111377598976, 49152)
+PARAM ('module.language_model.decoder.layers.5.mlp.experts.linear_fc2.weight0', (256, 32), 'torch.bfloat16', False, 2111378318848, 2111378318848, 0)
+PARAM ('module.language_model.decoder.layers.5.mlp.experts.linear_fc2.weight1', (256, 32), 'torch.bfloat16', False, 2111378335232, 2111378318848, 8192)
+PARAM ('module.language_model.decoder.layers.5.mlp.experts.linear_fc2.weight2', (256, 32), 'torch.bfloat16', False, 2111378351616, 2111378318848, 16384)
+PARAM ('module.language_model.decoder.layers.5.mlp.experts.linear_fc2.weight3', (256, 32), 'torch.bfloat16', False, 2111378368000, 2111378318848, 24576)
+PARAM ('module.language_model.decoder.layers.5.mlp.shared_experts.gate_weight', (1, 256), 'torch.bfloat16', False, 2111379217920, 2111379217920, 0)
+PARAM ('module.language_model.decoder.layers.5.mlp.shared_experts.linear_fc1.weight', (64, 256), 'torch.bfloat16', False, 2111378515456, 2111378515456, 0)
+PARAM ('module.language_model.decoder.layers.5.mlp.shared_experts.linear_fc2.weight', (256, 32), 'torch.bfloat16', False, 2111378548224, 2111378548224, 0)
+PARAM ('module.language_model.decoder.layers.7.mlp.router.weight', (4, 256), 'torch.bfloat16', False, 2111379218432, 2111379218432, 0)
+PARAM ('module.language_model.decoder.layers.7.mlp.experts.linear_fc1.weight0', (64, 256), 'torch.bfloat16', False, 2111378384384, 2111378384384, 0)
+PARAM ('module.language_model.decoder.layers.7.mlp.experts.linear_fc1.weight1', (64, 256), 'torch.bfloat16', False, 2111378417152, 2111378384384, 16384)
+PARAM ('module.language_model.decoder.layers.7.mlp.experts.linear_fc1.weight2', (64, 256), 'torch.bfloat16', False, 2111378449920, 2111378384384, 32768)
+PARAM ('module.language_model.decoder.layers.7.mlp.experts.linear_fc1.weight3', (64, 256), 'torch.bfloat16', False, 2111378482688, 2111378384384, 49152)
+PARAM ('module.language_model.decoder.layers.7.mlp.experts.linear_fc2.weight0', (256, 32), 'torch.bfloat16', False, 2111379079168, 2111379079168, 0)
+PARAM ('module.language_model.decoder.layers.7.mlp.experts.linear_fc2.weight1', (256, 32), 'torch.bfloat16', False, 2111379095552, 2111379079168, 8192)
+PARAM ('module.language_model.decoder.layers.7.mlp.experts.linear_fc2.weight2', (256, 32), 'torch.bfloat16', False, 2111379111936, 2111379079168, 16384)
+PARAM ('module.language_model.decoder.layers.7.mlp.experts.linear_fc2.weight3', (256, 32), 'torch.bfloat16', False, 2111379128320, 2111379079168, 24576)
+PARAM ('module.language_model.decoder.layers.7.mlp.shared_experts.gate_weight', (1, 256), 'torch.bfloat16', False, 2111379220480, 2111379220480, 0)
+PARAM ('module.language_model.decoder.layers.7.mlp.shared_experts.linear_fc1.weight', (64, 256), 'torch.bfloat16', False, 2111379226624, 2111379226624, 0)
+PARAM ('module.language_model.decoder.layers.7.mlp.shared_experts.linear_fc2.weight', (256, 32), 'torch.bfloat16', False, 2111379259392, 2111379259392, 0)
+PARAM ('module.language_model.decoder.layers.9.mlp.router.weight', (4, 256), 'torch.bfloat16', False, 2111379220992, 2111379220992, 0)
+PARAM ('module.language_model.decoder.layers.9.mlp.experts.linear_fc1.weight0', (64, 256), 'torch.bfloat16', False, 2111383028224, 2111383028224, 0)
+PARAM ('module.language_model.decoder.layers.9.mlp.experts.linear_fc1.weight1', (64, 256), 'torch.bfloat16', False, 2111383060992, 2111383028224, 16384)
+PARAM ('module.language_model.decoder.layers.9.mlp.experts.linear_fc1.weight2', (64, 256), 'torch.bfloat16', False, 2111383093760, 2111383028224, 32768)
+PARAM ('module.language_model.decoder.layers.9.mlp.experts.linear_fc1.weight3', (64, 256), 'torch.bfloat16', False, 2111383126528, 2111383028224, 49152)
+PARAM ('module.language_model.decoder.layers.9.mlp.experts.linear_fc2.weight0', (256, 32), 'torch.bfloat16', False, 2111379144704, 2111379144704, 0)
+PARAM ('module.language_model.decoder.layers.9.mlp.experts.linear_fc2.weight1', (256, 32), 'torch.bfloat16', False, 2111379161088, 2111379144704, 8192)
+PARAM ('module.language_model.decoder.layers.9.mlp.experts.linear_fc2.weight2', (256, 32), 'torch.bfloat16', False, 2111379177472, 2111379144704, 16384)
+PARAM ('module.language_model.decoder.layers.9.mlp.experts.linear_fc2.weight3', (256, 32), 'torch.bfloat16', False, 2111379193856, 2111379144704, 24576)
+PARAM ('module.language_model.decoder.layers.9.mlp.shared_experts.gate_weight', (1, 256), 'torch.bfloat16', False, 2111379223040, 2111379223040, 0)
+PARAM ('module.language_model.decoder.layers.9.mlp.shared_experts.linear_fc1.weight', (64, 256), 'torch.bfloat16', False, 2111380008960, 2111380008960, 0)
+PARAM ('module.language_model.decoder.layers.9.mlp.shared_experts.linear_fc2.weight', (256, 32), 'torch.bfloat16', False, 2111380041728, 2111380041728, 0)
+PARAM ('module.language_model.decoder.layers.11.mlp.router.weight', (4, 256), 'torch.bfloat16', False, 2111379223552, 2111379223552, 0)
+PARAM ('module.language_model.decoder.layers.11.mlp.experts.linear_fc1.weight0', (64, 256), 'torch.bfloat16', False, 2111379812352, 2111379812352, 0)
+PARAM ('module.language_model.decoder.layers.11.mlp.experts.linear_fc1.weight1', (64, 256), 'torch.bfloat16', False, 2111379845120, 2111379812352, 16384)
+PARAM ('module.language_model.decoder.layers.11.mlp.experts.linear_fc1.weight2', (64, 256), 'torch.bfloat16', False, 2111379877888, 2111379812352, 32768)
+PARAM ('module.language_model.decoder.layers.11.mlp.experts.linear_fc1.weight3', (64, 256), 'torch.bfloat16', False, 2111379910656, 2111379812352, 49152)
+PARAM ('module.language_model.decoder.layers.11.mlp.experts.linear_fc2.weight0', (256, 32), 'torch.bfloat16', False, 2111379943424, 2111379943424, 0)
+PARAM ('module.language_model.decoder.layers.11.mlp.experts.linear_fc2.weight1', (256, 32), 'torch.bfloat16', False, 2111379959808, 2111379943424, 8192)
+GROUPED module.language_model.decoder.layers.1.mlp.experts.linear_fc1 experts 4 storages 1 shape (64, 256) offset0 0 offset1 16384
+GROUPED module.language_model.decoder.layers.1.mlp.experts.linear_fc2 experts 4 storages 1 shape (256, 32) offset0 0 offset1 8192
+GROUPED module.language_model.decoder.layers.3.mlp.experts.linear_fc1 experts 4 storages 1 shape (64, 256) offset0 0 offset1 16384
+GROUPED module.language_model.decoder.layers.3.mlp.experts.linear_fc2 experts 4 storages 1 shape (256, 32) offset0 0 offset1 8192
+GROUPED module.language_model.decoder.layers.5.mlp.experts.linear_fc1 experts 4 storages 1 shape (64, 256) offset0 0 offset1 16384
+GROUPED module.language_model.decoder.layers.5.mlp.experts.linear_fc2 experts 4 storages 1 shape (256, 32) offset0 0 offset1 8192
+GROUPED module.language_model.decoder.layers.7.mlp.experts.linear_fc1 experts 4 storages 1 shape (64, 256) offset0 0 offset1 16384
+GROUPED module.language_model.decoder.layers.7.mlp.experts.linear_fc2 experts 4 storages 1 shape (256, 32) offset0 0 offset1 8192
+GROUPED module.language_model.decoder.layers.9.mlp.experts.linear_fc1 experts 4 storages 1 shape (64, 256) offset0 0 offset1 16384
+GROUPED module.language_model.decoder.layers.9.mlp.experts.linear_fc2 experts 4 storages 1 shape (256, 32) offset0 0 offset1 8192
+GROUPED module.language_model.decoder.layers.11.mlp.experts.linear_fc1 experts 4 storages 1 shape (64, 256) offset0 0 offset1 16384
+GROUPED module.language_model.decoder.layers.11.mlp.experts.linear_fc2 experts 4 storages 1 shape (256, 32) offset0 0 offset1 8192
+GROUPED module.language_model.decoder.layers.13.mlp.experts.linear_fc1 experts 4 storages 1 shape (64, 256) offset0 0 offset1 16384
+GROUPED module.language_model.decoder.layers.13.mlp.experts.linear_fc2 experts 4 storages 1 shape (256, 32) offset0 0 offset1 8192
+GROUPED module.language_model.decoder.layers.15.mlp.experts.linear_fc1 experts 4 storages 1 shape (64, 256) offset0 0 offset1 16384
+GROUPED module.language_model.decoder.layers.15.mlp.experts.linear_fc2 experts 4 storages 1 shape (256, 32) offset0 0 offset1 8192
+COLLECT count 254
+COLLECT experts 96
+PAT language_model.layers.0.mlp.experts.0.gate_proj hits 1 sample ['model.language_model.layers.0.mlp.experts.0.gate_proj.weight']
+PAT language_model.layers.0.mlp.experts.0.up_proj hits 1 sample ['model.language_model.layers.0.mlp.experts.0.up_proj.weight']
+PAT language_model.layers.0.mlp.experts.0.down_proj hits 1 sample ['model.language_model.layers.0.mlp.experts.0.down_proj.weight']
+PAT language_model.layers.0.mlp.router.weight hits 0 sample []
+PAT language_model.layers.0.mlp.shared_experts.weight hits 0 sample []
+PAT language_model.layers.0.linear_attention hits 0 sample []
+PAT language_model.layers.0.mlp.gate hits 1 sample ['model.language_model.layers.0.mlp.gate.weight']
+PAT vision_model hits 0 sample []
+EXPERT0 NAMES ['model.language_model.layers.0.mlp.experts.0.gate_proj.weight', 'model.language_model.layers.0.mlp.experts.0.up_proj.weight', 'model.language_model.layers.0.mlp.experts.0.down_proj.weight', 'model.language_model.layers.1.mlp.experts.0.gate_proj.weight', 'model.language_model.layers.1.mlp.experts.0.up_proj.weight', 'model.language_model.layers.1.mlp.experts.0.down_proj.weight', 'model.language_model.layers.2.mlp.experts.0.gate_proj.weight', 'model.language_model.layers.2.mlp.experts.0.up_proj.weight', 'model.language_model.layers.2.mlp.experts.0.down_proj.weight', 'model.language_model.layers.3.mlp.experts.0.gate_proj.weight', 'model.language_model.layers.3.mlp.experts.0.up_proj.weight', 'model.language_model.layers.3.mlp.experts.0.down_proj.weight', 'model.language_model.layers.4.mlp.experts.0.gate_proj.weight', 'model.language_model.layers.4.mlp.experts.0.up_proj.weight', 'model.language_model.layers.4.mlp.experts.0.down_proj.weight', 'model.language_model.layers.5.mlp.experts.0.gate_proj.weight', 'model.language_model.layers.5.mlp.experts.0.up_proj.weight', 'model.language_model.layers.5.mlp.experts.0.down_proj.weight', 'model.language_model.layers.6.mlp.experts.0.gate_proj.weight', 'model.language_model.layers.6.mlp.experts.0.up_proj.weight']
+ALL first 30 ['model.language_model.norm.weight', 'model.language_model.embed_tokens.weight', 'lm_head.weight', 'model.visual.merger.linear_fc1.bias', 'model.visual.merger.linear_fc1.weight', 'model.visual.merger.linear_fc2.bias', 'model.visual.merger.linear_fc2.weight', 'model.visual.merger.norm.bias', 'model.visual.merger.norm.weight', 'model.visual.patch_embed.proj.bias', 'model.visual.patch_embed.proj.weight', 'model.visual.pos_embed.weight', 'model.language_model.layers.0.linear_attn.A_log', 'model.language_model.layers.0.linear_attn.conv1d.weight', 'model.language_model.layers.0.linear_attn.dt_bias', 'model.language_model.layers.0.input_layernorm.weight', 'model.language_model.layers.0.linear_attn.in_proj_qkv.weight', 'model.language_model.layers.0.linear_attn.in_proj_z.weight', 'model.language_model.layers.0.linear_attn.in_proj_b.weight', 'model.language_model.layers.0.linear_attn.in_proj_a.weight', 'model.language_model.layers.0.linear_attn.norm.weight', 'model.language_model.layers.0.linear_attn.out_proj.weight', 'model.visual.blocks.0.mlp.linear_fc1.bias', 'model.visual.blocks.0.norm2.bias', 'model.visual.blocks.0.norm2.weight', 'model.visual.blocks.0.mlp.linear_fc1.weight', 'model.visual.blocks.0.mlp.linear_fc2.bias', 'model.visual.blocks.0.mlp.linear_fc2.weight', 'model.visual.blocks.0.attn.proj.bias', 'model.visual.blocks.0.attn.proj.weight']
+INFO:vllm.config.model:Resolved architecture: Qwen3_5MoeForConditionalGeneration
+INFO:vllm.config.model:Using max model len 2048
+INFO:vllm.config.scheduler:Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO:vllm.model_executor.models.config:Mamba cache mode is set to 'align' for Qwen3_5MoeForConditionalGeneration by default when prefix caching is enabled
+INFO:vllm.config.kernel:Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+INFO:vllm.distributed.parallel_state:world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://127.0.0.1:29632 backend=nccl
+INFO:vllm.distributed.parallel_state:rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+INFO:vllm.platforms.cuda:Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+INFO:vllm.model_executor.layers.attention.mm_encoder_attention:Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+INFO:vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn:GDN ba_gemv: disabled (max_tokens=0, quant=UnquantizedLinearMethod)
+INFO:vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn:Using Triton/FLA GDN prefill kernel (requested=auto, head_k_dim=32).
+INFO:vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn:Falling back to the Triton GDN decode path: the fused CUDA kernel requires a BF16 GDN model with K=V=128, SiLU or sigmoid gating, non-interleaved GQA layout, BF16 convolution cache, BF16 or FP32 recurrent state, and a GPU with compute capability 8.0+
+INFO:vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn:GDN decode kernel: triton
+INFO:vllm.model_executor.layers.fused_moe.oracle.unquantized:Using TRITON Unquantized MoE LoRA backend
+INFO:vllm.platforms.cuda:Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+INFO:vllm.v1.attention.backends.flash_attn:Using FlashAttention version 2
+VLLM params 190 meta buffers 12
+BIND stats {'bound_tensors': 150, 'bound_unique_parameters': 150, 'bound_bytes': 8070688, 'copied_base_bytes': 0, 'transformed_names': ['language_model.model.layers.0.linear_attn.norm.weight', 'language_model.model.layers.1.linear_attn.norm.weight', 'language_model.model.layers.2.linear_attn.norm.weight', 'language_model.model.layers.4.linear_attn.norm.weight', 'language_model.model.layers.5.linear_attn.norm.weight', 'language_model.model.layers.6.linear_attn.norm.weight'], 'ignored_names': []}
+INFO:vllm.model_executor.model_loader:Registered model loader `<class 'verl.workers.rollout.vllm.utils.megatron_ipc_loader._RegisteredMegatronIPCModelLoader'>` with load format `megatron_ipc`
+INFO:vllm.model_executor.layers.fused_moe.oracle.unquantized:Using MoEPrepareAndFinalizeNoDPEPModular
+INFO:vllm.model_executor.layers.fused_moe.oracle.unquantized:Using TritonExperts MoE backend
+POST_LOAD replaced ['language_model.model.layers.0.mlp.experts.routed_experts.w13_weight', 'language_model.model.layers.0.mlp.experts.routed_experts.w2_weight', 'language_model.model.layers.1.mlp.experts.routed_experts.w13_weight', 'language_model.model.layers.1.mlp.experts.routed_experts.w2_weight'] count 16 detail ('language_model.model.layers.0.mlp.experts.routed_experts.w13_weight', ([5], (2111382897152, 2111382897152, (4, 64, 256), (16384, 256, 1), 0, 1), (2111382897152, 2111382897152, (4, 64, 256), (16384, 256, 1), 0, 0)))
+NONFINITE []
+COPIED 0
+INFO:vllm.lora.utils:MoE model detected. Using fused MoE LoRA implementation.
+INFO:vllm.lora.punica_wrapper.punica_selector:Using PunicaWrapperGPU.
+INFO:vllm.lora.model_manager:Qwen3_5MoeForConditionalGeneration supports adding LoRA to the tower modules. If needed, please set `enable_tower_connector_lora=True`.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.merger.linear_fc1 will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.merger.linear_fc2 will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.blocks.0.attn.qkv will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.blocks.0.attn.proj will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.blocks.0.mlp.linear_fc1 will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.blocks.0.mlp.linear_fc2 will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.blocks.1.attn.qkv will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.blocks.1.attn.proj will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.blocks.1.mlp.linear_fc1 will be ignored.
+WARNING:vllm.lora.model_manager:Regarding Qwen3_5MoeForConditionalGeneration, no matching PunicaWrapper is found; visual.blocks.1.mlp.linear_fc2 will be ignored.
+LORA manager modules 70 types {'VocabParallelEmbeddingWithLoRA': 1, 'ColumnParallelLinearWithLoRA': 6, 'MergedColumnParallelLinearWithLoRA': 20, 'RowParallelLinearWithLoRA': 16, 'ReplicatedLinearWithLoRA': 16, 'FusedMoE3DWithLoRA': 8, 'MergedQKVParallelLinearWithLoRA': 2, 'LogitsProcessorWithLoRA': 1}
+LORA changed_base [] count 0
+LORA copied 0
+LORA moe_buffer_bytes 311296 torch_allocated 40

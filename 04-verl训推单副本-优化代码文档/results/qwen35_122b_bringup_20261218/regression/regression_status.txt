@@ -1,0 +1,40 @@
+start 2026-12-18T21:44:38-08:00
+A start reg122b-tf2-s-r1 arm=s rep=1 2026-12-18T21:44:38-08:00
+A run_job_rc=0 reg122b-tf2-s-r1 2026-12-18T21:48:15-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-s-r1", "ok": true, "errors": []}
+A start reg122b-tf2-n2-r1 arm=n2 rep=1 2026-12-18T21:48:15-08:00
+A run_job_rc=0 reg122b-tf2-n2-r1 2026-12-18T21:51:52-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n2-r1", "ok": true, "errors": []}
+A start reg122b-tf2-n3-r1 arm=n3 rep=1 2026-12-18T21:51:52-08:00
+A run_job_rc=0 reg122b-tf2-n3-r1 2026-12-18T21:55:30-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n3-r1", "ok": true, "errors": []}
+A start reg122b-tf2-n1-r1 arm=n1 rep=1 2026-12-18T21:55:30-08:00
+A run_job_rc=0 reg122b-tf2-n1-r1 2026-12-18T21:59:05-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n1-r1", "ok": true, "errors": []}
+A start reg122b-tf2-n3-r2 arm=n3 rep=2 2026-12-18T21:59:05-08:00
+A run_job_rc=0 reg122b-tf2-n3-r2 2026-12-18T22:02:43-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n3-r2", "ok": true, "errors": []}
+A start reg122b-tf2-n2-r2 arm=n2 rep=2 2026-12-18T22:02:43-08:00
+A run_job_rc=0 reg122b-tf2-n2-r2 2026-12-18T22:06:16-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n2-r2", "ok": true, "errors": []}
+A start reg122b-tf2-n1-r2 arm=n1 rep=2 2026-12-18T22:06:16-08:00
+A run_job_rc=0 reg122b-tf2-n1-r2 2026-12-18T22:09:49-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n1-r2", "ok": true, "errors": []}
+A start reg122b-tf2-s-r2 arm=s rep=2 2026-12-18T22:09:49-08:00
+A run_job_rc=0 reg122b-tf2-s-r2 2026-12-18T22:13:27-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-s-r2", "ok": true, "errors": []}
+A start reg122b-tf2-n2-r3 arm=n2 rep=3 2026-12-18T22:13:27-08:00
+A run_job_rc=0 reg122b-tf2-n2-r3 2026-12-18T22:17:05-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n2-r3", "ok": true, "errors": []}
+A start reg122b-tf2-n3-r3 arm=n3 rep=3 2026-12-18T22:17:05-08:00
+A run_job_rc=0 reg122b-tf2-n3-r3 2026-12-18T22:20:46-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n3-r3", "ok": true, "errors": []}
+A start reg122b-tf2-n1-r3 arm=n1 rep=3 2026-12-18T22:20:47-08:00
+A run_job_rc=0 reg122b-tf2-n1-r3 2026-12-18T22:24:22-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-n1-r3", "ok": true, "errors": []}
+A start reg122b-tf2-s-r3 arm=s rep=3 2026-12-18T22:24:22-08:00
+A run_job_rc=0 reg122b-tf2-s-r3 2026-12-18T22:28:02-08:00
+{"run_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/precision_closure/runs/reg122b-tf2-s-r3", "ok": true, "errors": []}
+A analyze start 2026-12-18T22:28:02-08:00
+A analyze rc=1 2026-12-18T22:28:02-08:00
+FAIL: analyze_teacher_forcing failed 1 2026-12-18T22:28:02-08:00

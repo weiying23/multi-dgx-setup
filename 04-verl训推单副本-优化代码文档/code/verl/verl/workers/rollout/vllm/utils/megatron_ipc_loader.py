@@ -159,7 +159,6 @@ class MegatronIPCModelLoader(BaseModelLoader):
                 tuple(parameter.shape),
                 parameter.stride(),
                 parameter.storage_offset(),
-                parameter._version,
             )
             for name, parameter in model.named_parameters(remove_duplicate=False)
         }
@@ -171,7 +170,6 @@ class MegatronIPCModelLoader(BaseModelLoader):
                 tuple(parameter.shape),
                 parameter.stride(),
                 parameter.storage_offset(),
-                parameter._version,
             )
             if after != before[name]:
                 raise RuntimeError(f"Post-load processing replaced shared base storage: {name}")

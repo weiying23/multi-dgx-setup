@@ -1,0 +1,14 @@
+ .../engine/megatron/test_moe_storage_on_cpu.py"    | 104 +++++++
+ .../rollout/test_megatron_ipc_common_on_cpu.py"    |  89 ++++++
+ .../engine/megatron/utils/megatron_utils.py"       |  12 +
+ .../workers/engine/megatron/utils/moe_storage.py"  | 262 ++++++++++++++++++
+ .../rollout/vllm/utils/megatron_ipc_common.py"     | 124 ++++++++-
+ .../rollout/vllm/utils/megatron_ipc_loader.py"     |   2 -
+ .../dequant_qwen35_122b_fp8_to_bf16.py"            | 308 +++++++++++++++++++++
+ .../diagnostics/preflight_tiny_bridge.py"          | 273 ++++++++++++++++++
+ .../diagnostics/prepare_qwen35_122b_download.py"   |  84 ++++++
+ .../improved/run_122b_regression_checks.sh"        | 134 +++++++++
+ .../improved/run_122b_regression_phaseB.sh"        |  66 +++++
+ .../improved/run_q35_122b_a10b_bf16_ipc.sh"        | 248 +++++++++++++++++
+ .../improved/run_q35_122b_bounded_smoke.sh"        | 109 ++++++++
+ 13 files changed, 1801 insertions(+), 14 deletions(-)

@@ -1,0 +1,94 @@
+/usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+W1219 04:55:19.352000 268937 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1219 04:55:19.353000 268937 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1219 04:55:19.353000 268937 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/modelopt/torch/__init__.py:54: UserWarning: transformers 5.22.2 is not tested with current version of modelopt and may cause issues. Please install recommended version with `pip install -U nvidia-modelopt[hf]` if working with HF models.
+  _warnings.warn(
+/workspace/learning/Megatron-LM/megatron/core/models/mimo/config/base_configs.py:12: UserWarning: MimoModelConfig is experimental and still under active development. The API may change without notice in future releases.
+  class MimoModelConfig:
+/workspace/learning/Megatron-Bridge/src/megatron/bridge/models/conversion/auto_bridge.py:2618: FutureWarning: Qwen35VLBridge.provider_bridge() and AutoBridge.to_megatron_provider() are deprecated for builder-backed models. Use AutoBridge.get_model_config() for training recipes or AutoBridge.get_model() to construct a model. Legacy provider support will be removed in a future release.
+  provider: ModelProviderMixin = self._model_bridge.provider_bridge(provider_input)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+/workspace/learning/Megatron-LM/megatron/core/_rank_utils.py:39: UserWarning: Could not determine rank from torch.distributed, RANK, or SLURM_PROCID. Defaulting to rank 0.
+  warnings.warn(
+==================== 27B /opt/models/Qwen3.8-27B-BF16-DEQUANT
+before Qwen35VLModelProvider num_layers 64 mtp 1 mtp_enabled False
+INFO:megatron.core.transformer.pipeline_parallel_layer_layout:Parse pipeline model parallel layout Et*21|t*22|t*21L to:
+PP rank 0        embedding,decoder*21
+PP rank 1        decoder*22          
+PP rank 2        decoder*21,loss     
+/workspace/learning/Megatron-LM/megatron/core/transformer/transformer_config.py:4364: UserWarning: full scope is deprecated. Use empty cuda_graph_modules to capture the whole layer.
+  warnings.warn(
+/workspace/learning/Megatron-Bridge/src/megatron/bridge/models/conversion/auto_bridge.py:2618: FutureWarning: Qwen35VLMoEBridge.provider_bridge() and AutoBridge.to_megatron_provider() are deprecated for builder-backed models. Use AutoBridge.get_model_config() for training recipes or AutoBridge.get_model() to construct a model. Legacy provider support will be removed in a future release.
+  provider: ModelProviderMixin = self._model_bridge.provider_bridge(provider_input)
+provider after Qwen35VLModelProvider num_layers 64 mtp None pattern None is_hybrid False
+  P num_moe_experts = None
+  P moe_router_topk = 2
+  P moe_layer_freq = 1
+  P linear_attention_freq = [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0]
+  P pipeline_model_parallel_layout = Et*21|t*22|t*21L
+  P freeze_language_model = True
+  P freeze_vision_model = True
+  P freeze_vision_projection = True
+  P share_embeddings_and_output_weights = False
+  P moe_ffn_hidden_size = None
+  P moe_shared_expert_intermediate_size = None
+  P moe_grouped_gemm = True
+  P moe_use_grouped_tensor = False
+  P moe_single_grouped_weight = False
+  P moe_permute_fusion = False
+  P moe_router_load_balancing_type = none
+  P mtp_loss_scaling_factor = 0.1
+modelcfg Qwen35VLModelConfig num_layers 128 mtp_num_layers None pattern_len 128 pattern G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-G-G-G-*-
+transformer Qwen35VLTransformerConfig num_layers 128 mtp None layout [[<LayerType.embedding: 1>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <Lay
+  T num_moe_experts = None
+  T moe_router_topk = 2
+  T moe_layer_freq = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  T linear_attention_freq = [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1
+  T moe_ffn_hidden_size = None
+  T moe_shared_expert_intermediate_size = None
+  T moe_grouped_gemm = True
+  T moe_use_grouped_tensor = False
+  T moe_single_grouped_weight = False
+  T moe_permute_fusion = False
+  T moe_router_load_balancing_type = none
+outer mtp attrs {}
+==================== 122B /opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+before Qwen35VLMoEModelProvider num_layers 48 mtp 1 mtp_enabled False
+INFO:megatron.core.transformer.pipeline_parallel_layer_layout:Parse pipeline model parallel layout Et*16|t*16|t*16L to:
+PP rank 0        embedding,decoder*16
+PP rank 1        decoder*16          
+PP rank 2        decoder*16,loss     
+provider after Qwen35VLMoEModelProvider num_layers 48 mtp None pattern None is_hybrid False
+  P num_moe_experts = 256
+  P moe_router_topk = 8
+  P moe_layer_freq = 1
+  P linear_attention_freq = [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0]
+  P pipeline_model_parallel_layout = Et*16|t*16|t*16L
+  P freeze_language_model = True
+  P freeze_vision_model = True
+  P freeze_vision_projection = True
+  P share_embeddings_and_output_weights = False
+  P moe_ffn_hidden_size = 1024
+  P moe_shared_expert_intermediate_size = 1024
+  P moe_grouped_gemm = True
+  P moe_use_grouped_tensor = False
+  P moe_single_grouped_weight = False
+  P moe_permute_fusion = True
+  P moe_router_load_balancing_type = none
+  P mtp_loss_scaling_factor = 0.1
+modelcfg Qwen35VLModelConfig num_layers 96 mtp_num_layers None pattern_len 96 pattern GEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*EGEGEGE*E
+transformer Qwen35VLTransformerConfig num_layers 96 mtp None layout [[<LayerType.embedding: 1>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <LayerType.decoder: 4>, <Lay
+  T num_moe_experts = 256
+  T moe_router_topk = 8
+  T moe_layer_freq = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0
+  T linear_attention_freq = [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1
+  T moe_ffn_hidden_size = 1024
+  T moe_shared_expert_intermediate_size = 1024
+  T moe_grouped_gemm = True
+  T moe_use_grouped_tensor = False
+  T moe_single_grouped_weight = False
+  T moe_permute_fusion = True
+  T moe_router_load_balancing_type = none
+outer mtp attrs {}

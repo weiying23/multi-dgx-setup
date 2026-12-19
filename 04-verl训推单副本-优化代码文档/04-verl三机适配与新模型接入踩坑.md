@@ -431,3 +431,21 @@ node3: Megatron PP rank2 (actor)  ── CUDA IPC ──> vLLM PP rank2
   - 通用 BF16 IPC 测试：`results/generic-bf16-ipc-tests.md`
   - 机器/集群底座：`multi-dgx-setup/01-集群组建与网络.md`、`02-vllm三机推理.md`、`03-ms-swift三机训练.md`
   - 本手册同步副本：`multi-dgx-setup/04-verl训推单副本-优化代码文档/04-verl三机适配与新模型接入踩坑.md`
+
+---
+
+## 11. 2026-12-18/19 补充：Qwen3.5-122B-A10B（MoE）接入
+
+上面第 10 节保留 2026-12-17 当时边界（“35B/200B、FP8/MoE 未验证”）；2026-12-18/19 已新增 **Qwen3.5-122B-A10B（`Qwen3_5MoeForConditionalGeneration`，122B 总参 / ~10B 激活）** 隔离接入与三节点有界冒烟，详见：
+
+- [05-Qwen3.5-122B-A10B-MoE接入与三机共享基座.md](05-Qwen3.5-122B-A10B-MoE接入与三机共享基座.md)
+- 摘要：`results/qwen35_122b_bringup_20261218/smoke/SMOKE_SUMMARY.md`
+
+要点（不改变 3B/27B 已验证路径与脚本）：
+
+- 新增 opt-in `VERL_CONTIGUOUS_MOE_EXPERTS=1` 预加载连续化 hook（`moe_storage.py`），32 modules/8192 experts/77.3 GB per stage；必须在 HF loader 前 `preserve_values=False` 丢弃旧分散 storage 再连续分配，否则 122B 旧+新约 166 GB 在 128 GB 节点 OOM（smoke1 失败现场保留）。
+- `megatron_ipc_common.py` 新增 MoE canonical per-expert → fused `w13_weight`/`w2_weight` 零拷贝 binder；`moe_backend=triton` 避免 FlashInfer CUTLASS `swap_w13_to_w31()` 拷贝；smoke3 三 rank `copied_base_bytes=0`。
+- `megatron_ipc_loader.py` post-load 检查忽略 vLLM `replace_parameter()` 重置的 `_version`，仍严格比较 data_ptr/storage_ptr/shape/stride/storage_offset；smoke3 `MEGATRON_BASE_AUDIT_OK` 通过。
+- 隔离 122B launcher 默认 `GPU_MEMORY_UTILIZATION=0.20`（共享基座驻留时 `0.30` 会被 vLLM 初始 free-memory 校验拒绝，smoke2 失败现场保留）与显式 512 MiB KV reserve。
+- smoke3：`render.exit-code=0`、`exit-code=0`、无 worker death/traceback/ERROR；LoRA 仅挂 attention/GDN 投影，未验证非零 advantage 梯度幅度、外置 adapter 激活、122B resume/rebind 与长训练（非阻塞）。
+- 限制修正：原第 10 节“MoE 完整 exporter/binder 未验证”仅适用于该历史日期；2026-12-18/19 已通过 122B 有界 1-step 冒烟与 MoE 零拷贝 binder/连续化测试，但上述未完成项仍保留为边界，不声称长训稳定性。

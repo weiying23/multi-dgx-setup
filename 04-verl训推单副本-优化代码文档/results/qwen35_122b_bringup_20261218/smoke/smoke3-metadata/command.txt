@@ -1,0 +1,11 @@
+run=q35-122b-a10b-bf16-ipc-smoke3-20261218-213127
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=128
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1

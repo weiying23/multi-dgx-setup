@@ -1,0 +1,54 @@
+/usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+W1219 04:35:52.954000 261877 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1219 04:35:52.955000 261877 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1219 04:35:52.955000 261877 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+/workspace/learning/verl/.venv-gb10/lib/python3.12/site-packages/modelopt/torch/__init__.py:54: UserWarning: transformers 5.22.2 is not tested with current version of modelopt and may cause issues. Please install recommended version with `pip install -U nvidia-modelopt[hf]` if working with HF models.
+  _warnings.warn(
+/workspace/learning/Megatron-LM/megatron/core/models/mimo/config/base_configs.py:12: UserWarning: MimoModelConfig is experimental and still under active development. The API may change without notice in future releases.
+  class MimoModelConfig:
+[2026-12-19T04:35:57+0000] START src=/opt/models/Qwen3.5-122B-A10B-FP8 dst=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT block_size=(128, 128) threads=8
+[2026-12-19T04:35:57+0000] config check: FP8 config minus quantization_config is identical to official BF16 config
+[2026-12-19T04:35:57+0000] staging=/opt/models/.Qwen3.5-122B-A10B-BF16-DEQUANT.staging-1797654957
+[2026-12-19T04:35:57+0000] copied metadata files: ['.gitattributes', 'LICENSE', 'README.md', 'chat_template.jinja', 'configuration.json', 'generation_config.json', 'merges.txt', 'preprocessor_config.json', 'tokenizer.json', 'tokenizer_config.json', 'video_preprocessor_config.json', 'vocab.json']
+[2026-12-19T04:35:57+0000] wrote config.json (quantization_config removed; dtype/torch_dtype=bfloat16)
+[2026-12-19T04:35:59+0000] shard 01/39 model.safetensors-00001-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.02s dequant=1.17s save=0.71s out_bytes=6442594032
+[2026-12-19T04:36:03+0000] shard 02/39 model.safetensors-00002-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.35s dequant=2.65s save=0.83s out_bytes=6442594032
+[2026-12-19T04:36:07+0000] shard 03/39 model.safetensors-00003-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.34s dequant=2.35s save=0.82s out_bytes=6442593520
+[2026-12-19T04:36:11+0000] shard 04/39 model.safetensors-00004-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.37s dequant=2.40s save=1.65s out_bytes=6442594544
+[2026-12-19T04:36:16+0000] shard 05/39 model.safetensors-00005-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.40s dequant=2.46s save=1.12s out_bytes=6442594544
+[2026-12-19T04:36:20+0000] shard 06/39 model.safetensors-00006-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.44s dequant=2.44s save=1.34s out_bytes=6442594544
+[2026-12-19T04:36:25+0000] shard 07/39 model.safetensors-00007-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.45s dequant=2.63s save=1.04s out_bytes=6442594544
+[2026-12-19T04:36:29+0000] shard 08/39 model.safetensors-00008-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.40s dequant=2.63s save=0.92s out_bytes=6442594544
+[2026-12-19T04:36:33+0000] shard 09/39 model.safetensors-00009-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.33s dequant=2.45s save=1.02s out_bytes=6442594032
+[2026-12-19T04:36:38+0000] shard 10/39 model.safetensors-00010-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.42s dequant=2.54s save=1.08s out_bytes=6442594544
+[2026-12-19T04:36:42+0000] shard 11/39 model.safetensors-00011-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.36s dequant=2.45s save=1.04s out_bytes=6442594544
+[2026-12-19T04:36:46+0000] shard 12/39 model.safetensors-00012-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.38s dequant=2.47s save=0.90s out_bytes=6442594032
+[2026-12-19T04:36:50+0000] shard 13/39 model.safetensors-00013-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.35s dequant=2.46s save=1.01s out_bytes=6442594544
+[2026-12-19T04:36:54+0000] shard 14/39 model.safetensors-00014-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.35s dequant=2.40s save=1.03s out_bytes=6442594032
+[2026-12-19T04:36:58+0000] shard 15/39 model.safetensors-00015-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.35s dequant=2.45s save=0.94s out_bytes=6442594544
+[2026-12-19T04:37:03+0000] shard 16/39 model.safetensors-00016-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.34s dequant=2.61s save=1.00s out_bytes=6442594544
+[2026-12-19T04:37:07+0000] shard 17/39 model.safetensors-00017-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.38s dequant=2.58s save=1.04s out_bytes=6442594544
+[2026-12-19T04:37:11+0000] shard 18/39 model.safetensors-00018-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.34s dequant=2.44s save=0.98s out_bytes=6442594544
+[2026-12-19T04:37:15+0000] shard 19/39 model.safetensors-00019-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.02s dequant=2.66s save=1.01s out_bytes=6442594032
+[2026-12-19T04:37:19+0000] shard 20/39 model.safetensors-00020-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.35s dequant=2.35s save=1.26s out_bytes=6442594544
+[2026-12-19T04:37:23+0000] shard 21/39 model.safetensors-00021-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.44s dequant=2.46s save=0.92s out_bytes=6442594032
+[2026-12-19T04:37:29+0000] shard 22/39 model.safetensors-00022-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.32s dequant=2.46s save=2.57s out_bytes=6442594032
+[2026-12-19T04:37:34+0000] shard 23/39 model.safetensors-00023-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.41s dequant=2.50s save=1.81s out_bytes=6442594544
+[2026-12-19T04:37:39+0000] shard 24/39 model.safetensors-00024-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.37s dequant=2.51s save=1.32s out_bytes=6442594544
+[2026-12-19T04:37:43+0000] shard 25/39 model.safetensors-00025-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.34s dequant=2.84s save=1.12s out_bytes=6442595056
+[2026-12-19T04:37:48+0000] shard 26/39 model.safetensors-00026-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.38s dequant=2.83s save=0.91s out_bytes=6442595056
+[2026-12-19T04:37:53+0000] shard 27/39 model.safetensors-00027-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.37s dequant=2.98s save=1.04s out_bytes=6442595568
+[2026-12-19T04:37:57+0000] shard 28/39 model.safetensors-00028-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.41s dequant=3.01s save=1.06s out_bytes=6442595568
+[2026-12-19T04:38:02+0000] shard 29/39 model.safetensors-00029-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.42s dequant=2.82s save=1.04s out_bytes=6442595312
+[2026-12-19T04:38:07+0000] shard 30/39 model.safetensors-00030-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.39s dequant=2.74s save=1.07s out_bytes=6442595312
+[2026-12-19T04:38:11+0000] shard 31/39 model.safetensors-00031-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.37s dequant=2.81s save=1.03s out_bytes=6442595312
+[2026-12-19T04:38:16+0000] shard 32/39 model.safetensors-00032-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.40s dequant=3.01s save=1.09s out_bytes=6442595568
+[2026-12-19T04:38:21+0000] shard 33/39 model.safetensors-00033-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.40s dequant=2.89s save=0.89s out_bytes=6442595568
+[2026-12-19T04:38:25+0000] shard 34/39 model.safetensors-00034-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.34s dequant=2.83s save=1.02s out_bytes=6442595312
+[2026-12-19T04:38:30+0000] shard 35/39 model.safetensors-00035-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.36s dequant=2.95s save=1.03s out_bytes=6442595056
+[2026-12-19T04:38:34+0000] shard 36/39 model.safetensors-00036-of-00039.safetensors: in=2048 out=1024 fp8=1024 scales_dropped=1024 load=0.34s dequant=2.62s save=0.94s out_bytes=6442595568
+[2026-12-19T04:38:38+0000] shard 37/39 model.safetensors-00037-of-00039.safetensors: in=82 out=42 fp8=40 scales_dropped=40 load=0.02s dequant=0.99s save=2.37s out_bytes=6398416496
+[2026-12-19T04:38:41+0000] shard 38/39 model.safetensors-00038-of-00039.safetensors: in=470 out=277 fp8=193 scales_dropped=193 load=0.09s dequant=1.58s save=1.41s out_bytes=6439563496
+[2026-12-19T04:38:45+0000] shard 39/39 model.safetensors-00039-of-00039.safetensors: in=2376 out=1534 fp8=842 scales_dropped=842 load=0.34s dequant=2.37s save=0.99s out_bytes=5407010496
+[2026-12-19T04:38:45+0000] DONE dst=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT elapsed=168.8s shards=39 keys=38717 fp8_dequant=37939 scales_dropped=37939 out_dtype={'torch.bfloat16': 38717} total_tensor_bytes=250172994016 output_safetensors_bytes=250178398680

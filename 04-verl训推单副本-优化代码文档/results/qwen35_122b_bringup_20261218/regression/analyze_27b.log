@@ -1,0 +1,99 @@
+{
+  "num_prompts": 66,
+  "main_set_token_count": 33160,
+  "all_response_token_count": 34454,
+  "same_arm_noise": {
+    "n1": {
+      "noise_mean": 0.0015539438773029008,
+      "noise_p95": 0.006551497231350478
+    },
+    "n2": {
+      "noise_mean": 0.0014960051102265086,
+      "noise_p95": 0.006509810336865485
+    },
+    "n3": {
+      "noise_mean": 0.0015013998556596127,
+      "noise_p95": 0.006094692782922225
+    },
+    "s": {
+      "noise_mean": 0.001561334879947425,
+      "noise_p95": 0.0061876652973958035
+    }
+  },
+  "comparisons": {
+    "N1-N2": {
+      "avg_macro_mean": 0.0015427179328518028,
+      "avg_macro_p95": 0.006420960228393651,
+      "worst_macro_mean": 0.0016079531199743803,
+      "worst_macro_p95": 0.0066808554128687265,
+      "ci95": {
+        "method": "prompt-cluster bootstrap on per-prompt signed mean averaged over matched repeats",
+        "seed": 20261217,
+        "n_boot": 10000,
+        "ci95_low": -1.530400247177778e-05,
+        "ci95_high": 9.733375003939596e-05,
+        "contains_zero": true
+      },
+      "sign_test_p": 0.013803267219612732
+    },
+    "N2-N3": {
+      "avg_macro_mean": 0.0018052161461838325,
+      "avg_macro_p95": 0.008739466981190927,
+      "worst_macro_mean": 0.0018602932370824327,
+      "worst_macro_p95": 0.009019795649995407,
+      "ci95": {
+        "method": "prompt-cluster bootstrap on per-prompt signed mean averaged over matched repeats",
+        "seed": 20261217,
+        "n_boot": 10000,
+        "ci95_low": -6.788016981186053e-05,
+        "ci95_high": 6.449388664383411e-05,
+        "contains_zero": true
+      },
+      "sign_test_p": 6.213100885245571e-06
+    },
+    "N3-S": {
+      "avg_macro_mean": 0.0014898010603155744,
+      "avg_macro_p95": 0.005962630561870438,
+      "worst_macro_mean": 0.0015060016517115795,
+      "worst_macro_p95": 0.006058151043499961,
+      "ci95": {
+        "method": "prompt-cluster bootstrap on per-prompt signed mean averaged over matched repeats",
+        "seed": 20261217,
+        "n_boot": 10000,
+        "ci95_low": -6.504128407177774e-05,
+        "ci95_high": 2.857993288304371e-05,
+        "contains_zero": true
+      },
+      "sign_test_p": 0.19540439170698934
+    },
+    "N1-S": {
+      "avg_macro_mean": 0.0018102659642948776,
+      "avg_macro_p95": 0.008956110960982665,
+      "worst_macro_mean": 0.00185330176730471,
+      "worst_macro_p95": 0.009354638838858315,
+      "ci95": {
+        "method": "prompt-cluster bootstrap on per-prompt signed mean averaged over matched repeats",
+        "seed": 20261217,
+        "n_boot": 10000,
+        "ci95_low": -3.7331009610424475e-05,
+        "ci95_high": 8.628503383319818e-05,
+        "contains_zero": true
+      },
+      "sign_test_p": 1.1248113793443393e-08
+    }
+  },
+  "acceptance": {
+    "bound_mean": 0.001561334879947425,
+    "bound_p95": 0.0061876652973958035,
+    "n3_minus_s_worst_macro_mean": 0.0015060016517115795,
+    "n3_minus_s_worst_macro_p95": 0.006058151043499961,
+    "n3_minus_s_avg_macro_mean": 0.0014898010603155744,
+    "n3_minus_s_avg_macro_p95": 0.005962630561870438,
+    "condition_mean_le_bound": true,
+    "condition_p95_le_bound": true,
+    "condition_ci_contains_zero": true,
+    "condition_main_tokens_ge_1088": true,
+    "condition_all_runs_clean": true,
+    "passed": true
+  }
+}

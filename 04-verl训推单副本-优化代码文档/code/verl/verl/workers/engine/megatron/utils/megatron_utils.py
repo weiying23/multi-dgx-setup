@@ -317,6 +317,18 @@ def make_megatron_module(
 
         provider.register_pre_wrap_hook(peft_info_hook)
 
+    # 122B MoE shared-base support (isolated, opt-in): keep per-expert
+    # Parameters intact while backing each grouped expert linear with one
+    # contiguous allocation so vLLM's fused 3-D expert parameters can bind the
+    # storage directly without copies. Runs before DDP wrapping and HF loading.
+    from verl.workers.engine.megatron.utils.moe_storage import (
+        consolidate_moe_experts_hook,
+        contiguous_moe_experts_enabled,
+    )
+
+    if contiguous_moe_experts_enabled():
+        provider.register_pre_wrap_hook(consolidate_moe_experts_hook)
+
     # Register post-creation callbacks (make_value_model, freeze_moe_router) as pre-wrap hooks
     for callback in post_model_creation_callbacks:
         provider.register_pre_wrap_hook(callback)

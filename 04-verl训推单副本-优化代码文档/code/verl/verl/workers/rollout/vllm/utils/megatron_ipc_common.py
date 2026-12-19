@@ -6,6 +6,7 @@
 
 import hashlib
 import math
+import re
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from typing import Any
@@ -15,6 +16,12 @@ import torch
 _IPC_PAYLOAD_VERSION = 1
 _IPC_TRANSFORM_PAYLOAD_VERSION = 2
 _ADD_FP32_CAPABILITY = "value_transform.add_fp32.v1"
+_MOE_EXPERT_NAME_RE = re.compile(
+    r"^.+\.mlp\.experts\.(?P<expert>\d+)\.(?P<proj>gate_proj|up_proj|down_proj)\.weight$"
+)
+_MOE_RESOLVED_EXPERT_RE = re.compile(
+    r"^(?P<prefix>.+\.mlp\.experts)\.(?P<expert>\d+)\.(?P<proj>gate_proj|up_proj|down_proj)\.weight$"
+)
 
 
 def _unpack_weight(entry: tuple) -> tuple[str, torch.Tensor, dict[str, Any] | None]:
@@ -227,6 +234,12 @@ def _resolve_target(
     prefix = ""
     shard_id = None
     order = None
+    # vLLM loads routed-expert weights through RoutedExperts.weight_loader, not
+    # through the model-wide gate_up_proj packed mapping. Applying an ancestor's
+    # packed mapping to ``mlp.experts.<e>.gate_proj`` would incorrectly rewrite
+    # it to ``...gate_up_proj``; keep the canonical expert path until the live
+    # ``w13_weight`` / ``w2_weight`` target is resolved from the parameter table.
+    is_moe_expert = _MOE_EXPERT_NAME_RE.match(name) is not None
     while True:
         mapper = getattr(module, "hf_to_vllm_mapper", None)
         mapped = current
@@ -253,17 +266,18 @@ def _resolve_target(
             if mapped_shard is not None:
                 shard_id = mapped_shard
 
-        packed_name, packed_shard, packed_order = _map_packed(module, mapped)
-        if packed_order is None:
-            original_packed, original_shard, original_order = _map_packed(module, current)
-            if original_packed == mapped:
-                packed_shard, packed_order = original_shard, original_order
-        else:
-            mapped = packed_name
-        if shard_id is None:
-            shard_id = packed_shard
-        if packed_order is not None:
-            order = packed_order
+        if not is_moe_expert:
+            packed_name, packed_shard, packed_order = _map_packed(module, mapped)
+            if packed_order is None:
+                original_packed, original_shard, original_order = _map_packed(module, current)
+                if original_packed == mapped:
+                    packed_shard, packed_order = original_shard, original_order
+            else:
+                mapped = packed_name
+            if shard_id is None:
+                shard_id = packed_shard
+            if packed_order is not None:
+                order = packed_order
         current = mapped
 
         child_name, separator, remainder = current.partition(".")
@@ -283,6 +297,49 @@ def _target_name(name: str, parameters: dict[str, torch.nn.Parameter]) -> str:
     if separator and wrapped in parameters:
         return wrapped
     raise ValueError(f"No live vLLM parameter for Megatron base tensor {name}")
+
+
+def _moe_expert_binding(
+    resolved_name: str, parameters: dict[str, torch.nn.Parameter]
+) -> tuple[str, int | None, int] | None:
+    """Map a per-expert HF view onto vLLM's fused 3-D MoE parameter.
+
+    The HF per-expert gate/up/down tensors are ordered into vLLM's
+    ``w13_weight`` (gate rows then up rows per expert) and ``w2_weight``
+    (down rows per expert) via the packed-view path.
+    """
+    match = _MOE_RESOLVED_EXPERT_RE.match(resolved_name)
+    if match is None:
+        return None
+    prefix = match.group("prefix")
+    expert = int(match.group("expert"))
+    proj = match.group("proj")
+    if proj == "down_proj":
+        leaf = "w2_weight"
+        order = expert
+    else:
+        leaf = "w13_weight"
+        order = 2 * expert + (0 if proj == "gate_proj" else 1)
+
+    candidates = []
+    # Plain vLLM tree (MoERunner.experts.routed_experts.*), with optional
+    # LoRA base-layer wrappers encountered by callers that bind after wrapping,
+    # and the direct-RoutedExperts layout used by some older vLLM releases.
+    for experts_prefix in (prefix, f"{prefix}.base_layer"):
+        candidates.extend(
+            [
+                f"{experts_prefix}.routed_experts.{leaf}",
+                f"{experts_prefix}.routed_experts.base_layer.{leaf}",
+            ]
+        )
+        if not experts_prefix.endswith(".base_layer"):
+            candidates.append(f"{experts_prefix}.{leaf}")
+    matches = sorted({candidate for candidate in candidates if candidate in parameters})
+    if not matches:
+        return None
+    if len(matches) != 1:
+        raise ValueError(f"Ambiguous live vLLM MoE parameter for {resolved_name}: {matches}")
+    return matches[0], None, order
 
 
 def _storage_id(tensor: torch.Tensor) -> tuple[str, int | None, int]:
@@ -309,6 +366,43 @@ def _packed_view(
         raise ValueError(f"Packed IPC views do not share one storage: {names}")
     if any(source.dtype != target.dtype for source in sources):
         raise ValueError(f"Packed IPC dtype mismatch for {names}")
+    if target.ndim == 3 and all(source.ndim == 2 for source in sources):
+        # vLLM's fused BF16 MoE weights are contiguous 3-D tensors
+        # [experts, 2*intermediate, hidden] (w13) and
+        # [experts, hidden, intermediate] (w2). Megatron exports per-expert
+        # 2-D HF views (gate/up/down) carved from the same contiguous backing
+        # storage. Pack those flat row blocks in expert/shard order without
+        # copying: every 2-D source must be a dense slice whose row stride
+        # matches the trailing target strides and whose element offsets tile
+        # the target exactly.
+        if not target.is_contiguous():
+            raise ValueError(f"Packed IPC 3-D MoE target is not contiguous: {target.shape}/{target.stride()}")
+        source_shape = tuple(sources[0].shape)
+        expected_stride = target.stride()[1:]
+        if any(tuple(source.shape) != source_shape for source in sources):
+            raise ValueError(f"Packed IPC MoE shard shape mismatch for {names}: target={target.shape}")
+        if source_shape[-1] != target.shape[-1]:
+            raise ValueError(f"Packed IPC MoE column mismatch for {names}: target={target.shape}")
+        if any(tuple(source.stride()) != expected_stride for source in sources):
+            raise ValueError(
+                f"Packed IPC MoE stride mismatch for {names}: target_trailing_stride={expected_stride}"
+            )
+        if sum(source.numel() for source in sources) != target.numel():
+            raise ValueError(f"Packed IPC MoE elements do not cover target {target.shape}: {names}")
+        expected_offset = sources[0].storage_offset()
+        for name, source, _, _, _ in ordered:
+            if source.storage_offset() != expected_offset:
+                raise ValueError(
+                    f"Packed IPC MoE views have a gap, overlap, or reordering at {name}: "
+                    f"offset={source.storage_offset()}, expected={expected_offset}"
+                )
+            expected_offset += source.numel()
+        source = sources[0].as_strided(
+            target.shape, target.stride(), storage_offset=sources[0].storage_offset()
+        )
+        if _storage_id(source) != _storage_id(sources[0]) or source.data_ptr() != sources[0].data_ptr():
+            raise RuntimeError(f"Packed IPC MoE binding did not preserve storage identity for {names}")
+        return source
     if any(source.ndim != target.ndim or source.shape[1:] != target.shape[1:] for source in sources):
         raise ValueError(f"Packed IPC shape mismatch for {names}: target={target.shape}")
     if any(source.stride() != target.stride() for source in sources):
@@ -380,7 +474,13 @@ def bind_meta_base(model: torch.nn.Module, weights: Iterable[tuple]) -> dict[str
                 raise NotImplementedError(f"Ignored vLLM target cannot consume a value transform: {name}")
             ignored_names.append(name)
             continue
-        target_name = _target_name(resolved_name, parameters)
+        moe_binding = _moe_expert_binding(resolved_name, parameters)
+        if moe_binding is not None:
+            if shard_id is not None or order is not None:
+                raise ValueError(f"Conflicting packed metadata for MoE expert base tensor {name}")
+            target_name, shard_id, order = moe_binding
+        else:
+            target_name = _target_name(resolved_name, parameters)
         groups[target_name].append((name, source, shard_id, order, transform))
 
     aliases: dict[int, list[str]] = defaultdict(list)

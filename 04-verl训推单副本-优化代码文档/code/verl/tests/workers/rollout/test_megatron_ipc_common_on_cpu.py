@@ -308,3 +308,92 @@ def test_v2_transform_requires_matching_capability_before_reopening_handles():
     with pytest.raises(ValueError, match="lacks required capability"):
         restore_ipc_payload(payload, lambda handle, index: rebuild_calls.append(handle), 0)
     assert rebuild_calls == []
+
+
+def _qwen35_moe_model():
+    model = torch.nn.Module()
+    _add_meta_parameter(model, "model.language_model.layers.0.mlp.experts.routed_experts.w13_weight", (2, 4, 3))
+    _add_meta_parameter(model, "model.language_model.layers.0.mlp.experts.routed_experts.w2_weight", (2, 3, 2))
+    return model
+
+
+def _qwen35_moe_weights(experts=2, intermediate=2, hidden=3):
+    w13 = torch.arange(experts * 2 * intermediate * hidden, dtype=torch.bfloat16).reshape(
+        experts, 2, intermediate, hidden
+    )
+    w2 = torch.arange(experts * hidden * intermediate, dtype=torch.bfloat16).reshape(
+        experts, hidden, intermediate
+    ) + 1000
+    weights = []
+    for expert in range(experts):
+        prefix = f"model.language_model.layers.0.mlp.experts.{expert}"
+        weights.extend(
+            [
+                (f"{prefix}.gate_proj.weight", w13[expert, 0]),
+                (f"{prefix}.up_proj.weight", w13[expert, 1]),
+                (f"{prefix}.down_proj.weight", w2[expert]),
+            ]
+        )
+    return weights, w13, w2
+
+
+def test_qwen35_moe_per_expert_views_pack_into_fused_3d_zero_copy():
+    model = _qwen35_moe_model()
+    weights, w13, w2 = _qwen35_moe_weights()
+    _, restored, _ = _roundtrip(weights)
+
+    stats = bind_meta_base(model, restored)
+    target13 = model.get_submodule(
+        "model.language_model.layers.0.mlp.experts.routed_experts"
+    ).w13_weight
+    target2 = model.get_submodule(
+        "model.language_model.layers.0.mlp.experts.routed_experts"
+    ).w2_weight
+    assert stats["copied_base_bytes"] == 0
+    assert target13.untyped_storage().data_ptr() == w13.untyped_storage().data_ptr()
+    assert target2.untyped_storage().data_ptr() == w2.untyped_storage().data_ptr()
+    assert target13.storage_offset() == 0 and target2.storage_offset() == 0
+    torch.testing.assert_close(target13, w13.reshape(2, 4, 3))
+    torch.testing.assert_close(target2, w2.reshape(2, 3, 2))
+
+
+def test_qwen35_moe_packing_rejects_reordered_offsets_before_mutation():
+    model = _qwen35_moe_model()
+    weights, _, _ = _qwen35_moe_weights()
+    # Swap the actual gate/up views for expert 0 while keeping names; the
+    # order metadata now demands offsets 1*I*H then 0, not 0 then 1*I*H.
+    gate_name, gate_view = weights[0]
+    up_name, up_view = weights[1]
+    weights[0] = (gate_name, up_view)
+    weights[1] = (up_name, gate_view)
+    _, restored, _ = _roundtrip(weights)
+    with pytest.raises(ValueError, match="gap, overlap, or reordering"):
+        bind_meta_base(model, restored)
+    routed = model.get_submodule("model.language_model.layers.0.mlp.experts.routed_experts")
+    assert routed.w13_weight.is_meta and routed.w2_weight.is_meta
+
+
+def test_qwen35_moe_packing_rejects_copied_or_disjoint_storage_before_mutation():
+    model = _qwen35_moe_model()
+    weights, _, _ = _qwen35_moe_weights()
+    copied = weights[0][1].clone()
+    weights[0] = (weights[0][0], copied)
+    _, restored, _ = _roundtrip(weights)
+    with pytest.raises(ValueError, match="do not share one storage"):
+        bind_meta_base(model, restored)
+    routed = model.get_submodule("model.language_model.layers.0.mlp.experts.routed_experts")
+    assert routed.w13_weight.is_meta and routed.w2_weight.is_meta
+
+
+def test_qwen35_moe_packing_rejects_stride_mismatch_before_mutation():
+    model = _qwen35_moe_model()
+    weights, _, _ = _qwen35_moe_weights()
+    # A same-storage view with noncontiguous strides must fail stride validation.
+    strided = torch.as_strided(weights[0][1], size=(2, 3), stride=(1, 2), storage_offset=0)
+    assert strided.untyped_storage().data_ptr() == weights[0][1].untyped_storage().data_ptr()
+    weights[0] = (weights[0][0], strided)
+    _, restored, _ = _roundtrip(weights)
+    with pytest.raises(ValueError, match="strides? mismatch|shape mismatch|column mismatch"):
+        bind_meta_base(model, restored)
+    routed = model.get_submodule("model.language_model.layers.0.mlp.experts.routed_experts")
+    assert routed.w13_weight.is_meta and routed.w2_weight.is_meta
