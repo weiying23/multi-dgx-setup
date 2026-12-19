@@ -1,0 +1,40 @@
+== acc122b-teardownfix-fresh4-a-20261219-020140
+  {"render_exit": "0", "exit": "0", "worker_died": 0, "traceback": 0, "ERROR": 0, "graceful_shutdown": ["Rollout servers shut down gracefully: {'hybrid:0:0': 'ok', 'hybrid:0:1': 'ok', 'hybrid:0:2': 'ok'}"], "STRICT_PASS": true}
+  step1: step=48.84831688902341 gen=24.112699174089357 old_log_prob=14.270942167146131 update_actor=8.58715972583741 update_weights=0.798113337950781 entropy=0.42552241683006287 grad_norm=3.895411968231201 mean=64.0
+  step2: step=31.12896299897693 gen=12.095972017850727 old_log_prob=5.92734190588817 update_actor=8.059567642165348 update_weights=0.8108026122208685 entropy=0.45237764716148376 grad_norm=4.581155776977539 mean=64.0
+  step3: step=18.915066374931484 gen=12.101442774990574 old_log_prob=1.642158435890451 update_actor=4.315296009881422 update_weights=0.8042381228879094 entropy=0.4106636345386505 grad_norm=3.664928674697876 mean=64.0
+  step4: step=25.612027858151123 gen=16.135204304941 old_log_prob=1.6776938990224153 update_actor=4.348639721982181 update_weights=0.8218591541517526 entropy=0.45999374985694885 grad_norm=4.367954254150391 mean=64.0
+  step2-4 median timing_s/step = 25.61 s (n=3)
+  node1: used peak 108.309 GiB (first sample 8.757, n=190)
+  node2: used peak 101.175 GiB (first sample 6.465, n=190)
+  node3: used peak 105.238 GiB (first sample 5.561, n=190)
+== acc122b-teardownfix-fresh4-b-20261219-020140
+  {"render_exit": "0", "exit": "0", "worker_died": 0, "traceback": 0, "ERROR": 0, "graceful_shutdown": ["Rollout servers shut down gracefully: {'hybrid:0:0': 'ok', 'hybrid:0:1': 'ok', 'hybrid:0:2': 'ok'}"], "STRICT_PASS": true}
+  step1: step=47.3028753651306 gen=22.793560852995142 old_log_prob=14.202864762861282 update_actor=8.426579840946943 update_weights=0.8090773900039494 entropy=0.42552241683006287 grad_norm=3.895411968231201 mean=64.0
+  step2: step=32.9587840589229 gen=14.100304950028658 old_log_prob=5.662196330027655 update_actor=8.212890405906364 update_weights=0.8946727311704308 entropy=0.45237764716148376 grad_norm=4.581155776977539 mean=64.0
+  step3: step=18.984212127048522 gen=12.098458921071142 old_log_prob=1.6600082980003208 update_actor=4.335632228991017 update_weights=0.8344477349892259 entropy=0.4106636345386505 grad_norm=3.664928674697876 mean=64.0
+  step4: step=21.753850884968415 gen=12.102777509018779 old_log_prob=1.6863118838518858 update_actor=4.4129346390254796 update_weights=0.8015147999394685 entropy=0.45999374985694885 grad_norm=4.367954254150391 mean=64.0
+  step2-4 median timing_s/step = 21.75 s (n=3)
+  node1: used peak 106.513 GiB (first sample 7.624, n=190)
+  node2: used peak 99.792 GiB (first sample 6.011, n=190)
+  node3: used peak 102.479 GiB (first sample 5.587, n=190)
+== acc122b-teardownfix-fresh4-c-20261219-020140
+  {"render_exit": "0", "exit": "0", "worker_died": 0, "traceback": 0, "ERROR": 0, "graceful_shutdown": ["Rollout servers shut down gracefully: {'hybrid:0:0': 'ok', 'hybrid:0:1': 'ok', 'hybrid:0:2': 'ok'}"], "STRICT_PASS": true}
+  step1: step=59.7157546649687 gen=26.405490337871015 old_log_prob=22.341247427044436 update_actor=9.024541012011468 update_weights=0.8670071000233293 entropy=0.42552241683006287 grad_norm=3.895411968231201 mean=64.0
+  step2: step=43.406893039122224 gen=12.12920703785494 old_log_prob=17.876483648084104 update_actor=8.247319259913638 update_weights=0.8539749460760504 entropy=0.45237764716148376 grad_norm=4.581155776977539 mean=64.0
+  step3: step=18.99375039199367 gen=12.096249505179003 old_log_prob=1.66546262614429 update_actor=4.382522194180638 update_weights=0.7876842268742621 entropy=0.4106636345386505 grad_norm=3.664928674697876 mean=64.0
+  step4: step=21.848727660952136 gen=12.096255709184334 old_log_prob=1.6652087999973446 update_actor=4.450985952978954 update_weights=0.8652163818478584 entropy=0.45999374985694885 grad_norm=4.367954254150391 mean=64.0
+  step2-4 median timing_s/step = 21.85 s (n=3)
+  node1: used peak 107.974 GiB (first sample 7.655, n=204)
+  node2: used peak 98.206 GiB (first sample 6.320, n=204)
+  node3: used peak 103.663 GiB (first sample 5.581, n=204)
+== acc122b-teardownfix-piecewise4-20261219-020140
+  {"render_exit": "0", "exit": "0", "worker_died": 0, "traceback": 0, "ERROR": 0, "graceful_shutdown": ["Rollout servers shut down gracefully: {'hybrid:0:0': 'ok', 'hybrid:0:1': 'ok', 'hybrid:0:2': 'ok'}"], "STRICT_PASS": true}
+  step1: step=48.19296650006436 gen=26.03270022198558 old_log_prob=12.470297568943352 update_actor=8.532675038091838 update_weights=0.8356769150123 entropy=0.42552241683006287 grad_norm=3.895411968231201 mean=64.0
+  step2: step=39.185864825034514 gen=20.13878458016552 old_log_prob=5.967377642868087 update_actor=8.181394613115117 update_weights=0.8405999501701444 entropy=0.45237764716148376 grad_norm=4.581155776977539 mean=64.0
+  step3: step=18.926014652941376 gen=12.084623465081677 old_log_prob=1.6749653690494597 update_actor=4.314475066959858 update_weights=0.8144131060689688 entropy=0.4106636345386505 grad_norm=3.664928674697876 mean=64.0
+  step4: step=25.657834777841344 gen=16.101569656049833 old_log_prob=1.6287140059284866 update_actor=4.412210513139144 update_weights=0.834877533139661 entropy=0.45999374985694885 grad_norm=4.367954254150391 mean=64.0
+  step2-4 median timing_s/step = 25.66 s (n=3)
+  node1: used peak 109.340 GiB (first sample 7.448, n=192)
+  node2: used peak 98.705 GiB (first sample 6.034, n=192)
+  node3: used peak 102.484 GiB (first sample 5.561, n=192)

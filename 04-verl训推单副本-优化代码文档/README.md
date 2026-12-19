@@ -134,6 +134,14 @@
 - **共享基座 IPC 关闭顺序修复**：`direct_base_ipc.py` 增加 ZMQ `LINGER=300000` 并用 `close()` 替代 `close(0)`，三节点与 archive 同 sha256 `0524ec0b...`。此前两次 fresh4 启动均因 vLLM `request_base_ipc` 300 s 超时失败（现场保留）；修复后 fresh4c `acc122b-fresh4-diag-ipcfix-20261219-012040` 不再超时、完成 4 步，三 rank × 4 步 parity dump 与 Run A **逐字段完全相等**（step3 `entropy=0.4106636`/`grad_norm=3.6649287`，与 Run B/诊断的 `0.4224475`/`3.9689102` 不同），将差异确定缩小到 resume 路径隐藏状态。但 fresh4c 在 step4 完成后的 vLLM teardown 出现 1 条 `Worker proc VllmWorker-2 died unexpectedly`（ERROR=1，Ray job 仍 SUCC），按严格判据记为 **FAIL_STRICT_TEARDOWN_WORKER_DEATH**，保留在 `failed-attempt-metadata/fresh4c-teardown-worker-death-*/`，不计为干净 PASS；峰值 `108.841/101.647/107.244 GiB`，8 秒对齐 `304.935 GiB`。
 - **CPU/同步/补丁**：IPC 与护栏修改后三节点与 archive 同步 `trainer_base.py`（debug 日志字段，`a18eefc2...`）、launcher（`fe0f29eb...`）、acceptance runner（`5b8a1b20...`）；最终 12 文件 CPU 定向测试 **150 passed, 63 warnings in 17.20s**（`cpu_tests_full_final.log`）。`patches/05-qwen35-122b-moe-ipc.diff` / `.stat` 从 `065f5d3` 重新生成（16 文件），`SHA256SUMS` 全量重算。边界仍包括 1410-prompt 长训练未启动、node 余量约 12.85–14.75 GiB、PIECEWISE 仅单步验证、resume 隐藏状态未定位、fresh4c 严格判据失败。
 
+### 2026-12-19 收尾 worker death 修复与三道阶段关
+
+- **定性**：fresh4c 收尾时的 `Worker proc ... died unexpectedly (exit code: None)` 是 job 结束后 Ray 回收 rollout actor 时的顺序竞争，不是训练或 IPC 问题；`exit code: None` 只是日志时刻尚未回收退出码。谁先终止了 worker 没有拿到直接证据。详见 `ACCEPTANCE_SUMMARY.md` 第 10 节。
+- **修复**：`trainer_base.py` 在训练正常结束后调用 `LLMServerManager.shutdown_servers()`（先标记所有节点，再从头节点停引擎），由 `VERL_ROLLOUT_GRACEFUL_SHUTDOWN=1` 开启；仅 122B launcher 默认开启，3B/27B 行为不变，训练失败时不执行。新增单测 5 条（该文件 28 passed）；更大范围的 CPU 测试有 15 条失败，改动前基线同样是这 15 条（`cpu_tests_teardown_fix.log`）。
+- **验证**：`acc122b-teardownfix-fresh4-{a,b,c}-20261219-020140` 与 `acc122b-teardownfix-piecewise4-20261219-020140` 共 4 次，严格判据全部 PASS，三节点均记录优雅关闭；各步 entropy/grad_norm 与 Run A 相同。这 4 次未开启 parity dump。证据在 `teardownfix-metadata/`。
+- **耗时基线**（固定响应，3 序列 × 64 token）：不含保存的步约 `19 s`，含保存的步约 `22–26 s`；波动主要来自 `old_log_prob`；PIECEWISE 与 eager 在该负载上无可分辨差别。
+- **三道阶段关**：第 1 关的报错已清除，耗时目标值待定；第 2 关（1k–4k 变长 + 真实 EOS）与第 3 关（真实数据 20–30 步 + 独立推理端加载 adapter）未开始。定义与现状见 `06-122B优化方案评估与实验计划.md` 第 3 节；两项“去写死”重构的评估与各模型支持现状见同文档第 5 节。
+
 ### 2026-12-19 优化方案评估
 
 新增 [06-122B优化方案评估与实验计划.md](06-122B优化方案评估与实验计划.md)，汇总原始优化建议、审查修正、技术口径、实验顺序和验收门槛。当前决定：**3B 改 DP3 暂不执行**；122B 先做 4 步稳态基线与 node1 非权重内存归因，再评估并发/微批、PIECEWISE、分块 LM-head CE、FP8 POC；PP3 切层暂缓，`real_nvfp4` 对 122B PP3 直接排除。

@@ -1,3 +1,81 @@
+diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py"
+index 4f1af0e..c54c0ba 100644
+--- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py"
++++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py"
+@@ -492,3 +492,73 @@ def test_reserve_resource_pools_reserves_a_shared_pool_once():
+     trainer._reserve_resource_pools()
+ 
+     assert reservations == ["global_pool"]
++
++
++def _trainer_with_shutdown_manager(monkeypatch, results=None, error=None):
++    trainer = _StubTrainer.__new__(_StubTrainer)
++    calls = []
++
++    class _Remote:
++        def remote(self):
++            calls.append("shutdown_servers")
++            return "shutdown-ref"
++
++    trainer.llm_server_manager = SimpleNamespace(shutdown_servers=_Remote())
++    trainer.close_dataloaders = lambda: calls.append("close_dataloaders")
++
++    def _ray_get(value, timeout=None):
++        calls.append(("ray_get", value, timeout))
++        if error is not None:
++            raise error
++        return results
++
++    monkeypatch.setattr(trainer_module.ray, "get", _ray_get)
++    return trainer, calls
++
++
++def test_graceful_rollout_shutdown_is_opt_in(monkeypatch):
++    # Verified 3B/27B paths keep their teardown behaviour until they opt in.
++    monkeypatch.delenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", raising=False)
++    trainer, calls = _trainer_with_shutdown_manager(monkeypatch)
++
++    assert trainer._shutdown_rollout_servers() is None
++    assert calls == []
++
++
++def test_graceful_rollout_shutdown_marks_servers_before_job_exit(monkeypatch):
++    # A completed run must stop the server actors before Ray tears them down, otherwise a
++    # non-head worker monitor can log a false "died unexpectedly" during teardown.
++    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
++    trainer, calls = _trainer_with_shutdown_manager(monkeypatch, results={"pool:0:0": "ok", "pool:0:1": "ok"})
++    trainer._fit = lambda _loader: calls.append("fit")
++
++    trainer.fit(streaming_dataloader=None)
++
++    assert calls == ["fit", "close_dataloaders", "shutdown_servers", ("ray_get", "shutdown-ref", 240.0)]
++
++
++def test_graceful_rollout_shutdown_is_skipped_when_fit_fails(monkeypatch):
++    # A failed run keeps its original error; teardown must neither mask it nor add waiting time.
++    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
++    trainer, calls = _trainer_with_shutdown_manager(monkeypatch)
++    trainer._fit = lambda _loader: (_ for _ in ()).throw(RuntimeError("boom"))
++
++    with pytest.raises(RuntimeError, match="boom"):
++        trainer.fit(streaming_dataloader=None)
++
++    assert calls == ["close_dataloaders"]
++
++
++@pytest.mark.parametrize(
++    "results,error",
++    [
++        ({"pool:0:0": "ok", "pool:0:1": "error: ActorDiedError: gone"}, None),
++        (None, TimeoutError("ray.get timed out")),
++    ],
++)
++def test_graceful_rollout_shutdown_reports_failures_without_raising(monkeypatch, results, error):
++    # Training already succeeded; a teardown problem is reported but never turns the run into a failure.
++    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
++    trainer, _calls = _trainer_with_shutdown_manager(monkeypatch, results=results, error=error)
++
++    assert trainer._shutdown_rollout_servers() == results
 diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/engine/megatron/test_moe_storage_on_cpu.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/engine/megatron/test_moe_storage_on_cpu.py"
 new file mode 100644
 index 0000000..13be00b
@@ -206,7 +284,7 @@ index 8a7d857..7cd9d39 100644
 +    routed = model.get_submodule("model.language_model.layers.0.mlp.experts.routed_experts")
 +    assert routed.w13_weight.is_meta and routed.w2_weight.is_meta
 diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/trainer/ppo/v1/trainer_base.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/trainer/ppo/v1/trainer_base.py"
-index b381f2c..cecdb39 100644
+index b381f2c..b904e23 100644
 --- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/trainer/ppo/v1/trainer_base.py"
 +++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/trainer/ppo/v1/trainer_base.py"
 @@ -12,6 +12,7 @@
@@ -217,7 +295,58 @@ index b381f2c..cecdb39 100644
  import json
  import logging
  import math
-@@ -1594,6 +1595,7 @@ class PPOTrainer(ABC):
+@@ -494,10 +495,14 @@ class PPOTrainer(ABC):
+         Args:
+             streaming_dataloader: Actor owning async train data iteration and replay sampling.
+         """
++        completed = False
+         try:
+             self._fit(streaming_dataloader)
++            completed = True
+         finally:
+             self.close_dataloaders()
++            if completed:
++                self._shutdown_rollout_servers()
+ 
+     def _fit(self, streaming_dataloader):
+         """Run the training loop; fit owns custom reader cleanup."""
+@@ -1418,6 +1423,35 @@ class PPOTrainer(ABC):
+         self._dump_futures.clear()
+         self._dump_executor.shutdown(wait=True)
+ 
++    def _shutdown_rollout_servers(self, timeout: float = 240.0) -> dict | None:
++        """Gracefully stop standalone rollout server actors once training has completed.
++
++        When the job exits without this step, Ray tears the server actors down abruptly. On a
++        non-head node the local vLLM worker can then exit while its parent executor is still
++        alive and unaware, so the worker monitor logs ``Worker proc ... died unexpectedly``
++        even though every step and checkpoint succeeded. ``LLMServerManager.shutdown_servers``
++        marks every node's worker monitor as intentionally shutting down first, then stops the
++        engines head-first. It is a no-op for colocated rollout (no standalone server actors).
++
++        Enabled by ``VERL_ROLLOUT_GRACEFUL_SHUTDOWN=1``; failures are reported, never raised,
++        because training itself has already finished.
++        """
++        if os.environ.get("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "0") != "1":
++            return None
++        manager = getattr(self, "llm_server_manager", None)
++        if manager is None:
++            return None
++        try:
++            results = ray.get(manager.shutdown_servers.remote(), timeout=timeout)
++        except Exception as exc:
++            logger.warning("Graceful rollout server shutdown failed: %s: %s", type(exc).__name__, exc)
++            return None
++        if any(value != "ok" for value in results.values()):
++            logger.warning("Graceful rollout server shutdown incomplete: %s", results)
++        else:
++            logger.info("Rollout servers shut down gracefully: %s", results)
++        return results
++
+     def _log_rollout_data(self, batch: KVBatchMeta, timing_raw: dict, rollout_data_dir: str):
+         """Fetch rollout data from TransferQueue and dump sorted by uid."""
+         with marked_timer("dump_rollout_generations", timing_raw, color="green"):
+@@ -1594,6 +1628,7 @@ class PPOTrainer(ABC):
              return
          with open(path, encoding="utf-8") as stream:
              payload = json.load(stream)
@@ -225,7 +354,7 @@ index b381f2c..cecdb39 100644
          if isinstance(payload, dict) and "steps" in payload:
              steps = payload["steps"]
              step_index = max(0, int(self.global_steps) - 1) % len(steps)
-@@ -1629,6 +1631,7 @@ class PPOTrainer(ABC):
+@@ -1629,6 +1664,7 @@ class PPOTrainer(ABC):
              "loss_mask": [],
              "rm_scores": [],
          }
@@ -233,7 +362,7 @@ index b381f2c..cecdb39 100644
          for idx, (seq, expected_len) in enumerate(zip(fixed, lengths, strict=True)):
              seq_tensor = torch.tensor(seq, dtype=torch.long)
              if seq_tensor.numel() != expected_len:
-@@ -1636,6 +1639,8 @@ class PPOTrainer(ABC):
+@@ -1636,6 +1672,8 @@ class PPOTrainer(ABC):
                      f"Parity fixed response {idx} length {seq_tensor.numel()} != sampled response length {expected_len}"
                  )
              prompt_tensor = prompts_padded[idx, : prompt_lengths[idx]].to(dtype=torch.long).cpu()
@@ -242,7 +371,7 @@ index b381f2c..cecdb39 100644
              input_ids = torch.cat([prompt_tensor, seq_tensor], dim=0)
              ones_response = torch.ones(expected_len, dtype=torch.long)
              rm_scores = torch.zeros(expected_len, dtype=torch.float32)
-@@ -1656,7 +1661,14 @@ class PPOTrainer(ABC):
+@@ -1656,7 +1694,14 @@ class PPOTrainer(ABC):
              partition_id=batch.partition_id,
              fields=tu.get_tensordict(nested_fields),
          )
@@ -1666,10 +1795,10 @@ index 0000000..f9876ef
 +echo "PHASE_B_DONE rc=0 $(date -Is)" | tee -a "$STATUS"
 diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_a10b_bf16_ipc.sh" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_a10b_bf16_ipc.sh"
 new file mode 100755
-index 0000000..92b3f39
+index 0000000..04c2ea4
 --- /dev/null
 +++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_a10b_bf16_ipc.sh"
-@@ -0,0 +1,256 @@
+@@ -0,0 +1,260 @@
 +#!/usr/bin/env bash
 +# Qwen3.5-122B-A10B (MoE) single-base bringup: one Megatron BF16 base shared to
 +# same-node vLLM PP ranks via CUDA IPC. Isolated from the verified 3B/27B launchers.
@@ -1701,6 +1830,9 @@ index 0000000..92b3f39
 +VERL_PRECISION_CLOSURE_OUTPUT=${VERL_PRECISION_CLOSURE_OUTPUT:-}
 +VERL_PRECISION_CLOSURE_DUMP_DIR=${VERL_PRECISION_CLOSURE_DUMP_DIR:-}
 +VERL_TEST_NATIVE_NORM_ADD_FP32=${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}
++# 122B standalone rollout: stop the server actors gracefully before the job exits, so a non-head
++# vLLM worker monitor cannot log a false "died unexpectedly" during Ray's actor teardown.
++VERL_ROLLOUT_GRACEFUL_SHUTDOWN=${VERL_ROLLOUT_GRACEFUL_SHUTDOWN:-1}
 +FULL_DETERMINISM=${FULL_DETERMINISM:-false}
 +ROLLOUT_DATA_DIR=${ROLLOUT_DATA_DIR:-}
 +ROLLOUT_PP=${ROLLOUT_PP:-3}
@@ -1905,6 +2037,7 @@ index 0000000..92b3f39
 +  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_OUTPUT='${VERL_PRECISION_CLOSURE_OUTPUT:-}'"
 +  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_DUMP_DIR='${VERL_PRECISION_CLOSURE_DUMP_DIR:-}'"
 +  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TEST_NATIVE_NORM_ADD_FP32='${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}'"
++  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_ROLLOUT_GRACEFUL_SHUTDOWN='${VERL_ROLLOUT_GRACEFUL_SHUTDOWN:-1}'"
 +)
 +if [[ -n $VLLM_GDN_DECODE_KERNEL ]]; then
 +  ARGS+=(+ray_kwargs.ray_init.runtime_env.env_vars.VLLM_GDN_DECODE_KERNEL="$VLLM_GDN_DECODE_KERNEL")

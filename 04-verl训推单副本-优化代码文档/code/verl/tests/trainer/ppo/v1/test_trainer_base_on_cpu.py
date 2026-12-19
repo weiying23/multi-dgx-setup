@@ -492,3 +492,73 @@ def test_reserve_resource_pools_reserves_a_shared_pool_once():
     trainer._reserve_resource_pools()
 
     assert reservations == ["global_pool"]
+
+
+def _trainer_with_shutdown_manager(monkeypatch, results=None, error=None):
+    trainer = _StubTrainer.__new__(_StubTrainer)
+    calls = []
+
+    class _Remote:
+        def remote(self):
+            calls.append("shutdown_servers")
+            return "shutdown-ref"
+
+    trainer.llm_server_manager = SimpleNamespace(shutdown_servers=_Remote())
+    trainer.close_dataloaders = lambda: calls.append("close_dataloaders")
+
+    def _ray_get(value, timeout=None):
+        calls.append(("ray_get", value, timeout))
+        if error is not None:
+            raise error
+        return results
+
+    monkeypatch.setattr(trainer_module.ray, "get", _ray_get)
+    return trainer, calls
+
+
+def test_graceful_rollout_shutdown_is_opt_in(monkeypatch):
+    # Verified 3B/27B paths keep their teardown behaviour until they opt in.
+    monkeypatch.delenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", raising=False)
+    trainer, calls = _trainer_with_shutdown_manager(monkeypatch)
+
+    assert trainer._shutdown_rollout_servers() is None
+    assert calls == []
+
+
+def test_graceful_rollout_shutdown_marks_servers_before_job_exit(monkeypatch):
+    # A completed run must stop the server actors before Ray tears them down, otherwise a
+    # non-head worker monitor can log a false "died unexpectedly" during teardown.
+    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
+    trainer, calls = _trainer_with_shutdown_manager(monkeypatch, results={"pool:0:0": "ok", "pool:0:1": "ok"})
+    trainer._fit = lambda _loader: calls.append("fit")
+
+    trainer.fit(streaming_dataloader=None)
+
+    assert calls == ["fit", "close_dataloaders", "shutdown_servers", ("ray_get", "shutdown-ref", 240.0)]
+
+
+def test_graceful_rollout_shutdown_is_skipped_when_fit_fails(monkeypatch):
+    # A failed run keeps its original error; teardown must neither mask it nor add waiting time.
+    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
+    trainer, calls = _trainer_with_shutdown_manager(monkeypatch)
+    trainer._fit = lambda _loader: (_ for _ in ()).throw(RuntimeError("boom"))
+
+    with pytest.raises(RuntimeError, match="boom"):
+        trainer.fit(streaming_dataloader=None)
+
+    assert calls == ["close_dataloaders"]
+
+
+@pytest.mark.parametrize(
+    "results,error",
+    [
+        ({"pool:0:0": "ok", "pool:0:1": "error: ActorDiedError: gone"}, None),
+        (None, TimeoutError("ray.get timed out")),
+    ],
+)
+def test_graceful_rollout_shutdown_reports_failures_without_raising(monkeypatch, results, error):
+    # Training already succeeded; a teardown problem is reported but never turns the run into a failure.
+    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
+    trainer, _calls = _trainer_with_shutdown_manager(monkeypatch, results=results, error=error)
+
+    assert trainer._shutdown_rollout_servers() == results

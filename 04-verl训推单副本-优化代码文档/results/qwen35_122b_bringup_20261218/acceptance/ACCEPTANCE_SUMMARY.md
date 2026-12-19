@@ -268,3 +268,44 @@
 - 代码/脚本同步：`trainer_base.py`（debug log 字段，三节点+archive 同 sha256 `a18eefc2...`）、`direct_base_ipc.py`（linger 修复，四份同 `0524ec0b...`）、launcher（`fe0f29eb...`）、acceptance runner（`5b8a1b20...`）均已同步三节点与 archive；没有修改已验证的 3B/27B launcher 或 precision-closure 脚本。
 - 归档补丁：`patches/05-qwen35-122b-moe-ipc.diff` / `.stat` 由 base commit `065f5d3` 重新生成，覆盖本轮 16 个源码/脚本/诊断文件（含 acceptance runner、trainer_base debug logging、direct_base_ipc linger 修复）。`SHA256SUMS` 按当前归档全量文件重算。
 
+
+## 10. 收尾 worker death 定性与修复（2026-12-19，宿主本地 02:01–02:40）
+
+### 10.1 定性（基于 fresh4c 保留现场）
+
+- 现象：仅 node3（`ip=192.168.2.2`）报 `ERROR [multiproc_executor.py:314] Worker proc VllmWorker-2 died unexpectedly (exit code: None)`，时间在 step4 保存、`Final validation metrics: None` 之后，与三个训练 rank 的 `SubprocPool unclean exit` 同一秒。
+- `exit code: None` 的含义：vLLM 监视线程在 worker 进程 sentinel 触发的瞬间读 `proc.exitcode`，此时子进程尚未被回收，所以恒为 `None`；它不表示崩溃。
+- worker 自身没有输出任何一条退出路径日志：既没有 death pipe EOF 的 `Parent process exited, terminating worker queues`，也没有收到 SIGTERM 的 `WorkerProc was terminated`，更没有 `WorkerProc failed` 的异常栈。
+- 对比：Run A、Run B、logprob_true、greedy、adapter+PIECEWISE 五次通过的运行，非头节点在收尾阶段同样没有任何输出。即非头节点的 worker 一直是在 Ray 回收 actor 时被动结束的，只是先后顺序不同。
+- 结论：这是 job 结束后 Ray 强制回收 rollout actor 时的**收尾顺序竞争**，与 IPC、共享基座、训练正确性无关。谁先给 worker 发了信号（Ray 回收进程树的具体顺序）没有拿到直接证据：node3 的 Ray worker 日志已不在保留范围内，宿主 `dmesg` 无 segfault/OOM 记录。
+
+### 10.2 修复
+
+- `verl/trainer/ppo/v1/trainer_base.py`：`fit()` 在训练**正常完成**后调用已有的 `LLMServerManager.shutdown_servers()`（verl 上游为 precision-closure 入口准备的同一流程）：先对所有节点执行 `prepare_shutdown_engine`，把 headless executor 标记为 `shutting_down=True`，再按节点顺序 `shutdown_engine`。训练抛异常时不执行，避免掩盖原始错误。
+- 开关：`VERL_ROLLOUT_GRACEFUL_SHUTDOWN=1`；仅 `run_q35_122b_a10b_bf16_ipc.sh` 默认开启（取值可覆盖），3B/27B 脚本与默认行为不变。colocate 模式下没有独立 server actor，该调用为空操作。
+- 新增单测 5 条（`tests/trainer/ppo/v1/test_trainer_base_on_cpu.py`，共 28 passed）：默认关闭、正常完成后按“标记 → 关闭”顺序调用、`fit` 失败时不调用、关闭失败/超时只告警不抛错。
+- 三节点与 archive 同步后 sha256：`trainer_base.py` `0f74dfc4...`、测试文件 `1b526060...`、launcher `aa1d259b...`。
+
+### 10.3 验证运行（4 次，严格判据全部 PASS）
+
+链式脚本在 tmux 会话 `teardownfix` 中脱离终端运行，每次使用新 run 名，均经 acceptance runner 留存 command/env/seed/log/exit-code。
+
+| run | 配置 | render/exit | worker died / Traceback / ERROR | 优雅关闭日志 | step2–4 `timing_s/step` 中位数 | node1/2/3 峰值 GiB |
+|---|---|---|---|---|---|---|
+| `acc122b-teardownfix-fresh4-a-20261219-020140` | fresh4c 同配置：4 步、save_freq 2、固定响应、eager | 0 / 0 | 0 / 0 / 0 | 3 节点 `ok` | 25.61 s | 108.309 / 101.175 / 105.238 |
+| `acc122b-teardownfix-fresh4-b-20261219-020140` | 同上 | 0 / 0 | 0 / 0 / 0 | 3 节点 `ok` | 21.75 s | 106.513 / 99.792 / 102.479 |
+| `acc122b-teardownfix-fresh4-c-20261219-020140` | 同上 | 0 / 0 | 0 / 0 / 0 | 3 节点 `ok` | 21.85 s | 107.974 / 98.206 / 103.663 |
+| `acc122b-teardownfix-piecewise4-20261219-020140` | 4 步、`CALCULATE_LOG_PROBS=true`、`PIECEWISE` | 0 / 0 | 0 / 0 / 0 | 3 节点 `ok` | 25.66 s | 109.340 / 98.705 / 102.484 |
+
+- 数值一致性：四次运行每一步的 `actor/entropy`、`actor/grad_norm` 与 Run A / fresh4c 完全相同（如 step3 `entropy=0.4106636345386505`、`grad_norm=3.664928674697876`）。
+- 未覆盖：这四次没有设置 `VERL_TRAIN_PARITY_DUMP_DIR`，**没有生成 adapter/梯度 parity dump**，所以“与 Run A 逐字节一致”的结论只到指标层面。修复本身只在训练结束后新增一次调用，不进入训练路径。
+- 统计意义：该竞争此前约 7 次运行出现 1 次；修复后 3 次同配置加 1 次 PIECEWISE 均无报错，且每次都留下了显式的优雅关闭日志，说明收尾不再依赖 Ray 的回收顺序。3 次样本不足以给出“发生率为 0”的结论。
+- 证据：`teardownfix-metadata/<run>/`（command、env、exit-code、`run.log.gz`、memory-monitor.log）与 `teardownfix-metadata/TEARDOWN_FIX_SUMMARY.txt`。
+
+### 10.4 这批运行给出的稳态基线（固定响应，3 序列 × 64 token）
+
+- `timing_s/gen` 在四次运行中恒为 `12.08–12.10 s`（step1 除外，含预热），固定响应路径下不随 step 变化。
+- step2 与 step4 含 checkpoint 保存，`gen` 为 `12.1–20.1 s`；step3 是唯一不含保存的步，四次均为 `18.9–19.0 s`。
+- 步耗时的波动主要来自 `timing_s/old_log_prob`（`1.6–22.3 s`），不是 `update_actor`（稳定在 `4.3–4.4 s`，step1–2 为 `8.1–8.6 s`）。
+- PIECEWISE 相对 eager 在这个负载上看不出差别（step3：`18.93 s` 对 `18.9–19.0 s`；`gen` 均约 `12.1 s`）。3 序列 × 64 token 远未到 CUDA Graph 能体现开销差距的规模，不能据此判断 PIECEWISE 在更大并发下无效。
+- “稳态中位数耗时达标”目前没有约定目标值；上表数值先作为基线记录。

@@ -233,3 +233,9 @@ docker exec q38-mg bash -lc 'cd /workspace/learning/pp3-single-opt && .venv/bin/
 - **IPC 修复与 fresh 4-step 诊断**：`direct_base_ipc.py` 对 ZMQ server 设置 `LINGER=300000` 并用 `close()` 替代 `close(0)`，修复前两次 fresh4 均因 vLLM `request_base_ipc` 300 s 超时失败（现场保留）；修复后 `acc122b-fresh4-diag-ipcfix-20261219-012040` 启动无超时、完成 4 步并保存 `global_step_2/4`；三 rank × 4 步 parity dump 与 Run A **完全相等**，step1–4 指标与 Run A 逐项一致（step3 `entropy=0.4106636345386505`/`grad_norm=3.664928674697876`），证明 fresh 路径完全可复现，差异仅在 resume 路径。但该 run 在 step4 完成后的 vLLM teardown 出现 1 条 `Worker proc VllmWorker-2 died unexpectedly`（`ERROR=1`、Traceback=0，Ray job 仍 SUCC），按严格判据统计为 `FAIL_STRICT_TEARDOWN_WORKER_DEATH` 并保留在 `failed-attempt-metadata/fresh4c-teardown-worker-death-*/`，不计为干净 PASS；峰值 `108.841/101.647/107.244 GiB`，8 秒对齐 `304.935 GiB`。
 - **同步、CPU 与补丁**：`trainer_base.py`（debug 日志字段）、`direct_base_ipc.py`、122B launcher 与 acceptance runner 已同步三节点和 archive；最终 12 文件 CPU 定向测试 **150 passed, 63 warnings in 17.20s**（`cpu_tests_full_final.log`）。`patches/05-qwen35-122b-moe-ipc.diff` / `.stat` 由 `065f5d3` 重新生成（16 文件），`SHA256SUMS` 全量重算。
 - **尚未覆盖**：1410-prompt one-epoch 长训练未启动；node 余量约 12.85–14.75 GiB；PIECEWISE 仅单步验证、未做稳态 A/B；resume 隐藏状态未定位；fresh4c 严格判据未通过；长序列/大 batch/更高并发未做压力验收。
+
+## 11. 2026-12-19 补充：收尾 worker death 的原因与修复
+
+- 现象与定性见 `results/qwen35_122b_bringup_20261218/acceptance/ACCEPTANCE_SUMMARY.md` 第 10 节：训练全部完成后，Ray 回收 rollout actor 的顺序不确定，非头节点的 worker 先于父进程退出时，vLLM 监视线程会报一条 ERROR。
+- 修复：`trainer_base.py` 的 `fit()` 在正常结束后调用 `LLMServerManager.shutdown_servers()`；开关 `VERL_ROLLOUT_GRACEFUL_SHUTDOWN`，仅 `run_q35_122b_a10b_bf16_ipc.sh` 默认设为 `1`。
+- 接新模型时的注意点：只有独立部署 rollout server（非 colocate）的启动脚本需要打开该开关；训练中途失败的运行不会执行这一步。

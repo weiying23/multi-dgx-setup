@@ -1,6 +1,7 @@
+ .../trainer/ppo/v1/test_trainer_base_on_cpu.py"    |  70 +++++
  .../engine/megatron/test_moe_storage_on_cpu.py"    | 104 +++++++
  .../rollout/test_megatron_ipc_common_on_cpu.py"    |  89 ++++++
- .../code/verl/verl/trainer/ppo/v1/trainer_base.py" |  14 +-
+ .../code/verl/verl/trainer/ppo/v1/trainer_base.py" |  47 +++-
  .../engine/megatron/utils/megatron_utils.py"       |  12 +
  .../workers/engine/megatron/utils/moe_storage.py"  | 262 ++++++++++++++++++
  .../workers/rollout/vllm/utils/direct_base_ipc.py" |   5 +-
@@ -11,7 +12,7 @@
  .../diagnostics/prepare_qwen35_122b_download.py"   |  84 ++++++
  .../improved/run_122b_regression_checks.sh"        | 134 +++++++++
  .../improved/run_122b_regression_phaseB.sh"        |  66 +++++
- .../improved/run_q35_122b_a10b_bf16_ipc.sh"        | 256 +++++++++++++++++
+ .../improved/run_q35_122b_a10b_bf16_ipc.sh"        | 260 +++++++++++++++++
  .../improved/run_q35_122b_acceptance_case.sh"      | 167 +++++++++++
  .../improved/run_q35_122b_bounded_smoke.sh"        | 109 ++++++++
- 16 files changed, 1993 insertions(+), 16 deletions(-)
+ 17 files changed, 2100 insertions(+), 16 deletions(-)

@@ -1,0 +1,37 @@
+# CPU tests after the graceful-rollout-shutdown change (2026-12-19)
+# Container: q38-megatron:26.10 (no GPU), python /workspace/learning/verl/.venv-gb10/bin/python, source = archive code/verl
+
+## 1. Targeted file
+# pytest -q -p no:cacheprovider tests/trainer/ppo/v1/test_trainer_base_on_cpu.py
+28 passed, 1 warning in 15.42s
+
+## 2. Broad sweep: 57 *_on_cpu.py files under tests/workers, tests/trainer/ppo/v1, tests/test_*_on_cpu.py
+# pytest -q -p no:cacheprovider --continue-on-collection-errors -rf --tb=no <57 files>
+15 failed, 1183 passed, 10 skipped, 40 warnings, 23 errors in 115.95s (0:01:55)
+
+## 3. Baseline comparison on the 7 files that contain the 15 failures
+# Baseline = git HEAD before the change (git archive of code/verl); same 7 files, same container
+15 failed, 218 passed, 25 warnings in 17.19s      # baseline
+15 failed, 218 passed, 25 warnings in 16.94s      # with change
+
+The same 15 tests fail before and after the change. They are outside the previously archived
+12-file targeted set (150 passed) and fail in this no-GPU container for reasons unrelated to the
+trainer teardown change (e.g. OSError: /lib/aarch64-linux-gnu/libcuda.so.1: file too short).
+Failing files:
+  tests/test_protocol_on_cpu.py
+  tests/test_protocol_v2_on_cpu.py
+  tests/trainer/ppo/v1/test_separate_async_step_switch_on_cpu.py
+  tests/workers/config/test_model_config_on_cpu.py
+  tests/workers/engine/megatron/test_base_share_on_cpu.py
+  tests/workers/engine/megatron/test_qkv_contiguous_on_cpu.py
+  tests/workers/rollout/test_vllm_cli_args_on_cpu.py
+
+## 4. Not re-run
+The archived 12-file targeted set (150 passed) was not re-run with an exact file list, because the
+file list was not recorded in the archive. The broad sweep above includes all *_on_cpu.py files
+under those directories.
+
+## 5. Aborted attempts
+Two attempts to log the broad sweep through a pipe stopped at 93% without a summary line, and a
+third (run with /out mounted) stalled at 13% for 16 minutes and was killed. Their partial output is
+not used as evidence; the numbers in section 2 come from a complete run that finished with pytest_rc=1.

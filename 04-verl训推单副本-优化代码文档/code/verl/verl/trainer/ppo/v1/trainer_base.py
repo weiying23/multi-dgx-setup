@@ -495,10 +495,14 @@ class PPOTrainer(ABC):
         Args:
             streaming_dataloader: Actor owning async train data iteration and replay sampling.
         """
+        completed = False
         try:
             self._fit(streaming_dataloader)
+            completed = True
         finally:
             self.close_dataloaders()
+            if completed:
+                self._shutdown_rollout_servers()
 
     def _fit(self, streaming_dataloader):
         """Run the training loop; fit owns custom reader cleanup."""
@@ -1418,6 +1422,35 @@ class PPOTrainer(ABC):
             f.result()
         self._dump_futures.clear()
         self._dump_executor.shutdown(wait=True)
+
+    def _shutdown_rollout_servers(self, timeout: float = 240.0) -> dict | None:
+        """Gracefully stop standalone rollout server actors once training has completed.
+
+        When the job exits without this step, Ray tears the server actors down abruptly. On a
+        non-head node the local vLLM worker can then exit while its parent executor is still
+        alive and unaware, so the worker monitor logs ``Worker proc ... died unexpectedly``
+        even though every step and checkpoint succeeded. ``LLMServerManager.shutdown_servers``
+        marks every node's worker monitor as intentionally shutting down first, then stops the
+        engines head-first. It is a no-op for colocated rollout (no standalone server actors).
+
+        Enabled by ``VERL_ROLLOUT_GRACEFUL_SHUTDOWN=1``; failures are reported, never raised,
+        because training itself has already finished.
+        """
+        if os.environ.get("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "0") != "1":
+            return None
+        manager = getattr(self, "llm_server_manager", None)
+        if manager is None:
+            return None
+        try:
+            results = ray.get(manager.shutdown_servers.remote(), timeout=timeout)
+        except Exception as exc:
+            logger.warning("Graceful rollout server shutdown failed: %s: %s", type(exc).__name__, exc)
+            return None
+        if any(value != "ok" for value in results.values()):
+            logger.warning("Graceful rollout server shutdown incomplete: %s", results)
+        else:
+            logger.info("Rollout servers shut down gracefully: %s", results)
+        return results
 
     def _log_rollout_data(self, batch: KVBatchMeta, timing_raw: dict, rollout_data_dir: str):
         """Fetch rollout data from TransferQueue and dump sorted by uid."""

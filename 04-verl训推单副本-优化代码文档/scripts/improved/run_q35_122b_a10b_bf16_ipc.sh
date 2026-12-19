@@ -29,6 +29,9 @@ VERL_PRECISION_CLOSURE_FIXTURE=${VERL_PRECISION_CLOSURE_FIXTURE:-}
 VERL_PRECISION_CLOSURE_OUTPUT=${VERL_PRECISION_CLOSURE_OUTPUT:-}
 VERL_PRECISION_CLOSURE_DUMP_DIR=${VERL_PRECISION_CLOSURE_DUMP_DIR:-}
 VERL_TEST_NATIVE_NORM_ADD_FP32=${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}
+# 122B standalone rollout: stop the server actors gracefully before the job exits, so a non-head
+# vLLM worker monitor cannot log a false "died unexpectedly" during Ray's actor teardown.
+VERL_ROLLOUT_GRACEFUL_SHUTDOWN=${VERL_ROLLOUT_GRACEFUL_SHUTDOWN:-1}
 FULL_DETERMINISM=${FULL_DETERMINISM:-false}
 ROLLOUT_DATA_DIR=${ROLLOUT_DATA_DIR:-}
 ROLLOUT_PP=${ROLLOUT_PP:-3}
@@ -233,6 +236,7 @@ ARGS=(
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_OUTPUT='${VERL_PRECISION_CLOSURE_OUTPUT:-}'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_DUMP_DIR='${VERL_PRECISION_CLOSURE_DUMP_DIR:-}'"
   "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TEST_NATIVE_NORM_ADD_FP32='${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}'"
+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_ROLLOUT_GRACEFUL_SHUTDOWN='${VERL_ROLLOUT_GRACEFUL_SHUTDOWN:-1}'"
 )
 if [[ -n $VLLM_GDN_DECODE_KERNEL ]]; then
   ARGS+=(+ray_kwargs.ray_init.runtime_env.env_vars.VLLM_GDN_DECODE_KERNEL="$VLLM_GDN_DECODE_KERNEL")

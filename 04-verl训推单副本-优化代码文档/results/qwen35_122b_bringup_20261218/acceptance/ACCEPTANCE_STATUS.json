@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-19",
-  "phase": "second_version_completed",
+  "phase": "teardown_fix_verified",
   "run_a": "PASS",
   "run_b": "PASS",
   "run_b_diag": "PASS",
@@ -51,5 +51,40 @@
     "ADAPTER_PIECEWISE_SUMMARY.json",
     "FRESH4_IPC_FIX_SUMMARY.json",
     "cpu_tests_full_final.log"
-  ]
+  ],
+  "teardown_fix": {
+    "root_cause": "teardown ordering race: after job exit Ray reclaims rollout actors; on a non-head node the local vLLM worker exited before its parent executor was marked shutting_down, so MultiprocWorkerMonitor logged ERROR",
+    "exit_code_none_meaning": "worker not yet reaped when monitor thread logged; not a crash indicator",
+    "worker_exit_path_logs": 0,
+    "external_signal_source": "not identified (node Ray worker logs not retained; host dmesg has no segfault/OOM)",
+    "fix": "trainer_base.fit(): on normal completion call LLMServerManager.shutdown_servers() (prepare all nodes, then stop engines head-first); skipped when fit raises",
+    "switch": "VERL_ROLLOUT_GRACEFUL_SHUTDOWN=1 (default on only in run_q35_122b_a10b_bf16_ipc.sh; 3B/27B default unchanged)",
+    "synced_sha256": {
+      "trainer_base.py": "0f74dfc41c3c90e0",
+      "test_trainer_base_on_cpu.py": "1b5260600937bf09",
+      "run_q35_122b_a10b_bf16_ipc.sh": "aa1d259b70badfdd"
+    },
+    "runs": {
+      "acc122b-teardownfix-fresh4-a-20261219-020140": {
+        "strict": "PASS",
+        "median_step2_4_s": 25.61
+      },
+      "acc122b-teardownfix-fresh4-b-20261219-020140": {
+        "strict": "PASS",
+        "median_step2_4_s": 21.75
+      },
+      "acc122b-teardownfix-fresh4-c-20261219-020140": {
+        "strict": "PASS",
+        "median_step2_4_s": 21.85
+      },
+      "acc122b-teardownfix-piecewise4-20261219-020140": {
+        "strict": "PASS",
+        "median_step2_4_s": 25.66,
+        "cudagraph_mode": "PIECEWISE"
+      }
+    },
+    "metrics_identical_to_run_a": true,
+    "parity_dump_captured": false,
+    "limits": "race occurred ~1/7 before fix; 4 clean runs after fix do not prove zero rate; no numeric steady-state target agreed yet"
+  }
 }
