@@ -353,3 +353,10 @@
 - launcher `scripts/improved/run_q35_122b_a10b_bf16_ipc.sh` 与 acceptance runner `scripts/improved/run_q35_122b_acceptance_case.sh`：新增默认为空的 `EXTRA_TRAINER_ARGS` 透传，仅供剖析运行追加覆盖项。
 - `code/verl/` 四个文件与本仓库工作区同步（内容与上一轮归档一致）。
 - 证据：`round3-metadata/<run>/`（command、env、exit-code、status、`run.log.gz`、`peaks.json`，共 27 个 run）；`diagnostics/roofline/`（三节点原始数据与对照表）。
+
+### 11.6 性能定位补充（2026-12-20 07:30 – 10:10）
+
+- 并发扫描补全（逐算执行，256 token，第 2 步，每 token 一步）：并发 1、2、4、8、16 分别为 0.32、0.38、0.61、0.92、0.84 秒；并发 8 慢于并发 16，原因未查明。
+- 算子级时间线已拿到 node1 一侧：解码期间 node1 执行计算算子的时间占 43%–45%（三次剖析一致），算子之间的启动空档约 2%，专家层算子占计算时间约 70%；训练侧（对数概率重算加参数更新）显卡忙碌 58%，空闲集中在几个 1–7 秒的大空档。详见 `PERF_DIAGNOSIS_122B.md` 第 12、13 节与 `diagnostics/traces/`。
+- 未拿到：node2、node3 两段流水的时间线（只有 node1 的推理进程写出了文件）。剖析运行使 node1 内存峰值升到 112.8–114.5 GiB（预警区），这类运行已停止。
+- 剖析接入共尝试 12 次，失败原因逐条记录在 `PERF_DIAGNOSIS_122B.md` 第 12.1 节；各次 run 的元数据在 `round3-metadata/`。

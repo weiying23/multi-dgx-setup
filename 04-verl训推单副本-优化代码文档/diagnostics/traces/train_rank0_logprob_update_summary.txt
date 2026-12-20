@@ -1,0 +1,48 @@
+events 3647396 gpu events 322712
+window 52.168 s | gpu busy 30.213 s (57.9%) | idle 21.955 s (42.1%)
+kernel launches 322712 | mean kernel 170.8 us | median 112.1 us
+--- by category (sum of kernel durations, overlaps not merged)
+  gemm                       38.037 s   69.0%  n=266825  mean 142.6 us
+  communication              12.889 s   23.4%  n=308  mean 41845.8 us
+  memcpy/memset               1.201 s    2.2%  n=16272  mean 73.8 us
+  other                       1.005 s    1.8%  n=5477  mean 183.4 us
+  linear attention (gdn)      0.780 s    1.4%  n=3904  mean 199.7 us
+  elementwise/copy/index      0.752 s    1.4%  n=23310  mean 32.3 us
+  norm                        0.297 s    0.5%  n=5116  mean 58.1 us
+  triton other                0.147 s    0.3%  n=1500  mean 98.0 us
+--- top 18 kernels
+   12.772 s  23.2%  ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)
+   12.660 s  23.0%  void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2
+    3.684 s   6.7%  void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1
+    2.990 s   5.4%  nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN
+    2.934 s   5.3%  nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN
+    2.498 s   4.5%  void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2
+    2.466 s   4.5%  nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN
+    2.323 s   4.2%  void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2
+    1.881 s   3.4%  nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN
+    1.155 s   2.1%  Memset (Device)
+    1.093 s   2.0%  nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN
+    1.056 s   1.9%  nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN
+    0.670 s   1.2%  nvjet_sm121_tst_mma_64x16x64_9_16x16x64_tmaAB_alignCD4_bz_NNNN
+    0.403 s   0.7%  nvjet_sm121_tst_mma_112x64x128_2_112x16x128_tmaAB_alignCD4_bz_NNNN
+    0.390 s   0.7%  nvjet_sm121_tst_mma_128x176x64_2_32x88x64_tmaAB_alignCD4_bz_TNNN
+    0.360 s   0.7%  void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)
+    0.289 s   0.5%  _sort_chunks_by_map_kernel
+    0.265 s   0.5%  nvjet_sm121_tst_mma_64x64x64_6_16x64x64_tmaAB_alignCD4_bz_TNNN
+--- largest idle gaps (us): [6563645, 3321388, 1419662, 1254729, 777726, 690844, 533903, 514723, 491745, 453419]
+gaps: 60789 total, 60038 shorter than 1 ms; time in gaps < 1 ms: 0.909 s; >= 1 ms: 21.046 s
+--- cpu annotations (max duration s):
+    25.205 s  actor_compute_log_prob
+    22.342 s  actor_update
+    22.326 s  mini_batch0
+     6.554 s  batch_op_issue
+     1.109 s  update_weights
+     0.192 s  gloo:all_gather
+     0.048 s  all_reduce
+     0.014 s  Optimizer.step#FusedAdam.step
+     0.010 s  broadcast
+     0.000 s  CacheBase.get_system.triton_key_data: compile_id=0/0
+     0.000 s  compile_fx.<locals>.fw_compiler_base_data: compile_id=0/0
+     0.000 s  dynamo_data: compile_id=0/0
+     0.000 s  PyCodeCache.load_by_key_path_data: compile_id=9/1
+     0.000 s  pass.joint_graph_passes.remove_noop_ops_data: compile_id=1/0

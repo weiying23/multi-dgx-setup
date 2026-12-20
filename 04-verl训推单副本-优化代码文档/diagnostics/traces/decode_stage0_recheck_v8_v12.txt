@@ -1,0 +1,31 @@
+# Output of diagnostics/totals.py and diagnostics/burst_over_time.py on the node1 stage-0 rollout traces of v12 (8 concurrent) and v8 (16 concurrent), 2026-12-20 10:10.
+## v12 totals
+window 118.8 s | node1 compute busy 51.71 s = 43.5% | per token (128): busy 404 ms, step 928 ms
+  moe         35.83 s  per token   280 ms
+  dense gemm  12.59 s  per token    98 ms
+  other        3.54 s  per token    28 ms
+## v12 burst detail
+window 118.8 s | bursts>=20ms 441 | dur ms median 136 (min 23, max 431) | gap ms median 151 (min 3, max 1091)
+dur histogram (20 ms buckets): [(20, 3), (40, 50), (60, 32), (80, 20), (100, 1), (120, 307), (140, 22), (220, 1), (320, 1), (340, 1), (400, 2), (420, 1)]
+gap histogram (20 ms buckets): [(0, 50), (60, 2), (80, 1), (140, 252), (160, 126), (180, 1), (220, 1), (360, 1), (480, 1), (500, 1), (560, 3), (1080, 1)]
+  start   61.63 dur    137 ms kernels  2664 moe  64 cutlass 184 gdn  24 attn  24 kernel-sum    130 ms
+  start   61.92 dur    136 ms kernels  2664 moe  64 cutlass 184 gdn  24 attn  24 kernel-sum    128 ms
+  start   62.21 dur    136 ms kernels  2664 moe  64 cutlass 184 gdn  24 attn  24 kernel-sum    130 ms
+## v8 totals
+window 96.6 s | node1 compute busy 41.38 s = 42.8% | per token (128): busy 323 ms, step 755 ms
+  moe         32.43 s  per token   253 ms
+  dense gemm   6.33 s  per token    49 ms
+  other        2.75 s  per token    21 ms
+## v8 bursts over time (every 7th burst)
+window 96.6 s | bursts>=20ms 283 | dur ms median 114 (min 52, max 421) | gap ms median 195 (min 3, max 1050)
+dur histogram (20 ms buckets): [(40, 2), (60, 3), (80, 22), (100, 136), (120, 11), (160, 2), (180, 14), (200, 87), (220, 1), (280, 1), (300, 1), (340, 1), (400, 1), (420, 1)]
+gap histogram (20 ms buckets): [(0, 23), (140, 11), (160, 36), (180, 77), (200, 127), (220, 2), (340, 1), (480, 1), (580, 1), (700, 1), (800, 1), (1040, 1)]
+  start    0.19 dur     75 ms kernels   243 moe   6 cutlass   0 gdn   0 attn   2 kernel-sum     69 ms
+  start   14.83 dur    203 ms kernels  2736 moe  64 cutlass 184 gdn  24 attn  24 kernel-sum    198 ms
+  start   28.72 dur    216 ms kernels  2736 moe  64 cutlass 184 gdn  24 attn  24 kernel-sum    211 ms
+  start   41.65 dur    123 ms kernels  1452 moe  32 cutlass  92 gdn  12 attn  12 kernel-sum    120 ms
+  start   56.63 dur    112 ms kernels  1300 moe  32 cutlass  92 gdn  12 attn  12 kernel-sum    112 ms
+  start   69.67 dur    114 ms kernels  1300 moe  32 cutlass  92 gdn  12 attn  12 kernel-sum    113 ms
+  start   82.71 dur    111 ms kernels  1300 moe  32 cutlass  92 gdn  12 attn  12 kernel-sum    111 ms
+  start   95.77 dur    111 ms kernels  1300 moe  32 cutlass  92 gdn  12 attn  12 kernel-sum    111 ms
+nccl kernels >= 20 ms: count by 20 ms bucket: [(60, 9), (80, 101), (100, 10), (120, 6), (160, 42), (180, 82), (200, 129), (340, 1), (480, 1), (580, 1), (620, 1), (660, 1)] | nccl total 1540 sum 64.6 s

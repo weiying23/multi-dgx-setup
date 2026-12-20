@@ -1,0 +1,26 @@
+# Output of diagnostics/decode_timeline2.py on the stage-0 (node1) vLLM worker trace of
+# run acc122b-prof-torch-v7-pool8x16-20261220-084557 (16 concurrent sequences, eager, 128-token answers).
+# The raw trace (168 MB gz) was deleted by the acceptance runner's output cleanup after the run ended;
+# this file is the console output captured at analysis time (2026-12-20 09:02). Copy traces out before a run ends.
+window 109.55 s | compute-kernel busy 49.57 s | nccl kernels 2560 sum 83.53 s
+bursts 344; bursts of 20-200 ms (one decode step of this stage): 320
+per decode step on this stage: compute busy median 153.1 ms (min 41.1, max 181.5); gap to the next step median 170.5 ms (min 146.0, max 1929.2); step period 323.6 ms
+span of these 320 steps: 106.85 s -> 335.0 ms per burst
+--- compute kernels per burst: 2605 launches, sum 149.7 ms per burst (of 153.1 ms busy)
+    72.0%  107.80 ms/burst  x 228/burst  moe (fused_moe_kernel etc.)
+    21.8%   32.62 ms/burst  x 198/burst  dense gemm
+     2.6%    3.85 ms/burst  x  47/burst  linear attention (gdn)
+     2.2%    3.23 ms/burst  x1811/burst  elementwise / copy / index / other
+     1.4%    2.10 ms/burst  x 303/burst  lora
+--- top kernels per burst:
+    71.8%  1693.4 us each  x 63/burst  fused_moe_kernel
+    15.4%   151.4 us each  x152/burst  cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8
+     6.3%   312.9 us each  x 30/burst  cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8
+     2.5%   155.6 us each  x 23/burst  fused_recurrent_gated_delta_rule_packed_decode_kernel
+     0.9%     8.9 us each  x152/burst  _lora_expand_kernel
+     0.5%     4.9 us each  x150/burst  _lora_shrink_kernel
+--- inside a burst: 2205 launch gaps per burst, median 0 us, total 6.2 ms per burst
+# 320 bursts over 128 generated tokens (2.5 bursts per token). Per token on node1:
+#   compute kernels 149.7 ms x 2.5 = 374 ms of the 835 ms step (45%); launch gaps about 15 ms (2%);
+#   the remaining about 445 ms (53%) node1 runs no compute kernel (pipeline wait and NCCL wait kernels).
+#   of the 374 ms: fused_moe_kernel about 269 ms, dense GEMM about 82 ms, all other kernels about 23 ms.
