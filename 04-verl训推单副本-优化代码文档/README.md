@@ -145,3 +145,4 @@
 ### 2026-12-19 优化方案评估
 
 新增 [06-122B优化方案评估与实验计划.md](06-122B优化方案评估与实验计划.md)，汇总原始优化建议、审查修正、技术口径、实验顺序和验收门槛。当前决定：**3B 改 DP3 暂不执行**；122B 先做 4 步稳态基线与 node1 非权重内存归因，再评估并发/微批、PIECEWISE、分块 LM-head CE、FP8 POC；PP3 切层暂缓，`real_nvfp4` 对 122B PP3 直接排除。
+- 2026-12-20 第三轮：真实 EOS 与长序列结果、第三关数据问题、性能定位，见 `results/qwen35_122b_bringup_20261218/acceptance/ACCEPTANCE_SUMMARY.md` 第 11 节与 `PERF_DIAGNOSIS_122B.md`；run 证据在 `round3-metadata/`。

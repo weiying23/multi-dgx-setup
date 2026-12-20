@@ -1,90 +1,183 @@
 {
-  "updated": "2026-12-19",
-  "phase": "teardown_fix_verified",
-  "run_a": "PASS",
-  "run_b": "PASS",
-  "run_b_diag": "PASS",
-  "logprob_true": "PASS",
-  "greedy": "PASS (retry acc122b-greedy-retry-20261219-010258; first attempt FAIL preserved)",
-  "external_adapter": "PASS (acc122b-adapter-piecewise-20261219-011131)",
-  "piecewise_cuda_graph": {
-    "state": "PASS",
-    "run": "acc122b-adapter-piecewise-20261219-011131",
-    "capture_seconds": 8,
-    "capture_memory_gib_pp0_pp1_pp2": [
-      0.06,
-      0.27,
-      0.16
-    ],
-    "note": "single cold step; no steady-state speedup claim"
+ "updated": "2026-12-20",
+ "phase": "gate2_long_context_reported_gate3_blocked_by_data_perf_diagnosis_in_progress",
+ "run_a": "PASS",
+ "run_b": "PASS",
+ "run_b_diag": "PASS",
+ "logprob_true": "PASS",
+ "greedy": "PASS (retry acc122b-greedy-retry-20261219-010258; first attempt FAIL preserved)",
+ "external_adapter": "PASS (acc122b-adapter-piecewise-20261219-011131)",
+ "piecewise_cuda_graph": {
+  "state": "PASS",
+  "run": "acc122b-adapter-piecewise-20261219-011131",
+  "capture_seconds": 8,
+  "capture_memory_gib_pp0_pp1_pp2": [
+   0.06,
+   0.27,
+   0.16
+  ],
+  "note": "single cold step; no steady-state speedup claim"
+ },
+ "fresh4_diag": {
+  "run": "acc122b-fresh4-diag-ipcfix-20261219-012040",
+  "strict_state": "FAIL_STRICT_TEARDOWN_WORKER_DEATH",
+  "parity_vs_run_a": "exact_equal_all_3_ranks_4_steps",
+  "ipc_linger_fix_verified": true,
+  "ipc_timeout_logs": 0,
+  "error_counts": {
+   "worker_proc_died_unexpectedly": 1,
+   "traceback": 0,
+   "error": 1
   },
-  "fresh4_diag": {
-    "run": "acc122b-fresh4-diag-ipcfix-20261219-012040",
-    "strict_state": "FAIL_STRICT_TEARDOWN_WORKER_DEATH",
-    "parity_vs_run_a": "exact_equal_all_3_ranks_4_steps",
-    "ipc_linger_fix_verified": true,
-    "ipc_timeout_logs": 0,
-    "error_counts": {
-      "worker_proc_died_unexpectedly": 1,
-      "traceback": 0,
-      "error": 1
+  "conclusion": "fresh 4-step exactly reproduces Run A; Run B/Diag step3 difference localized to resume path hidden state; exact hidden state still unresolved"
+ },
+ "cpu_full_tests": "150 passed, 63 warnings in 17.20s (cpu_tests_full_final.log)",
+ "native_dual_base_ab": "not_applicable_on_128GB_unified_memory",
+ "remaining_boundaries": [
+  "1410-prompt one-epoch training not started",
+  "node headroom ~12.85-14.75 GiB depending run",
+  "PIECEWISE only single-step validated",
+  "resume hidden state not identified",
+  "fresh4c strict FAIL due teardown worker death",
+  "inputs longer than about 2k tokens fail on node1 host memory (118-121 GiB)",
+  "gate 3 not passed: training pool is fully solved by the model, no learning signal",
+  "decode step has about 0.23 s of overhead independent of batch size at concurrency 1; cause not yet traced at kernel level",
+  "kernel-level profiler of the training framework produced no trace so far"
+ ],
+ "evidence": [
+  "ACCEPTANCE_SUMMARY.md",
+  "RUN_A_SUMMARY.json",
+  "RUN_B_SUMMARY.json",
+  "RUN_B_DIAG_SUMMARY.json",
+  "LOGP_TRUE_SUMMARY.json",
+  "GREEDY_RETRY_SUMMARY.json",
+  "ADAPTER_PIECEWISE_SUMMARY.json",
+  "FRESH4_IPC_FIX_SUMMARY.json",
+  "cpu_tests_full_final.log"
+ ],
+ "teardown_fix": {
+  "root_cause": "teardown ordering race: after job exit Ray reclaims rollout actors; on a non-head node the local vLLM worker exited before its parent executor was marked shutting_down, so MultiprocWorkerMonitor logged ERROR",
+  "exit_code_none_meaning": "worker not yet reaped when monitor thread logged; not a crash indicator",
+  "worker_exit_path_logs": 0,
+  "external_signal_source": "not identified (node Ray worker logs not retained; host dmesg has no segfault/OOM)",
+  "fix": "trainer_base.fit(): on normal completion call LLMServerManager.shutdown_servers() (prepare all nodes, then stop engines head-first); skipped when fit raises",
+  "switch": "VERL_ROLLOUT_GRACEFUL_SHUTDOWN=1 (default on only in run_q35_122b_a10b_bf16_ipc.sh; 3B/27B default unchanged)",
+  "synced_sha256": {
+   "trainer_base.py": "0f74dfc41c3c90e0",
+   "test_trainer_base_on_cpu.py": "1b5260600937bf09",
+   "run_q35_122b_a10b_bf16_ipc.sh": "aa1d259b70badfdd"
+  },
+  "runs": {
+   "acc122b-teardownfix-fresh4-a-20261219-020140": {
+    "strict": "PASS",
+    "median_step2_4_s": 25.61
+   },
+   "acc122b-teardownfix-fresh4-b-20261219-020140": {
+    "strict": "PASS",
+    "median_step2_4_s": 21.75
+   },
+   "acc122b-teardownfix-fresh4-c-20261219-020140": {
+    "strict": "PASS",
+    "median_step2_4_s": 21.85
+   },
+   "acc122b-teardownfix-piecewise4-20261219-020140": {
+    "strict": "PASS",
+    "median_step2_4_s": 25.66,
+    "cudagraph_mode": "PIECEWISE"
+   }
+  },
+  "metrics_identical_to_run_a": true,
+  "parity_dump_captured": false,
+  "limits": "race occurred ~1/7 before fix; 4 clean runs after fix do not prove zero rate; no numeric steady-state target agreed yet"
+ },
+ "round3": {
+  "gate2_real_eos_6step": {
+   "run": "acc122b-g2b-realeos6-20261219-074503",
+   "state": "PASS",
+   "peak_gib": 108.9
+  },
+  "gate2_long_context": {
+   "1k": {
+    "state": "COMPLETED_PEAK_IN_WARNING_ZONE",
+    "peak_gib": {
+     "node3": 114.2
+    }
+   },
+   "2k": {
+    "state": "COMPLETED_PEAK_IN_WARNING_ZONE",
+    "peak_gib": {
+     "node1": "113.16-114.02"
+    }
+   },
+   "4k": {
+    "state": "FAIL",
+    "run": "acc122b-g2f-mb1-longctx-4k-20261220-040512",
+    "peak_gib": {
+     "node1": 118.42,
+     "node2": 114.53,
+     "node3": 113.63
     },
-    "conclusion": "fresh 4-step exactly reproduces Run A; Run B/Diag step3 difference localized to resume path hidden state; exact hidden state still unresolved"
+    "cause": "host memory exhausted on node1, Ray node memory monitor killed the trainer"
+   },
+   "mixed": {
+    "state": "FAIL",
+    "run": "acc122b-g2f-mb1-longctx-mixed-20261220-040512",
+    "peak_gib": {
+     "node1": 120.74,
+     "node2": 112.79,
+     "node3": 115.15
+    },
+    "cause": "same as 4k, after 2 of 4 steps"
+   },
+   "boundary": "inputs longer than about 2k tokens currently fail on node1"
   },
-  "cpu_full_tests": "150 passed, 63 warnings in 17.20s (cpu_tests_full_final.log)",
-  "native_dual_base_ab": "not_applicable_on_128GB_unified_memory",
-  "remaining_boundaries": [
-    "1410-prompt one-epoch training not started",
-    "node headroom ~12.85-14.75 GiB depending run",
-    "PIECEWISE only single-step validated",
-    "resume hidden state not identified",
-    "fresh4c strict FAIL due teardown worker death",
-    "long sequence / large batch / higher concurrency not stress-validated"
+  "gate3": {
+   "state": "NOT_PASSED",
+   "reason": "every finished sample on train-pool-v2 scores 1.0, so group advantage and gradients are zero; the step-10 adapter of the prelim run has all 228 lora_B tensors exactly zero",
+   "evidence": {
+    "realeos6_steps_at_mean_1.0": "6 of 6",
+    "prelim_steps_at_mean_1.0": "13 of 13",
+    "seq18_finished_samples_correct": "25 of 25",
+    "adapter_static_check": "diagnostics/adapter_static_check.py + artifacts/.../ADAPTER_STEP10_STATIC_CHECK.txt",
+    "mechanism_control": "fixed4 step-4 adapter lora_B 98.9% non-zero"
+   },
+   "runs_stopped_not_counted": [
+    "acc122b-g3-prelim-pool8x3-20261219-231541",
+    "acc122b-g3-fb-pool16x48-20261220-040512",
+    "acc122b-screen-filter631-48x1-20261220-044238"
+   ],
+   "not_started": [
+    "hard-threshold check",
+    "50-prompt fixed evaluation",
+    "adapter load validation"
+   ]
+  },
+  "performance": {
+   "doc": "PERF_DIAGNOSIS_122B.md",
+   "generation_share_of_step": "89%-95%",
+   "seconds_per_token_step": {
+    "b1": 0.322,
+    "b16": 0.842,
+    "b18": "0.69-0.88"
+   },
+   "weight_read_floor_seconds": {
+    "b1": 0.091,
+    "b16": 0.451
+   },
+   "cudagraph_ab_b16": {
+    "eager_gen_s": 215.5,
+    "piecewise_gen_s": 239.3,
+    "full_decode_only": "rejected at start by the share_megatron_base guard"
+   },
+   "kernel_level_trace": "not obtained yet"
+  },
+  "script_changes": [
+   "EXTRA_TRAINER_ARGS passthrough in launcher and acceptance runner (empty by default)"
   ],
   "evidence": [
-    "ACCEPTANCE_SUMMARY.md",
-    "RUN_A_SUMMARY.json",
-    "RUN_B_SUMMARY.json",
-    "RUN_B_DIAG_SUMMARY.json",
-    "LOGP_TRUE_SUMMARY.json",
-    "GREEDY_RETRY_SUMMARY.json",
-    "ADAPTER_PIECEWISE_SUMMARY.json",
-    "FRESH4_IPC_FIX_SUMMARY.json",
-    "cpu_tests_full_final.log"
-  ],
-  "teardown_fix": {
-    "root_cause": "teardown ordering race: after job exit Ray reclaims rollout actors; on a non-head node the local vLLM worker exited before its parent executor was marked shutting_down, so MultiprocWorkerMonitor logged ERROR",
-    "exit_code_none_meaning": "worker not yet reaped when monitor thread logged; not a crash indicator",
-    "worker_exit_path_logs": 0,
-    "external_signal_source": "not identified (node Ray worker logs not retained; host dmesg has no segfault/OOM)",
-    "fix": "trainer_base.fit(): on normal completion call LLMServerManager.shutdown_servers() (prepare all nodes, then stop engines head-first); skipped when fit raises",
-    "switch": "VERL_ROLLOUT_GRACEFUL_SHUTDOWN=1 (default on only in run_q35_122b_a10b_bf16_ipc.sh; 3B/27B default unchanged)",
-    "synced_sha256": {
-      "trainer_base.py": "0f74dfc41c3c90e0",
-      "test_trainer_base_on_cpu.py": "1b5260600937bf09",
-      "run_q35_122b_a10b_bf16_ipc.sh": "aa1d259b70badfdd"
-    },
-    "runs": {
-      "acc122b-teardownfix-fresh4-a-20261219-020140": {
-        "strict": "PASS",
-        "median_step2_4_s": 25.61
-      },
-      "acc122b-teardownfix-fresh4-b-20261219-020140": {
-        "strict": "PASS",
-        "median_step2_4_s": 21.75
-      },
-      "acc122b-teardownfix-fresh4-c-20261219-020140": {
-        "strict": "PASS",
-        "median_step2_4_s": 21.85
-      },
-      "acc122b-teardownfix-piecewise4-20261219-020140": {
-        "strict": "PASS",
-        "median_step2_4_s": 25.66,
-        "cudagraph_mode": "PIECEWISE"
-      }
-    },
-    "metrics_identical_to_run_a": true,
-    "parity_dump_captured": false,
-    "limits": "race occurred ~1/7 before fix; 4 clean runs after fix do not prove zero rate; no numeric steady-state target agreed yet"
-  }
+   "PERF_DIAGNOSIS_122B.md",
+   "round3-metadata/",
+   "diagnostics/roofline/"
+  ]
+ }
 }

@@ -17,6 +17,26 @@ TOTAL_STEPS=${TOTAL_STEPS:-1}
 SEED=${SEED:-42}
 SAVE_FREQ=${SAVE_FREQ:--1}
 MAX_RESPONSE_LENGTH=${MAX_RESPONSE_LENGTH:-128}
+# Sequence-shape knobs. Defaults reproduce the verified short-sequence configuration.
+# PROMPTS_PER_STEP is the number of prompts drawn per trainer step (each gets rollout.n samples);
+# one optimizer update covers all prompts of a step.
+MAX_PROMPT_LENGTH=${MAX_PROMPT_LENGTH:-256}
+MAX_MODEL_LEN=${MAX_MODEL_LEN:-1024}
+MAX_NUM_BATCHED_TOKENS=${MAX_NUM_BATCHED_TOKENS:-1024}
+PROMPTS_PER_STEP=${PROMPTS_PER_STEP:-1}
+# Sequences per forward pass on the training side (actor update and both log-prob passes).
+MICRO_BATCH=${MICRO_BATCH:-1}
+# true = compute log-probs with chunked fused kernels instead of materialising full-vocab FP32 logits.
+USE_FUSED_KERNELS=${USE_FUSED_KERNELS:-false}
+# ENTROPY_CHUNKING=true computes entropy in token chunks (fewer full-vocab copies live at once);
+# EMPTY_CACHE_PER_MICRO_BATCH=1 releases cached GPU segments before each micro-batch.
+ENTROPY_CHUNKING=${ENTROPY_CHUNKING:-false}
+EMPTY_CACHE_PER_MICRO_BATCH=${EMPTY_CACHE_PER_MICRO_BATCH:-0}
+# LOGPROB_ENTROPY=0 skips the entropy metric of the log-prob pass (one fewer full-vocab logits copy).
+LOGPROB_ENTROPY=${LOGPROB_ENTROPY:-1}
+# CHUNKED_LOGPROBS=1 computes per-token log probs token-chunk by token-chunk instead of keeping softmax and
+# target mask of the whole micro-batch alive until backward (same values, less peak memory on the last stage).
+CHUNKED_LOGPROBS=${CHUNKED_LOGPROBS:-0}
 TEMPERATURE=${TEMPERATURE:-1.0}
 TOP_K=${TOP_K:--1}
 LOGP_PROBS_MODE=${LOGP_PROBS_MODE:-processed_logprobs}
@@ -112,15 +132,15 @@ ARGS=(
   algorithm.filter_groups.max_inflight_gen_batches=1 algorithm.filter_groups.max_num_gen_batches=3
   critic.enable=false critic.megatron.seed=$SEED
   data.train_files=$DATA data.val_files=$DATA data.prompt_key=prompt data.reward_fn_key=data_source
-  data.train_batch_size=1 data.gen_batch_size=1 data.shuffle=$SHUFFLE data.seed=$SEED
-  data.max_prompt_length=256 data.max_response_length=$MAX_RESPONSE_LENGTH
+  data.train_batch_size=$PROMPTS_PER_STEP data.gen_batch_size=$PROMPTS_PER_STEP data.shuffle=$SHUFFLE data.seed=$SEED
+  data.max_prompt_length=$MAX_PROMPT_LENGTH data.max_response_length=$MAX_RESPONSE_LENGTH
   data.return_raw_chat=true data.return_multi_modal_inputs=true
   +data.apply_chat_template_kwargs.enable_thinking=false
   data.truncation=error data.filter_overlong_prompts=true
   actor_rollout_ref.model.path=$MODEL actor_rollout_ref.model.tokenizer_path=$MODEL
   actor_rollout_ref.model.trust_remote_code=false actor_rollout_ref.model.use_remove_padding=true
   actor_rollout_ref.model.enable_gradient_checkpointing=true actor_rollout_ref.model.enable_activation_offload=false
-  actor_rollout_ref.model.use_fused_kernels=false actor_rollout_ref.model.use_liger=false
+  actor_rollout_ref.model.use_fused_kernels=$USE_FUSED_KERNELS actor_rollout_ref.model.use_liger=false
   actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_train=false
   actor_rollout_ref.model.mtp.enable_rollout=false
   actor_rollout_ref.model.lora.rank=8 actor_rollout_ref.model.lora.alpha=32
@@ -139,11 +159,13 @@ ARGS=(
   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_beta1=0.9
   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_beta2=0.95
   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_eps=1e-8
-  actor_rollout_ref.actor.ppo_mini_batch_size=1 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1
+  actor_rollout_ref.actor.ppo_mini_batch_size=$PROMPTS_PER_STEP actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=$MICRO_BATCH
   actor_rollout_ref.actor.loss_agg_mode=seq-mean-token-mean actor_rollout_ref.actor.clip_ratio_c=null
   actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.ppo_epochs=1
   actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.kl_loss_coef=0.0
   actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.use_torch_compile=false
+  actor_rollout_ref.actor.entropy_from_logits_with_chunking=$ENTROPY_CHUNKING
+  actor_rollout_ref.actor.entropy_from_logits_chunk_size=256
   actor_rollout_ref.actor.data_loader_seed=$SEED
   actor_rollout_ref.actor.megatron.seed=$SEED actor_rollout_ref.actor.megatron.dtype=bfloat16
   actor_rollout_ref.actor.megatron.tensor_model_parallel_size=1
@@ -162,7 +184,7 @@ ARGS=(
   +actor_rollout_ref.actor.megatron.override_transformer_config.recompute_num_layers=1
   actor_rollout_ref.actor.checkpoint.async_save=false
   actor_rollout_ref.actor.checkpoint.save_contents='["model", "optimizer", "extra", "hf_model"]'
-  actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1
+  actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=$MICRO_BATCH
   actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false
   actor_rollout_ref.ref.megatron.dtype=bfloat16
   actor_rollout_ref.ref.megatron.tensor_model_parallel_size=1
@@ -193,10 +215,10 @@ ARGS=(
   actor_rollout_ref.rollout.logprobs_mode=$LOGP_PROBS_MODE
   actor_rollout_ref.rollout.calculate_log_probs=$CALCULATE_LOG_PROBS
   actor_rollout_ref.rollout.gpu_memory_utilization=$GPU_MEMORY_UTILIZATION
-  actor_rollout_ref.rollout.max_model_len=1024 actor_rollout_ref.rollout.max_num_batched_tokens=1024
+  actor_rollout_ref.rollout.max_model_len=$MAX_MODEL_LEN actor_rollout_ref.rollout.max_num_batched_tokens=$MAX_NUM_BATCHED_TOKENS
   actor_rollout_ref.rollout.max_num_seqs=$MAX_NUM_SEQS actor_rollout_ref.rollout.enforce_eager=$ENFORCE_EAGER
   actor_rollout_ref.rollout.enable_chunked_prefill=true actor_rollout_ref.rollout.enable_prefix_caching=false
-  actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1
+  actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=$MICRO_BATCH
   actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false
   actor_rollout_ref.rollout.quantization.linear=null actor_rollout_ref.rollout.quantization.moe=null
   actor_rollout_ref.rollout.quantization.config_file=null
@@ -249,6 +271,24 @@ if [[ -n $ROLLOUT_DATA_DIR ]]; then
 fi
 if [[ -n $VLLM_CUDAGRAPH_MODE ]]; then
   ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.compilation_config.cudagraph_mode=$VLLM_CUDAGRAPH_MODE)
+fi
+if [[ -n $EXTRA_TRAINER_ARGS ]]; then
+  # profiling-only overrides (e.g. global_profiler.*); word-split on purpose, empty by default
+  read -r -a _extra <<<"$EXTRA_TRAINER_ARGS"
+  ARGS+=("${_extra[@]}")
+fi
+if [[ $LOGPROB_ENTROPY == 0 ]]; then
+  ARGS+=('+ray_kwargs.ray_init.runtime_env.env_vars.VERL_LOGPROB_ENTROPY="0"')
+fi
+if [[ $CHUNKED_LOGPROBS == 1 ]]; then
+  ARGS+=('+ray_kwargs.ray_init.runtime_env.env_vars.VERL_CHUNKED_LOGPROBS="1"')
+fi
+if [[ $EMPTY_CACHE_PER_MICRO_BATCH == 1 ]]; then
+  ARGS+=('+ray_kwargs.ray_init.runtime_env.env_vars.VERL_EMPTY_CACHE_PER_MICRO_BATCH="1"')
+fi
+if [[ -n ${VERL_MEM_SNAPSHOT_DIR:-} ]]; then
+  # Opt-in: training workers dump CUDA allocation history here (attribution runs only).
+  ARGS+=(+ray_kwargs.ray_init.runtime_env.env_vars.VERL_MEM_SNAPSHOT_DIR="$VERL_MEM_SNAPSHOT_DIR")
 fi
 if [[ -n $MOE_BACKEND ]]; then
   ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.moe_backend=$MOE_BACKEND)

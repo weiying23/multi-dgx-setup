@@ -1,0 +1,12 @@
+per layer: 4.832 GB experts + 0.30 GB other; 48 layers
+batch  experts/layer  GB read/step  roofline s/step  measured s/step  % of roofline
+    1            8.0          21.6          0.091          -
+    3           23.3          35.5          0.150           0.17     88%   prelim run, 3 concurrent
+    6           44.4          54.6          0.231          -
+   12           81.1          87.9          0.371          -
+   18          111.4         115.4          0.487           0.78     62%   perf-decode-seq18
+   24          136.5         138.1          0.583          -
+   48          200.2         195.8          0.827           1.45     57%   perf-decode-seq48 / screening
+   96          243.9         235.3          0.994          -
+compute per decode step at batch 48: 9.60e+11 FLOP -> 0.0033 s at 3x97 TFLOPS (negligible next to 0.83 s of weight reading)
+update phase (24 samples x ~534 tokens): 2.05e+15 FLOP -> 7.0 s at 3x97 TFLOPS; measured 28-37 s = 19-25% of peak

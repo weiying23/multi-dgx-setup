@@ -1,2349 +1,419 @@
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py"
-index 4f1af0e..c54c0ba 100644
---- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py"
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py"
-@@ -492,3 +492,73 @@ def test_reserve_resource_pools_reserves_a_shared_pool_once():
-     trainer._reserve_resource_pools()
- 
-     assert reservations == ["global_pool"]
-+
-+
-+def _trainer_with_shutdown_manager(monkeypatch, results=None, error=None):
-+    trainer = _StubTrainer.__new__(_StubTrainer)
-+    calls = []
-+
-+    class _Remote:
-+        def remote(self):
-+            calls.append("shutdown_servers")
-+            return "shutdown-ref"
-+
-+    trainer.llm_server_manager = SimpleNamespace(shutdown_servers=_Remote())
-+    trainer.close_dataloaders = lambda: calls.append("close_dataloaders")
-+
-+    def _ray_get(value, timeout=None):
-+        calls.append(("ray_get", value, timeout))
-+        if error is not None:
-+            raise error
-+        return results
-+
-+    monkeypatch.setattr(trainer_module.ray, "get", _ray_get)
-+    return trainer, calls
-+
-+
-+def test_graceful_rollout_shutdown_is_opt_in(monkeypatch):
-+    # Verified 3B/27B paths keep their teardown behaviour until they opt in.
-+    monkeypatch.delenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", raising=False)
-+    trainer, calls = _trainer_with_shutdown_manager(monkeypatch)
-+
-+    assert trainer._shutdown_rollout_servers() is None
-+    assert calls == []
-+
-+
-+def test_graceful_rollout_shutdown_marks_servers_before_job_exit(monkeypatch):
-+    # A completed run must stop the server actors before Ray tears them down, otherwise a
-+    # non-head worker monitor can log a false "died unexpectedly" during teardown.
-+    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
-+    trainer, calls = _trainer_with_shutdown_manager(monkeypatch, results={"pool:0:0": "ok", "pool:0:1": "ok"})
-+    trainer._fit = lambda _loader: calls.append("fit")
-+
-+    trainer.fit(streaming_dataloader=None)
-+
-+    assert calls == ["fit", "close_dataloaders", "shutdown_servers", ("ray_get", "shutdown-ref", 240.0)]
-+
-+
-+def test_graceful_rollout_shutdown_is_skipped_when_fit_fails(monkeypatch):
-+    # A failed run keeps its original error; teardown must neither mask it nor add waiting time.
-+    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
-+    trainer, calls = _trainer_with_shutdown_manager(monkeypatch)
-+    trainer._fit = lambda _loader: (_ for _ in ()).throw(RuntimeError("boom"))
-+
-+    with pytest.raises(RuntimeError, match="boom"):
-+        trainer.fit(streaming_dataloader=None)
-+
-+    assert calls == ["close_dataloaders"]
-+
-+
-+@pytest.mark.parametrize(
-+    "results,error",
-+    [
-+        ({"pool:0:0": "ok", "pool:0:1": "error: ActorDiedError: gone"}, None),
-+        (None, TimeoutError("ray.get timed out")),
-+    ],
-+)
-+def test_graceful_rollout_shutdown_reports_failures_without_raising(monkeypatch, results, error):
-+    # Training already succeeded; a teardown problem is reported but never turns the run into a failure.
-+    monkeypatch.setenv("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "1")
-+    trainer, _calls = _trainer_with_shutdown_manager(monkeypatch, results=results, error=error)
-+
-+    assert trainer._shutdown_rollout_servers() == results
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/engine/megatron/test_moe_storage_on_cpu.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/engine/megatron/test_moe_storage_on_cpu.py"
-new file mode 100644
-index 0000000..13be00b
---- /dev/null
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/engine/megatron/test_moe_storage_on_cpu.py"
-@@ -0,0 +1,104 @@
-+# Copyright 2026 Bytedance Ltd. and/or its affiliates
-+#
-+# Licensed under the Apache License, Version 2.0 (the "License");
-+# you may not use this file except in compliance with the License.
-+
-+import pytest
-+import torch
-+
-+from verl.workers.engine.megatron.utils.moe_storage import consolidate_moe_expert_storage
-+
-+
-+def _grouped_linear(num_experts, shape):
-+    module = torch.nn.Module()
-+    originals = []
-+    for expert in range(num_experts):
-+        weight = torch.arange(expert * 100, expert * 100 + torch.tensor(shape).prod().item(), dtype=torch.bfloat16)
-+        weight = weight.reshape(shape)
-+        parameter = torch.nn.Parameter(weight, requires_grad=False)
-+        module.register_parameter(f"weight{expert}", parameter)
-+        originals.append(parameter)
-+    return module, originals
-+
-+
-+def _moe_chunk():
-+    chunk = torch.nn.Module()
-+    mlp = torch.nn.Module()
-+    experts = torch.nn.Module()
-+    fc1, fc1_params = _grouped_linear(4, (6, 3))
-+    fc2, fc2_params = _grouped_linear(4, (3, 3))
-+    experts.linear_fc1 = fc1
-+    experts.linear_fc2 = fc2
-+    mlp.experts = experts
-+    chunk.language_model = torch.nn.Module()
-+    chunk.language_model.mlp = mlp
-+    return chunk, fc1, fc1_params, fc2, fc2_params
-+
-+
-+def test_consolidation_preserves_parameter_identity_values_and_views():
-+    chunk, fc1, fc1_params, fc2, fc2_params = _moe_chunk()
-+    fc1_orig = [p.detach().clone() for p in fc1_params]
-+    fc2_orig = [p.detach().clone() for p in fc2_params]
-+
-+    records = consolidate_moe_expert_storage([chunk])
-+    records = [record for record in records if not record.get("skipped")]
-+    assert len(records) == 2
-+    assert sum(record["experts"] for record in records) == 8
-+
-+    for module, params, originals, shape in (
-+        (fc1, fc1_params, fc1_orig, (4, 6, 3)),
-+        (fc2, fc2_params, fc2_orig, (4, 3, 3)),
-+    ):
-+        backing = module._ipc_contiguous_weight_backing
-+        assert tuple(backing.shape) == shape
-+        base_ptr = backing.untyped_storage().data_ptr()
-+        per_expert_numel = originals[0].numel()
-+        for i, (parameter, original) in enumerate(zip(params, originals, strict=True)):
-+            assert module.get_parameter(f"weight{i}") is parameter
-+            assert parameter.untyped_storage().data_ptr() == base_ptr
-+            assert parameter.storage_offset() == i * per_expert_numel
-+            assert tuple(parameter.shape) == tuple(original.shape)
-+            assert tuple(parameter.stride()) == tuple(original.stride())
-+            torch.testing.assert_close(parameter.detach(), original)
-+
-+
-+def test_consolidation_is_opt_in_and_fails_when_enabled_without_experts(monkeypatch):
-+    monkeypatch.delenv("VERL_CONTIGUOUS_MOE_EXPERTS", raising=False)
-+    consolidate_moe_expert_storage([torch.nn.Module()])
-+    monkeypatch.setenv("VERL_CONTIGUOUS_MOE_EXPERTS", "1")
-+    with pytest.raises(RuntimeError, match="no grouped routed-expert linear modules"):
-+        consolidate_moe_expert_storage([torch.nn.Module()])
-+
-+
-+def test_consolidation_rejects_noncontiguous_expert_indices():
-+    chunk = torch.nn.Module()
-+    mlp = torch.nn.Module()
-+    experts = torch.nn.Module()
-+    linear = torch.nn.Module()
-+    linear.register_parameter("weight0", torch.nn.Parameter(torch.zeros(2, 2), requires_grad=False))
-+    linear.register_parameter("weight2", torch.nn.Parameter(torch.zeros(2, 2), requires_grad=False))
-+    experts.linear_fc1 = linear
-+    mlp.experts = experts
-+    chunk.language_model = torch.nn.Module()
-+    chunk.language_model.mlp = mlp
-+    with pytest.raises(ValueError, match="Non-contiguous grouped-expert"):
-+        consolidate_moe_expert_storage([chunk])
-+
-+
-+def test_consolidation_preload_mode_discards_values_without_copying():
-+    chunk, fc1, fc1_params, fc2, fc2_params = _moe_chunk()
-+    param_ids = [id(p) for p in fc1_params + fc2_params]
-+    records = consolidate_moe_expert_storage([chunk], preserve_values=False)
-+    records = [record for record in records if not record.get("skipped")]
-+    assert len(records) == 2
-+    for module, params, shape in ((fc1, fc1_params, (4, 6, 3)), (fc2, fc2_params, (4, 3, 3))):
-+        backing = module._ipc_contiguous_weight_backing
-+        assert tuple(backing.shape) == shape
-+        base_ptr = backing.untyped_storage().data_ptr()
-+        per_expert_numel = params[0].numel()
-+        for i, parameter in enumerate(params):
-+            assert parameter.untyped_storage().data_ptr() == base_ptr
-+            assert parameter.storage_offset() == i * per_expert_numel
-+            assert tuple(parameter.shape) == tuple(backing.shape[1:])
-+            assert tuple(parameter.stride()) == tuple(backing[i].stride())
-+    assert [id(p) for p in fc1_params + fc2_params] == param_ids
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/rollout/test_megatron_ipc_common_on_cpu.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/rollout/test_megatron_ipc_common_on_cpu.py"
-index 8a7d857..7cd9d39 100644
---- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/rollout/test_megatron_ipc_common_on_cpu.py"
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/tests/workers/rollout/test_megatron_ipc_common_on_cpu.py"
-@@ -308,3 +308,92 @@ def test_v2_transform_requires_matching_capability_before_reopening_handles():
-     with pytest.raises(ValueError, match="lacks required capability"):
-         restore_ipc_payload(payload, lambda handle, index: rebuild_calls.append(handle), 0)
-     assert rebuild_calls == []
-+
-+
-+def _qwen35_moe_model():
-+    model = torch.nn.Module()
-+    _add_meta_parameter(model, "model.language_model.layers.0.mlp.experts.routed_experts.w13_weight", (2, 4, 3))
-+    _add_meta_parameter(model, "model.language_model.layers.0.mlp.experts.routed_experts.w2_weight", (2, 3, 2))
-+    return model
-+
-+
-+def _qwen35_moe_weights(experts=2, intermediate=2, hidden=3):
-+    w13 = torch.arange(experts * 2 * intermediate * hidden, dtype=torch.bfloat16).reshape(
-+        experts, 2, intermediate, hidden
-+    )
-+    w2 = torch.arange(experts * hidden * intermediate, dtype=torch.bfloat16).reshape(
-+        experts, hidden, intermediate
-+    ) + 1000
-+    weights = []
-+    for expert in range(experts):
-+        prefix = f"model.language_model.layers.0.mlp.experts.{expert}"
-+        weights.extend(
-+            [
-+                (f"{prefix}.gate_proj.weight", w13[expert, 0]),
-+                (f"{prefix}.up_proj.weight", w13[expert, 1]),
-+                (f"{prefix}.down_proj.weight", w2[expert]),
-+            ]
-+        )
-+    return weights, w13, w2
-+
-+
-+def test_qwen35_moe_per_expert_views_pack_into_fused_3d_zero_copy():
-+    model = _qwen35_moe_model()
-+    weights, w13, w2 = _qwen35_moe_weights()
-+    _, restored, _ = _roundtrip(weights)
-+
-+    stats = bind_meta_base(model, restored)
-+    target13 = model.get_submodule(
-+        "model.language_model.layers.0.mlp.experts.routed_experts"
-+    ).w13_weight
-+    target2 = model.get_submodule(
-+        "model.language_model.layers.0.mlp.experts.routed_experts"
-+    ).w2_weight
-+    assert stats["copied_base_bytes"] == 0
-+    assert target13.untyped_storage().data_ptr() == w13.untyped_storage().data_ptr()
-+    assert target2.untyped_storage().data_ptr() == w2.untyped_storage().data_ptr()
-+    assert target13.storage_offset() == 0 and target2.storage_offset() == 0
-+    torch.testing.assert_close(target13, w13.reshape(2, 4, 3))
-+    torch.testing.assert_close(target2, w2.reshape(2, 3, 2))
-+
-+
-+def test_qwen35_moe_packing_rejects_reordered_offsets_before_mutation():
-+    model = _qwen35_moe_model()
-+    weights, _, _ = _qwen35_moe_weights()
-+    # Swap the actual gate/up views for expert 0 while keeping names; the
-+    # order metadata now demands offsets 1*I*H then 0, not 0 then 1*I*H.
-+    gate_name, gate_view = weights[0]
-+    up_name, up_view = weights[1]
-+    weights[0] = (gate_name, up_view)
-+    weights[1] = (up_name, gate_view)
-+    _, restored, _ = _roundtrip(weights)
-+    with pytest.raises(ValueError, match="gap, overlap, or reordering"):
-+        bind_meta_base(model, restored)
-+    routed = model.get_submodule("model.language_model.layers.0.mlp.experts.routed_experts")
-+    assert routed.w13_weight.is_meta and routed.w2_weight.is_meta
-+
-+
-+def test_qwen35_moe_packing_rejects_copied_or_disjoint_storage_before_mutation():
-+    model = _qwen35_moe_model()
-+    weights, _, _ = _qwen35_moe_weights()
-+    copied = weights[0][1].clone()
-+    weights[0] = (weights[0][0], copied)
-+    _, restored, _ = _roundtrip(weights)
-+    with pytest.raises(ValueError, match="do not share one storage"):
-+        bind_meta_base(model, restored)
-+    routed = model.get_submodule("model.language_model.layers.0.mlp.experts.routed_experts")
-+    assert routed.w13_weight.is_meta and routed.w2_weight.is_meta
-+
-+
-+def test_qwen35_moe_packing_rejects_stride_mismatch_before_mutation():
-+    model = _qwen35_moe_model()
-+    weights, _, _ = _qwen35_moe_weights()
-+    # A same-storage view with noncontiguous strides must fail stride validation.
-+    strided = torch.as_strided(weights[0][1], size=(2, 3), stride=(1, 2), storage_offset=0)
-+    assert strided.untyped_storage().data_ptr() == weights[0][1].untyped_storage().data_ptr()
-+    weights[0] = (weights[0][0], strided)
-+    _, restored, _ = _roundtrip(weights)
-+    with pytest.raises(ValueError, match="strides? mismatch|shape mismatch|column mismatch"):
-+        bind_meta_base(model, restored)
-+    routed = model.get_submodule("model.language_model.layers.0.mlp.experts.routed_experts")
-+    assert routed.w13_weight.is_meta and routed.w2_weight.is_meta
 diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/trainer/ppo/v1/trainer_base.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/trainer/ppo/v1/trainer_base.py"
-index b381f2c..b904e23 100644
+index b904e23..bc2b8e0 100644
 --- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/trainer/ppo/v1/trainer_base.py"
 +++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/trainer/ppo/v1/trainer_base.py"
-@@ -12,6 +12,7 @@
- # See the License for the specific language governing permissions and
- # limitations under the License.
+@@ -1826,7 +1826,9 @@ class PPOTrainer(ABC):
+         # 1. compute log probs
+         batch.extra_info.update(
+             {
+-                "calculate_entropy": True,
++                # Optional: VERL_LOGPROB_ENTROPY=0 skips the entropy metric in the log-prob pass, which otherwise
++                # keeps a second full-vocabulary copy of the logits alive for every sequence.
++                "calculate_entropy": os.getenv("VERL_LOGPROB_ENTROPY", "1") != "0",
+                 "compute_loss": False,
+                 "temperature": self.config.actor_rollout_ref.rollout.temperature,
+             }
+@@ -1834,33 +1836,38 @@ class PPOTrainer(ABC):
+         output: KVBatchMeta = self.actor_rollout_wg.compute_log_prob(batch)
+         assert len(output) == len(batch)
  
-+import hashlib
- import json
- import logging
- import math
-@@ -494,10 +495,14 @@ class PPOTrainer(ABC):
-         Args:
-             streaming_dataloader: Actor owning async train data iteration and replay sampling.
-         """
-+        completed = False
-         try:
-             self._fit(streaming_dataloader)
-+            completed = True
-         finally:
-             self.close_dataloaders()
-+            if completed:
-+                self._shutdown_rollout_servers()
+-        fields = ["entropy", "log_probs", "response_mask"]
++        # VERL_LOGPROB_ENTROPY=0 leaves the entropy of the log-prob pass out entirely (see batch.extra_info above).
++        logprob_entropy = os.getenv("VERL_LOGPROB_ENTROPY", "1") != "0"
++        fields = ["entropy", "log_probs", "response_mask"] if logprob_entropy else ["log_probs", "response_mask"]
+         if self.config.actor_rollout_ref.rollout.calculate_log_probs:
+             fields.extend(["responses", "rollout_log_probs"])
+         data = tq.kv_batch_get(keys=batch.keys, partition_id=batch.partition_id, select_fields=fields)
  
-     def _fit(self, streaming_dataloader):
-         """Run the training loop; fit owns custom reader cleanup."""
-@@ -1418,6 +1423,35 @@ class PPOTrainer(ABC):
-         self._dump_futures.clear()
-         self._dump_executor.shutdown(wait=True)
- 
-+    def _shutdown_rollout_servers(self, timeout: float = 240.0) -> dict | None:
-+        """Gracefully stop standalone rollout server actors once training has completed.
-+
-+        When the job exits without this step, Ray tears the server actors down abruptly. On a
-+        non-head node the local vLLM worker can then exit while its parent executor is still
-+        alive and unaware, so the worker monitor logs ``Worker proc ... died unexpectedly``
-+        even though every step and checkpoint succeeded. ``LLMServerManager.shutdown_servers``
-+        marks every node's worker monitor as intentionally shutting down first, then stops the
-+        engines head-first. It is a no-op for colocated rollout (no standalone server actors).
-+
-+        Enabled by ``VERL_ROLLOUT_GRACEFUL_SHUTDOWN=1``; failures are reported, never raised,
-+        because training itself has already finished.
-+        """
-+        if os.environ.get("VERL_ROLLOUT_GRACEFUL_SHUTDOWN", "0") != "1":
-+            return None
-+        manager = getattr(self, "llm_server_manager", None)
-+        if manager is None:
-+            return None
-+        try:
-+            results = ray.get(manager.shutdown_servers.remote(), timeout=timeout)
-+        except Exception as exc:
-+            logger.warning("Graceful rollout server shutdown failed: %s: %s", type(exc).__name__, exc)
-+            return None
-+        if any(value != "ok" for value in results.values()):
-+            logger.warning("Graceful rollout server shutdown incomplete: %s", results)
-+        else:
-+            logger.info("Rollout servers shut down gracefully: %s", results)
-+        return results
-+
-     def _log_rollout_data(self, batch: KVBatchMeta, timing_raw: dict, rollout_data_dir: str):
-         """Fetch rollout data from TransferQueue and dump sorted by uid."""
-         with marked_timer("dump_rollout_generations", timing_raw, color="green"):
-@@ -1594,6 +1628,7 @@ class PPOTrainer(ABC):
-             return
-         with open(path, encoding="utf-8") as stream:
-             payload = json.load(stream)
-+        step_index = None
-         if isinstance(payload, dict) and "steps" in payload:
-             steps = payload["steps"]
-             step_index = max(0, int(self.global_steps) - 1) % len(steps)
-@@ -1629,6 +1664,7 @@ class PPOTrainer(ABC):
-             "loss_mask": [],
-             "rm_scores": [],
-         }
-+        input_hash = hashlib.sha256()
-         for idx, (seq, expected_len) in enumerate(zip(fixed, lengths, strict=True)):
-             seq_tensor = torch.tensor(seq, dtype=torch.long)
-             if seq_tensor.numel() != expected_len:
-@@ -1636,6 +1672,8 @@ class PPOTrainer(ABC):
-                     f"Parity fixed response {idx} length {seq_tensor.numel()} != sampled response length {expected_len}"
-                 )
-             prompt_tensor = prompts_padded[idx, : prompt_lengths[idx]].to(dtype=torch.long).cpu()
-+            input_hash.update(seq_tensor.numpy().tobytes())
-+            input_hash.update(prompt_tensor.numpy().tobytes())
-             input_ids = torch.cat([prompt_tensor, seq_tensor], dim=0)
-             ones_response = torch.ones(expected_len, dtype=torch.long)
-             rm_scores = torch.zeros(expected_len, dtype=torch.float32)
-@@ -1656,7 +1694,14 @@ class PPOTrainer(ABC):
-             partition_id=batch.partition_id,
-             fields=tu.get_tensordict(nested_fields),
+         # 2. write old_log_probs and entropy back to TransferQueue
++        put_fields = ["old_log_probs", "entropy"] if logprob_entropy else ["old_log_probs"]
+         data["old_log_probs"] = response_from_nested(data.pop("log_probs"), data["response_mask"])
+-        data["entropy"] = response_from_nested(data.pop("entropy"), data["response_mask"])
++        if logprob_entropy:
++            data["entropy"] = response_from_nested(data.pop("entropy"), data["response_mask"])
+         batch = tq.kv_batch_put(
+-            keys=batch.keys, partition_id=batch.partition_id, fields=data.select("old_log_probs", "entropy")
++            keys=batch.keys, partition_id=batch.partition_id, fields=data.select(*put_fields)
          )
--        logger.info("TRAIN_PARITY_FIXED_RESPONSES applied count=%d scores=%s path=%s", len(lengths), scores, path)
-+        logger.info(
-+            "TRAIN_PARITY_FIXED_RESPONSES applied count=%d step_index=%s scores=%s input_sha256=%s path=%s",
-+            len(lengths),
-+            step_index,
-+            scores,
-+            input_hash.hexdigest(),
-+            path,
-+        )
  
-     def _compute_reward_colocate(self, batch: KVBatchMeta, metrics: dict | None = None) -> KVBatchMeta:
-         """Compute the reward score with a colocated reward model."""
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/megatron_utils.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/megatron_utils.py"
-index e0f0d70..fad2b48 100644
---- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/megatron_utils.py"
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/megatron_utils.py"
-@@ -317,6 +317,18 @@ def make_megatron_module(
+         data = DataProto(batch=data.to_padded_tensor())
  
-         provider.register_pre_wrap_hook(peft_info_hook)
- 
-+    # 122B MoE shared-base support (isolated, opt-in): keep per-expert
-+    # Parameters intact while backing each grouped expert linear with one
-+    # contiguous allocation so vLLM's fused 3-D expert parameters can bind the
-+    # storage directly without copies. Runs before DDP wrapping and HF loading.
-+    from verl.workers.engine.megatron.utils.moe_storage import (
-+        consolidate_moe_experts_hook,
-+        contiguous_moe_experts_enabled,
-+    )
-+
-+    if contiguous_moe_experts_enabled():
-+        provider.register_pre_wrap_hook(consolidate_moe_experts_hook)
-+
-     # Register post-creation callbacks (make_value_model, freeze_moe_router) as pre-wrap hooks
-     for callback in post_model_creation_callbacks:
-         provider.register_pre_wrap_hook(callback)
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/moe_storage.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/moe_storage.py"
-new file mode 100644
-index 0000000..d1e6df6
---- /dev/null
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/moe_storage.py"
-@@ -0,0 +1,262 @@
-+# Copyright 2026 Bytedance Ltd. and/or its affiliates
-+#
-+# Licensed under the Apache License, Version 2.0 (the "License");
-+# you may not use this file except in compliance with the License.
-+# You may obtain a copy of the License at
-+#
-+#     http://www.apache.org/licenses/LICENSE-2.0
-+"""Contiguous backing storage for Megatron grouped-expert parameters.
-+
-+vLLM's BF16 fused MoE parameters are contiguous 3-D tensors (``w13_weight`` and
-+``w2_weight``). Megatron-Core's grouped GEMM stores one Parameter per local
-+expert (``linear_fc1.weight0..N`` / ``linear_fc2.weight0..N``). The IPC binder
-+packs exported per-expert HF views into the fused 3-D vLLM target without
-+copying, so all per-expert Parameters of one grouped linear must point into one
-+contiguous backing allocation in expert order.
-+
-+This module is deliberately opt-in (``VERL_CONTIGUOUS_MOE_EXPERTS=1``) and is
-+invoked as a pre-wrap hook, before DDP wrapping and before HF weight loading.
-+Replacing ``Parameter.data`` with a view preserves Parameter identity and any
-+references already held by the model or Bridge conversion tasks. Because the
-+pre-load hook runs before HF weights are loaded, it drops the initial scattered
-+allocations and returns their cached CUDA blocks before allocating contiguous
-+backings, avoiding a temporary old+new memory double on 128 GB nodes.
-+"""
-+
-+from __future__ import annotations
-+
-+import logging
-+import os
-+import re
-+
-+import torch
-+
-+logger = logging.getLogger(__name__)
-+
-+_PARAM_RE = re.compile(r"^(?P<kind>weight|bias)(?P<index>\d+)$")
-+_EXPERT_MODULE_SUFFIXES = (
-+    ".mlp.experts.linear_fc1",
-+    ".mlp.experts.linear_fc2",
-+)
-+
-+
-+def contiguous_moe_experts_enabled() -> bool:
-+    return os.getenv("VERL_CONTIGUOUS_MOE_EXPERTS", "0") == "1"
-+
-+
-+def _unwrap_base(module: torch.nn.Module) -> torch.nn.Module:
-+    seen = set()
-+    while id(module) not in seen:
-+        seen.add(id(module))
-+        base = getattr(module, "base_layer", None)
-+        if base is None:
-+            base = getattr(module, "to_wrap", None)
-+        if base is None:
-+            return module
-+        module = base
-+    return module
-+
-+
-+def _is_routed_expert_linear(name: str) -> bool:
-+    # ``shared_experts`` does not match because its name ends in
-+    # ``shared_experts.linear_fc*`` rather than ``.mlp.experts.linear_fc*``.
-+    return any(name.endswith(suffix) for suffix in _EXPERT_MODULE_SUFFIXES)
-+
-+
-+def _collect_module(module: torch.nn.Module, module_name: str) -> dict:
-+    """Validate one grouped-expert linear without mutating it."""
-+    base = _unwrap_base(module)
-+    params = dict(base.named_parameters(recurse=False))
-+    grouped: dict[str, dict[int, torch.nn.Parameter]] = {}
-+    for name, parameter in params.items():
-+        match = _PARAM_RE.match(name)
-+        if match is None:
-+            continue
-+        grouped.setdefault(match.group("kind"), {})[int(match.group("index"))] = parameter
-+
-+    if "weight" not in grouped:
-+        return {"module": module_name, "base": base, "experts": 0, "skipped": True}
-+
-+    weight_indices = sorted(grouped["weight"])
-+    if len(weight_indices) < 2:
-+        # A non-grouped module (or a single-expert grouped module) has no
-+        # per-expert packing benefit and does not need a backing allocation.
-+        return {
-+            "module": module_name,
-+            "base": base,
-+            "experts": len(weight_indices),
-+            "skipped": True,
-+        }
-+
-+    if weight_indices != list(range(len(weight_indices))):
-+        raise ValueError(
-+            f"Non-contiguous grouped-expert weight indices at {module_name}: {weight_indices[:8]}..."
-+        )
-+
-+    num_experts = len(weight_indices)
-+    kinds = []
-+    for kind, indexed in sorted(grouped.items()):
-+        indices = sorted(indexed)
-+        if indices != list(range(num_experts)):
-+            raise ValueError(
-+                f"{module_name}.{kind} expert indices {indices[:8]} do not match weight experts 0..{num_experts - 1}"
+         # 3. calculate actor entroy metrics
+         actor_config = self.config.actor_rollout_ref.actor
+-        entropy_agg = agg_loss(
+-            loss_mat=data.batch["entropy"],
+-            loss_mask=data.batch["response_mask"],
+-            loss_agg_mode=actor_config.loss_agg_mode,
+-            loss_scale_factor=actor_config.loss_scale_factor,
+-        )
+-        old_log_prob_metrics = {
+-            "actor/entropy": entropy_agg.detach().item(),
+-            # "perf/mfu/actor_infer": old_log_prob_mfu,
+-        }
+-        metrics.update(old_log_prob_metrics)
++        if logprob_entropy:
++            entropy_agg = agg_loss(
++                loss_mat=data.batch["entropy"],
++                loss_mask=data.batch["response_mask"],
++                loss_agg_mode=actor_config.loss_agg_mode,
++                loss_scale_factor=actor_config.loss_scale_factor,
 +            )
-+        first = indexed[0]
-+        if first.is_meta:
-+            raise RuntimeError(f"Cannot consolidate meta grouped-expert parameter {module_name}.{kind}0")
-+        if any(indexed[i].shape != first.shape for i in range(num_experts)):
-+            raise ValueError(f"Grouped-expert {kind} shape mismatch at {module_name}")
-+        if any(indexed[i].dtype != first.dtype for i in range(num_experts)):
-+            raise ValueError(f"Grouped-expert {kind} dtype mismatch at {module_name}")
-+        if any(indexed[i].device != first.device for i in range(num_experts)):
-+            raise ValueError(f"Grouped-expert {kind} device mismatch at {module_name}")
-+        kinds.append(
-+            {
-+                "kind": kind,
-+                "shape": tuple(first.shape),
-+                "dtype": first.dtype,
-+                "device": first.device,
-+                "per_expert_numel": first.numel(),
-+                "parameters": [indexed[i] for i in range(num_experts)],
++            old_log_prob_metrics = {
++                "actor/entropy": entropy_agg.detach().item(),
++                # "perf/mfu/actor_infer": old_log_prob_mfu,
 +            }
-+        )
-+    return {
-+        "module": module_name,
-+        "base": base,
-+        "experts": num_experts,
-+        "skipped": False,
-+        "kinds": kinds,
-+    }
-+
-+
-+def _install_backing(task: dict, kind_info: dict, backing: torch.Tensor, preserve_values: bool) -> int:
-+    """Install contiguous backing views; optionally copy old values first."""
-+    kind = kind_info["kind"]
-+    parameters = kind_info["parameters"]
-+    num_experts = len(parameters)
-+    per_expert_numel = kind_info["per_expert_numel"]
-+    if preserve_values:
-+        # The pre-load hook opts out of this path. Copying on a 122B stage
-+        # touches old scattered per-expert allocations while allocating new
-+        # large contiguous backings, which does not fit in 128 GB unified memory.
-+        with torch.no_grad():
-+            for i, parameter in enumerate(parameters):
-+                backing[i].copy_(parameter.detach())
-+    for i, parameter in enumerate(parameters):
-+        view = backing[i]
-+        parameter.data = view
-+        if (
-+            parameter.data_ptr() != view.data_ptr()
-+            or parameter.untyped_storage().data_ptr() != backing.untyped_storage().data_ptr()
-+            or parameter.storage_offset() != i * per_expert_numel
-+            or tuple(parameter.shape) != kind_info["shape"]
-+            or tuple(parameter.stride()) != tuple(view.stride())
-+        ):
-+            raise RuntimeError(f"Failed to install contiguous backing view for {task['module']}.{kind}{i}")
-+    setattr(task["base"], f"_ipc_contiguous_{kind}_backing", backing)
-+    return backing.numel() * backing.element_size()
-+
-+
-+@torch.no_grad()
-+def consolidate_moe_expert_storage(models, *, preserve_values: bool = True) -> list[dict]:
-+    """Place every grouped routed-expert linear of ``models`` into contiguous backing storage.
-+
-+    Args:
-+        models: A list of Megatron model chunks (as passed to Bridge pre-wrap
-+            hooks) or a single module.
-+        preserve_values: Copy existing parameter values into the new backing
-+            before replacing parameters. The verl pre-wrap hook passes
-+            ``False`` because it runs before HF weights are loaded; discarding
-+            the empty/scattered initial allocations avoids doubling a 122B
-+            stage's ~83 GB parameter footprint on 128 GB unified-memory nodes.
-+
-+    Returns:
-+        Per-module consolidation records for logging/validation.
-+    """
-+    chunks = models if isinstance(models, (list, tuple)) else [models]
-+    tasks: list[dict] = []
-+    seen: set[int] = set()
-+    for chunk in chunks:
-+        for module_name, module in chunk.named_modules():
-+            if not _is_routed_expert_linear(module_name):
-+                continue
-+            base = _unwrap_base(module)
-+            if id(base) in seen:
-+                continue
-+            seen.add(id(base))
-+            tasks.append(_collect_module(module, module_name))
-+
-+    active = [task for task in tasks if not task["skipped"]]
-+    if not preserve_values and active:
-+        # Release all old scattered per-expert storages first, return cached
-+        # CUDA blocks to the driver, then allocate contiguous backings. This
-+        # keeps peak parameter memory near one copy of the stage (~83 GB)
-+        # instead of old + new (~166 GB).
-+        for task in active:
-+            for kind_info in task["kinds"]:
-+                for parameter in kind_info["parameters"]:
-+                    parameter.data = torch.empty(
-+                        0, dtype=kind_info["dtype"], device=kind_info["device"]
-+                    )
-+        import gc
-+
-+        gc.collect()
-+        if any(kind_info["device"].type == "cuda" for task in active for kind_info in task["kinds"]):
-+            torch.cuda.synchronize()
-+            torch.cuda.empty_cache()
-+
-+    active_records = []
-+    for task in active:
-+        consolidated_bytes = 0
-+        for kind_info in task["kinds"]:
-+            num_experts = len(kind_info["parameters"])
-+            backing = torch.empty(
-+                (num_experts, *kind_info["shape"]),
-+                dtype=kind_info["dtype"],
-+                device=kind_info["device"],
-+            )
-+            consolidated_bytes += _install_backing(task, kind_info, backing, preserve_values)
-+        active_records.append(
-+            {
-+                "module": task["module"],
-+                "experts": task["experts"],
-+                "bytes": consolidated_bytes,
-+                "skipped": False,
-+            }
-+        )
-+    # Preserve the matched-module order, with skipped modules included.
-+    active_iter = iter(active_records)
-+    ordered_records = []
-+    for task in tasks:
-+        if task["skipped"]:
-+            ordered_records.append(
-+                {"module": task["module"], "experts": task["experts"], "bytes": 0, "skipped": True}
-+            )
-+        else:
-+            ordered_records.append(next(active_iter))
-+
-+    consolidated = [record for record in ordered_records if not record.get("skipped")]
-+    total_bytes = sum(record["bytes"] for record in consolidated)
-+    total_modules = len(consolidated)
-+    total_experts = sum(record["experts"] for record in consolidated)
-+    message = (
-+        f"MOE_CONTIGUOUS_EXPERT_STORAGE modules={total_modules} "
-+        f"experts={total_experts} bytes={total_bytes}"
-+    )
-+    print(message, flush=True)
-+    logger.info(message)
-+    if contiguous_moe_experts_enabled() and total_modules == 0:
-+        raise RuntimeError(
-+            "VERL_CONTIGUOUS_MOE_EXPERTS=1 but no grouped routed-expert linear modules were found"
-+        )
-+    return ordered_records
-+
-+
-+def consolidate_moe_experts_hook(models):
-+    """Bridge pre-wrap hook wrapper that preserves the list return contract.
-+
-+    Runs before HF weight loading in verl, so initial scattered allocations
-+    are dropped instead of copied into contiguous storage.
-+    """
-+    consolidate_moe_expert_storage(models, preserve_values=False)
-+    return models
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py"
-index efab21e..efdb363 100644
---- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py"
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/direct_base_ipc.py"
-@@ -32,6 +32,9 @@ class MegatronBaseIPCServer:
-         self.endpoint = endpoint
-         self.context = zmq.Context.instance()
-         self.socket = self.context.socket(zmq.REP)
-+        # send_pyobj only queues the potentially large CUDA-handle payload; wait for
-+        # it to drain before closing so the receiver cannot lose it on shutdown.
-+        self.socket.setsockopt(zmq.LINGER, 300_000)
-         self.socket.bind(endpoint)
-         # CUDA IPC exports storage handles, not stream-ordered values. Finish all
-         # producer-side checkpoint copies before another process can read them.
-@@ -58,7 +61,7 @@ class MegatronBaseIPCServer:
-             logger.exception("Megatron base IPC server failed at %s", self.endpoint)
-             raise
-         finally:
--            self.socket.close(0)
-+            self.socket.close()
++            metrics.update(old_log_prob_metrics)
  
- 
- def request_base_ipc(endpoint: str, pp_rank: int, timeout_ms: int = 300_000):
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_common.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_common.py"
-index 7c1fc8b..7e692aa 100644
---- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_common.py"
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_common.py"
-@@ -6,6 +6,7 @@
- 
- import hashlib
- import math
-+import re
- from collections import defaultdict
- from collections.abc import Callable, Iterable
- from typing import Any
-@@ -15,6 +16,12 @@ import torch
- _IPC_PAYLOAD_VERSION = 1
- _IPC_TRANSFORM_PAYLOAD_VERSION = 2
- _ADD_FP32_CAPABILITY = "value_transform.add_fp32.v1"
-+_MOE_EXPERT_NAME_RE = re.compile(
-+    r"^.+\.mlp\.experts\.(?P<expert>\d+)\.(?P<proj>gate_proj|up_proj|down_proj)\.weight$"
-+)
-+_MOE_RESOLVED_EXPERT_RE = re.compile(
-+    r"^(?P<prefix>.+\.mlp\.experts)\.(?P<expert>\d+)\.(?P<proj>gate_proj|up_proj|down_proj)\.weight$"
-+)
- 
- 
- def _unpack_weight(entry: tuple) -> tuple[str, torch.Tensor, dict[str, Any] | None]:
-@@ -227,6 +234,12 @@ def _resolve_target(
-     prefix = ""
-     shard_id = None
-     order = None
-+    # vLLM loads routed-expert weights through RoutedExperts.weight_loader, not
-+    # through the model-wide gate_up_proj packed mapping. Applying an ancestor's
-+    # packed mapping to ``mlp.experts.<e>.gate_proj`` would incorrectly rewrite
-+    # it to ``...gate_up_proj``; keep the canonical expert path until the live
-+    # ``w13_weight`` / ``w2_weight`` target is resolved from the parameter table.
-+    is_moe_expert = _MOE_EXPERT_NAME_RE.match(name) is not None
-     while True:
-         mapper = getattr(module, "hf_to_vllm_mapper", None)
-         mapped = current
-@@ -253,17 +266,18 @@ def _resolve_target(
-             if mapped_shard is not None:
-                 shard_id = mapped_shard
- 
--        packed_name, packed_shard, packed_order = _map_packed(module, mapped)
--        if packed_order is None:
--            original_packed, original_shard, original_order = _map_packed(module, current)
--            if original_packed == mapped:
--                packed_shard, packed_order = original_shard, original_order
--        else:
--            mapped = packed_name
--        if shard_id is None:
--            shard_id = packed_shard
--        if packed_order is not None:
--            order = packed_order
-+        if not is_moe_expert:
-+            packed_name, packed_shard, packed_order = _map_packed(module, mapped)
-+            if packed_order is None:
-+                original_packed, original_shard, original_order = _map_packed(module, current)
-+                if original_packed == mapped:
-+                    packed_shard, packed_order = original_shard, original_order
-+            else:
-+                mapped = packed_name
-+            if shard_id is None:
-+                shard_id = packed_shard
-+            if packed_order is not None:
-+                order = packed_order
-         current = mapped
- 
-         child_name, separator, remainder = current.partition(".")
-@@ -285,6 +299,49 @@ def _target_name(name: str, parameters: dict[str, torch.nn.Parameter]) -> str:
-     raise ValueError(f"No live vLLM parameter for Megatron base tensor {name}")
- 
- 
-+def _moe_expert_binding(
-+    resolved_name: str, parameters: dict[str, torch.nn.Parameter]
-+) -> tuple[str, int | None, int] | None:
-+    """Map a per-expert HF view onto vLLM's fused 3-D MoE parameter.
-+
-+    The HF per-expert gate/up/down tensors are ordered into vLLM's
-+    ``w13_weight`` (gate rows then up rows per expert) and ``w2_weight``
-+    (down rows per expert) via the packed-view path.
-+    """
-+    match = _MOE_RESOLVED_EXPERT_RE.match(resolved_name)
-+    if match is None:
-+        return None
-+    prefix = match.group("prefix")
-+    expert = int(match.group("expert"))
-+    proj = match.group("proj")
-+    if proj == "down_proj":
-+        leaf = "w2_weight"
-+        order = expert
-+    else:
-+        leaf = "w13_weight"
-+        order = 2 * expert + (0 if proj == "gate_proj" else 1)
-+
-+    candidates = []
-+    # Plain vLLM tree (MoERunner.experts.routed_experts.*), with optional
-+    # LoRA base-layer wrappers encountered by callers that bind after wrapping,
-+    # and the direct-RoutedExperts layout used by some older vLLM releases.
-+    for experts_prefix in (prefix, f"{prefix}.base_layer"):
-+        candidates.extend(
-+            [
-+                f"{experts_prefix}.routed_experts.{leaf}",
-+                f"{experts_prefix}.routed_experts.base_layer.{leaf}",
-+            ]
-+        )
-+        if not experts_prefix.endswith(".base_layer"):
-+            candidates.append(f"{experts_prefix}.{leaf}")
-+    matches = sorted({candidate for candidate in candidates if candidate in parameters})
-+    if not matches:
-+        return None
-+    if len(matches) != 1:
-+        raise ValueError(f"Ambiguous live vLLM MoE parameter for {resolved_name}: {matches}")
-+    return matches[0], None, order
-+
-+
- def _storage_id(tensor: torch.Tensor) -> tuple[str, int | None, int]:
-     return tensor.device.type, tensor.device.index, tensor.untyped_storage().data_ptr()
- 
-@@ -309,6 +366,43 @@ def _packed_view(
-         raise ValueError(f"Packed IPC views do not share one storage: {names}")
-     if any(source.dtype != target.dtype for source in sources):
-         raise ValueError(f"Packed IPC dtype mismatch for {names}")
-+    if target.ndim == 3 and all(source.ndim == 2 for source in sources):
-+        # vLLM's fused BF16 MoE weights are contiguous 3-D tensors
-+        # [experts, 2*intermediate, hidden] (w13) and
-+        # [experts, hidden, intermediate] (w2). Megatron exports per-expert
-+        # 2-D HF views (gate/up/down) carved from the same contiguous backing
-+        # storage. Pack those flat row blocks in expert/shard order without
-+        # copying: every 2-D source must be a dense slice whose row stride
-+        # matches the trailing target strides and whose element offsets tile
-+        # the target exactly.
-+        if not target.is_contiguous():
-+            raise ValueError(f"Packed IPC 3-D MoE target is not contiguous: {target.shape}/{target.stride()}")
-+        source_shape = tuple(sources[0].shape)
-+        expected_stride = target.stride()[1:]
-+        if any(tuple(source.shape) != source_shape for source in sources):
-+            raise ValueError(f"Packed IPC MoE shard shape mismatch for {names}: target={target.shape}")
-+        if source_shape[-1] != target.shape[-1]:
-+            raise ValueError(f"Packed IPC MoE column mismatch for {names}: target={target.shape}")
-+        if any(tuple(source.stride()) != expected_stride for source in sources):
-+            raise ValueError(
-+                f"Packed IPC MoE stride mismatch for {names}: target_trailing_stride={expected_stride}"
-+            )
-+        if sum(source.numel() for source in sources) != target.numel():
-+            raise ValueError(f"Packed IPC MoE elements do not cover target {target.shape}: {names}")
-+        expected_offset = sources[0].storage_offset()
-+        for name, source, _, _, _ in ordered:
-+            if source.storage_offset() != expected_offset:
+         # 4. calculate rollout vs actor logprobs diff
+         if self.config.actor_rollout_ref.rollout.calculate_log_probs:
+diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/transformer_impl.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/transformer_impl.py"
+index a63b1f4..dba5a50 100644
+--- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/transformer_impl.py"
++++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/transformer_impl.py"
+@@ -78,6 +78,7 @@ from verl.workers.engine.megatron.utils.router_replay_utils import (
+     set_router_replay_data,
+ )
+ from verl.workers.engine.megatron.utils.tensor_parallel import (
++    chunked_log_probs_from_logits,
+     vocab_parallel_entropy,
+     vocab_parallel_entropy_with_chunking,
+     vocab_parallel_log_probs_from_logits,
+@@ -1319,6 +1320,10 @@ class MegatronEngineWithLMHead(MegatronEngine):
+             #         "`actor_rollout_ref.model.use_fused_kernels=True`. "
+             #         "The current `clone()` operation ensures correctness but increases memory usage."
+             #     )
++            if self.engine_config.entropy_from_logits_with_chunking and logits.dim() != 3:
 +                raise ValueError(
-+                    f"Packed IPC MoE views have a gap, overlap, or reordering at {name}: "
-+                    f"offset={source.storage_offset()}, expected={expected_offset}"
++                    f"entropy_from_logits_with_chunking expects (batch, seq, vocab) logits, got {tuple(logits.shape)}"
 +                )
-+            expected_offset += source.numel()
-+        source = sources[0].as_strided(
-+            target.shape, target.stride(), storage_offset=sources[0].storage_offset()
-+        )
-+        if _storage_id(source) != _storage_id(sources[0]) or source.data_ptr() != sources[0].data_ptr():
-+            raise RuntimeError(f"Packed IPC MoE binding did not preserve storage identity for {names}")
-+        return source
-     if any(source.ndim != target.ndim or source.shape[1:] != target.shape[1:] for source in sources):
-         raise ValueError(f"Packed IPC shape mismatch for {names}: target={target.shape}")
-     if any(source.stride() != target.stride() for source in sources):
-@@ -380,7 +474,13 @@ def bind_meta_base(model: torch.nn.Module, weights: Iterable[tuple]) -> dict[str
-                 raise NotImplementedError(f"Ignored vLLM target cannot consume a value transform: {name}")
-             ignored_names.append(name)
-             continue
--        target_name = _target_name(resolved_name, parameters)
-+        moe_binding = _moe_expert_binding(resolved_name, parameters)
-+        if moe_binding is not None:
-+            if shard_id is not None or order is not None:
-+                raise ValueError(f"Conflicting packed metadata for MoE expert base tensor {name}")
-+            target_name, shard_id, order = moe_binding
-+        else:
-+            target_name = _target_name(resolved_name, parameters)
-         groups[target_name].append((name, source, shard_id, order, transform))
- 
-     aliases: dict[int, list[str]] = defaultdict(list)
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py"
-index c58448c..e3d1c89 100644
---- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py"
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/rollout/vllm/utils/megatron_ipc_loader.py"
-@@ -159,7 +159,6 @@ class MegatronIPCModelLoader(BaseModelLoader):
-                 tuple(parameter.shape),
-                 parameter.stride(),
-                 parameter.storage_offset(),
--                parameter._version,
+             if self.engine_config.entropy_from_logits_with_chunking:
+                 entropy = vocab_parallel_entropy_with_chunking(
+                     logits,
+@@ -1349,9 +1354,13 @@ class MegatronEngineWithLMHead(MegatronEngine):
              )
-             for name, parameter in model.named_parameters(remove_duplicate=False)
-         }
-@@ -171,7 +170,6 @@ class MegatronIPCModelLoader(BaseModelLoader):
-                 tuple(parameter.shape),
-                 parameter.stride(),
-                 parameter.storage_offset(),
--                parameter._version,
-             )
-             if after != before[name]:
-                 raise RuntimeError(f"Post-load processing replaced shared base storage: {name}")
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/dequant_qwen35_122b_fp8_to_bf16.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/dequant_qwen35_122b_fp8_to_bf16.py"
-new file mode 100644
-index 0000000..34e9ecb
---- /dev/null
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/dequant_qwen35_122b_fp8_to_bf16.py"
-@@ -0,0 +1,308 @@
-+#!/usr/bin/env python3
-+"""Isolated FP8 -> BF16 dequantizer for Qwen3.5-122B-A10B-FP8.
-+
-+This is the 122B-specific bring-up script. It deliberately does NOT modify the
-+existing 27B dequantizer or output directories.
-+
-+Source:  /opt/models/Qwen3.5-122B-A10B-FP8
-+Output:  /opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT (must not already exist)
-+
-+The source checkpoint has 39 shards, 38,717 non-scale tensors (of which 37,939
-+are FP8 weights with BF16 ``weight_scale_inv`` 128x128 block scales) and 37,939
-+scale companions. Megatron-Bridge's own dequantize_fp8_scale_inv is reused so
-+numerics match the Bridge FP8 actor path. A new BF16 index is generated that
-+contains only dequantized tensors (no *weight_scale_inv entries).
-+"""
-+import argparse
-+import collections
-+import gc
-+import json
-+import os
-+import shutil
-+import sys
-+import time
-+from pathlib import Path
-+
-+import torch
-+from safetensors.torch import load_file, save_file
-+
-+sys.path.insert(0, "/workspace/learning/Megatron-Bridge/src")
-+from megatron.bridge.models.conversion.quantization_utils import (  # noqa: E402
-+    dequantize_fp8_scale_inv,
-+    is_fp8_tensor,
-+)
-+
-+SRC_DEFAULT = "/opt/models/Qwen3.5-122B-A10B-FP8"
-+DST_DEFAULT = "/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT"
-+RESULT_DIR_DEFAULT = "/workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218"
-+REF_BF16_CONFIG_DEFAULT = "/workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/bf16_config.json"
-+
-+
-+def log(msg: str) -> None:
-+    print(f"[{time.strftime('%Y-%m-%dT%H:%M:%S%z')}] {msg}", flush=True)
-+
-+
-+def deep_diff(a, b, path=""):
-+    """Return list of differences between two JSON-like objects."""
-+    diffs = []
-+    if type(a) is not type(b):
-+        return [f"{path}: type {type(a).__name__} != {type(b).__name__}"]
-+    if isinstance(a, dict):
-+        for k in sorted(set(a) | set(b)):
-+            if k not in a:
-+                diffs.append(f"{path}/{k}: only in reference ({b[k]!r})")
-+            elif k not in b:
-+                diffs.append(f"{path}/{k}: only in candidate ({a[k]!r})")
+         if not distillation_only:
+             # the cross entropy shifts fp32 logits in place; the score centering hook re-reads them in backward
+-            ret["log_probs"] = vocab_parallel_log_probs_from_logits(
+-                logits_bak.clone() if score_centering else logits_bak, label
+-            )
++            if os.getenv("VERL_CHUNKED_LOGPROBS", "0") == "1" and not score_centering:
++                # Optional: same per-token values, without keeping softmax and target mask until backward.
++                ret["log_probs"] = chunked_log_probs_from_logits(logits_bak, label)
 +            else:
-+                diffs.extend(deep_diff(a[k], b[k], f"{path}/{k}"))
-+    elif isinstance(a, list):
-+        if a != b:
-+            diffs.append(f"{path}: list mismatch ({a!r} != {b!r})")
-+    elif a != b:
-+        diffs.append(f"{path}: {a!r} != {b!r}")
-+    return diffs
++                ret["log_probs"] = vocab_parallel_log_probs_from_logits(
++                    logits_bak.clone() if score_centering else logits_bak, label
++                )
+ 
+         return ret
+ 
+@@ -1360,6 +1369,10 @@ class MegatronEngineWithLMHead(MegatronEngine):
+     ):
+         batch: TensorDict = next(batch_iter)
+ 
++        if os.getenv("VERL_EMPTY_CACHE_PER_MICRO_BATCH") == "1":
++            # Optional: return cached-but-unused segments before a micro-batch allocates its logits, so blocks
++            # left by a previous (differently sized) micro-batch are not held alongside new ones.
++            get_torch_device().empty_cache()
+         batch = batch.to(get_device_id())
+         use_fused_kernels = tu.get_non_tensor_data(
+             batch, key="use_fused_kernels", default=self.engine_config.use_fused_kernels
+diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/tensor_parallel.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/tensor_parallel.py"
+index dc7a3f8..f9453ec 100644
+--- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/tensor_parallel.py"
++++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine/megatron/utils/tensor_parallel.py"
+@@ -210,6 +210,51 @@ def vocab_parallel_log_probs_from_logits(logits, labels):
+     return -tensor_parallel.vocab_parallel_cross_entropy(vocab_parallel_logits=logits, target=labels)
+ 
+ 
++def chunked_log_probs_from_logits(logits, labels, chunk_size: int = 512):
++    """Per-token ``log p(label)``, the value of ``vocab_parallel_log_probs_from_logits`` for tensor parallel 1.
++
++    The stock cross entropy overwrites ``logits`` with the softmax and keeps it and a full-vocabulary target
++    mask alive until backward, then allocates a third full-size tensor for the gradient. This version leaves
++    ``logits`` untouched, keeps only that tensor for backward and works on ``chunk_size`` tokens at a time.
++    """
++    if mpu.get_tensor_model_parallel_world_size() != 1:
++        raise NotImplementedError("chunked_log_probs_from_logits only supports tensor parallel size 1")
++    return _ChunkedLogProbs.apply(logits, labels, chunk_size)
 +
 +
-+def main() -> int:
-+    ap = argparse.ArgumentParser()
-+    ap.add_argument("--src", default=SRC_DEFAULT)
-+    ap.add_argument("--dst", default=DST_DEFAULT)
-+    ap.add_argument("--result-dir", default=RESULT_DIR_DEFAULT)
-+    ap.add_argument("--reference-bf16-config", default=REF_BF16_CONFIG_DEFAULT)
-+    ap.add_argument("--threads", type=int, default=8)
-+    args = ap.parse_args()
++class _ChunkedLogProbs(torch.autograd.Function):
++    @staticmethod
++    def forward(ctx, logits, labels, chunk_size):
++        num_tokens = logits.shape[-2]
++        log_probs = torch.empty(logits.shape[:-1], dtype=torch.float32, device=logits.device)
++        for start in range(0, num_tokens, chunk_size):
++            chunk = logits[..., start : start + chunk_size, :]
++            predicted = chunk.gather(-1, labels[..., start : start + chunk_size].unsqueeze(-1))
++            logits_max = chunk.max(dim=-1, keepdim=True).values
++            # same operations as Megatron's cross entropy: log(sum(exp(x - max))) - (x[label] - max)
++            shifted = (chunk - logits_max).exp_()
++            log_probs[..., start : start + chunk_size] = (predicted - logits_max - shifted.sum(dim=-1, keepdim=True).log()).squeeze(-1)
++        if ctx.needs_input_grad[0]:
++            ctx.save_for_backward(logits, labels)
++            ctx.chunk_size = chunk_size
++        return log_probs
 +
-+    src = Path(args.src)
-+    dst = Path(args.dst)
-+    result_dir = Path(args.result_dir)
-+    result_dir.mkdir(parents=True, exist_ok=True)
-+    log_path = result_dir / "dequant_qwen35_122b.log"
++    @staticmethod
++    def backward(ctx, grad_output):
++        logits, labels = ctx.saved_tensors
++        grad_logits = torch.empty(logits.shape, dtype=torch.bfloat16, device=logits.device)
++        grad_output = grad_output.unsqueeze(-1)
++        for start in range(0, logits.shape[-2], ctx.chunk_size):
++            chunk = logits[..., start : start + ctx.chunk_size, :]
++            g = grad_output[..., start : start + ctx.chunk_size, :]
++            # d log p(label) / d logits = onehot(label) - softmax
++            grad = (chunk - chunk.max(dim=-1, keepdim=True).values).softmax(dim=-1).neg_()
++            grad.mul_(g)
++            grad.scatter_add_(-1, labels[..., start : start + ctx.chunk_size].unsqueeze(-1), g.to(grad.dtype))
++            grad_logits[..., start : start + ctx.chunk_size, :] = grad
++        return grad_logits, None, None
 +
-+    def flog(msg: str) -> None:
-+        line = f"[{time.strftime('%Y-%m-%dT%H:%M:%S%z')}] {msg}"
-+        print(line, flush=True)
-+        with log_path.open("a") as f:
-+            f.write(line + "\n")
 +
-+    # Never overwrite an existing model directory.
-+    if dst.exists():
-+        flog(f"ERROR destination already exists: {dst}; refusing to overwrite")
-+        return 2
+ def vocab_parallel_log_probs_from_logits_response_rmpad(input_ids, attention_mask, logits_rmpad, response_length):
+     """Similar to log_probs_from_logits_response_rmpad, but the logits_rmpad is now spliited across tensor parallel
+     region.
+diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine_workers.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine_workers.py"
+index 9e31f34..245e795 100644
+--- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine_workers.py"
++++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/code/verl/verl/workers/engine_workers.py"
+@@ -15,6 +15,7 @@ import asyncio
+ import functools
+ import logging
+ import os
++import time
+ from contextlib import nullcontext
+ from copy import deepcopy
+ from functools import partial
+@@ -60,6 +61,51 @@ from verl.workers.qat.low_precision import bf16_layers_at_start_end, real_nvfp4_
+ from verl.workers.rollout.base import BaseRollout, get_rollout_class
+ from verl.workers.utils.losses import ppo_loss
+ 
 +
-+    torch.set_num_threads(args.threads)
-+    cfg = json.loads((src / "config.json").read_text())
-+    quant = cfg.get("quantization_config")
-+    if not quant or quant.get("quant_method") != "fp8":
-+        flog(f"ERROR unexpected quantization_config: {quant}")
-+        return 3
-+    block_size = tuple(int(x) for x in quant["weight_block_size"])
-+    flog(f"START src={src} dst={dst} block_size={block_size} threads={args.threads}")
++# Opt-in memory snapshot for attribution runs (no effect unless VERL_MEM_SNAPSHOT_DIR is set).
++_MEM_SNAPSHOT = {"recording": False, "calls": 0}
 +
-+    # Compare source config (minus quantization) to official BF16 config if available.
-+    ref_cfg_path = Path(args.reference_bf16_config)
-+    if ref_cfg_path.exists():
-+        ref_cfg = json.loads(ref_cfg_path.read_text())
-+        cfg_noq = dict(cfg)
-+        cfg_noq.pop("quantization_config", None)
-+        diffs = deep_diff(cfg_noq, ref_cfg)
-+        if diffs:
-+            flog(f"ERROR config mismatch vs official BF16 config: {diffs[:10]}")
-+            return 4
-+        flog("config check: FP8 config minus quantization_config is identical to official BF16 config")
 +
-+    staging = dst.parent / f".{dst.name}.staging-{int(time.time())}"
-+    if staging.exists():
-+        flog(f"ERROR staging exists: {staging}")
-+        return 2
-+    staging.mkdir(parents=True)
-+    flog(f"staging={staging}")
++def _start_memory_snapshot() -> None:
++    """Start recording allocation history in this worker; see `_dump_memory_snapshot`."""
++    if not os.getenv("VERL_MEM_SNAPSHOT_DIR") or _MEM_SNAPSHOT["recording"]:
++        return
++    torch.cuda.memory._record_memory_history(max_entries=200_000)
++    _MEM_SNAPSHOT["recording"] = True
 +
-+    t_all = time.time()
-+    try:
-+        # Copy non-weight metadata (skip cache/logs and safetensors).
-+        copied_small = []
-+        for item in sorted(src.iterdir()):
-+            if item.is_dir():
-+                continue
-+            if item.suffix == ".safetensors":
-+                continue
-+            if item.name in {"download.log", "config.json", "model.safetensors.index.json"}:
-+                continue
-+            if item.name.startswith(".corrupt") or item.name.endswith(".part"):
-+                continue
-+            shutil.copy2(item, staging / item.name)
-+            copied_small.append(item.name)
-+        flog(f"copied metadata files: {copied_small}")
 +
-+        # Write cleaned BF16 config. Fields mirror the existing validated 27B
-+        # dequant convention plus the official BF16 config content.
-+        out_cfg = json.loads((src / "config.json").read_text())
-+        out_cfg.pop("quantization_config", None)
-+        out_cfg["dtype"] = "bfloat16"
-+        out_cfg["torch_dtype"] = "bfloat16"
-+        (staging / "config.json").write_text(json.dumps(out_cfg, indent=2, ensure_ascii=False) + "\n")
-+        flog("wrote config.json (quantization_config removed; dtype/torch_dtype=bfloat16)")
++def _dump_memory_snapshot(forward_only: bool) -> None:
++    """Write the allocation history gathered since the last dump, then keep recording."""
++    if not _MEM_SNAPSHOT["recording"]:
++        return
++    limit = int(os.getenv("VERL_MEM_SNAPSHOT_MAX_CALLS", "10"))
++    call = _MEM_SNAPSHOT["calls"]
++    _MEM_SNAPSHOT["calls"] = call + 1
++    if call >= limit:
++        return
++    import json
++    import socket
 +
-+        shards = sorted(src.glob("*.safetensors"))
-+        if len(shards) != 39:
-+            raise RuntimeError(f"expected 39 safetensors shards, found {len(shards)}")
-+        source_index = json.loads((src / "model.safetensors.index.json").read_text())
-+        source_wm = source_index["weight_map"]
-+
-+        out_weight_map = {}
-+        input_dtype_hist = collections.Counter()
-+        output_dtype_hist = collections.Counter()
-+        fp8_count = 0
-+        scale_count_dropped = 0
-+        non_fp8_float_count = 0
-+        non_fp8_other_count = 0
-+        total_tensor_bytes = 0
-+        shard_stats = []
-+
-+        for si, shard in enumerate(shards, 1):
-+            t0 = time.time()
-+            state = load_file(str(shard))
-+            t1 = time.time()
-+            out_state = {}
-+            local_fp8 = 0
-+            local_dropped_scales = 0
-+            for name, tensor in state.items():
-+                input_dtype_hist[str(tensor.dtype)] += 1
-+                if name.endswith("weight_scale_inv"):
-+                    scale_count_dropped += 1
-+                    local_dropped_scales += 1
-+                    continue
-+                if is_fp8_tensor(tensor):
-+                    scale = state.get(name + "_scale_inv")
-+                    if scale is None:
-+                        raise ValueError(f"{shard.name}:{name} is FP8 but has no scale companion")
-+                    out = dequantize_fp8_scale_inv(
-+                        tensor, scale, block_size=block_size, name=name
-+                    ).to(torch.bfloat16)
-+                    out_state[name] = out
-+                    fp8_count += 1
-+                    local_fp8 += 1
-+                elif tensor.dtype in (torch.float32, torch.bfloat16, torch.float16):
-+                    out_state[name] = tensor.to(torch.bfloat16)
-+                    non_fp8_float_count += 1
-+                else:
-+                    out_state[name] = tensor
-+                    non_fp8_other_count += 1
-+            # Ensure no scale companion for a non-FP8 tensor is silently orphaned.
-+            for name in state:
-+                if name.endswith("weight_scale_inv"):
-+                    base = name[: -len("_scale_inv")]
-+                    if base not in state:
-+                        raise ValueError(f"{shard.name}: orphaned scale key {name}")
-+            t2 = time.time()
-+            out_path = staging / shard.name
-+            save_file(out_state, str(out_path))
-+            t3 = time.time()
-+            for name, tensor in out_state.items():
-+                if name in out_weight_map:
-+                    raise ValueError(f"duplicate tensor key across shards: {name}")
-+                out_weight_map[name] = shard.name
-+                output_dtype_hist[str(tensor.dtype)] += 1
-+                total_tensor_bytes += tensor.numel() * tensor.element_size()
-+            shard_stats.append(
-+                {
-+                    "shard": shard.name,
-+                    "keys_in": len(state),
-+                    "keys_out": len(out_state),
-+                    "fp8_dequant": local_fp8,
-+                    "scales_dropped": local_dropped_scales,
-+                    "load_s": round(t1 - t0, 3),
-+                    "dequant_s": round(t2 - t1, 3),
-+                    "save_s": round(t3 - t2, 3),
-+                    "out_bytes": out_path.stat().st_size,
-+                }
-+            )
-+            flog(
-+                f"shard {si:02d}/39 {shard.name}: in={len(state)} out={len(out_state)} "
-+                f"fp8={local_fp8} scales_dropped={local_dropped_scales} "
-+                f"load={t1-t0:.2f}s dequant={t2-t1:.2f}s save={t3-t2:.2f}s "
-+                f"out_bytes={out_path.stat().st_size}"
-+            )
-+            del state
-+            del out_state
-+            gc.collect()
-+
-+        if any("float8" in d or "uint8" in d for d in output_dtype_hist):
-+            raise RuntimeError(f"FP8 leftovers in output: {dict(output_dtype_hist)}")
-+        if scale_count_dropped != sum(1 for k in source_wm if k.endswith("weight_scale_inv")):
-+            raise RuntimeError("dropped scale count does not match source index scale count")
-+        src_non_scale = {k for k in source_wm if not k.endswith("weight_scale_inv")}
-+        if set(out_weight_map) != src_non_scale:
-+            missing = sorted(src_non_scale - set(out_weight_map))[:5]
-+            extra = sorted(set(out_weight_map) - src_non_scale)[:5]
-+            raise RuntimeError(f"weight map mismatch missing={missing} extra={extra}")
-+        for k, shard in source_wm.items():
-+            if k.endswith("weight_scale_inv"):
-+                continue
-+            if out_weight_map.get(k) != shard:
-+                raise RuntimeError(f"shard mapping changed for {k}: {out_weight_map.get(k)} != {shard}")
-+        if any(k.endswith("weight_scale_inv") for k in out_weight_map):
-+            raise RuntimeError("scale key leaked into output weight map")
-+
-+        ordered_wm = {k: out_weight_map[k] for k in sorted(out_weight_map)}
-+        out_index = {
-+            "metadata": {"total_size": total_tensor_bytes},
-+            "weight_map": ordered_wm,
-+        }
-+        (staging / "model.safetensors.index.json").write_text(
-+            json.dumps(out_index, ensure_ascii=False, separators=(",", ":")) + "\n"
++    out_dir = os.getenv("VERL_MEM_SNAPSHOT_DIR")
++    os.makedirs(out_dir, exist_ok=True)
++    stem = f"{socket.gethostname()}_pid{os.getpid()}_call{call}_{'logprob' if forward_only else 'train'}"
++    torch.cuda.memory._dump_snapshot(os.path.join(out_dir, stem + ".pickle"))
++    with open(os.path.join(out_dir, stem + ".json"), "w") as f:
++        json.dump(
++            {
++                "time": time.time(),
++                "forward_only": forward_only,
++                "allocated_gb": torch.cuda.memory_allocated() / 1024**3,
++                "reserved_gb": torch.cuda.memory_reserved() / 1024**3,
++                "peak_allocated_gb": torch.cuda.max_memory_allocated() / 1024**3,
++                "peak_reserved_gb": torch.cuda.max_memory_reserved() / 1024**3,
++            },
++            f,
 +        )
++    if _MEM_SNAPSHOT["calls"] >= limit:
++        torch.cuda.memory._record_memory_history(enabled=None)
++        _MEM_SNAPSHOT["recording"] = False
 +
-+        # Basic structural validation of staged directory.
-+        small_files = sorted(p.name for p in staging.iterdir() if p.is_file() and p.suffix != ".safetensors")
-+        out_shards = sorted(staging.glob("*.safetensors"))
-+        out_bytes = sum(p.stat().st_size for p in out_shards)
-+        if len(out_shards) != 39:
-+            raise RuntimeError(f"expected 39 output shards, found {len(out_shards)}")
-+        if "config.json" not in small_files or "model.safetensors.index.json" not in small_files:
-+            raise RuntimeError("missing config/index in staging")
-+        cfg_check = json.loads((staging / "config.json").read_text())
-+        if "quantization_config" in cfg_check:
-+            raise RuntimeError("quantization_config still present in output config")
-+
-+        # Atomic publish of fully written staging directory.
-+        os.rename(staging, dst)
-+        elapsed = time.time() - t_all
-+        report = {
-+            "src": str(src),
-+            "dst": str(dst),
-+            "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-+            "elapsed_s": round(elapsed, 2),
-+            "shards": len(out_shards),
-+            "small_files": small_files,
-+            "input_dtype_hist": dict(input_dtype_hist),
-+            "output_dtype_hist": dict(output_dtype_hist),
-+            "fp8_weights_dequantized": fp8_count,
-+            "scale_keys_dropped": scale_count_dropped,
-+            "non_fp8_float_to_bf16": non_fp8_float_count,
-+            "non_fp8_other_preserved": non_fp8_other_count,
-+            "weight_map_keys": len(ordered_wm),
-+            "total_tensor_bytes": total_tensor_bytes,
-+            "output_safetensors_bytes": out_bytes,
-+            "block_size": list(block_size),
-+            "reference_bf16_config_checked": ref_cfg_path.exists(),
-+            "shard_stats": shard_stats,
-+        }
-+        (result_dir / "dequant_report.json").write_text(json.dumps(report, indent=2) + "\n")
-+        flog(
-+            f"DONE dst={dst} elapsed={elapsed:.1f}s shards={len(out_shards)} "
-+            f"keys={len(ordered_wm)} fp8_dequant={fp8_count} scales_dropped={scale_count_dropped} "
-+            f"out_dtype={dict(output_dtype_hist)} total_tensor_bytes={total_tensor_bytes} "
-+            f"output_safetensors_bytes={out_bytes}"
-+        )
-+        (result_dir / "dequant.exit-code").write_text("0\n")
-+        return 0
-+    except Exception as e:
-+        flog(f"FAILED: {type(e).__name__}: {e}")
-+        # leave staging dir in place for diagnosis, never publish partial dst
-+        (result_dir / "dequant.exit-code").write_text("1\n")
-+        return 1
-+
-+
-+if __name__ == "__main__":
-+    raise SystemExit(main())
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/preflight_tiny_bridge.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/preflight_tiny_bridge.py"
-new file mode 100644
-index 0000000..5019d6a
---- /dev/null
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/preflight_tiny_bridge.py"
-@@ -0,0 +1,273 @@
-+#!/usr/bin/env python3
-+"""Tiny Qwen3.5 MoE bring-up preflight: Bridge model -> consolidation -> IPC bind.
-+
-+Runs in a single container process (1 GPU visible) with a synthetic tiny
-+Qwen3.5-MoE HF directory. It never touches the real 122B checkpoint.
-+"""
-+from __future__ import annotations
-+
-+import json
-+import os
-+import pathlib
-+import shutil
-+import sys
-+import traceback
-+
-+import torch
-+
-+os.environ.setdefault("VERL_QKV_STORAGE_LAYOUT", "projection_contiguous")
-+
-+TINY_DIR = pathlib.Path(os.environ.get("TINY_HF_DIR", "/tmp/qwen35_tiny_vllm"))
-+OFFICIAL_DIR = pathlib.Path("/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT")
-+
-+
-+def prepare_tiny_hf():
-+    TINY_DIR.mkdir(parents=True, exist_ok=True)
-+    config = json.loads((TINY_DIR / "config.json").read_text()) if (TINY_DIR / "config.json").exists() else None
-+    if config is None:
-+        config = json.loads((OFFICIAL_DIR / "config.json").read_text())
-+        text = config["text_config"]
-+        text.update(
-+            num_hidden_layers=8,
-+            layer_types=["linear_attention", "linear_attention", "linear_attention", "full_attention"] * 2,
-+            hidden_size=256,
-+            num_attention_heads=8,
-+            num_key_value_heads=2,
-+            head_dim=32,
-+            linear_num_key_heads=4,
-+            linear_num_value_heads=8,
-+            linear_key_head_dim=32,
-+            linear_value_head_dim=32,
-+            linear_conv_kernel_dim=4,
-+            moe_intermediate_size=32,
-+            shared_expert_intermediate_size=32,
-+            num_experts=4,
-+            num_experts_per_tok=2,
-+            mtp_num_hidden_layers=0,
-+            max_position_embeddings=2048,
-+            vocab_size=1024,
-+            rope_parameters={**text["rope_parameters"], "mrope_section": [1, 1, 2]},
-+        )
-+        vision = config["vision_config"]
-+        vision.update(depth=2, hidden_size=64, intermediate_size=128, num_heads=4, out_hidden_size=256)
-+        config["tie_word_embeddings"] = False
-+        (TINY_DIR / "config.json").write_text(json.dumps(config, indent=2))
-+    for src in OFFICIAL_DIR.iterdir():
-+        if src.suffix == ".safetensors" or src.name in {"config.json", "README.md", "LICENSE"}:
-+            continue
-+        if src.is_file() and not (TINY_DIR / src.name).exists():
-+            shutil.copy2(src, TINY_DIR / src.name)
-+    from safetensors.torch import save_file
-+
-+    if not (TINY_DIR / "model.safetensors").exists():
-+        save_file({"placeholder": torch.zeros(1, dtype=torch.bfloat16)}, str(TINY_DIR / "model.safetensors"))
-+
-+
-+def main():
-+    torch.cuda.set_device(0)
-+    os.environ.setdefault("RANK", "0")
-+    os.environ.setdefault("WORLD_SIZE", "1")
-+    os.environ.setdefault("LOCAL_RANK", "0")
-+    os.environ.setdefault("MASTER_ADDR", "127.0.0.1")
-+    os.environ.setdefault("MASTER_PORT", "29631")
-+    prepare_tiny_hf()
-+
-+    from megatron.bridge import AutoBridge
-+    from megatron.core import parallel_state
-+
-+    print("TINY_DIR", TINY_DIR)
-+    bridge = AutoBridge.from_hf_pretrained(str(TINY_DIR), trust_remote_code=False)
-+    provider = bridge.to_megatron_provider(load_weights=False)
-+    print("provider", type(provider).__name__, "num_layers", provider.num_layers, "mtp", getattr(provider, "mtp_num_layers", None))
-+    overrides = dict(
-+        tensor_model_parallel_size=1,
-+        pipeline_model_parallel_size=1,
-+        expert_model_parallel_size=1,
-+        expert_tensor_parallel_size=1,
-+        context_parallel_size=1,
-+        virtual_pipeline_model_parallel_size=None,
-+        sequence_parallel=False,
-+        variable_seq_lengths=True,
-+        attention_backend="unfused",
-+        moe_token_dispatcher_type="alltoall",
-+        moe_router_load_balancing_type="none",
-+        pipeline_model_parallel_layout="Et*8L",
-+        freeze_language_model=True,
-+        freeze_vision_model=True,
-+        freeze_vision_projection=True,
-+        mtp_num_layers=None,
-+    )
-+    provider.apply_overrides_and_finalize(dtype=torch.bfloat16, overrides=overrides)
-+    print("finalized", type(provider).__name__, "layout", provider.pipeline_model_parallel_layout)
-+
-+    from verl.workers.engine.megatron.utils.moe_storage import consolidate_moe_expert_storage
-+
-+    def pre_wrap(models):
-+        # Freeze all params like PEFT freeze_language_model would, before DDP.
-+        for chunk in models:
-+            for p in chunk.parameters():
-+                p.requires_grad_(False)
-+        consolidate_moe_expert_storage(models)
-+        return models
-+
-+    provider.register_pre_wrap_hook(pre_wrap)
-+    models = provider.provide_distributed_model(
-+        wrap_with_ddp=False,
-+        ddp_config=None,
-+        fp16=False,
-+        bf16=True,
-+        use_megatron_fsdp=False,
-+    )
-+    print("models", len(models), type(models[0]))
-+    named = list(models[0].named_parameters(remove_duplicate=False))
-+    interesting = [
-+        (n, tuple(p.shape), str(p.dtype), p.requires_grad, p.data_ptr(), p.untyped_storage().data_ptr(), p.storage_offset())
-+        for n, p in named
-+        if any(k in n for k in ["mlp.experts", "mlp.router", "shared_experts", "layers.0.self_attention", "layers.3.self_attention"])
-+    ]
-+    for row in interesting[:80]:
-+        print("PARAM", row)
-+
-+    # Verify grouped expert storage.
-+    for module_name, module in models[0].named_modules():
-+        if not any(module_name.endswith(s) for s in (".mlp.experts.linear_fc1", ".mlp.experts.linear_fc2")):
-+            continue
-+        ps = [(n, p) for n, p in module.named_parameters(recurse=False)]
-+        weights = sorted([(int(n[6:]), p) for n, p in ps if n.startswith("weight")])
-+        if len(weights) > 1:
-+            ptrs = {p.untyped_storage().data_ptr() for _, p in weights}
-+            print("GROUPED", module_name, "experts", len(weights), "storages", len(ptrs), "shape", tuple(weights[0][1].shape), "offset0", weights[0][1].storage_offset(), "offset1", weights[1][1].storage_offset())
-+
-+    # collect_pp_base from the Megatron model.
-+    from verl.workers.engine.megatron.utils.base_share import collect_pp_base
-+
-+    weights = collect_pp_base(bridge, models)
-+    print("COLLECT count", len(weights))
-+    names = [w[0] for w in weights]
-+    print("COLLECT experts", sum(".mlp.experts." in n for n in names))
-+    for pat in [
-+        "language_model.layers.0.mlp.experts.0.gate_proj",
-+        "language_model.layers.0.mlp.experts.0.up_proj",
-+        "language_model.layers.0.mlp.experts.0.down_proj",
-+        "language_model.layers.0.mlp.router.weight",
-+        "language_model.layers.0.mlp.shared_experts.weight",
-+        "language_model.layers.0.linear_attention",
-+        "language_model.layers.0.mlp.gate",
-+        "vision_model",
-+    ]:
-+        hits = [n for n in names if pat in n]
-+        print("PAT", pat, "hits", len(hits), "sample", hits[:3])
-+    # Show canonical expert names from collected weights.
-+    expert_names = [n for n in names if ".mlp.experts.0." in n]
-+    print("EXPERT0 NAMES", expert_names[:20])
-+    print("ALL first 30", names[:30])
-+
-+    # Build vLLM tiny meta model and bind via in-process payload round trip.
-+    from vllm.config import LoadConfig, ModelConfig, VllmConfig
-+    from vllm.config.vllm import set_current_vllm_config
-+    from vllm.distributed import init_distributed_environment, initialize_model_parallel
-+
-+    # Clean up megatron distributed before vLLM init? Both in same proc; destroy first.
-+    torch.distributed.destroy_process_group()
-+    if parallel_state.is_initialized():
-+        parallel_state.destroy_model_parallel()
-+    torch.cuda.empty_cache()
-+    os.environ["MASTER_PORT"] = "29632"
-+
-+    mc = ModelConfig(model=str(TINY_DIR), dtype="bfloat16", trust_remote_code=False, skip_tokenizer_init=True, max_model_len=2048)
-+    from vllm.config.kernel import KernelConfig
-+    from vllm.config.lora import LoRAConfig
-+    lora_cfg = LoRAConfig(max_lora_rank=8, max_loras=1, lora_dtype="auto")
-+    vc = VllmConfig(
-+        model_config=mc,
-+        load_config=LoadConfig(load_format="dummy"),
-+        kernel_config=KernelConfig(moe_backend="triton"),
-+        lora_config=lora_cfg,
-+    )
-+    with set_current_vllm_config(vc):
-+        init_distributed_environment(world_size=1, rank=0, distributed_init_method="tcp://127.0.0.1:29632", local_rank=0, backend="nccl")
-+        initialize_model_parallel(tensor_model_parallel_size=1, pipeline_model_parallel_size=1)
-+        from vllm.model_executor.layers.fusion import mm_input_norm
-+        from vllm.model_executor.models.qwen3_5 import Qwen3_5MoeForConditionalGeneration
-+        from verl.workers.rollout.vllm.utils.zero_centered_norm import patch_zero_centered_rms_norm_gated
-+        from vllm.utils.torch_utils import set_default_torch_dtype
-+
-+        patch_zero_centered_rms_norm_gated()
-+        # tiny vision input norm creation needs processor; uses fixed config from model_config
-+        with set_default_torch_dtype(mc.dtype):
-+            with torch.device("meta"):
-+                vmodel = Qwen3_5MoeForConditionalGeneration(vllm_config=vc, prefix="model")
-+        print("VLLM params", len(list(vmodel.named_parameters(remove_duplicate=False))), "meta buffers", sum(b.is_meta for b in vmodel.buffers()))
-+        # Bind
-+        from verl.workers.rollout.vllm.utils.megatron_ipc_common import (
-+            bind_meta_base,
-+            build_ipc_payload,
-+            copied_base_bytes,
-+            restore_ipc_payload,
-+        )
-+        payload = build_ipc_payload(weights, lambda t: t)
-+        restored, retained = restore_ipc_payload(payload, lambda h, i: h, torch.cuda.current_device())
-+        stats = bind_meta_base(vmodel, restored)
-+        print("BIND stats", {k: v for k, v in stats.items() if k not in ("names", "retained")})
-+        vmodel._megatron_base_ipc_refs = retained + stats.pop("retained")
-+        # Materialize runtime buffers like loader.
-+        from verl.workers.rollout.vllm.utils.megatron_ipc_loader import _materialize_runtime_buffers
-+
-+        _materialize_runtime_buffers(vmodel, torch.device("cuda"), mc)
-+        from vllm.model_executor.model_loader.utils import process_weights_after_loading
-+
-+        before = {
-+            n: (p.data_ptr(), p.untyped_storage().data_ptr(), tuple(p.shape), p.stride(), p.storage_offset(), p._version)
-+            for n, p in vmodel.named_parameters(remove_duplicate=False)
-+        }
-+        process_weights_after_loading(vmodel, mc, torch.device("cuda"))
-+        replaced = {}
-+        for n, p in vmodel.named_parameters(remove_duplicate=False):
-+            now = (p.data_ptr(), p.untyped_storage().data_ptr(), tuple(p.shape), p.stride(), p.storage_offset(), p._version)
-+            if now != before[n]:
-+                diffs = [i for i, (a, b) in enumerate(zip(before[n], now)) if a != b]
-+                replaced[n] = (diffs, before[n], now)
-+        print("POST_LOAD replaced", list(replaced)[:4], "count", len(replaced), "detail", next(iter(replaced.items()), None))
-+        print("NONFINITE", [n for n, p in vmodel.named_parameters(remove_duplicate=False) if not torch.isfinite(p).all().item()][:10])
-+        print("COPIED", copied_base_bytes(vmodel, vmodel._megatron_base_ipc_refs))
-+        audit_before_lora = {
-+            n: (p.data_ptr(), p.untyped_storage().data_ptr(), tuple(p.shape), p.stride(), p.storage_offset(), p._version)
-+            for n, p in vmodel.named_parameters(remove_duplicate=False)
-+        }
-+        # LoRA wrapping: mimic vLLM LoRA manager creation after loading.
-+        from vllm.lora.model_manager import LoRAModelManager
-+        lora_manager = LoRAModelManager(
-+            vmodel,
-+            max_num_seqs=1,
-+            max_num_batched_tokens=1024,
-+            vocab_size=mc.hf_text_config.vocab_size,
-+            lora_config=lora_cfg,
-+            device=torch.device("cuda"),
-+            vllm_config=vc,
-+        )
-+        lora_types = {}
-+        for n, m in vmodel.named_modules():
-+            lora_types[type(m).__name__] = lora_types.get(type(m).__name__, 0) + 1
-+        print("LORA manager modules", len(lora_manager.modules), "types", {k: v for k, v in lora_types.items() if "LoRA" in k})
-+        audit_after_lora = {
-+            n.replace(".base_layer", ""): (p.data_ptr(), p.untyped_storage().data_ptr(), tuple(p.shape), p.stride(), p.storage_offset(), p._version)
-+            for n, p in vmodel.named_parameters(remove_duplicate=False)
-+        }
-+        changed_after_lora = [n for n, v in audit_after_lora.items() if audit_before_lora.get(n) != v]
-+        print("LORA changed_base", changed_after_lora[:10], "count", len(changed_after_lora))
-+        print("LORA copied", copied_base_bytes(vmodel, vmodel._megatron_base_ipc_refs))
-+        lora_tensor_bytes = 0
-+        lora_param_counts = 0
-+        for module in lora_manager.modules.values():
-+            for key in ("w13_lora_a_stacked", "w13_lora_b_stacked", "w2_lora_a_stacked", "w2_lora_b_stacked"):
-+                for t in getattr(module, key, ()):
-+                    lora_tensor_bytes += t.numel() * t.element_size()
-+        print("LORA moe_buffer_bytes", lora_tensor_bytes, "torch_allocated", torch.cuda.memory_allocated() // (1024 * 1024))
-+
-+
-+if __name__ == "__main__":
-+    try:
-+        main()
-+    except Exception:
-+        traceback.print_exc()
-+        sys.exit(1)
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/prepare_qwen35_122b_download.py" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/prepare_qwen35_122b_download.py"
-new file mode 100644
-index 0000000..4232d57
---- /dev/null
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/diagnostics/prepare_qwen35_122b_download.py"
-@@ -0,0 +1,84 @@
-+#!/usr/bin/env python3
-+"""Prepare deterministic, per-node file partitions for the Qwen3.5-122B FP8 download.
-+
-+The ModelScope manifest (modelscope_manifest.json) is fetched from the official
-+Qwen/Qwen3.5-122B-A10B-FP8 repository. Every file is pinned by its blob commit
-+and sha256. Shards are partitioned by projected download time using measured
-+per-node throughput; small files are fetched on every node for convenience.
-+"""
-+import json
-+import pathlib
-+import sys
-+
-+HERE = pathlib.Path(__file__).resolve().parent
-+MANIFEST = HERE / "modelscope_manifest.json"
-+
-+# Measured single-stream ModelScope throughput (bytes/s) on 2026-12-18.
-+SPEEDS = {
-+    "node2": 13.5e6,  # primary high-throughput downloader
-+    "node3": 3.5e6,
-+    "node1": 3.0e6,
-+}
-+
-+
-+def main() -> int:
-+    raw = json.loads(MANIFEST.read_text())
-+    files = raw["Data"]["Files"]
-+    if len(files) != 53:
-+        raise SystemExit(f"unexpected file count {len(files)}")
-+    shards = [f for f in files if f["Name"].endswith(".safetensors")]
-+    small = [f for f in files if not f["Name"].endswith(".safetensors")]
-+    if len(shards) != 39:
-+        raise SystemExit(f"unexpected shard count {len(shards)}")
-+    for f in files:
-+        if not f.get("Sha256") or not f.get("Size"):
-+            raise SystemExit(f"manifest entry missing sha/size: {f}")
-+
-+    assigned = {node: [] for node in SPEEDS}
-+    assigned_bytes = {node: 0 for node in SPEEDS}
-+    # Longest-processing-time greedy balance using projected time.
-+    for f in sorted(shards, key=lambda x: x["Size"], reverse=True):
-+        node = min(SPEEDS, key=lambda n: (assigned_bytes[n] + f["Size"]) / SPEEDS[n])
-+        assigned[node].append(f)
-+        assigned_bytes[node] += f["Size"]
-+
-+    total = sum(f["Size"] for f in files)
-+    for node in ("node2", "node3", "node1"):
-+        part_files = sorted(assigned[node], key=lambda x: x["Name"])
-+        # Prepend small files so they are available early (and verify manifest).
-+        files_for_node = sorted(small, key=lambda x: x["Name"]) + part_files
-+        payload = {
-+            "node": node,
-+            "model": "Qwen/Qwen3.5-122B-A10B-FP8",
-+            "platform": "ModelScope",
-+            "manifest": MANIFEST.name,
-+            "files": [
-+                {
-+                    "name": f["Name"],
-+                    "size": f["Size"],
-+                    "sha256": f["Sha256"],
-+                    "revision": f["Revision"],
-+                }
-+                for f in files_for_node
-+            ],
-+        }
-+        out = HERE / f"partition_{node}.json"
-+        out.write_text(json.dumps(payload, indent=2))
-+        shard_bytes = assigned_bytes[node]
-+        nshards = len(assigned[node])
-+        eta_min = shard_bytes / SPEEDS[node] / 60
-+        print(
-+            f"{node}: shards={nshards:2d} shard_bytes={shard_bytes/1e9:7.3f} GB "
-+            f"projected={eta_min:5.1f} min at {SPEEDS[node]/1e6:4.1f} MB/s "
-+            f"(plus {len(small)} small files)"
-+        )
-+    print(f"total bytes={total} ({total/1e9:.3f} GB)")
-+
-+    checksums = "".join(f"{f['Sha256']}  {f['Name']}\n" for f in sorted(files, key=lambda x: x["Name"]))
-+    (HERE / "checksums.sha256").write_text(checksums)
-+    print("wrote checksums.sha256", len(checksums))
-+    return 0
-+
-+
-+if __name__ == "__main__":
-+    raise SystemExit(main())
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_122b_regression_checks.sh" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_122b_regression_checks.sh"
-new file mode 100755
-index 0000000..120d67d
---- /dev/null
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_122b_regression_checks.sh"
-@@ -0,0 +1,134 @@
-+#!/usr/bin/env bash
-+# Post-122B-isolation regression check:
-+#   Phase A: 27B natural teacher-forcing 4 arms x 3 runs (new non-reused run names)
-+#   Phase B: 3B real-rollout aligned native/shared main pair (new run names)
-+# Existing verified launchers and precision_closure runners are invoked unchanged.
-+set -uo pipefail
-+HOST_ROOT=/home/shanhaizhibian/yw/learning/pp3-single-opt
-+PC="$HOST_ROOT/results/precision_closure"
-+REG="$HOST_ROOT/results/qwen35_122b_bringup_20261218/regression"
-+mkdir -p "$REG"
-+STATUS="$REG/regression_status.txt"
-+PREFIX="reg122b-tf2-"
-+B_PREFIX="reg122b-3b-b-main-"
-+echo "start $(date -Is)" > "$STATUS"
-+
-+fail() {
-+  echo "FAIL: $* $(date -Is)" | tee -a "$STATUS"
-+  exit 90
-+}
-+
-+# Ensure no stale run directories will be reused.
-+while read -r arm rep _oldname; do
-+  run="${PREFIX}${arm}-r${rep}"
-+  [[ ! -e "$PC/runs/$run" ]] || fail "refusing existing run dir $run"
-+  [[ ! -e "$PC/output/$run" ]] || fail "refusing existing output dir $run"
-+done < <(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print(x["arm"], x["rep"], x["run_name"]) for x in d["order"]]' "$PC/a_run_order.json")
-+
-+# ---------- Phase A: 27B natural teacher-forcing matrix ----------
-+FIXTURE="${FIXTURE:-/workspace/learning/pp3-single-opt/results/precision_closure/fixtures/teacher_forcing_27b_natural_58.json}"
-+FIXTURE_HOST="${FIXTURE_HOST:-$PC/fixtures/teacher_forcing_27b_natural_58.json}"
-+while read -r arm rep _oldname; do
-+  run_name="${PREFIX}${arm}-r${rep}"
-+  run_dir="$PC/runs/$run_name"
-+  common=(
-+    "RUN_NAME=$run_name"
-+    "OUTPUT=/workspace/learning/pp3-single-opt/results/precision_closure/output/$run_name"
-+    "INIT_ROLLOUT_BEFORE_ACTOR=false"
-+    "QKV_STORAGE_LAYOUT=projection_contiguous"
-+    "ENFORCE_EAGER=true"
-+    "PARAM_OFFLOAD=false"
-+    "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False"
-+    "KV_CACHE_BYTES=536870912"
-+    "NCCL_MIN_NCHANNELS=1" "NCCL_MAX_NCHANNELS=1" "VLLM_PP_NCCL_CUMEM_ENABLE=0"
-+    "AGENT_WORKERS=1" "MAX_NUM_SEQS=3"
-+    "FULL_DETERMINISM=false" "LOGP_PROBS_MODE=raw_logprobs" "CALCULATE_LOG_PROBS=false"
-+    "FILTER_GROUPS=false" "IGNORE_EOS=true" "TEMPERATURE=1.0" "TOP_K=-1"
-+    "TOTAL_STEPS=1" "SAVE_FREQ=-1" "SHUFFLE=false"
-+    "VERL_PRECISION_CLOSURE_FIXTURE=$FIXTURE"
-+    "VERL_PRECISION_CLOSURE_OUTPUT=/workspace/learning/pp3-single-opt/results/precision_closure/runs/$run_name/fixture_scores.jsonl"
-+    "VERL_MEMORY_TRACE=0" "VERL_MEMORY_PHASE_MARKERS=0"
-+  )
-+  case "$arm" in
-+    n1) extra=("SHARE_MEGATRON_BASE=false" "ROLLOUT_LOAD_FORMAT=auto" "VLLM_GDN_DECODE_KERNEL=cuda" "VERL_TEST_NATIVE_NORM_ADD_FP32=0") ;;
-+    n2) extra=("SHARE_MEGATRON_BASE=false" "ROLLOUT_LOAD_FORMAT=auto" "VLLM_GDN_DECODE_KERNEL=triton" "VERL_TEST_NATIVE_NORM_ADD_FP32=0") ;;
-+    n3) extra=("SHARE_MEGATRON_BASE=false" "ROLLOUT_LOAD_FORMAT=auto" "VLLM_GDN_DECODE_KERNEL=triton" "VERL_TEST_NATIVE_NORM_ADD_FP32=1") ;;
-+    s)  extra=("SHARE_MEGATRON_BASE=true" "ROLLOUT_LOAD_FORMAT=auto" "VLLM_GDN_DECODE_KERNEL=triton" "VERL_TEST_NATIVE_NORM_ADD_FP32=0") ;;
-+    *) fail "unknown arm $arm" ;;
-+  esac
-+  echo "A start $run_name arm=$arm rep=$rep $(date -Is)" | tee -a "$STATUS"
-+  "$PC/run_job.sh" "$run_name" run_q38_27b_bf16_ipc.sh "${common[@]}" "${extra[@]}"
-+  rc=$?
-+  echo "A run_job_rc=$rc $run_name $(date -Is)" | tee -a "$STATUS"
-+  [[ $rc -eq 0 ]] || fail "run_job nonzero $rc for $run_name"
-+  [[ "$(cat "$run_dir/render.exit-code" 2>/dev/null)" == "0" ]] || fail "render.exit-code != 0 for $run_name"
-+  [[ "$(cat "$run_dir/exit-code" 2>/dev/null)" == "0" ]] || fail "exit-code != 0 for $run_name"
-+  if grep -aqE "Worker proc .*died unexpectedly" "$run_dir/run.log" 2>/dev/null; then
-+    fail "worker death detected in $run_name"
-+  fi
-+  python3 "$PC/check_run_scores.py" --fixture "$FIXTURE_HOST" --run-dir "$run_dir" | tee -a "$STATUS"
-+  crc=${PIPESTATUS[0]}
-+  [[ $crc -eq 0 ]] || fail "score validation failed $crc for $run_name"
-+done < <(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [print(x["arm"], x["rep"], x["run_name"]) for x in d["order"]]' "$PC/a_run_order.json")
-+
-+echo "A analyze start $(date -Is)" | tee -a "$STATUS"
-+docker exec q38-mg bash -lc "cd /workspace/learning/pp3-single-opt && .venv/bin/python /workspace/learning/pp3-single-opt/results/precision_closure/analyze_teacher_forcing.py --fixture $FIXTURE --runs-dir /workspace/learning/pp3-single-opt/results/precision_closure/runs --prefix $PREFIX --out /workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/regression/ANALYSIS_27B_TF2.json" | tee -a "$STATUS"
-+arc=${PIPESTATUS[0]}
-+echo "A analyze rc=$arc $(date -Is)" | tee -a "$STATUS"
-+[[ $arc -eq 0 ]] || fail "analyze_teacher_forcing failed $arc"
-+
-+# ---------- Phase B: 3B real rollout -> backward aligned native/shared main pair ----------
-+run_b_one() {
-+  local arm="$1" run="${B_PREFIX}$2"
-+  local extra=()
-+  if [[ $arm == native ]]; then
-+    extra=(SHARE_MEGATRON_BASE=false VERL_BASE_CONTENT_AUDIT=0)
-+  else
-+    extra=(SHARE_MEGATRON_BASE=true VERL_BASE_CONTENT_AUDIT=1)
-+  fi
-+  local out="/workspace/learning/pp3-single-opt/results/precision_closure/output/$run"
-+  [[ ! -e "$PC/runs/$run" ]] || fail "refusing existing run dir $run"
-+  [[ ! -e "$PC/output/$run" ]] || fail "refusing existing output dir $run"
-+  echo "B start $run arm=$arm $(date -Is)" | tee -a "$STATUS"
-+  "$PC/run_job_3b.sh" "$run" run_q25_3b_pp3_single.sh \
-+    "RUN_NAME=$run" "OUTPUT=$out" \
-+    "DATA=/workspace/learning/pp3-single-opt/results/precision_closure/fixtures/train-natural-3b-8prompts.parquet" \
-+    "TOTAL_STEPS=3" "TOTAL_EPOCHS=3" \
-+    "TRAIN_BATCH_SIZE=8" "GEN_BATCH_SIZE=8" "PPO_MINI_BATCH_SIZE=8" \
-+    "SAVE_FREQ=-1" "MAX_RESPONSE_LENGTH=256" "TEMPERATURE=1.0" "TOP_K=-1" \
-+    "SHUFFLE=false" "IGNORE_EOS=false" "FILTER_GROUPS=false" \
-+    "KV_CACHE_BYTES=536870912" "MAX_NUM_SEQS=24" \
-+    "NCCL_MIN_NCHANNELS=1" "NCCL_MAX_NCHANNELS=1" "VLLM_PP_NCCL_CUMEM_ENABLE=0" "AGENT_WORKERS=1" \
-+    "FULL_DETERMINISM=true" "CALCULATE_LOG_PROBS=true" "LOGP_PROBS_MODE=processed_logprobs" \
-+    "ENFORCE_EAGER=false" "VLLM_CUDAGRAPH_MODE=PIECEWISE" "INIT_ROLLOUT_BEFORE_ACTOR=false" \
-+    "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False" "QKV_STORAGE_LAYOUT=projection_contiguous" \
-+    "ROLLOUT_LOAD_FORMAT=auto" \
-+    "ROLLOUT_DATA_DIR=$out/rollout" \
-+    "VERL_TRAIN_PARITY_DUMP_DIR=$out/parity_dump" \
-+    "VERL_PRECISION_CLOSURE_DUMP_DIR=$out/precision_dump" \
-+    "VERL_PRECISION_CLOSURE_DISTINCT_SEEDS=1" \
-+    "VERL_MEMORY_TRACE=0" "VERL_MEMORY_PHASE_MARKERS=0" \
-+    "${extra[@]}"
-+  rc=$?
-+  echo "B run_job_rc=$rc $run $(date -Is)" | tee -a "$STATUS"
-+  [[ $rc -eq 0 ]] || fail "run_job_3b nonzero $rc for $run"
-+  local rdir="$PC/runs/$run"
-+  [[ "$(cat "$rdir/render.exit-code" 2>/dev/null)" == "0" ]] || fail "render.exit-code != 0 for $run"
-+  [[ "$(cat "$rdir/exit-code" 2>/dev/null)" == "0" ]] || fail "exit-code != 0 for $run"
-+  if grep -aqE "Worker proc .*died unexpectedly" "$rdir/run.log" 2>/dev/null; then
-+    fail "worker death detected in $run"
-+  fi
-+}
-+run_b_one native "native-r1"
-+run_b_one shared "shared-r1"
-+
-+echo "B compare start $(date -Is)" | tee -a "$STATUS"
-+docker exec q38-mg bash -lc "cd /workspace/learning/pp3-single-opt && .venv/bin/python /workspace/learning/pp3-single-opt/results/precision_closure/compare_training_dumps.py --run-a /workspace/learning/pp3-single-opt/results/precision_closure/runs/${B_PREFIX}native-r1 --run-b /workspace/learning/pp3-single-opt/results/precision_closure/runs/${B_PREFIX}shared-r1 --out /workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/regression/COMPARE_B_MAIN_NATIVE_VS_SHARED_R1.json" | tee -a "$STATUS"
-+crc=${PIPESTATUS[0]}
-+echo "B compare rc=$crc $(date -Is)" | tee -a "$STATUS"
-+[[ $crc -eq 0 ]] || fail "compare_training_dumps failed $crc"
-+docker exec q38-mg bash -lc "cd /workspace/learning/pp3-single-opt && .venv/bin/python -c 'import json; d=json.load(open(\"/workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/regression/COMPARE_B_MAIN_NATIVE_VS_SHARED_R1.json\")); print(\"B_ALL_EXACT\", d.get(\"all_exact\"), \"training\", d.get(\"all_training_fields_exact\"), \"parity\", d.get(\"all_parity_hashes_exact\")); raise SystemExit(0 if d.get(\"all_exact\") else 2)'" | tee -a "$STATUS"
-+xrc=${PIPESTATUS[0]}
-+[[ $xrc -eq 0 ]] || fail "Phase B compare not all_exact rc=$xrc"
-+
-+echo "ALL_DONE rc=0 $(date -Is)" | tee -a "$STATUS"
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_122b_regression_phaseB.sh" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_122b_regression_phaseB.sh"
-new file mode 100755
-index 0000000..f9876ef
---- /dev/null
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_122b_regression_phaseB.sh"
-@@ -0,0 +1,66 @@
-+#!/usr/bin/env bash
-+# Phase B (3B real rollout->backward aligned native/shared main pair) after Phase A completed.
-+# Uses container python (.venv) for numpy-dependent compare; new non-reused run names.
-+set -uo pipefail
-+HOST_ROOT=/home/shanhaizhibian/yw/learning/pp3-single-opt
-+PC="$HOST_ROOT/results/precision_closure"
-+REG="$HOST_ROOT/results/qwen35_122b_bringup_20261218/regression"
-+STATUS="$REG/phaseB_status.txt"
-+PREFIX="reg122b-3b-b-main-"
-+echo "phaseB start $(date -Is)" > "$STATUS"
-+fail() { echo "FAIL: $* $(date -Is)" | tee -a "$STATUS"; exit 90; }
-+run_b_one() {
-+  local arm="$1" run="${PREFIX}$2"
-+  local extra=()
-+  if [[ $arm == native ]]; then
-+    extra=(SHARE_MEGATRON_BASE=false VERL_BASE_CONTENT_AUDIT=0)
-+  else
-+    extra=(SHARE_MEGATRON_BASE=true VERL_BASE_CONTENT_AUDIT=1)
-+  fi
-+  local out="/workspace/learning/pp3-single-opt/results/precision_closure/output/$run"
-+  local rdir="$PC/runs/$run"
-+  [[ ! -e "$rdir" ]] || fail "refusing existing run dir $run"
-+  [[ ! -e "$PC/output/$run" ]] || fail "refusing existing output dir $run"
-+  echo "B start $run arm=$arm $(date -Is)" | tee -a "$STATUS"
-+  "$PC/run_job_3b.sh" "$run" run_q25_3b_pp3_single.sh \
-+    "RUN_NAME=$run" "OUTPUT=$out" \
-+    "DATA=/workspace/learning/pp3-single-opt/results/precision_closure/fixtures/train-natural-3b-8prompts.parquet" \
-+    "TOTAL_STEPS=3" "TOTAL_EPOCHS=3" \
-+    "TRAIN_BATCH_SIZE=8" "GEN_BATCH_SIZE=8" "PPO_MINI_BATCH_SIZE=8" \
-+    "SAVE_FREQ=-1" "MAX_RESPONSE_LENGTH=256" "TEMPERATURE=1.0" "TOP_K=-1" \
-+    "SHUFFLE=false" "IGNORE_EOS=false" "FILTER_GROUPS=false" \
-+    "KV_CACHE_BYTES=536870912" "MAX_NUM_SEQS=24" \
-+    "NCCL_MIN_NCHANNELS=1" "NCCL_MAX_NCHANNELS=1" "VLLM_PP_NCCL_CUMEM_ENABLE=0" "AGENT_WORKERS=1" \
-+    "FULL_DETERMINISM=true" "CALCULATE_LOG_PROBS=true" "LOGP_PROBS_MODE=processed_logprobs" \
-+    "ENFORCE_EAGER=false" "VLLM_CUDAGRAPH_MODE=PIECEWISE" "INIT_ROLLOUT_BEFORE_ACTOR=false" \
-+    "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:False" "QKV_STORAGE_LAYOUT=projection_contiguous" \
-+    "ROLLOUT_LOAD_FORMAT=auto" \
-+    "ROLLOUT_DATA_DIR=$out/rollout" \
-+    "VERL_TRAIN_PARITY_DUMP_DIR=$out/parity_dump" \
-+    "VERL_PRECISION_CLOSURE_DUMP_DIR=$out/precision_dump" \
-+    "VERL_PRECISION_CLOSURE_DISTINCT_SEEDS=1" \
-+    "VERL_MEMORY_TRACE=0" "VERL_MEMORY_PHASE_MARKERS=0" \
-+    "${extra[@]}"
-+  rc=$?
-+  echo "B run_job_rc=$rc $run $(date -Is)" | tee -a "$STATUS"
-+  [[ $rc -eq 0 ]] || fail "run_job_3b nonzero $rc for $run"
-+  [[ "$(cat "$rdir/render.exit-code" 2>/dev/null)" == "0" ]] || fail "render.exit-code != 0 for $run"
-+  [[ "$(cat "$rdir/exit-code" 2>/dev/null)" == "0" ]] || fail "exit-code != 0 for $run"
-+  if grep -aqE "Worker proc .*died unexpectedly" "$rdir/run.log" 2>/dev/null; then
-+    fail "worker death detected in $run"
-+  fi
-+  if grep -aqE "Worker proc" "$rdir/run.log" 2>/dev/null; then
-+    fail "literal 'Worker proc' present in run.log for $run (precision analyzer strict check)"
-+  fi
-+}
-+run_b_one native "native-r1"
-+run_b_one shared "shared-r1"
-+echo "B compare start $(date -Is)" | tee -a "$STATUS"
-+docker exec q38-mg bash -lc "cd /workspace/learning/pp3-single-opt && .venv/bin/python /workspace/learning/pp3-single-opt/results/precision_closure/compare_training_dumps.py --run-a /workspace/learning/pp3-single-opt/results/precision_closure/runs/${PREFIX}native-r1 --run-b /workspace/learning/pp3-single-opt/results/precision_closure/runs/${PREFIX}shared-r1 --out /workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/regression/COMPARE_B_MAIN_NATIVE_VS_SHARED_R1.json" | tee -a "$STATUS"
-+crc=${PIPESTATUS[0]}
-+echo "B compare rc=$crc $(date -Is)" | tee -a "$STATUS"
-+[[ $crc -eq 0 ]] || fail "compare_training_dumps failed $crc"
-+docker exec q38-mg bash -lc "cd /workspace/learning/pp3-single-opt && .venv/bin/python -c 'import json; d=json.load(open(\"/workspace/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/regression/COMPARE_B_MAIN_NATIVE_VS_SHARED_R1.json\")); print(\"B_ALL_EXACT\", d.get(\"all_exact\"), \"training\", d.get(\"all_training_fields_exact\"), \"parity\", d.get(\"all_parity_hashes_exact\")); raise SystemExit(0 if d.get(\"all_exact\") else 2)'" | tee -a "$STATUS"
-+xrc=${PIPESTATUS[0]}
-+[[ $xrc -eq 0 ]] || fail "Phase B compare not all_exact rc=$xrc"
-+echo "PHASE_B_DONE rc=0 $(date -Is)" | tee -a "$STATUS"
+ logger = logging.getLogger(__file__)
+ logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
+ 
+@@ -255,6 +301,7 @@ class TrainingWorker(Worker, DistProfilerExtension):
+         if lr is not None:
+             final_metrics["lr"] = lr
+ 
++        _dump_memory_snapshot(forward_only)
+         # log memory
+         final_metrics["perf/max_memory_allocated_gb"] = get_torch_device().max_memory_allocated() / (1024**3)
+         final_metrics["perf/max_memory_reserved_gb"] = get_torch_device().max_memory_reserved() / (1024**3)
+@@ -380,6 +427,7 @@ class TrainingWorker(Worker, DistProfilerExtension):
+     @DistProfiler.annotate(color="red", role="train_batch")
+     def train_batch(self, data: TensorDict) -> TensorDict:
+         assert self.loss_fn is not None, "loss function can't be None when calling train_batch"
++        _start_memory_snapshot()
+         assert not self.engine_config.forward_only, "Can't run `train_batch` when forward_only is in the engine config."
+         # global_token_num should be a list of number of tokens of each seq in this batch
+         global_token_num = tu.get(data, key="global_token_num")
+@@ -435,6 +483,7 @@ class TrainingWorker(Worker, DistProfilerExtension):
+     @register(dispatch_mode=make_nd_compute_dataproto_dispatch_fn(mesh_name="train"), blocking=False)
+     def infer_batch(self, data: TensorDict) -> TensorDict:
+         # add mfu calculator
++        _start_memory_snapshot()
+         global_token_num = tu.get(data, key="global_token_num")
+         compute_loss = tu.get(data, key="compute_loss", default=True)
+         disable_auto_offload = tu.get(data, key="disable_auto_offload", default=False)
 diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_a10b_bf16_ipc.sh" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_a10b_bf16_ipc.sh"
-new file mode 100755
-index 0000000..04c2ea4
---- /dev/null
+index 04c2ea4..7d85d5b 100755
+--- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_a10b_bf16_ipc.sh"
 +++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_a10b_bf16_ipc.sh"
-@@ -0,0 +1,260 @@
-+#!/usr/bin/env bash
-+# Qwen3.5-122B-A10B (MoE) single-base bringup: one Megatron BF16 base shared to
-+# same-node vLLM PP ranks via CUDA IPC. Isolated from the verified 3B/27B launchers.
-+# Model-specific settings below describe training/LoRA only; the IPC exporter and loader stay generic.
-+# PRINT_ONLY=1 renders Hydra without submitting a Ray job.
-+set -euo pipefail
-+export RAY_AUTH_MODE=${RAY_AUTH_MODE:-disabled}
-+ROOT=/workspace/learning
-+EXPERIMENT_ROOT=$ROOT/pp3-single-opt
-+VENV=$EXPERIMENT_ROOT/.venv/bin
-+PYTHON=$VENV/python
-+RAY=$VENV/ray
-+MODEL=${MODEL:-/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT}
-+ADAPTER=${ADAPTER:-}
-+DATA=${DATA:-$ROOT/rsi-q38/verl/datasets/train-pool-v2.parquet}
-+TOTAL_STEPS=${TOTAL_STEPS:-1}
-+SEED=${SEED:-42}
-+SAVE_FREQ=${SAVE_FREQ:--1}
-+MAX_RESPONSE_LENGTH=${MAX_RESPONSE_LENGTH:-128}
-+TEMPERATURE=${TEMPERATURE:-1.0}
-+TOP_K=${TOP_K:--1}
-+LOGP_PROBS_MODE=${LOGP_PROBS_MODE:-processed_logprobs}
-+CALCULATE_LOG_PROBS=${CALCULATE_LOG_PROBS:-true}
-+SHUFFLE=${SHUFFLE:-true}
-+VERL_TRAIN_PARITY_DUMP_DIR=${VERL_TRAIN_PARITY_DUMP_DIR:-}
-+VERL_TRAIN_PARITY_FIXED_RESPONSES=${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}
-+VERL_BASE_CONTENT_AUDIT=${VERL_BASE_CONTENT_AUDIT:-0}
-+VERL_PRECISION_CLOSURE_FIXTURE=${VERL_PRECISION_CLOSURE_FIXTURE:-}
-+VERL_PRECISION_CLOSURE_OUTPUT=${VERL_PRECISION_CLOSURE_OUTPUT:-}
-+VERL_PRECISION_CLOSURE_DUMP_DIR=${VERL_PRECISION_CLOSURE_DUMP_DIR:-}
-+VERL_TEST_NATIVE_NORM_ADD_FP32=${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}
-+# 122B standalone rollout: stop the server actors gracefully before the job exits, so a non-head
-+# vLLM worker monitor cannot log a false "died unexpectedly" during Ray's actor teardown.
-+VERL_ROLLOUT_GRACEFUL_SHUTDOWN=${VERL_ROLLOUT_GRACEFUL_SHUTDOWN:-1}
-+FULL_DETERMINISM=${FULL_DETERMINISM:-false}
-+ROLLOUT_DATA_DIR=${ROLLOUT_DATA_DIR:-}
-+ROLLOUT_PP=${ROLLOUT_PP:-3}
-+VLLM_PP_NCCL_CUMEM_ENABLE=${VLLM_PP_NCCL_CUMEM_ENABLE:-0}
-+NCCL_MIN_NCHANNELS=${NCCL_MIN_NCHANNELS:-1}
-+NCCL_MAX_NCHANNELS=${NCCL_MAX_NCHANNELS:-1}
-+AGENT_WORKERS=${AGENT_WORKERS:-1}
-+MAX_NUM_SEQS=${MAX_NUM_SEQS:-3}
-+PARAM_OFFLOAD=${PARAM_OFFLOAD:-false}
-+OPTIMIZER_OFFLOAD=${OPTIMIZER_OFFLOAD:-false}
-+FILTER_GROUPS=${FILTER_GROUPS:-false}
-+IGNORE_EOS=${IGNORE_EOS:-false}
-+KV_CACHE_BYTES=${KV_CACHE_BYTES:-536870912}
-+GPU_MEMORY_UTILIZATION=${GPU_MEMORY_UTILIZATION:-0.20}
-+ENFORCE_EAGER=${ENFORCE_EAGER:-true}
-+VLLM_CUDAGRAPH_MODE=${VLLM_CUDAGRAPH_MODE:-}
-+SHARE_MEGATRON_BASE=${SHARE_MEGATRON_BASE:-true}
-+ROLLOUT_LOAD_FORMAT=${ROLLOUT_LOAD_FORMAT:-auto}
-+INIT_ROLLOUT_BEFORE_ACTOR=${INIT_ROLLOUT_BEFORE_ACTOR:-false}
-+QKV_STORAGE_LAYOUT=${QKV_STORAGE_LAYOUT:-gqa_interleaved}
-+CONTIGUOUS_MOE_EXPERTS=${VERL_CONTIGUOUS_MOE_EXPERTS:-1}
-+MOE_BACKEND=${MOE_BACKEND:-triton}
-+VLLM_GDN_DECODE_KERNEL=${VLLM_GDN_DECODE_KERNEL:-}
-+ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-}
-+if [[ $SHARE_MEGATRON_BASE == true ]]; then
-+  [[ $PARAM_OFFLOAD == false ]] || { echo 'Shared base requires PARAM_OFFLOAD=false' >&2; exit 2; }
-+  [[ $CONTIGUOUS_MOE_EXPERTS == 1 ]] || { echo 'Shared base requires VERL_CONTIGUOUS_MOE_EXPERTS=1 (zero-copy MoE storage)' >&2; exit 2; }
-+  [[ $MOE_BACKEND == triton ]] || { echo 'Shared base requires MOE_BACKEND=triton (no FlashInfer swap_w13_to_w31 copy)' >&2; exit 2; }
-+  case ${VERL_TEST_NATIVE_NORM_ADD_FP32,,} in
-+    0|false) ;;
-+    *) echo 'Shared base is incompatible with VERL_TEST_NATIVE_NORM_ADD_FP32=1' >&2; exit 2 ;;
-+  esac
-+  if [[ $ALLOC_CONF == *expandable_segments:True* || $ALLOC_CONF == *expandable_segments:true* ]]; then
-+    echo 'Shared base is incompatible with expandable_segments' >&2
-+    exit 2
-+  fi
-+  ROLLOUT_LOAD_FORMAT=megatron_ipc
-+  INIT_ROLLOUT_BEFORE_ACTOR=false
-+  QKV_STORAGE_LAYOUT=projection_contiguous
-+  if [[ $ENFORCE_EAGER == false && -z $VLLM_CUDAGRAPH_MODE ]]; then VLLM_CUDAGRAPH_MODE=PIECEWISE; fi
+@@ -17,6 +17,26 @@ TOTAL_STEPS=${TOTAL_STEPS:-1}
+ SEED=${SEED:-42}
+ SAVE_FREQ=${SAVE_FREQ:--1}
+ MAX_RESPONSE_LENGTH=${MAX_RESPONSE_LENGTH:-128}
++# Sequence-shape knobs. Defaults reproduce the verified short-sequence configuration.
++# PROMPTS_PER_STEP is the number of prompts drawn per trainer step (each gets rollout.n samples);
++# one optimizer update covers all prompts of a step.
++MAX_PROMPT_LENGTH=${MAX_PROMPT_LENGTH:-256}
++MAX_MODEL_LEN=${MAX_MODEL_LEN:-1024}
++MAX_NUM_BATCHED_TOKENS=${MAX_NUM_BATCHED_TOKENS:-1024}
++PROMPTS_PER_STEP=${PROMPTS_PER_STEP:-1}
++# Sequences per forward pass on the training side (actor update and both log-prob passes).
++MICRO_BATCH=${MICRO_BATCH:-1}
++# true = compute log-probs with chunked fused kernels instead of materialising full-vocab FP32 logits.
++USE_FUSED_KERNELS=${USE_FUSED_KERNELS:-false}
++# ENTROPY_CHUNKING=true computes entropy in token chunks (fewer full-vocab copies live at once);
++# EMPTY_CACHE_PER_MICRO_BATCH=1 releases cached GPU segments before each micro-batch.
++ENTROPY_CHUNKING=${ENTROPY_CHUNKING:-false}
++EMPTY_CACHE_PER_MICRO_BATCH=${EMPTY_CACHE_PER_MICRO_BATCH:-0}
++# LOGPROB_ENTROPY=0 skips the entropy metric of the log-prob pass (one fewer full-vocab logits copy).
++LOGPROB_ENTROPY=${LOGPROB_ENTROPY:-1}
++# CHUNKED_LOGPROBS=1 computes per-token log probs token-chunk by token-chunk instead of keeping softmax and
++# target mask of the whole micro-batch alive until backward (same values, less peak memory on the last stage).
++CHUNKED_LOGPROBS=${CHUNKED_LOGPROBS:-0}
+ TEMPERATURE=${TEMPERATURE:-1.0}
+ TOP_K=${TOP_K:--1}
+ LOGP_PROBS_MODE=${LOGP_PROBS_MODE:-processed_logprobs}
+@@ -112,15 +132,15 @@ ARGS=(
+   algorithm.filter_groups.max_inflight_gen_batches=1 algorithm.filter_groups.max_num_gen_batches=3
+   critic.enable=false critic.megatron.seed=$SEED
+   data.train_files=$DATA data.val_files=$DATA data.prompt_key=prompt data.reward_fn_key=data_source
+-  data.train_batch_size=1 data.gen_batch_size=1 data.shuffle=$SHUFFLE data.seed=$SEED
+-  data.max_prompt_length=256 data.max_response_length=$MAX_RESPONSE_LENGTH
++  data.train_batch_size=$PROMPTS_PER_STEP data.gen_batch_size=$PROMPTS_PER_STEP data.shuffle=$SHUFFLE data.seed=$SEED
++  data.max_prompt_length=$MAX_PROMPT_LENGTH data.max_response_length=$MAX_RESPONSE_LENGTH
+   data.return_raw_chat=true data.return_multi_modal_inputs=true
+   +data.apply_chat_template_kwargs.enable_thinking=false
+   data.truncation=error data.filter_overlong_prompts=true
+   actor_rollout_ref.model.path=$MODEL actor_rollout_ref.model.tokenizer_path=$MODEL
+   actor_rollout_ref.model.trust_remote_code=false actor_rollout_ref.model.use_remove_padding=true
+   actor_rollout_ref.model.enable_gradient_checkpointing=true actor_rollout_ref.model.enable_activation_offload=false
+-  actor_rollout_ref.model.use_fused_kernels=false actor_rollout_ref.model.use_liger=false
++  actor_rollout_ref.model.use_fused_kernels=$USE_FUSED_KERNELS actor_rollout_ref.model.use_liger=false
+   actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_train=false
+   actor_rollout_ref.model.mtp.enable_rollout=false
+   actor_rollout_ref.model.lora.rank=8 actor_rollout_ref.model.lora.alpha=32
+@@ -139,11 +159,13 @@ ARGS=(
+   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_beta1=0.9
+   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_beta2=0.95
+   ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_eps=1e-8
+-  actor_rollout_ref.actor.ppo_mini_batch_size=1 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1
++  actor_rollout_ref.actor.ppo_mini_batch_size=$PROMPTS_PER_STEP actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=$MICRO_BATCH
+   actor_rollout_ref.actor.loss_agg_mode=seq-mean-token-mean actor_rollout_ref.actor.clip_ratio_c=null
+   actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.ppo_epochs=1
+   actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.kl_loss_coef=0.0
+   actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.use_torch_compile=false
++  actor_rollout_ref.actor.entropy_from_logits_with_chunking=$ENTROPY_CHUNKING
++  actor_rollout_ref.actor.entropy_from_logits_chunk_size=256
+   actor_rollout_ref.actor.data_loader_seed=$SEED
+   actor_rollout_ref.actor.megatron.seed=$SEED actor_rollout_ref.actor.megatron.dtype=bfloat16
+   actor_rollout_ref.actor.megatron.tensor_model_parallel_size=1
+@@ -162,7 +184,7 @@ ARGS=(
+   +actor_rollout_ref.actor.megatron.override_transformer_config.recompute_num_layers=1
+   actor_rollout_ref.actor.checkpoint.async_save=false
+   actor_rollout_ref.actor.checkpoint.save_contents='["model", "optimizer", "extra", "hf_model"]'
+-  actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1
++  actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=$MICRO_BATCH
+   actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false
+   actor_rollout_ref.ref.megatron.dtype=bfloat16
+   actor_rollout_ref.ref.megatron.tensor_model_parallel_size=1
+@@ -193,10 +215,10 @@ ARGS=(
+   actor_rollout_ref.rollout.logprobs_mode=$LOGP_PROBS_MODE
+   actor_rollout_ref.rollout.calculate_log_probs=$CALCULATE_LOG_PROBS
+   actor_rollout_ref.rollout.gpu_memory_utilization=$GPU_MEMORY_UTILIZATION
+-  actor_rollout_ref.rollout.max_model_len=1024 actor_rollout_ref.rollout.max_num_batched_tokens=1024
++  actor_rollout_ref.rollout.max_model_len=$MAX_MODEL_LEN actor_rollout_ref.rollout.max_num_batched_tokens=$MAX_NUM_BATCHED_TOKENS
+   actor_rollout_ref.rollout.max_num_seqs=$MAX_NUM_SEQS actor_rollout_ref.rollout.enforce_eager=$ENFORCE_EAGER
+   actor_rollout_ref.rollout.enable_chunked_prefill=true actor_rollout_ref.rollout.enable_prefix_caching=false
+-  actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1
++  actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=$MICRO_BATCH
+   actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false
+   actor_rollout_ref.rollout.quantization.linear=null actor_rollout_ref.rollout.quantization.moe=null
+   actor_rollout_ref.rollout.quantization.config_file=null
+@@ -250,6 +272,24 @@ fi
+ if [[ -n $VLLM_CUDAGRAPH_MODE ]]; then
+   ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.compilation_config.cudagraph_mode=$VLLM_CUDAGRAPH_MODE)
+ fi
++if [[ -n $EXTRA_TRAINER_ARGS ]]; then
++  # profiling-only overrides (e.g. global_profiler.*); word-split on purpose, empty by default
++  read -r -a _extra <<<"$EXTRA_TRAINER_ARGS"
++  ARGS+=("${_extra[@]}")
 +fi
-+RESUME_MODE=${RESUME_MODE:-disable}
-+RESUME_FROM_PATH=${RESUME_FROM_PATH:-}
-+RUN_NAME=${RUN_NAME:-q35-122b-a10b-bf16-ipc-bringup-$(date +%Y%m%d-%H%M%S)}
-+OUTPUT=${OUTPUT:-$EXPERIMENT_ROOT/output/$RUN_NAME}
-+HEAD=192.168.0.1
-+mkdir -p "$OUTPUT"
-+if [[ $RESUME_MODE == resume_path ]]; then
-+  [[ -n $RESUME_FROM_PATH && -d $RESUME_FROM_PATH ]] || {
-+    echo 'RESUME_FROM_PATH must name an existing global_step_N directory' >&2
-+    exit 2
-+  }
++if [[ $LOGPROB_ENTROPY == 0 ]]; then
++  ARGS+=('+ray_kwargs.ray_init.runtime_env.env_vars.VERL_LOGPROB_ENTROPY="0"')
 +fi
-+RESUME_ARGS=(trainer.resume_mode=$RESUME_MODE)
-+if [[ -n $RESUME_FROM_PATH ]]; then
-+  RESUME_ARGS+=(trainer.resume_from_path=$RESUME_FROM_PATH)
++if [[ $CHUNKED_LOGPROBS == 1 ]]; then
++  ARGS+=('+ray_kwargs.ray_init.runtime_env.env_vars.VERL_CHUNKED_LOGPROBS="1"')
 +fi
-+# Provider preflight verified Et*16|t*16|t*16L for 48 layers (each decoder
-+# expands into hybrid GDN/attention positions) with MTP disabled.
-+LAYOUT='Et*16|t*16|t*16L'
-+# Attention + GDN projections only: omit linear_fc1/linear_fc2 so routed-expert
-+# LoRA is never created (shared base remains zero-copy on the vLLM MoE path).
-+TARGETS='["*language_model*linear_qkv", "*language_model*linear_proj", "*language_model*in_proj", "*language_model*out_proj"]'
-+GDN_ENV_JSON=''
-+if [[ -n $VLLM_GDN_DECODE_KERNEL ]]; then
-+  GDN_ENV_JSON=",\"VLLM_GDN_DECODE_KERNEL\":\"$VLLM_GDN_DECODE_KERNEL\""
++if [[ $EMPTY_CACHE_PER_MICRO_BATCH == 1 ]]; then
++  ARGS+=('+ray_kwargs.ray_init.runtime_env.env_vars.VERL_EMPTY_CACHE_PER_MICRO_BATCH="1"')
 +fi
-+RUNTIME_ENV='{"env_vars":{"RAY_AUTH_MODE":"disabled","RAY_DEDUP_LOGS":"0","RAY_OVERRIDE_JOB_RUNTIME_ENV":"1","PYTHONPATH":"/workspace/learning/pp3-single-opt/verl:/workspace/learning/RSI-agent","VLLM_ALLOW_RUNTIME_LORA_UPDATING":"true","VLLM_LOGGING_LEVEL":"INFO","VERL_LOGGING_LEVEL":"INFO","VERL_MEMORY_TRACE":"'${VERL_MEMORY_TRACE:-0}'","VERL_MEMORY_PHASE_MARKERS":"'${VERL_MEMORY_PHASE_MARKERS:-0}'","NCCL_MIN_NCHANNELS":"'$NCCL_MIN_NCHANNELS'","NCCL_MAX_NCHANNELS":"'$NCCL_MAX_NCHANNELS'","CUDA_DEVICE_MAX_CONNECTIONS":"1","TOKENIZERS_PARALLELISM":"false","VERL_QKV_STORAGE_LAYOUT":"'$QKV_STORAGE_LAYOUT'","VERL_CONTIGUOUS_MOE_EXPERTS":"'$CONTIGUOUS_MOE_EXPERTS'","PYTORCH_CUDA_ALLOC_CONF":"'$ALLOC_CONF'"'$GDN_ENV_JSON',"VERL_TRAIN_PARITY_DUMP_DIR":"'$VERL_TRAIN_PARITY_DUMP_DIR'","VERL_TRAIN_PARITY_FIXED_RESPONSES":"'$VERL_TRAIN_PARITY_FIXED_RESPONSES'","VERL_BASE_CONTENT_AUDIT":"'$VERL_BASE_CONTENT_AUDIT'","VERL_PRECISION_CLOSURE_FIXTURE":"'$VERL_PRECISION_CLOSURE_FIXTURE'","VERL_PRECISION_CLOSURE_OUTPUT":"'$VERL_PRECISION_CLOSURE_OUTPUT'","VERL_PRECISION_CLOSURE_DUMP_DIR":"'$VERL_PRECISION_CLOSURE_DUMP_DIR'","VERL_TEST_NATIVE_NORM_ADD_FP32":"'$VERL_TEST_NATIVE_NORM_ADD_FP32'"}}'
-+ADAPTER_ARGS=(actor_rollout_ref.model.lora.adapter_path=null)
-+if [[ -n $ADAPTER ]]; then
-+  ADAPTER_ARGS=(actor_rollout_ref.model.lora.adapter_path=$ADAPTER)
++if [[ -n ${VERL_MEM_SNAPSHOT_DIR:-} ]]; then
++  # Opt-in: training workers dump CUDA allocation history here (attribution runs only).
++  ARGS+=(+ray_kwargs.ray_init.runtime_env.env_vars.VERL_MEM_SNAPSHOT_DIR="$VERL_MEM_SNAPSHOT_DIR")
 +fi
-+ARGS=(
-+  --config-path=$EXPERIMENT_ROOT/verl/verl/trainer/config --config-name=ppo_trainer model_engine=megatron
-+  algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=false algorithm.norm_adv_by_std_in_grpo=true
-+  algorithm.grpo_adv_epsilon=1e-4
-+  algorithm.filter_groups.enable=$FILTER_GROUPS algorithm.filter_groups.metric=reward
-+  algorithm.filter_groups.max_inflight_gen_batches=1 algorithm.filter_groups.max_num_gen_batches=3
-+  critic.enable=false critic.megatron.seed=$SEED
-+  data.train_files=$DATA data.val_files=$DATA data.prompt_key=prompt data.reward_fn_key=data_source
-+  data.train_batch_size=1 data.gen_batch_size=1 data.shuffle=$SHUFFLE data.seed=$SEED
-+  data.max_prompt_length=256 data.max_response_length=$MAX_RESPONSE_LENGTH
-+  data.return_raw_chat=true data.return_multi_modal_inputs=true
-+  +data.apply_chat_template_kwargs.enable_thinking=false
-+  data.truncation=error data.filter_overlong_prompts=true
-+  actor_rollout_ref.model.path=$MODEL actor_rollout_ref.model.tokenizer_path=$MODEL
-+  actor_rollout_ref.model.trust_remote_code=false actor_rollout_ref.model.use_remove_padding=true
-+  actor_rollout_ref.model.enable_gradient_checkpointing=true actor_rollout_ref.model.enable_activation_offload=false
-+  actor_rollout_ref.model.use_fused_kernels=false actor_rollout_ref.model.use_liger=false
-+  actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_train=false
-+  actor_rollout_ref.model.mtp.enable_rollout=false
-+  actor_rollout_ref.model.lora.rank=8 actor_rollout_ref.model.lora.alpha=32
-+  actor_rollout_ref.model.lora.dropout=0.0 actor_rollout_ref.model.lora.merge=false
-+  actor_rollout_ref.model.lora.resync_base=false
-+  actor_rollout_ref.model.lora.decoupled_gdn_lora=true
-+  "actor_rollout_ref.model.lora.target_modules=$TARGETS"
-+  actor_rollout_ref.model.lora.freeze_language_model=true
-+  actor_rollout_ref.model.lora.freeze_vision_model=true
-+  actor_rollout_ref.model.lora.freeze_vision_projection=true
-+  actor_rollout_ref.model.lora.enable_tower_connector_lora=false
-+  "${ADAPTER_ARGS[@]}"
-+  actor_rollout_ref.actor.optim.lr=1e-5 actor_rollout_ref.actor.optim.lr_decay_style=constant
-+  actor_rollout_ref.actor.optim.lr_warmup_steps=0 actor_rollout_ref.actor.optim.lr_warmup_steps_ratio=0.0
-+  actor_rollout_ref.actor.optim.weight_decay=0.0 actor_rollout_ref.actor.optim.clip_grad=1.0
-+  ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_beta1=0.9
-+  ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_beta2=0.95
-+  ++actor_rollout_ref.actor.optim.override_optimizer_config.adam_eps=1e-8
-+  actor_rollout_ref.actor.ppo_mini_batch_size=1 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1
-+  actor_rollout_ref.actor.loss_agg_mode=seq-mean-token-mean actor_rollout_ref.actor.clip_ratio_c=null
-+  actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.ppo_epochs=1
-+  actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.kl_loss_coef=0.0
-+  actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.use_torch_compile=false
-+  actor_rollout_ref.actor.data_loader_seed=$SEED
-+  actor_rollout_ref.actor.megatron.seed=$SEED actor_rollout_ref.actor.megatron.dtype=bfloat16
-+  actor_rollout_ref.actor.megatron.tensor_model_parallel_size=1
-+  actor_rollout_ref.actor.megatron.pipeline_model_parallel_size=3
-+  actor_rollout_ref.actor.megatron.context_parallel_size=1
-+  actor_rollout_ref.actor.megatron.virtual_pipeline_model_parallel_size=null
-+  actor_rollout_ref.actor.megatron.sequence_parallel=false
-+  actor_rollout_ref.actor.megatron.param_offload=$PARAM_OFFLOAD
-+  actor_rollout_ref.actor.megatron.optimizer_offload=$OPTIMIZER_OFFLOAD
-+  actor_rollout_ref.actor.megatron.use_distributed_optimizer=true
-+  actor_rollout_ref.actor.megatron.use_mbridge=true
-+  "++actor_rollout_ref.actor.megatron.override_transformer_config.pipeline_model_parallel_layout=$LAYOUT"
-+  ++actor_rollout_ref.actor.megatron.override_transformer_config.attention_backend=unfused
-+  +actor_rollout_ref.actor.megatron.override_transformer_config.recompute_granularity=full
-+  +actor_rollout_ref.actor.megatron.override_transformer_config.recompute_method=uniform
-+  +actor_rollout_ref.actor.megatron.override_transformer_config.recompute_num_layers=1
-+  actor_rollout_ref.actor.checkpoint.async_save=false
-+  actor_rollout_ref.actor.checkpoint.save_contents='["model", "optimizer", "extra", "hf_model"]'
-+  actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1
-+  actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false
-+  actor_rollout_ref.ref.megatron.dtype=bfloat16
-+  actor_rollout_ref.ref.megatron.tensor_model_parallel_size=1
-+  actor_rollout_ref.ref.megatron.pipeline_model_parallel_size=3
-+  actor_rollout_ref.ref.megatron.context_parallel_size=1
-+  actor_rollout_ref.ref.megatron.virtual_pipeline_model_parallel_size=null
-+  actor_rollout_ref.ref.megatron.sequence_parallel=false
-+  actor_rollout_ref.ref.megatron.param_offload=false
-+  actor_rollout_ref.ref.megatron.use_mbridge=true
-+  "++actor_rollout_ref.ref.megatron.override_transformer_config.pipeline_model_parallel_layout=$LAYOUT"
-+  ++actor_rollout_ref.ref.megatron.override_transformer_config.attention_backend=unfused
-+  +actor_rollout_ref.ref.megatron.override_transformer_config.recompute_granularity=full
-+  +actor_rollout_ref.ref.megatron.override_transformer_config.recompute_method=uniform
-+  +actor_rollout_ref.ref.megatron.override_transformer_config.recompute_num_layers=1
-+  trainer.v1.trainer_mode=sync trainer.v1.init_rollout_before_actor=$INIT_ROLLOUT_BEFORE_ACTOR actor_rollout_ref.rollout.mode=async
-+  actor_rollout_ref.rollout.name=vllm actor_rollout_ref.rollout.dtype=bfloat16
-+  actor_rollout_ref.rollout.tensor_model_parallel_size=1
-+  actor_rollout_ref.rollout.data_parallel_size=1
-+  actor_rollout_ref.rollout.pipeline_model_parallel_size=$ROLLOUT_PP
-+  actor_rollout_ref.rollout.load_format=$ROLLOUT_LOAD_FORMAT actor_rollout_ref.rollout.free_cache_engine=false
-+  actor_rollout_ref.rollout.share_megatron_base=$SHARE_MEGATRON_BASE
-+  +actor_rollout_ref.rollout.enable_sleep_mode=false actor_rollout_ref.rollout.n=3
-+  actor_rollout_ref.rollout.ignore_eos=$IGNORE_EOS
-+  actor_rollout_ref.rollout.agent.num_workers=$AGENT_WORKERS
-+  actor_rollout_ref.rollout.temperature=$TEMPERATURE actor_rollout_ref.rollout.top_p=1.0
-+  actor_rollout_ref.rollout.top_k=$TOP_K actor_rollout_ref.rollout.seed=$SEED
-+  actor_rollout_ref.rollout.full_determinism=$FULL_DETERMINISM
-+  actor_rollout_ref.rollout.logprobs_mode=$LOGP_PROBS_MODE
-+  actor_rollout_ref.rollout.calculate_log_probs=$CALCULATE_LOG_PROBS
-+  actor_rollout_ref.rollout.gpu_memory_utilization=$GPU_MEMORY_UTILIZATION
-+  actor_rollout_ref.rollout.max_model_len=1024 actor_rollout_ref.rollout.max_num_batched_tokens=1024
-+  actor_rollout_ref.rollout.max_num_seqs=$MAX_NUM_SEQS actor_rollout_ref.rollout.enforce_eager=$ENFORCE_EAGER
-+  actor_rollout_ref.rollout.enable_chunked_prefill=true actor_rollout_ref.rollout.enable_prefix_caching=false
-+  actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1
-+  actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false
-+  actor_rollout_ref.rollout.quantization.linear=null actor_rollout_ref.rollout.quantization.moe=null
-+  actor_rollout_ref.rollout.quantization.config_file=null
-+  actor_rollout_ref.rollout.checkpoint_engine.backend=naive
-+  actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=512
-+  reward.custom_reward_function.path=$ROOT/RSI-agent/rl/verl/rewards/q38_reward.py
-+  reward.custom_reward_function.name=compute_score reward.num_workers=1 reward.reward_model.enable=false
-+  reward.reward_model.rollout.seed=$SEED
-+  transfer_queue.backend.SimpleStorage.num_data_storage_units=3
-+  trainer.device=cuda trainer.nnodes=3 trainer.n_gpus_per_node=1 trainer.balance_batch=true
-+  trainer.logger='["console"]' trainer.project_name=verl_grpo trainer.experiment_name=$RUN_NAME
-+  trainer.total_epochs=1 trainer.total_training_steps=$TOTAL_STEPS
-+  trainer.save_freq=$SAVE_FREQ trainer.test_freq=-1 trainer.val_before_train=false
-+  trainer.default_local_dir=$OUTPUT trainer.default_hdfs_dir=null "${RESUME_ARGS[@]}"
-+  trainer.v1.sampler.sync_refill_failed_groups=true
-+  ray_kwargs.ray_init.runtime_env.py_executable=$PYTHON
-+  +ray_kwargs.ray_init.runtime_env.env_vars.RAY_AUTH_MODE=disabled
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.RAY_DEDUP_LOGS='0'"
-+  +ray_kwargs.ray_init.runtime_env.env_vars.PYTHONPATH=$EXPERIMENT_ROOT/verl:$ROOT/RSI-agent
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VLLM_ALLOW_RUNTIME_LORA_UPDATING='true'"
-+  +ray_kwargs.ray_init.runtime_env.env_vars.VLLM_LOGGING_LEVEL=INFO
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_VLLM_PP_NCCL_CUMEM_ENABLE='$VLLM_PP_NCCL_CUMEM_ENABLE'"
-+  +ray_kwargs.ray_init.runtime_env.env_vars.VERL_LOGGING_LEVEL=INFO
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_MEMORY_TRACE='${VERL_MEMORY_TRACE:-0}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_MEMORY_PHASE_MARKERS='${VERL_MEMORY_PHASE_MARKERS:-0}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.NCCL_MIN_NCHANNELS='$NCCL_MIN_NCHANNELS'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.NCCL_MAX_NCHANNELS='$NCCL_MAX_NCHANNELS'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.CUDA_DEVICE_MAX_CONNECTIONS='1'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.TOKENIZERS_PARALLELISM='false'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_QKV_STORAGE_LAYOUT='$QKV_STORAGE_LAYOUT'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_CONTIGUOUS_MOE_EXPERTS='$CONTIGUOUS_MOE_EXPERTS'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.PYTORCH_CUDA_ALLOC_CONF='$ALLOC_CONF'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TRAIN_PARITY_DUMP_DIR='${VERL_TRAIN_PARITY_DUMP_DIR:-}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TRAIN_PARITY_FIXED_RESPONSES='${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_BASE_CONTENT_AUDIT='${VERL_BASE_CONTENT_AUDIT:-0}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_FIXTURE='${VERL_PRECISION_CLOSURE_FIXTURE:-}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_OUTPUT='${VERL_PRECISION_CLOSURE_OUTPUT:-}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_PRECISION_CLOSURE_DUMP_DIR='${VERL_PRECISION_CLOSURE_DUMP_DIR:-}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_TEST_NATIVE_NORM_ADD_FP32='${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}'"
-+  "+ray_kwargs.ray_init.runtime_env.env_vars.VERL_ROLLOUT_GRACEFUL_SHUTDOWN='${VERL_ROLLOUT_GRACEFUL_SHUTDOWN:-1}'"
-+)
-+if [[ -n $VLLM_GDN_DECODE_KERNEL ]]; then
-+  ARGS+=(+ray_kwargs.ray_init.runtime_env.env_vars.VLLM_GDN_DECODE_KERNEL="$VLLM_GDN_DECODE_KERNEL")
-+fi
-+if [[ -n $KV_CACHE_BYTES && $KV_CACHE_BYTES != auto ]]; then
-+  ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.kv_cache_memory=$KV_CACHE_BYTES)
-+fi
-+if [[ -n $ROLLOUT_DATA_DIR ]]; then
-+  ARGS+=(trainer.rollout_data_dir=$ROLLOUT_DATA_DIR)
-+fi
-+if [[ -n $VLLM_CUDAGRAPH_MODE ]]; then
-+  ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.compilation_config.cudagraph_mode=$VLLM_CUDAGRAPH_MODE)
-+fi
-+if [[ -n $MOE_BACKEND ]]; then
-+  ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.moe_backend=$MOE_BACKEND)
-+fi
-+if [[ ${PRINT_ONLY:-0} == 1 ]]; then
-+  exec "$PYTHON" -m verl.trainer.main_ppo --cfg job "${ARGS[@]}"
-+fi
-+exec "$RAY" job submit --address="http://$HEAD:8265" --runtime-env-json="$RUNTIME_ENV" -- \
-+  "$PYTHON" -m verl.trainer.main_ppo "${ARGS[@]}"
+ if [[ -n $MOE_BACKEND ]]; then
+   ARGS+=(+actor_rollout_ref.rollout.engine_kwargs.vllm.moe_backend=$MOE_BACKEND)
+ fi
 diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_acceptance_case.sh" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_acceptance_case.sh"
-new file mode 100755
-index 0000000..7f423ee
---- /dev/null
+index 7f423ee..0a71085 100755
+--- "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_acceptance_case.sh"
 +++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_acceptance_case.sh"
-@@ -0,0 +1,167 @@
-+#!/usr/bin/env bash
-+# Launch one detached Qwen3.5-122B-A10B MoE acceptance run on the 3-node Ray
-+# cluster. Captures render/exit metadata, host/container env, memory trace and
-+# raw Ray logs. Refuses to reuse any result/output run directory.
-+# Usage: run_q35_122b_acceptance_case.sh <unique-run-name>
-+set -uo pipefail
-+ROOT=/home/shanhaizhibian/yw/learning/pp3-single-opt
-+cd "$ROOT"
-+RUN=${1:?usage: run_q35_122b_acceptance_case.sh RUN_NAME}
-+RESULT_DIR=${RESULT_DIR:-$ROOT/results/qwen35_122b_bringup_20261218/acceptance/runs/$RUN}
-+if [[ -e $RESULT_DIR ]]; then
-+  echo "Refusing to reuse acceptance result dir: $RESULT_DIR" >&2
-+  exit 3
-+fi
-+if [[ -e output/$RUN || -e "output/${RUN}-rollout" ]]; then
-+  echo "Refusing to reuse local output dir for run: $RUN" >&2
-+  exit 3
-+fi
-+for n in node2 node3; do
-+  if ssh -o BatchMode=yes "$n" "test -e /workspace/learning/pp3-single-opt/output/$RUN"; then
-+    echo "Refusing to reuse remote output dir on $n: $RUN" >&2
-+    exit 3
-+  fi
-+done
-+mkdir -p "$RESULT_DIR"
-+PRECHECK_LOG="$RESULT_DIR/precheck.log"
-+: > "$PRECHECK_LOG"
-+precheck_fixture() {
-+  local label="$1" path="$2" h1 h2 h3
-+  h1=$(docker exec q38-mg sha256sum -- "$path" 2>/dev/null | awk '{print $1}')
-+  h2=$(ssh -o BatchMode=yes node2 "docker exec q38-mg sha256sum -- '$path' 2>/dev/null" | awk '{print $1}')
-+  h3=$(ssh -o BatchMode=yes node3 "docker exec q38-mg sha256sum -- '$path' 2>/dev/null" | awk '{print $1}')
-+  if [[ -z $h1 || -z $h2 || -z $h3 ]]; then
-+    echo "PRECHECK_FAIL label=$label path=$path missing node1=${h1:-MISSING} node2=${h2:-MISSING} node3=${h3:-MISSING}" | tee -a "$PRECHECK_LOG" >&2
-+    return 1
-+  fi
-+  if [[ $h1 != "$h2" || $h1 != "$h3" ]]; then
-+    echo "PRECHECK_FAIL label=$label path=$path sha_mismatch node1=$h1 node2=$h2 node3=$h3" | tee -a "$PRECHECK_LOG" >&2
-+    return 1
-+  fi
-+  echo "PRECHECK_OK label=$label path=$path sha256=$h1 node1=node2=node3" | tee -a "$PRECHECK_LOG"
-+  return 0
-+}
-+precheck_rc=0
-+[[ -z ${DATA:-} ]] || precheck_fixture DATA "$DATA" || precheck_rc=4
-+[[ -z ${VERL_TRAIN_PARITY_FIXED_RESPONSES:-} ]] || precheck_fixture FIXED_RESPONSES "$VERL_TRAIN_PARITY_FIXED_RESPONSES" || precheck_rc=4
-+[[ -z ${VERL_PRECISION_CLOSURE_FIXTURE:-} ]] || precheck_fixture PRECISION_CLOSURE_FIXTURE "$VERL_PRECISION_CLOSURE_FIXTURE" || precheck_rc=4
-+if [[ $precheck_rc -ne 0 ]]; then
-+  echo "$precheck_rc" > "$RESULT_DIR/exit-code"
-+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) PRECHECK_FAILED rc=$precheck_rc" > "$RESULT_DIR/status.txt"
-+  exit "$precheck_rc"
-+fi
-+cat > "$RESULT_DIR/command.txt" <<EOF
-+run=$RUN
-+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
-+render=PRINT_ONLY=1
-+seed=${SEED:-42}
-+total_steps=${TOTAL_STEPS:-1}
-+save_freq=${SAVE_FREQ:--1}
-+max_response_length=${MAX_RESPONSE_LENGTH:-128}
-+temperature=${TEMPERATURE:-1.0}
-+ignore_eos=${IGNORE_EOS:-false}
-+calculate_log_probs=${CALCULATE_LOG_PROBS:-true}
-+data=${DATA:-}
-+fixed_responses=${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}
-+parity_dump_dir=${VERL_TRAIN_PARITY_DUMP_DIR:-}
-+rollout_data_dir=${ROLLOUT_DATA_DIR:-}
-+resume_mode=${RESUME_MODE:-disable}
-+resume_from_path=${RESUME_FROM_PATH:-}
-+base_content_audit=${VERL_BASE_CONTENT_AUDIT:-0}
-+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
-+layout=Et*16|t*16|t*16L
-+moe_backend=${MOE_BACKEND:-triton}
-+contiguous_moe_experts=${VERL_CONTIGUOUS_MOE_EXPERTS:-1}
-+native_norm_add_fp32=${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}
-+EOF
-+env | sort > "$RESULT_DIR/env.host.node1.txt"
-+docker exec q38-mg bash -lc 'env | sort' > "$RESULT_DIR/env.container.node1.txt"
-+ssh -o BatchMode=yes node2 'docker exec q38-mg bash -lc "env | sort"' > "$RESULT_DIR/env.container.node2.txt"
-+ssh -o BatchMode=yes node3 'docker exec q38-mg bash -lc "env | sort"' > "$RESULT_DIR/env.container.node3.txt"
-+for target in node1 node2 node3; do
-+  if [[ $target == node1 ]]; then
-+    docker exec q38-mg mkdir -p "/workspace/learning/pp3-single-opt/output/$RUN" "/workspace/learning/pp3-single-opt/output/$RUN/rollout" "/workspace/learning/pp3-single-opt/output/$RUN/parity_dump"
-+  else
-+    ssh -o BatchMode=yes "$target" "docker exec q38-mg mkdir -p /workspace/learning/pp3-single-opt/output/$RUN /workspace/learning/pp3-single-opt/output/$RUN/rollout /workspace/learning/pp3-single-opt/output/$RUN/parity_dump"
-+  fi
-+done
-+
-+DOCKER_ENV=(
-+  -e RUN_NAME="$RUN"
-+  -e SEED="${SEED:-42}"
-+  -e TOTAL_STEPS="${TOTAL_STEPS:-1}"
-+  -e SAVE_FREQ="${SAVE_FREQ:--1}"
-+  -e MAX_RESPONSE_LENGTH="${MAX_RESPONSE_LENGTH:-128}"
-+  -e TEMPERATURE="${TEMPERATURE:-1.0}"
-+  -e TOP_K="${TOP_K:--1}"
-+  -e LOGP_PROBS_MODE="${LOGP_PROBS_MODE:-processed_logprobs}"
-+  -e CALCULATE_LOG_PROBS="${CALCULATE_LOG_PROBS:-true}"
-+  -e SHUFFLE="${SHUFFLE:-true}"
-+  -e FILTER_GROUPS="${FILTER_GROUPS:-false}"
-+  -e IGNORE_EOS="${IGNORE_EOS:-false}"
-+  -e MAX_NUM_SEQS="${MAX_NUM_SEQS:-3}"
-+  -e AGENT_WORKERS="${AGENT_WORKERS:-1}"
-+  -e ENFORCE_EAGER="${ENFORCE_EAGER:-true}"
-+  -e VLLM_CUDAGRAPH_MODE="${VLLM_CUDAGRAPH_MODE:-}"
-+  -e VLLM_GDN_DECODE_KERNEL="${VLLM_GDN_DECODE_KERNEL:-}"
-+  -e FULL_DETERMINISM="${FULL_DETERMINISM:-false}"
-+  -e VERL_TEST_NATIVE_NORM_ADD_FP32="${VERL_TEST_NATIVE_NORM_ADD_FP32:-0}"
-+  -e KV_CACHE_BYTES="${KV_CACHE_BYTES:-536870912}"
-+  -e GPU_MEMORY_UTILIZATION="${GPU_MEMORY_UTILIZATION:-0.20}"
-+  -e NCCL_MIN_NCHANNELS=1
-+  -e NCCL_MAX_NCHANNELS=1
-+  -e SHARE_MEGATRON_BASE="${SHARE_MEGATRON_BASE:-true}"
-+  -e MOE_BACKEND="${MOE_BACKEND:-triton}"
-+  -e VERL_CONTIGUOUS_MOE_EXPERTS="${VERL_CONTIGUOUS_MOE_EXPERTS:-1}"
-+  -e VERL_MEMORY_TRACE="${VERL_MEMORY_TRACE:-0}"
-+  -e VERL_MEMORY_PHASE_MARKERS="${VERL_MEMORY_PHASE_MARKERS:-1}"
-+  -e VERL_BASE_CONTENT_AUDIT="${VERL_BASE_CONTENT_AUDIT:-0}"
-+  -e DATA="${DATA:-}"
-+  -e VERL_TRAIN_PARITY_FIXED_RESPONSES="${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}"
-+  -e VERL_TRAIN_PARITY_DUMP_DIR="${VERL_TRAIN_PARITY_DUMP_DIR:-}"
-+  -e ROLLOUT_DATA_DIR="${ROLLOUT_DATA_DIR:-}"
-+  -e RESUME_MODE="${RESUME_MODE:-disable}"
-+  -e RESUME_FROM_PATH="${RESUME_FROM_PATH:-}"
-+  -e ADAPTER="${ADAPTER:-}"
-+)
-+printf '%q ' docker exec "${DOCKER_ENV[@]}" -e PRINT_ONLY=1 q38-mg bash -lc \
-+  "cd /workspace/learning/pp3-single-opt && PRINT_ONLY=1 bash scripts/run_q35_122b_a10b_bf16_ipc.sh" \
-+  > "$RESULT_DIR/render.command.txt"
-+echo >> "$RESULT_DIR/render.command.txt"
-+printf '%q ' docker exec "${DOCKER_ENV[@]}" q38-mg bash -lc \
-+  "cd /workspace/learning/pp3-single-opt && bash scripts/run_q35_122b_a10b_bf16_ipc.sh" \
-+  > "$RESULT_DIR/acceptance.command.txt"
-+echo >> "$RESULT_DIR/acceptance.command.txt"
-+
-+START_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-+echo "$START_UTC" > "$RESULT_DIR/start_utc.txt"
-+docker exec "${DOCKER_ENV[@]}" -e PRINT_ONLY=1 q38-mg bash -lc \
-+  "cd /workspace/learning/pp3-single-opt && PRINT_ONLY=1 bash scripts/run_q35_122b_a10b_bf16_ipc.sh" \
-+  > "$RESULT_DIR/render.log" 2>&1
-+rr=$?
-+echo "$rr" > "$RESULT_DIR/render.exit-code"
-+if [[ $rr -ne 0 ]]; then
-+  echo "$rr" > "$RESULT_DIR/exit-code"
-+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) RENDER_FAILED rc=$rr" > "$RESULT_DIR/status.txt"
-+  exit "$rr"
-+fi
-+
-+bash scripts/run_memory_monitored.sh "$RUN" 2 -- \
-+  docker exec "${DOCKER_ENV[@]}" q38-mg bash -lc \
-+  "cd /workspace/learning/pp3-single-opt && bash scripts/run_q35_122b_a10b_bf16_ipc.sh" \
-+  > "$RESULT_DIR/run.log" 2>&1
-+rc=$?
-+echo "$rc" > "$RESULT_DIR/exit-code"
-+cp "results/$RUN.exit-code" "$RESULT_DIR/results.exit-code" 2>/dev/null || true
-+cp "logs/$RUN.memory-monitor.log" "$RESULT_DIR/memory-monitor.log" 2>/dev/null || true
-+if [[ -f logs/$RUN.memory-detail.jsonl ]]; then
-+  cp "logs/$RUN.memory-detail.jsonl" "$RESULT_DIR/memory-detail.jsonl" 2>/dev/null || true
-+fi
-+END_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-+echo "$END_UTC" > "$RESULT_DIR/end_utc.txt"
-+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) DONE rc=$rc" > "$RESULT_DIR/status.txt"
-+# Preserve logs/results in the acceptance tree and clean large duplicate memory detail in logs/.
-+if [[ -f $RESULT_DIR/memory-detail.jsonl ]]; then
-+  rm -f "logs/$RUN.memory-detail.jsonl"
-+fi
-+exit "$rc"
-diff --git "a/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_bounded_smoke.sh" "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_bounded_smoke.sh"
-new file mode 100755
-index 0000000..93f5728
---- /dev/null
-+++ "b/04-verl\350\256\255\346\216\250\345\215\225\345\211\257\346\234\254-\344\274\230\345\214\226\344\273\243\347\240\201\346\226\207\346\241\243/scripts/improved/run_q35_122b_bounded_smoke.sh"
-@@ -0,0 +1,109 @@
-+#!/usr/bin/env bash
-+# Launch one detached bounded Qwen3.5-122B-A10B MoE shared-base smoke run on the
-+# 3-node Ray cluster. Records render/exit metadata and keeps raw logs/env.
-+# Usage: run_q35_122b_bounded_smoke.sh <unique-run-name>
-+set -uo pipefail
-+ROOT=/home/shanhaizhibian/yw/learning/pp3-single-opt
-+cd "$ROOT"
-+RUN=${1:?usage: run_q35_122b_bounded_smoke.sh RUN_NAME}
-+RESULT_DIR=${RESULT_DIR:-$ROOT/results/qwen35_122b_bringup_20261218/smoke/$RUN}
-+if [[ -e $RESULT_DIR ]]; then
-+  echo "Refusing to reuse smoke result dir: $RESULT_DIR" >&2
-+  exit 3
-+fi
-+if [[ -e output/$RUN || -e "output/${RUN}-rollout" ]]; then
-+  echo "Refusing to reuse local output dir for run: $RUN" >&2
-+  exit 3
-+fi
-+for n in node2 node3; do
-+  if ssh -o BatchMode=yes "$n" "test -e /workspace/learning/pp3-single-opt/output/$RUN"; then
-+    echo "Refusing to reuse remote output dir on $n: $RUN" >&2
-+    exit 3
-+  fi
-+done
-+mkdir -p "$RESULT_DIR"
-+cat > "$RESULT_DIR/command.txt" <<EOF
-+run=$RUN
-+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
-+render=PRINT_ONLY=1
-+seed=42
-+total_steps=1
-+save_freq=-1
-+max_response_length=${MAX_RESPONSE_LENGTH:-128}
-+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
-+layout=Et*16|t*16|t*16L
-+moe_backend=triton
-+contiguous_moe_experts=1
-+EOF
-+env | sort > "$RESULT_DIR/env.host.node1.txt"
-+docker exec q38-mg bash -lc 'env | sort' > "$RESULT_DIR/env.container.node1.txt"
-+ssh -o BatchMode=yes node2 'docker exec q38-mg bash -lc "env | sort"' > "$RESULT_DIR/env.container.node2.txt"
-+ssh -o BatchMode=yes node3 'docker exec q38-mg bash -lc "env | sort"' > "$RESULT_DIR/env.container.node3.txt"
-+for target in node1 node2 node3; do
-+  if [[ $target == node1 ]]; then
-+    docker exec q38-mg mkdir -p "/workspace/learning/pp3-single-opt/output/$RUN"
-+  else
-+    ssh -o BatchMode=yes "$target" "docker exec q38-mg mkdir -p /workspace/learning/pp3-single-opt/output/$RUN"
-+  fi
-+done
-+
-+DOCKER_ENV=(
-+  -e RUN_NAME="$RUN"
-+  -e TOTAL_STEPS="${TOTAL_STEPS:-1}"
-+  -e SAVE_FREQ="${SAVE_FREQ:--1}"
-+  -e MAX_RESPONSE_LENGTH="${MAX_RESPONSE_LENGTH:-128}"
-+  -e TEMPERATURE="${TEMPERATURE:-1.0}"
-+  -e TOP_K="${TOP_K:--1}"
-+  -e LOGP_PROBS_MODE="${LOGP_PROBS_MODE:-processed_logprobs}"
-+  -e CALCULATE_LOG_PROBS="${CALCULATE_LOG_PROBS:-true}"
-+  -e SHUFFLE="${SHUFFLE:-true}"
-+  -e FILTER_GROUPS="${FILTER_GROUPS:-false}"
-+  -e IGNORE_EOS="${IGNORE_EOS:-false}"
-+  -e ENFORCE_EAGER="${ENFORCE_EAGER:-true}"
-+  -e KV_CACHE_BYTES="${KV_CACHE_BYTES:-536870912}"
-+  -e NCCL_MIN_NCHANNELS=1
-+  -e NCCL_MAX_NCHANNELS=1
-+  -e SHARE_MEGATRON_BASE=true
-+  -e MOE_BACKEND="${MOE_BACKEND:-triton}"
-+  -e VERL_CONTIGUOUS_MOE_EXPERTS="${VERL_CONTIGUOUS_MOE_EXPERTS:-1}"
-+  -e VERL_MEMORY_TRACE="${VERL_MEMORY_TRACE:-0}"
-+  -e VERL_MEMORY_PHASE_MARKERS="${VERL_MEMORY_PHASE_MARKERS:-1}"
-+  -e VERL_BASE_CONTENT_AUDIT="${VERL_BASE_CONTENT_AUDIT:-0}"
-+)
-+printf '%q ' docker exec "${DOCKER_ENV[@]}" -e PRINT_ONLY=1 q38-mg bash -lc \
-+  "cd /workspace/learning/pp3-single-opt && PRINT_ONLY=1 bash scripts/run_q35_122b_a10b_bf16_ipc.sh" \
-+  > "$RESULT_DIR/render.command.txt"
-+echo >> "$RESULT_DIR/render.command.txt"
-+printf '%q ' docker exec "${DOCKER_ENV[@]}" q38-mg bash -lc \
-+  "cd /workspace/learning/pp3-single-opt && bash scripts/run_q35_122b_a10b_bf16_ipc.sh" \
-+  > "$RESULT_DIR/smoke.command.txt"
-+echo >> "$RESULT_DIR/smoke.command.txt"
-+
-+START_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-+echo "$START_UTC" > "$RESULT_DIR/start_utc.txt"
-+docker exec "${DOCKER_ENV[@]}" -e PRINT_ONLY=1 q38-mg bash -lc \
-+  "cd /workspace/learning/pp3-single-opt && PRINT_ONLY=1 bash scripts/run_q35_122b_a10b_bf16_ipc.sh" \
-+  > "$RESULT_DIR/render.log" 2>&1
-+rr=$?
-+echo "$rr" > "$RESULT_DIR/render.exit-code"
-+if [[ $rr -ne 0 ]]; then
-+  echo "$rr" > "$RESULT_DIR/exit-code"
-+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) RENDER_FAILED rc=$rr" > "$RESULT_DIR/status.txt"
-+  exit "$rr"
-+fi
-+
-+bash scripts/run_memory_monitored.sh "$RUN" 2 -- \
-+  docker exec "${DOCKER_ENV[@]}" q38-mg bash -lc \
-+  "cd /workspace/learning/pp3-single-opt && bash scripts/run_q35_122b_a10b_bf16_ipc.sh" \
-+  > "$RESULT_DIR/smoke.log" 2>&1
-+rc=$?
-+echo "$rc" > "$RESULT_DIR/exit-code"
-+cp "results/$RUN.exit-code" "$RESULT_DIR/results.exit-code" 2>/dev/null || true
-+cp "logs/$RUN.memory-monitor.log" "$RESULT_DIR/memory-monitor.log" 2>/dev/null || true
-+if [[ -f logs/$RUN.memory-detail.jsonl ]]; then
-+  cp "logs/$RUN.memory-detail.jsonl" "$RESULT_DIR/memory-detail.jsonl" 2>/dev/null || true
-+fi
-+END_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-+echo "$END_UTC" > "$RESULT_DIR/end_utc.txt"
-+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) DONE rc=$rc" > "$RESULT_DIR/status.txt"
-+exit "$rc"
+@@ -60,6 +60,10 @@ save_freq=${SAVE_FREQ:--1}
+ max_response_length=${MAX_RESPONSE_LENGTH:-128}
+ temperature=${TEMPERATURE:-1.0}
+ ignore_eos=${IGNORE_EOS:-false}
++max_prompt_length=${MAX_PROMPT_LENGTH:-256}
++max_model_len=${MAX_MODEL_LEN:-1024}
++max_num_batched_tokens=${MAX_NUM_BATCHED_TOKENS:-1024}
++prompts_per_step=${PROMPTS_PER_STEP:-1}
+ calculate_log_probs=${CALCULATE_LOG_PROBS:-true}
+ data=${DATA:-}
+ fixed_responses=${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}
+@@ -92,6 +96,16 @@ DOCKER_ENV=(
+   -e TOTAL_STEPS="${TOTAL_STEPS:-1}"
+   -e SAVE_FREQ="${SAVE_FREQ:--1}"
+   -e MAX_RESPONSE_LENGTH="${MAX_RESPONSE_LENGTH:-128}"
++  -e MAX_PROMPT_LENGTH="${MAX_PROMPT_LENGTH:-256}"
++  -e MAX_MODEL_LEN="${MAX_MODEL_LEN:-1024}"
++  -e MAX_NUM_BATCHED_TOKENS="${MAX_NUM_BATCHED_TOKENS:-1024}"
++  -e PROMPTS_PER_STEP="${PROMPTS_PER_STEP:-1}"
++  -e MICRO_BATCH="${MICRO_BATCH:-1}"
++  -e USE_FUSED_KERNELS="${USE_FUSED_KERNELS:-false}"
++  -e ENTROPY_CHUNKING="${ENTROPY_CHUNKING:-false}"
++  -e EMPTY_CACHE_PER_MICRO_BATCH="${EMPTY_CACHE_PER_MICRO_BATCH:-0}"
++  -e LOGPROB_ENTROPY="${LOGPROB_ENTROPY:-1}"
++  -e CHUNKED_LOGPROBS="${CHUNKED_LOGPROBS:-0}"
+   -e TEMPERATURE="${TEMPERATURE:-1.0}"
+   -e TOP_K="${TOP_K:--1}"
+   -e LOGP_PROBS_MODE="${LOGP_PROBS_MODE:-processed_logprobs}"
+@@ -114,8 +128,11 @@ DOCKER_ENV=(
+   -e MOE_BACKEND="${MOE_BACKEND:-triton}"
+   -e VERL_CONTIGUOUS_MOE_EXPERTS="${VERL_CONTIGUOUS_MOE_EXPERTS:-1}"
+   -e VERL_MEMORY_TRACE="${VERL_MEMORY_TRACE:-0}"
++  -e PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-}"
++  -e VERL_MEM_SNAPSHOT_DIR="${VERL_MEM_SNAPSHOT_DIR:-}"
+   -e VERL_MEMORY_PHASE_MARKERS="${VERL_MEMORY_PHASE_MARKERS:-1}"
+   -e VERL_BASE_CONTENT_AUDIT="${VERL_BASE_CONTENT_AUDIT:-0}"
++  -e EXTRA_TRAINER_ARGS="${EXTRA_TRAINER_ARGS:-}"
+   -e DATA="${DATA:-}"
+   -e VERL_TRAIN_PARITY_FIXED_RESPONSES="${VERL_TRAIN_PARITY_FIXED_RESPONSES:-}"
+   -e VERL_TRAIN_PARITY_DUMP_DIR="${VERL_TRAIN_PARITY_DUMP_DIR:-}"

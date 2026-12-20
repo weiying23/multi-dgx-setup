@@ -1,0 +1,9 @@
+tensors: 456 | lora r: 8 alpha: 32 | target modules: ['in_proj_a', 'in_proj_b', 'in_proj_qkv', 'in_proj_z', 'k_proj', 'o_proj', 'out_proj', 'q_proj', 'v_proj']
+lora_A: 228 tensors, non-zero 7569408/7569408 (100.00%), max|w|=1.260e-01, tensors with NaN/Inf=0
+lora_B: 228 tensors, non-zero 0/8785920 (0.00%), max|w|=0.000e+00, tensors with NaN/Inf=0
+dtypes: ['bfloat16']
+distinct shapes: [(8, 3072), (8, 8192), (64, 8), (512, 8), (3072, 8), (8192, 8), (12288, 8), (16384, 8)] 
+  e.g. base_model.model.model.language_model.layers.0.linear_attn.in_proj_a.lora_A.weight (8, 3072) bfloat16
+  e.g. base_model.model.model.language_model.layers.0.linear_attn.in_proj_a.lora_B.weight (64, 8) bfloat16
+  e.g. base_model.model.model.language_model.layers.0.linear_attn.in_proj_b.lora_A.weight (8, 3072) bfloat16
+ADAPTER_STATIC PASS (non-zero parameters: 7569408, tensors with NaN/Inf: 0)

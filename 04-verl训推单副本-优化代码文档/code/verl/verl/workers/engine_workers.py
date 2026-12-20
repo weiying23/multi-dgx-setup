@@ -15,6 +15,7 @@ import asyncio
 import functools
 import logging
 import os
+import time
 from contextlib import nullcontext
 from copy import deepcopy
 from functools import partial
@@ -59,6 +60,51 @@ from verl.workers.qat import dispatch_rollout_weight_quantizer
 from verl.workers.qat.low_precision import bf16_layers_at_start_end, real_nvfp4_enabled
 from verl.workers.rollout.base import BaseRollout, get_rollout_class
 from verl.workers.utils.losses import ppo_loss
+
+
+# Opt-in memory snapshot for attribution runs (no effect unless VERL_MEM_SNAPSHOT_DIR is set).
+_MEM_SNAPSHOT = {"recording": False, "calls": 0}
+
+
+def _start_memory_snapshot() -> None:
+    """Start recording allocation history in this worker; see `_dump_memory_snapshot`."""
+    if not os.getenv("VERL_MEM_SNAPSHOT_DIR") or _MEM_SNAPSHOT["recording"]:
+        return
+    torch.cuda.memory._record_memory_history(max_entries=200_000)
+    _MEM_SNAPSHOT["recording"] = True
+
+
+def _dump_memory_snapshot(forward_only: bool) -> None:
+    """Write the allocation history gathered since the last dump, then keep recording."""
+    if not _MEM_SNAPSHOT["recording"]:
+        return
+    limit = int(os.getenv("VERL_MEM_SNAPSHOT_MAX_CALLS", "10"))
+    call = _MEM_SNAPSHOT["calls"]
+    _MEM_SNAPSHOT["calls"] = call + 1
+    if call >= limit:
+        return
+    import json
+    import socket
+
+    out_dir = os.getenv("VERL_MEM_SNAPSHOT_DIR")
+    os.makedirs(out_dir, exist_ok=True)
+    stem = f"{socket.gethostname()}_pid{os.getpid()}_call{call}_{'logprob' if forward_only else 'train'}"
+    torch.cuda.memory._dump_snapshot(os.path.join(out_dir, stem + ".pickle"))
+    with open(os.path.join(out_dir, stem + ".json"), "w") as f:
+        json.dump(
+            {
+                "time": time.time(),
+                "forward_only": forward_only,
+                "allocated_gb": torch.cuda.memory_allocated() / 1024**3,
+                "reserved_gb": torch.cuda.memory_reserved() / 1024**3,
+                "peak_allocated_gb": torch.cuda.max_memory_allocated() / 1024**3,
+                "peak_reserved_gb": torch.cuda.max_memory_reserved() / 1024**3,
+            },
+            f,
+        )
+    if _MEM_SNAPSHOT["calls"] >= limit:
+        torch.cuda.memory._record_memory_history(enabled=None)
+        _MEM_SNAPSHOT["recording"] = False
 
 logger = logging.getLogger(__file__)
 logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
@@ -255,6 +301,7 @@ class TrainingWorker(Worker, DistProfilerExtension):
         if lr is not None:
             final_metrics["lr"] = lr
 
+        _dump_memory_snapshot(forward_only)
         # log memory
         final_metrics["perf/max_memory_allocated_gb"] = get_torch_device().max_memory_allocated() / (1024**3)
         final_metrics["perf/max_memory_reserved_gb"] = get_torch_device().max_memory_reserved() / (1024**3)
@@ -380,6 +427,7 @@ class TrainingWorker(Worker, DistProfilerExtension):
     @DistProfiler.annotate(color="red", role="train_batch")
     def train_batch(self, data: TensorDict) -> TensorDict:
         assert self.loss_fn is not None, "loss function can't be None when calling train_batch"
+        _start_memory_snapshot()
         assert not self.engine_config.forward_only, "Can't run `train_batch` when forward_only is in the engine config."
         # global_token_num should be a list of number of tokens of each seq in this batch
         global_token_num = tu.get(data, key="global_token_num")
@@ -435,6 +483,7 @@ class TrainingWorker(Worker, DistProfilerExtension):
     @register(dispatch_mode=make_nd_compute_dataproto_dispatch_fn(mesh_name="train"), blocking=False)
     def infer_batch(self, data: TensorDict) -> TensorDict:
         # add mfu calculator
+        _start_memory_snapshot()
         global_token_num = tu.get(data, key="global_token_num")
         compute_loss = tu.get(data, key="compute_loss", default=True)
         disable_auto_offload = tu.get(data, key="disable_auto_offload", default=False)

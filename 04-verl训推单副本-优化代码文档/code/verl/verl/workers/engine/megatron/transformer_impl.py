@@ -78,6 +78,7 @@ from verl.workers.engine.megatron.utils.router_replay_utils import (
     set_router_replay_data,
 )
 from verl.workers.engine.megatron.utils.tensor_parallel import (
+    chunked_log_probs_from_logits,
     vocab_parallel_entropy,
     vocab_parallel_entropy_with_chunking,
     vocab_parallel_log_probs_from_logits,
@@ -1319,6 +1320,10 @@ class MegatronEngineWithLMHead(MegatronEngine):
             #         "`actor_rollout_ref.model.use_fused_kernels=True`. "
             #         "The current `clone()` operation ensures correctness but increases memory usage."
             #     )
+            if self.engine_config.entropy_from_logits_with_chunking and logits.dim() != 3:
+                raise ValueError(
+                    f"entropy_from_logits_with_chunking expects (batch, seq, vocab) logits, got {tuple(logits.shape)}"
+                )
             if self.engine_config.entropy_from_logits_with_chunking:
                 entropy = vocab_parallel_entropy_with_chunking(
                     logits,
@@ -1349,9 +1354,13 @@ class MegatronEngineWithLMHead(MegatronEngine):
             )
         if not distillation_only:
             # the cross entropy shifts fp32 logits in place; the score centering hook re-reads them in backward
-            ret["log_probs"] = vocab_parallel_log_probs_from_logits(
-                logits_bak.clone() if score_centering else logits_bak, label
-            )
+            if os.getenv("VERL_CHUNKED_LOGPROBS", "0") == "1" and not score_centering:
+                # Optional: same per-token values, without keeping softmax and target mask until backward.
+                ret["log_probs"] = chunked_log_probs_from_logits(logits_bak, label)
+            else:
+                ret["log_probs"] = vocab_parallel_log_probs_from_logits(
+                    logits_bak.clone() if score_centering else logits_bak, label
+                )
 
         return ret
 
@@ -1360,6 +1369,10 @@ class MegatronEngineWithLMHead(MegatronEngine):
     ):
         batch: TensorDict = next(batch_iter)
 
+        if os.getenv("VERL_EMPTY_CACHE_PER_MICRO_BATCH") == "1":
+            # Optional: return cached-but-unused segments before a micro-batch allocates its logits, so blocks
+            # left by a previous (differently sized) micro-batch are not held alongside new ones.
+            get_torch_device().empty_cache()
         batch = batch.to(get_device_id())
         use_fused_kernels = tu.get_non_tensor_data(
             batch, key="use_fused_kernels", default=self.engine_config.use_fused_kernels

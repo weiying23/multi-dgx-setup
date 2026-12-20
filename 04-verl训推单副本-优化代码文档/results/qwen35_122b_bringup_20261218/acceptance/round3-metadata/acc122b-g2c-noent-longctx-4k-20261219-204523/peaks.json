@@ -1,0 +1,27 @@
+{
+ "samples": 666,
+ "first": 1797744764.8245475,
+ "last": 1797745420.1252205,
+ "nodes": {
+  "node1": {
+   "peak_gib": 111.54,
+   "last_gib": 7.61,
+   "peak_at_min": 10.5
+  },
+  "node2": {
+   "peak_gib": 107.96,
+   "last_gib": 6.43,
+   "peak_at_min": 10.7
+  },
+  "node3": {
+   "peak_gib": 115.85,
+   "last_gib": 5.69,
+   "peak_at_min": 10.7
+  }
+ },
+ "rule_gib": {
+  "pass": 112.0,
+  "warn_until": 115.0,
+  "hard_red_line": 115.0
+ }
+}

@@ -210,6 +210,51 @@ def vocab_parallel_log_probs_from_logits(logits, labels):
     return -tensor_parallel.vocab_parallel_cross_entropy(vocab_parallel_logits=logits, target=labels)
 
 
+def chunked_log_probs_from_logits(logits, labels, chunk_size: int = 512):
+    """Per-token ``log p(label)``, the value of ``vocab_parallel_log_probs_from_logits`` for tensor parallel 1.
+
+    The stock cross entropy overwrites ``logits`` with the softmax and keeps it and a full-vocabulary target
+    mask alive until backward, then allocates a third full-size tensor for the gradient. This version leaves
+    ``logits`` untouched, keeps only that tensor for backward and works on ``chunk_size`` tokens at a time.
+    """
+    if mpu.get_tensor_model_parallel_world_size() != 1:
+        raise NotImplementedError("chunked_log_probs_from_logits only supports tensor parallel size 1")
+    return _ChunkedLogProbs.apply(logits, labels, chunk_size)
+
+
+class _ChunkedLogProbs(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, logits, labels, chunk_size):
+        num_tokens = logits.shape[-2]
+        log_probs = torch.empty(logits.shape[:-1], dtype=torch.float32, device=logits.device)
+        for start in range(0, num_tokens, chunk_size):
+            chunk = logits[..., start : start + chunk_size, :]
+            predicted = chunk.gather(-1, labels[..., start : start + chunk_size].unsqueeze(-1))
+            logits_max = chunk.max(dim=-1, keepdim=True).values
+            # same operations as Megatron's cross entropy: log(sum(exp(x - max))) - (x[label] - max)
+            shifted = (chunk - logits_max).exp_()
+            log_probs[..., start : start + chunk_size] = (predicted - logits_max - shifted.sum(dim=-1, keepdim=True).log()).squeeze(-1)
+        if ctx.needs_input_grad[0]:
+            ctx.save_for_backward(logits, labels)
+            ctx.chunk_size = chunk_size
+        return log_probs
+
+    @staticmethod
+    def backward(ctx, grad_output):
+        logits, labels = ctx.saved_tensors
+        grad_logits = torch.empty(logits.shape, dtype=torch.bfloat16, device=logits.device)
+        grad_output = grad_output.unsqueeze(-1)
+        for start in range(0, logits.shape[-2], ctx.chunk_size):
+            chunk = logits[..., start : start + ctx.chunk_size, :]
+            g = grad_output[..., start : start + ctx.chunk_size, :]
+            # d log p(label) / d logits = onehot(label) - softmax
+            grad = (chunk - chunk.max(dim=-1, keepdim=True).values).softmax(dim=-1).neg_()
+            grad.mul_(g)
+            grad.scatter_add_(-1, labels[..., start : start + ctx.chunk_size].unsqueeze(-1), g.to(grad.dtype))
+            grad_logits[..., start : start + ctx.chunk_size, :] = grad
+        return grad_logits, None, None
+
+
 def vocab_parallel_log_probs_from_logits_response_rmpad(input_ids, attention_mask, logits_rmpad, response_length):
     """Similar to log_probs_from_logits_response_rmpad, but the logits_rmpad is now spliited across tensor parallel
     region.

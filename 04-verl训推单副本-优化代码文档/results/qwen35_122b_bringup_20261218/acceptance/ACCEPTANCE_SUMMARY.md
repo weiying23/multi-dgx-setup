@@ -309,3 +309,47 @@
 - 步耗时的波动主要来自 `timing_s/old_log_prob`（`1.6–22.3 s`），不是 `update_actor`（稳定在 `4.3–4.4 s`，step1–2 为 `8.1–8.6 s`）。
 - PIECEWISE 相对 eager 在这个负载上看不出差别（step3：`18.93 s` 对 `18.9–19.0 s`；`gen` 均约 `12.1 s`）。3 序列 × 64 token 远未到 CUDA Graph 能体现开销差距的规模，不能据此判断 PIECEWISE 在更大并发下无效。
 - “稳态中位数耗时达标”目前没有约定目标值；上表数值先作为基线记录。
+
+## 11. 第三轮：真实结束符、长序列与第三关（2026-12-19 07:45 – 2026-12-20）
+
+内存规则：峰值 ≤112.0 GiB 通过；112.0–115.0 GiB 为预警区，只算单次压力探测；≥115.0 GiB 为硬红线。本轮默认开启 `EMPTY_CACHE_PER_MICRO_BATCH=1`、`ENTROPY_CHUNKING=true`、`LOGPROB_ENTROPY=0`、`CHUNKED_LOGPROBS=1`、`PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6`。
+
+### 11.1 第二关补充项
+
+| run | 内容 | render/exit | 结论 | 峰值 GiB（node1 / node2 / node3） |
+|---|---|---|---|---|
+| `acc122b-g2b-realeos6-20261219-074503` | 真实 EOS，6 步 | 0 / 0 | PASS | 108.9（最高节点） |
+| `acc122b-g2b-longctx-1k-20261219-184317` | 1k 输入，4 步 | 0 / 0 | 跑完；峰值在预警区 | node3 114.2 |
+| `acc122b-g2d-chunk-2k-20261219-222143` | 2k 输入，小批 3 | 0 / 0 | 跑完；峰值在预警区 | node1 113.16 |
+| `acc122b-g2f-mb1-2k-20261220-034106` | 2k 输入，小批 1 | 0 / 0 | 跑完；峰值在预警区 | node1 114.02，node3 108–109.5 |
+| `acc122b-g2f-mb1-longctx-4k-20261220-040512` | 4k 输入，不设红线 | — / 1 | 第 1 步参数更新时出错：node1 主机内存不足，Ray 节点内存保护杀掉训练进程；无显存不足异常 | 118.42 / 114.53 / 113.63 |
+| `acc122b-g2f-mb1-longctx-mixed-20261220-040512` | 1k/2k/4k 混合，不设红线 | — / 1 | 跑完 2 步，第 3 步出错，原因同上 | 120.74 / 112.79 / 115.15 |
+
+- 设 115 GiB 红线时的 4k 与混合档结果（均被看门狗停掉，未通过）：`acc122b-g2c-noent-longctx-4k-20261219-204523` node3 115.85；`acc122b-g2d-chunk-longctx-4k-20261219-222143` node3 118.42、node1 114.58；`acc122b-g2e-gc-longctx-4k-20261219-231541` node3 115.48；`acc122b-g2e-gc-longctx-mixed-20261219-231541` node1 115.02。
+- 长序列 fixture 每步组内得分相同，梯度为 0，只能验证内存与真实结束。
+- 边界：2k 以内的输入可以跑完但峰值落在预警区；超过 2k 目前在 node1 上失败。
+
+### 11.2 分段对数概率路径的精度
+
+- CPU 与 GPU 单元测试通过：前向最大差 3.8e-6，反向梯度最大相对偏差 0.39%（bf16）。
+- 贪心对照（`acc122b-greedy-ref/chunk-fixed4-20261219-222143`）判定通过，但该对照梯度范数全为 0，只对前向有验证力。
+
+### 11.3 第三关：未通过，原因在数据
+
+- `acc122b-g3-prelim-pool8x3-20261219-231541`（8 题 × 3 条，3 并发）：第 14 步前后停止，不计结果。其逐步 `critic/score/mean` 13 步全为 1.0。
+- `acc122b-g3-fb-pool16x48-20261220-040512`（16 题 × 3 条，48 并发）：第 1 步生成期间由代理停止，不计结果。
+- 训练池 `train-pool-v2.parquet` 上，完整答完的回答全部得 1.0：真实 EOS 6 步运行 6 步均值均为 1.0；上述初步运行 13 步均为 1.0；`acc122b-perf-decode-seq18-20261219-074503` 中答完的 25 条全部正确，另 29 条得 0 是因为回答上限 512 被截断。同组得分相同使优势为 0、梯度为 0。
+- 初步运行留下的第 10 步 adapter（已取回归档到 `artifacts/acc122b-g3-prelim-pool8x3-20261219-231541/`，二进制不入库）：456 个张量，228 个 `lora_B` 全部恰好为 0，228 个 `lora_A` 全部非零。静态检查脚本 `diagnostics/adapter_static_check.py`，输出 `ADAPTER_STEP10_STATIC_CHECK.txt`。
+- 训练机制本身的对照：`acc122b-emptycache-parity-fixed4-20261219-074503` 第 4 步 adapter 的 `lora_B` 有 98.9% 非零。
+- `filter631.parquet`（631 道筛选题）的通过率摸底 `acc122b-screen-filter631-48x1-20261220-044238` 在第 1 步生成期间停止（回答过长，生成过慢），没有得到通过率。
+- 第三关硬门槛核对、50 条固定评估、adapter 加载验证均未进行。
+
+### 11.4 性能定位
+
+见 [PERF_DIAGNOSIS_122B.md](PERF_DIAGNOSIS_122B.md)。要点：每步耗时中生成占 89%–95%；并发 16 时每生成一个 token 的一步 0.84 秒，其中按实测带宽算的读权重下限为 0.45 秒；并发 1 时实测 0.32 秒、下限 0.09 秒；分段 CUDA Graph 在 16 并发下比逐算执行慢 11%；整步 graph 被框架检查拒绝；算子级时间线尚未取得。
+
+### 11.5 脚本与代码改动
+
+- launcher `scripts/improved/run_q35_122b_a10b_bf16_ipc.sh` 与 acceptance runner `scripts/improved/run_q35_122b_acceptance_case.sh`：新增默认为空的 `EXTRA_TRAINER_ARGS` 透传，仅供剖析运行追加覆盖项。
+- `code/verl/` 四个文件与本仓库工作区同步（内容与上一轮归档一致）。
+- 证据：`round3-metadata/<run>/`（command、env、exit-code、status、`run.log.gz`、`peaks.json`，共 27 个 run）；`diagnostics/roofline/`（三节点原始数据与对照表）。
