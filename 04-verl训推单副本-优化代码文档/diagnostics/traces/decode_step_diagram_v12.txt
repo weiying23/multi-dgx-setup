@@ -1,12 +1,36 @@
-step start t0 (node1 burst start), period = 306.5 ms
-pp0: busy 134.4 ms in this step, intervals (ms): [0, 134]
-pp1: busy 121.0 ms in this step, intervals (ms): [62, 99], [152, 235]
-pp2: busy 133.4 ms in this step, intervals (ms): [15, 59], [150, 239]
+# v12 8-sequence decode step, corrected cross-node clock alignment (2026-12-21)
+# Run: acc122b-prof-torch-v12-pool8x1-20261220-094225
+# Relative to node1: node2 raw timestamps -17.1 ms; node3 raw timestamps +~67.9 ms.
+# Stage handoff after correction: ~0.5-1 ms.
+# Supersedes the earlier unaligned diagram (+103 ms node3 shift, 17.6 ms handoff,
+# 16/65 ms all-idle gaps and 6.3%/61.4%/32.4% shares), which are void.
 
-每格 5 毫秒，# = 执行计算，. = 没有计算；| 是每 25 毫秒的分格刻度
-时间(毫秒) 0    25   50   75   100  125  150  175  200  225  250  275  300  
-pp0        ###########################..................................
-pp1        ............########..........#################..............
-pp2        ...#########..................##################.............
+cycle period: ~306.5 ms (node1 2-token + 6-token forward + wait)
 
-all three nodes idle (5 ms grid): [135, 150] ms, [240, 305] ms
+node1 compute:
+  2-token forward   [0.0, 43.9] ms
+  6-token forward   [45.0, 134.4] ms
+  total busy        ~133 ms (includes weight reads and all compute; weight reads not separately timed)
+  no compute kernel on main stream 134.39 -> 306.50 ms  = 172.1 ms gap
+
+node2 compute:
+  6-token forward   [135.0, 218.1] ms = 83.1 ms
+
+node3 compute:
+  6-token forward   [218.1, 306.0] ms = 87.9 ms
+
+gap composition:
+  83.1 ms (node2 6-token) + 87.9 ms (node3 6-token) = 171.0 ms
+  + sampling result broadcast / stage handoff ~0.5-1 ms (inferred from code + trace)
+  = 172.1 ms measured node1 gap
+
+Other measured points (same trace):
+  gen_6 blocked copy: [33.34, 44.88] ms; waits only for node1 2-token forward to end (43.9 ms)
+  host gen_2: [77.38, 341.99] ms; aten::copy_ blocked [78.70, 306.59] ms
+  gen_2 copy is released at 306.50 ms by the preceding 6-token broadcast event
+  broadcast receive kernel on node1: [134.41, 306.49] ms
+  next 2-token group's sampled tokens were already returned at 128.3 ms, so it could
+  start around 134.4 ms physically, but the step-level broadcast wait blocks it.
+
+Schedule step order measured in 2+6: gen_2 -> gen_0 -> gen_6 -> gen_2.
+2->6 has an empty step between; 6->2 is adjacent with no empty step.

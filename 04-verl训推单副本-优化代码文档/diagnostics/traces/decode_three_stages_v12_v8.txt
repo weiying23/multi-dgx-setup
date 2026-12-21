@@ -1,4 +1,8 @@
 # Output of diagnostics/stage_table.py and diagnostics/stage_fine.py on the three pipeline-stage rollout traces, 2026-12-20 11:40.
+# NOTE (2026-12-21): the raw cross-node timestamps are offset (node2 -17.1 ms, node3 +~67.9 ms
+# relative to node1). The occupancy block below ("v12: aligned occupancy") used the old,
+# unaligned timestamps and is superseded by PERF_DIAGNOSIS_122B.md section 12.2 and
+# diagnostics/traces/decode_step_diagram_v12.txt. Kernel totals remain valid.
 ## v12 (8 sequences): kernel time per stage
 == v12_pp0: window 118.8 s, compute busy 51.7 s (44%)
    fused_moe        35.83 s  n= 24576
