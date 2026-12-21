@@ -1026,3 +1026,806 @@ Greedy 24-request output control (8 prompts x3, temp=0, 256 tokens, scores all 0
 
 Confounded early controls (kept for traceability only; not evidence): fixed24 orig/pp runs had different prompt order despite SHUFFLE=false; same8 orig/orig2/pp runs randomized fixed-response-to-GRPO-uid grouping; same8 grad_norm 3.5298/3.4085/2.7720.
 
+================================================================================
+RUN: acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=256
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=256 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=+global_profiler.enable=true\ global_profiler.tool=torch\ global_profiler.steps=\[1\]\ global_profiler.save_path=/workspace/learning/pp3-single-opt/output/acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902/profile\ ++actor_rollout_ref.actor.profiler.enable=true\ ++actor_rollout_ref.actor.profiler.tool=torch\ ++actor_rollout_ref.actor.profiler.save_path=/workspace/learning/pp3-single-opt/output/acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902/profile/train\ ++actor_rollout_ref.actor.profiler.all_ranks=true\  -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T15:39:05Z
+
+--- end_utc.txt ---
+2026-12-21T15:51:49Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": false, "peak": {"node1": 110.56, "node2": 103.61, "node3": 105.94}, "max": 110.56}
+
+--- status.txt ---
+2026-12-21T15:51:49Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
++global_profiler.enable=true global_profiler.tool=torch global_profiler.steps=[1] global_profiler.save_path=/workspace/learning/pp3-single-opt/output/acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902/profile ++actor_rollout_ref.actor.profiler.enable=true ++actor_rollout_ref.actor.profiler.tool=torch ++actor_rollout_ref.actor.profiler.save_path=/workspace/learning/pp3-single-opt/output/acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902/profile/train ++actor_rollout_ref.actor.profiler.all_ranks=true 
+
+--- train_trace_summary.txt ---
+loading node1 actor-rollout_train_step1_rank0-of-3_tp0-pp0-dp0-cp0_pid1664883_20261221154600136.json.gz
+ loaded events 11032892
+ gpu events 926960
+loading node2 actor-rollout_train_step1_rank1-of-3_tp0-pp1-dp0-cp0_pid994147_20261221154600095.json.gz
+ loaded events 9452560
+ gpu events 800582
+loading node3 actor-rollout_train_step1_rank2-of-3_tp0-pp2-dp0-cp0_pid1037346_20261221154600131.json.gz
+ loaded events 8371536
+ gpu events 713055
+wrote /tmp/opencode/wd_20261221/train_trace_summary.json
+
+=== node1
+act_log start 7011066.68 dur 22.404 n 1
+act_update start 7011091.906 dur 41.753 n 1
+mini_batch0 start 7011091.923 dur 41.737 n 1
+update_weights start 7011133.959 dur 1.143 n 1
+ oldlog_marker_interval: wall=25.545s compute_u=9.533s(37.3%) comm_u=6.432s(25.2%) mem=0.031s busy=15.995s(62.6%) idle=9.550s ov=0.000s bursts=43
+   sum_kernel_s {'gemm': 27.947, 'comm': 6.432, 'other': 0.594, 'elementwise': 0.215, 'gdn': 0.098, 'triton_other': 0.038, 'memcpy': 0.023, 'norm': 0.023, 'memset': 0.007}
+   gaps {'>=50ms': 7.735, '2-10ms': 0.29, '1-2ms': 0.171, '10-50ms': 0.603} largest [(2.823, 22.722), (1.449, 1.752), (0.474, 5.054), (0.469, 3.247), (0.461, 5.529), (0.437, 1.315)]
+ update_marker_interval: wall=41.814s compute_u=30.020s(71.8%) comm_u=0.616s(1.5%) mem=0.076s busy=30.711s(73.4%) idle=11.103s ov=0.000s bursts=80
+   sum_kernel_s {'gemm': 79.273, 'other': 1.821, 'elementwise': 0.715, 'comm': 0.616, 'gdn': 0.509, 'norm': 0.102, 'triton_other': 0.074, 'memcpy': 0.049, 'memset': 0.027}
+   gaps {'10-50ms': 0.314, '1-2ms': 0.457, '2-10ms': 0.262, '>=50ms': 8.335} largest [(5.961, 1.79), (0.888, 8.339), (0.499, 9.228), (0.385, 1.326), (0.142, 9.728), (0.097, 8.101)]
+ actor_compute_log_prob_ann: wall=22.404s compute_u=9.533s(42.6%) comm_u=6.432s(28.7%) mem=0.031s busy=15.995s(71.4%) idle=6.409s ov=0.000s bursts=43
+   sum_kernel_s {'gemm': 27.947, 'comm': 6.432, 'other': 0.594, 'elementwise': 0.215, 'gdn': 0.098, 'triton_other': 0.038, 'memcpy': 0.023, 'norm': 0.023, 'memset': 0.007}
+   gaps {'10-50ms': 0.618, '2-10ms': 0.29, '>=50ms': 4.579, '1-2ms': 0.172} largest [(1.449, 1.433), (0.474, 4.735), (0.469, 2.928), (0.461, 5.21), (0.437, 0.996), (0.252, 0.61)]
+ actor_update_ann: wall=41.753s compute_u=30.020s(71.9%) comm_u=0.616s(1.5%) mem=0.076s busy=30.711s(73.6%) idle=11.043s ov=0.000s bursts=80
+   sum_kernel_s {'gemm': 79.273, 'other': 1.821, 'elementwise': 0.715, 'comm': 0.616, 'gdn': 0.509, 'norm': 0.102, 'triton_other': 0.074, 'memcpy': 0.049, 'memset': 0.027}
+   gaps {'10-50ms': 0.314, '1-2ms': 0.457, '2-10ms': 0.262, '>=50ms': 8.274} largest [(5.961, 1.79), (0.888, 8.339), (0.499, 9.228), (0.385, 1.326), (0.142, 9.728), (0.097, 8.101)]
+ mini_batch0_ann: wall=41.737s compute_u=30.020s(71.9%) comm_u=0.616s(1.5%) mem=0.076s busy=30.711s(73.6%) idle=11.026s ov=0.000s bursts=80
+   sum_kernel_s {'gemm': 79.273, 'other': 1.821, 'elementwise': 0.715, 'comm': 0.616, 'gdn': 0.509, 'norm': 0.102, 'triton_other': 0.074, 'memcpy': 0.049, 'memset': 0.027}
+   gaps {'2-10ms': 0.264, '10-50ms': 0.296, '1-2ms': 0.457, '>=50ms': 8.274} largest [(5.961, 1.774), (0.888, 8.322), (0.499, 9.212), (0.385, 1.31), (0.142, 9.712), (0.097, 8.085)]
+ update_weights_ann: wall=1.143s compute_u=0.000s(0.0%) comm_u=0.074s(6.5%) mem=0.010s busy=0.084s(7.3%) idle=1.059s ov=0.000s bursts=0
+   sum_kernel_s {'comm': 0.074, 'memcpy': 0.01}
+   gaps {'>=50ms': 0.43, '2-10ms': 0.255, '1-2ms': 0.255, '10-50ms': 0.064} largest [(0.43, 0.0), (0.041, 1.102), (0.013, 0.54), (0.01, 0.556), (0.005, 0.43), (0.005, 0.482)]
+
+=== node2
+act_log start 7011066.653 dur 22.81 n 1
+act_update start 7011091.857 dur 41.769 n 1
+mini_batch0 start 7011091.871 dur 41.754 n 1
+update_weights start 7011133.929 dur 1.134 n 1
+ oldlog_marker_interval: wall=25.545s compute_u=8.258s(32.3%) comm_u=3.926s(15.4%) mem=0.031s busy=12.214s(47.8%) idle=13.331s ov=0.000s bursts=42
+   sum_kernel_s {'gemm': 23.054, 'comm': 3.926, 'other': 0.568, 'elementwise': 0.21, 'gdn': 0.096, 'triton_other': 0.036, 'memcpy': 0.023, 'norm': 0.022, 'memset': 0.008}
+   gaps {'>=50ms': 11.418, '2-10ms': 0.252, '10-50ms': 0.781, '1-2ms': 0.185} largest [(4.599, 0.448), (2.405, 23.14), (1.382, 6.235), (0.463, 7.664), (0.434, 5.801), (0.426, 9.393)]
+ update_marker_interval: wall=41.814s compute_u=25.901s(61.9%) comm_u=6.924s(16.6%) mem=0.076s busy=32.899s(78.7%) idle=8.915s ov=0.000s bursts=69
+   sum_kernel_s {'gemm': 65.054, 'comm': 6.924, 'other': 1.738, 'elementwise': 0.692, 'gdn': 0.502, 'norm': 0.099, 'triton_other': 0.07, 'memcpy': 0.048, 'memset': 0.027}
+   gaps {'10-50ms': 0.237, '1-2ms': 0.381, '2-10ms': 0.266, '>=50ms': 6.351} largest [(3.219, 1.361), (0.955, 40.756), (0.815, 5.107), (0.441, 5.924), (0.434, 6.566), (0.126, 6.366)]
+ actor_compute_log_prob_ann: wall=22.810s compute_u=8.258s(36.2%) comm_u=3.926s(17.2%) mem=0.031s busy=12.214s(53.5%) idle=10.596s ov=0.000s bursts=42
+   sum_kernel_s {'gemm': 23.054, 'comm': 3.926, 'other': 0.568, 'elementwise': 0.21, 'gdn': 0.096, 'triton_other': 0.036, 'memcpy': 0.023, 'norm': 0.022, 'memset': 0.008}
+   gaps {'10-50ms': 0.808, '2-10ms': 0.252, '>=50ms': 8.657, '1-2ms': 0.185} largest [(4.599, 0.108), (1.382, 5.894), (0.463, 7.323), (0.434, 5.46), (0.426, 9.052), (0.394, 9.48)]
+ actor_update_ann: wall=41.769s compute_u=25.901s(62.0%) comm_u=6.924s(16.6%) mem=0.076s busy=32.899s(78.8%) idle=8.870s ov=0.000s bursts=69
+   sum_kernel_s {'gemm': 65.054, 'comm': 6.924, 'other': 1.738, 'elementwise': 0.692, 'gdn': 0.502, 'norm': 0.099, 'triton_other': 0.07, 'memcpy': 0.048, 'memset': 0.027}
+   gaps {'10-50ms': 0.191, '1-2ms': 0.381, '2-10ms': 0.266, '>=50ms': 6.351} largest [(3.219, 1.361), (0.955, 40.756), (0.815, 5.107), (0.441, 5.924), (0.434, 6.566), (0.126, 6.366)]
+ mini_batch0_ann: wall=41.754s compute_u=25.901s(62.0%) comm_u=6.924s(16.6%) mem=0.075s busy=32.899s(78.8%) idle=8.856s ov=0.000s bursts=69
+   sum_kernel_s {'gemm': 65.054, 'comm': 6.924, 'other': 1.738, 'elementwise': 0.692, 'gdn': 0.502, 'norm': 0.099, 'triton_other': 0.07, 'memcpy': 0.048, 'memset': 0.027}
+   gaps {'1-2ms': 0.382, '10-50ms': 0.176, '2-10ms': 0.266, '>=50ms': 6.351} largest [(3.219, 1.347), (0.955, 40.741), (0.815, 5.093), (0.441, 5.91), (0.434, 6.552), (0.126, 6.351)]
+ update_weights_ann: wall=1.134s compute_u=0.000s(0.0%) comm_u=0.047s(4.2%) mem=0.015s busy=0.062s(5.5%) idle=1.072s ov=0.000s bursts=0
+   sum_kernel_s {'comm': 0.047, 'memcpy': 0.015}
+   gaps {'>=50ms': 0.43, '2-10ms': 0.303, '1-2ms': 0.237, '10-50ms': 0.045} largest [(0.43, 0.0), (0.032, 1.102), (0.013, 0.54), (0.006, 0.575), (0.005, 0.483), (0.004, 0.515)]
+
+=== node3
+act_log start 7011066.695 dur 24.28 n 1
+act_update start 7011091.896 dur 41.751 n 1
+mini_batch0 start 7011091.909 dur 41.736 n 1
+update_weights start 7011133.957 dur 1.13 n 1
+ oldlog_marker_interval: wall=25.545s compute_u=7.924s(31.0%) comm_u=0.025s(0.1%) mem=0.032s busy=7.980s(31.2%) idle=17.565s ov=0.000s bursts=115
+   sum_kernel_s {'gemm': 19.819, 'other': 0.574, 'elementwise': 0.554, 'gdn': 0.096, 'triton_other': 0.036, 'comm': 0.025, 'norm': 0.024, 'memcpy': 0.024, 'memset': 0.008}
+   gaps {'>=50ms': 14.498, '2-10ms': 0.591, '10-50ms': 1.298, '1-2ms': 0.198} largest [(8.912, 0.446), (1.526, 10.577), (0.921, 24.624), (0.464, 13.83), (0.452, 12.145), (0.444, 10.133)]
+ update_marker_interval: wall=41.814s compute_u=24.423s(58.4%) comm_u=9.271s(22.2%) mem=0.077s busy=33.769s(80.8%) idle=8.045s ov=0.000s bursts=141
+   sum_kernel_s {'gemm': 55.578, 'comm': 9.271, 'other': 1.896, 'elementwise': 1.525, 'gdn': 0.498, 'norm': 0.1, 'triton_other': 0.072, 'memcpy': 0.05, 'memset': 0.027}
+   gaps {'10-50ms': 1.13, '1-2ms': 0.296, '2-10ms': 0.519, '>=50ms': 4.0} largest [(1.729, 39.969), (0.82, 1.992), (0.45, 3.465), (0.449, 2.814), (0.127, 3.263), (0.08, 1.775)]
+ actor_compute_log_prob_ann: wall=24.280s compute_u=7.924s(32.6%) comm_u=0.025s(0.1%) mem=0.032s busy=7.980s(32.9%) idle=16.301s ov=0.000s bursts=115
+   sum_kernel_s {'gemm': 19.819, 'other': 0.574, 'elementwise': 0.554, 'gdn': 0.096, 'triton_other': 0.036, 'comm': 0.025, 'norm': 0.024, 'memcpy': 0.024, 'memset': 0.008}
+   gaps {'10-50ms': 1.309, '2-10ms': 0.591, '>=50ms': 13.222, '1-2ms': 0.198} largest [(8.912, 0.102), (1.526, 10.233), (0.464, 13.486), (0.452, 11.801), (0.444, 9.789), (0.438, 13.952)]
+ actor_update_ann: wall=41.751s compute_u=24.423s(58.5%) comm_u=9.271s(22.2%) mem=0.077s busy=33.769s(80.9%) idle=7.981s ov=0.000s bursts=141
+   sum_kernel_s {'gemm': 55.578, 'comm': 9.271, 'other': 1.896, 'elementwise': 1.525, 'gdn': 0.498, 'norm': 0.1, 'triton_other': 0.072, 'memcpy': 0.05, 'memset': 0.027}
+   gaps {'10-50ms': 1.13, '1-2ms': 0.296, '2-10ms': 0.519, '>=50ms': 3.936} largest [(1.729, 39.969), (0.82, 1.992), (0.45, 3.465), (0.449, 2.814), (0.127, 3.263), (0.08, 1.775)]
+ mini_batch0_ann: wall=41.736s compute_u=24.423s(58.5%) comm_u=9.271s(22.2%) mem=0.077s busy=33.769s(80.9%) idle=7.967s ov=0.000s bursts=141
+   sum_kernel_s {'gemm': 55.578, 'comm': 9.271, 'other': 1.896, 'elementwise': 1.525, 'gdn': 0.498, 'norm': 0.1, 'triton_other': 0.072, 'memcpy': 0.05, 'memset': 0.027}
+   gaps {'1-2ms': 0.299, '10-50ms': 1.115, '2-10ms': 0.516, '>=50ms': 3.936} largest [(1.729, 39.956), (0.82, 1.979), (0.45, 3.452), (0.449, 2.801), (0.127, 3.25), (0.08, 1.762)]
+ update_weights_ann: wall=1.130s compute_u=0.000s(0.0%) comm_u=0.077s(6.8%) mem=0.014s busy=0.090s(8.0%) idle=1.039s ov=0.000s bursts=0
+   sum_kernel_s {'comm': 0.077, 'memcpy': 0.014}
+   gaps {'>=50ms': 0.428, '2-10ms': 0.318, '1-2ms': 0.216, '10-50ms': 0.042} largest [(0.428, 0.0), (0.03, 1.1), (0.013, 0.538), (0.007, 0.558), (0.004, 1.0), (0.004, 0.514)]
+
+
+================================================================================
+RUN: acc122b-kv175-emptycache0-pp1212-pool8x1-20261221-161310
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-kv175-emptycache0-pp1212-pool8x1-20261221-161310
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=256
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-emptycache0-pp1212-pool8x1-20261221-161310/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-emptycache0-pp1212-pool8x1-20261221-161310 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=256 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-emptycache0-pp1212-pool8x1-20261221-161310/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T16:13:13Z
+
+--- end_utc.txt ---
+2026-12-21T16:23:56Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 111.4, "node2": 101.64, "node3": 101.37}, "max": 111.4}
+
+--- status.txt ---
+2026-12-21T16:23:56Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+
+
+--- stage2_perf_compare.txt ---
+base acc122b-kv175-pp1212-pool8x1-20261221-034438 cand acc122b-kv175-emptycache0-pp1212-pool8x1-20261221-161310
+timing_s/gen: base=129.34467154019512 cand=129.0832659660373 ratio=0.9979790000543115
+timing_s/old_log_prob: base=24.81663577002473 cand=24.224628746975213 ratio=0.9761447511042336
+timing_s/update_actor: base=40.96619575493969 cand=40.50104985781945 ratio=0.9886456165004253
+timing_s/update_weights: base=0.9320611269213259 cand=0.9565246638376266 ratio=1.0262467087294003
+perf/time_per_step: base=196.514124362031 cand=195.22731642401777 ratio=0.9934518297746243
+perf/throughput: base=13.851421666695856 cand=13.942720977058551 ratio=1.0065913313852983
+global_seqlen/mean: base=8166.0 cand=8166.0 ratio=1.0
+response_length/mean: base=256.0 cand=256.0 ratio=1.0
+actor/grad_norm: base=0.0 cand=0.0 ratio=None
+actor/pg_loss: base=0.0 cand=0.0 ratio=None
+
+
+================================================================================
+RUN: acc122b-kv175-prec-emptycache0-pp1212-1g24-pool8x1-20261221-162417
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-kv175-prec-emptycache0-pp1212-1g24-pool8x1-20261221-162417
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-emptycache0-pp1212-1g24-pool8x1-20261221-162417/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-emptycache0-pp1212-1g24-pool8x1-20261221-162417/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-emptycache0-pp1212-1g24-pool8x1-20261221-162417 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=24 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-emptycache0-pp1212-1g24-pool8x1-20261221-162417/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-emptycache0-pp1212-1g24-pool8x1-20261221-162417/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T16:24:20Z
+
+--- end_utc.txt ---
+2026-12-21T16:32:59Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 111.01, "node2": 97.6, "node3": 100.79}, "max": 111.01}
+
+--- status.txt ---
+2026-12-21T16:32:59Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=24
+
+--- stage2_parity.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.672774314880371 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.672774314880371 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.672774314880371 pg_loss None
+PARITY PASS worst_delta {}
+
+
+================================================================================
+RUN: acc122b-kv175-rollprof24w-pp1212-pool8x1-20261221-163322
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-kv175-rollprof24w-pp1212-pool8x1-20261221-163322
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=256
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-rollprof24w-pp1212-pool8x1-20261221-163322/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-rollprof24w-pp1212-pool8x1-20261221-163322 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=256 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=+global_profiler.enable=true\ global_profiler.tool=torch\ global_profiler.steps=\[1\]\ global_profiler.save_path=/workspace/learning/pp3-single-opt/output/profile_rollprof24w-pp1212\ ++actor_rollout_ref.rollout.profiler.enable=true\ ++actor_rollout_ref.rollout.profiler.tool=torch\ ++actor_rollout_ref.rollout.profiler.save_path=/workspace/learning/pp3-single-opt/output/profile_rollprof24w-pp1212/rollout\ ++actor_rollout_ref.rollout.profiler.all_ranks=true\ ++actor_rollout_ref.rollout.profiler.tool_config.torch.discrete=true\ ++actor_rollout_ref.rollout.profiler.tool_config.torch.profile_token_start=12\ ++actor_rollout_ref.rollout.profiler.tool_config.torch.profile_token_end=48 -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-rollprof24w-pp1212-pool8x1-20261221-163322/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T16:33:25Z
+
+--- end_utc.txt ---
+2026-12-21T16:44:30Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.83, "node2": 101.09, "node3": 102.97}, "max": 108.83}
+
+--- status.txt ---
+2026-12-21T16:44:30Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
++global_profiler.enable=true global_profiler.tool=torch global_profiler.steps=[1] global_profiler.save_path=/workspace/learning/pp3-single-opt/output/profile_rollprof24w-pp1212 ++actor_rollout_ref.rollout.profiler.enable=true ++actor_rollout_ref.rollout.profiler.tool=torch ++actor_rollout_ref.rollout.profiler.save_path=/workspace/learning/pp3-single-opt/output/profile_rollprof24w-pp1212/rollout ++actor_rollout_ref.rollout.profiler.all_ranks=true ++actor_rollout_ref.rollout.profiler.tool_config.torch.discrete=true ++actor_rollout_ref.rollout.profiler.tool_config.torch.profile_token_start=12 ++actor_rollout_ref.rollout.profiler.tool_config.torch.profile_token_end=48
+
+--- rolltrace_aligned_summary.txt ---
+window aligned ms 342.93 3730.1 cycles 10 avg cycle ms 307.92
+node1: compute_busy_ms=1785.4 (52.7%) idle_ms=1601.8 per_cycle_busy=[156.7, 174.3, 176.7, 175.5, 174.2, 176.8, 170.1, 182.7, 193.9, 204.5] per_cycle_idle=[152.3, 160.3, 162.1, 158.9, 154.8, 164.1, 155.2, 154.6, 165.1, 174.4]
+   bcast kernels n=40 long_n=20 long_sum_ms=2469.8 total_interval_ms=2470.2 max_ms=174.1
+   sendrecv {'sr_recv': {'n': 0, 'long_n': 0, 'total_ms': 0.0, 'long_sum_ms': 0.0, 'max_ms': 0.0}, 'sr_send': {'n': 40, 'long_n': 0, 'total_ms': 1.8, 'long_sum_ms': 0.0, 'max_ms': 0.1}}
+   compute gaps>5ms (start_ms,end_ms,dur_ms) n=9 first12= [(501.0, 651.9, 150.9), (827.6, 986.5, 158.9), (1164.7, 1325.4, 160.7), (1502.2, 1659.7, 157.5), (1835.4, 1988.7, 153.3), (2166.9, 2329.6, 162.7), (2501.1, 2654.9, 153.8), (2839.1, 2992.2, 153.1), (3187.6, 3351.2, 163.6)]
+node2: compute_busy_ms=1512.5 (44.7%) idle_ms=1874.7 per_cycle_busy=[133.2, 150.3, 154.8, 150.2, 145.1, 148.2, 139.1, 155.3, 163.6, 172.6] per_cycle_idle=[175.8, 184.3, 184.0, 184.1, 183.9, 192.7, 186.2, 182.0, 195.4, 206.3]
+   bcast kernels n=40 long_n=20 long_sum_ms=1640.5 total_interval_ms=1640.6 max_ms=88.1
+   sendrecv {'sr_recv': {'n': 40, 'long_n': 20, 'total_ms': 817.3, 'long_sum_ms': 816.1, 'max_ms': 81.6}, 'sr_send': {'n': 40, 'long_n': 0, 'total_ms': 1.8, 'long_sum_ms': 0.0, 'max_ms': 0.1}}
+   compute gaps>5ms (start_ms,end_ms,dur_ms) n=38 first12= [(362.3, 425.2, 62.9), (493.6, 501.1, 7.6), (567.3, 652.0, 84.7), (652.0, 674.3, 22.3), (675.1, 742.8, 67.7), (818.3, 827.5, 9.2), (903.5, 986.3, 82.7), (986.3, 1007.0, 20.8), (1007.8, 1077.4, 69.6), (1235.6, 1325.2, 89.7), (1325.2, 1345.4, 20.2), (1346.2, 1415.0, 68.8)]
+node3: compute_busy_ms=1610.9 (47.6%) idle_ms=1776.3 per_cycle_busy=[155.9, 164.3, 160.1, 164.3, 156.0, 163.8, 151.4, 158.6, 166.1, 170.3] per_cycle_idle=[153.1, 170.3, 178.7, 170.1, 173.0, 177.1, 173.9, 178.7, 192.9, 208.6]
+   bcast kernels n=42 long_n=0 long_sum_ms=0.0 total_interval_ms=0.3 max_ms=0.0
+   sendrecv {'sr_recv': {'n': 40, 'long_n': 16, 'total_ms': 637.5, 'long_sum_ms': 636.3, 'max_ms': 67.1}, 'sr_send': {'n': 0, 'long_n': 0, 'total_ms': 0.0, 'long_sum_ms': 0.0, 'max_ms': 0.0}}
+   compute gaps>5ms (start_ms,end_ms,dur_ms) n=24 first12= [(343.3, 443.9, 100.6), (444.6, 494.7, 50.1), (652.3, 763.8, 111.5), (764.6, 819.3, 54.8), (986.7, 1099.8, 113.1), (1100.6, 1163.7, 63.2), (1325.6, 1434.7, 109.1), (1435.5, 1493.9, 58.4), (1659.8, 1771.2, 111.4), (1771.9, 1824.2, 52.3), (1902.3, 1909.2, 6.8), (1988.7, 2098.6, 109.9)]
+== cycle [986.50,1325.35] aligned events (ms)
+  node1 compute_bursts [(986.5, 1164.7, 178.2)]
+    sr_recv long [] tiny_first4 []
+    sr_send long [] tiny_first4 [(1077.4, 1077.5, 0.03), (1077.5, 1077.5, 0.05), (1164.7, 1164.7, 0.02), (1164.7, 1164.7, 0.05)]
+    bcast long [(1077.5, 1248.0, 170.5), (1248.0, 1325.3, 77.3)] tiny_first4 [(1248.0, 1248.0, 0.04)]
+  node2 compute_bursts [(1007.0, 1007.8, 0.8), (1077.4, 1162.5, 85.1), (1164.5, 1235.6, 71.1), (1325.2, 1325.2, 0.0)]
+    sr_recv long [(1006.8, 1077.3, 70.5), (1162.6, 1164.5, 1.9)] tiny_first4 [(1077.3, 1077.4, 0.15), (1164.5, 1164.5, 0.05)]
+    sr_send long [] tiny_first4 [(1162.5, 1162.5, 0.02), (1162.5, 1162.6, 0.06), (1235.6, 1235.6, 0.02), (1235.6, 1235.7, 0.07)]
+    bcast long [(1162.5, 1248.1, 85.6), (1248.2, 1325.2, 77.1)] tiny_first4 [(1248.1, 1248.2, 0.02), (1325.2, 1325.2, 0.0)]
+  node3 compute_bursts [(986.5, 986.7, 0.2), (1099.8, 1100.6, 0.7), (1163.7, 1325.3, 161.6)]
+    sr_recv long [(1099.4, 1163.5, 64.0)] tiny_first4 [(1163.5, 1163.7, 0.23), (1248.2, 1248.2, 0.02), (1248.2, 1248.2, 0.02)]
+    sr_send long [] tiny_first4 []
+    bcast long [] tiny_first4 [(986.7, 986.7, 0.01), (986.7, 986.7, 0.0), (1248.1, 1248.2, 0.01), (1248.2, 1248.2, 0.0)]
+
+
+================================================================================
+RUN: acc122b-kv175-ppopt-pp1212-pool8x1-20261221-165809
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-kv175-ppopt-pp1212-pool8x1-20261221-165809
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=256
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-ppopt-pp1212-pool8x1-20261221-165809/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-ppopt-pp1212-pool8x1-20261221-165809 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=256 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-ppopt-pp1212-pool8x1-20261221-165809/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T16:58:12Z
+
+--- end_utc.txt ---
+2026-12-21T17:08:09Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.99, "node2": 99.69, "node3": 102.34}, "max": 108.99}
+
+--- status.txt ---
+2026-12-21T17:08:09Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+
+
+--- stage4_perf_compare.txt ---
+base acc122b-kv175-emptycache0-pp1212-pool8x1-20261221-161310 cand acc122b-kv175-ppopt-pp1212-pool8x1-20261221-165809
+timing_s/gen: base=129.0832659660373 cand=98.75449457392097 delta=-30.328771392116323 ratio=0.7650449021014386
+timing_s/old_log_prob: base=24.224628746975213 cand=23.833325329935178 delta=-0.39130341704003513 ratio=0.983846876617711
+timing_s/update_actor: base=40.50104985781945 cand=40.7018645380158 delta=0.20081468019634485 ratio=1.0049582586353023
+timing_s/update_weights: base=0.9565246638376266 cand=0.9611855130642653 delta=0.004660849226638675 ratio=1.0048726911106913
+perf/time_per_step: base=195.22731642401777 cand=164.70040409080684 delta=-30.52691233321093 ratio=0.8436340114059194
+perf/throughput: base=13.942720977058551 cand=16.526978273224135 delta=2.5842572961655836 ratio=1.1853481325788373
+global_seqlen/mean: base=8166.0 cand=8166.0 delta=0.0 ratio=1.0
+response_length/mean: base=256.0 cand=256.0 delta=0.0 ratio=1.0
+
+
+================================================================================
+RUN: acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=24 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T17:08:34Z
+
+--- end_utc.txt ---
+2026-12-21T17:17:19Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 107.42, "node2": 102.71, "node3": 101.84}, "max": 107.42}
+
+--- status.txt ---
+2026-12-21T17:17:19Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=24
+
+--- stage4_parity.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.672774314880371 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.672774314880371 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.672774314880371 pg_loss None
+PARITY PASS worst_delta {}
+
+
+================================================================================
+RUN: acc122b-accfull-base-greedy-1g24-20261221
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-accfull-base-greedy-1g24-20261221
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=960
+temperature=0.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=1024
+max_num_batched_tokens=512
+prompts_per_step=24
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-accfull-base-greedy-1g24-20261221/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-accfull-base-greedy-1g24-20261221 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=960 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=1024 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=24 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=0.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=12 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=1\ algorithm.grpo_adv_epsilon=1.0 -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-accfull-base-greedy-1g24-20261221/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T17:17:43Z
+
+--- end_utc.txt ---
+2026-12-21T17:34:05Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": false, "peak": {"node1": 108.6, "node2": 100.64, "node3": 102.62}, "max": 108.6}
+
+--- status.txt ---
+2026-12-21T17:34:05Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=1 algorithm.grpo_adv_epsilon=1.0
+
+--- accuracy_summary.json ---
+{"rows": 24, "correct": 21, "accuracy": 0.875, "by_score": {"1.0": 21, "0.0": 3}, "mean_output_chars": 875.875, "min_output_chars": 392, "max_output_chars": 1512, "outputs_with_boxed": 22}
+
+
+================================================================================
+RUN: acc122b-accfull-final-greedy-1g24-20261221
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-accfull-final-greedy-1g24-20261221
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=960
+temperature=0.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=1024
+max_num_batched_tokens=512
+prompts_per_step=24
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-accfull-final-greedy-1g24-20261221/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-accfull-final-greedy-1g24-20261221 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=960 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=1024 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=24 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=0.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=12 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=1\ algorithm.grpo_adv_epsilon=1.0 -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-accfull-final-greedy-1g24-20261221/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T17:34:28Z
+
+--- end_utc.txt ---
+2026-12-21T17:50:16Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 109.21, "node2": 100.76, "node3": 108.4}, "max": 109.21}
+
+--- status.txt ---
+2026-12-21T17:50:16Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=1 algorithm.grpo_adv_epsilon=1.0
+
+--- accuracy_summary.json ---
+{"rows": 24, "correct": 22, "accuracy": 0.9166666666666666, "by_score": {"1.0": 22, "0.0": 2}, "mean_output_chars": 843.5, "min_output_chars": 379, "max_output_chars": 1483, "outputs_with_boxed": 22}
+
+--- stage5_accuracy_compare.txt ---
+base_src /tmp/opencode/train_prof/acc122b-accfull-base-greedy-1g24-20261221/rollout.node1.jsonl rows 24 correct 21 acc 0.875
+cand_src /tmp/opencode/train_prof/acc122b-accfull-final-greedy-1g24-20261221/rollout.node1.jsonl rows 24 correct 22 acc 0.9167
+input_match 24 same_score_rows 23
+score_changed_gts base->cand [('67760', 0.0, 1.0)]
+base_zero_gts ['2', '67760', '110055']
+cand_zero_gts ['110055', '2']
+
+
+================================================================================
+RUN: acc122b-accfull-final-greedy-1g24-ext1536-20261221
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-accfull-final-greedy-1g24-ext1536-20261221
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=1536
+temperature=0.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=1792
+max_num_batched_tokens=512
+prompts_per_step=24
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-accfull-final-greedy-1g24-ext1536-20261221/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-accfull-final-greedy-1g24-ext1536-20261221 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=1536 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=1792 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=24 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=0.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=6 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=1\ algorithm.grpo_adv_epsilon=1.0 -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-accfull-final-greedy-1g24-ext1536-20261221/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-21T17:50:47Z
+
+--- end_utc.txt ---
+2026-12-21T18:09:43Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 109.78, "node2": 101.1, "node3": 107.24}, "max": 109.78}
+
+--- status.txt ---
+2026-12-21T18:09:43Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=1 algorithm.grpo_adv_epsilon=1.0
+
+--- accuracy_summary.json ---
+{"rows": 24, "correct": 24, "accuracy": 1.0, "by_score": {"1.0": 24}, "mean_output_chars": 896.5416666666666, "min_output_chars": 392, "max_output_chars": 1858, "outputs_with_boxed": 24}
+
+--- stage5_accuracy_compare_ext.txt ---
+base_src /tmp/opencode/train_prof/acc122b-accfull-base-greedy-1g24-20261221/rollout.node1.jsonl rows 24 correct 21 acc 0.875
+cand_src /tmp/opencode/train_prof/acc122b-accfull-final-greedy-1g24-ext1536-20261221/rollout.node1.jsonl rows 24 correct 24 acc 1.0
+input_match 24 same_score_rows 21
+score_changed_gts base->cand [('67760', 0.0, 1.0), ('2', 0.0, 1.0), ('110055', 0.0, 1.0)]
+base_zero_gts ['2', '67760', '110055']
+cand_zero_gts []
+base_src /tmp/opencode/train_prof/acc122b-accfull-final-greedy-1g24-20261221/rollout.node1.jsonl rows 24 correct 22 acc 0.9167
+cand_src /tmp/opencode/train_prof/acc122b-accfull-final-greedy-1g24-ext1536-20261221/rollout.node1.jsonl rows 24 correct 24 acc 1.0
+input_match 24 same_score_rows 22
+score_changed_gts base->cand [('110055', 0.0, 1.0), ('2', 0.0, 1.0)]
+base_zero_gts ['110055', '2']
+cand_zero_gts []
+

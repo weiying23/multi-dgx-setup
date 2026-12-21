@@ -1,4 +1,4 @@
-# 122B 训练流程性能定位（2026-12-21 更新，进行中）
+# 122B 训练流程性能定位（2026-12-21 更新，已收尾）
 
 所有数据来自三节点 GB10（每节点 128 GB 统一内存，20 核 aarch64）上的 Qwen3.5-122B-A10B BF16 训练流程，模型按层切成三段流水（PP3），每节点一段。未注明来源的数字均取自各 run 的 `run.log` 逐步指标、调度日志或保留的剖析 trace，run 名见文末。
 
@@ -24,8 +24,10 @@
    - **KV 1.75 GiB + 两相位 12/12/0** `acc122b-kv175-pp1212-pool8x1-20261221-034438`：用可复用相位配额临时分配 12 条到相位 0、12 条到相位 1、第三相位空。实测首次 decode 相位为 **12 / 12 / 0**，稳态循环 **12 → 12 → 空**（纯 decode 510 个 step 均为 batch=12，另有 259 个空 step 不跑前向）；每条请求仍每 3 个 engine step decode 一次，每轮只有 **2 次非空前向**；调度日志 step 1–773 跨度 116.44 s，三相位 3 步周期均值约 **441 ms**（12/6/6 约 580 ms）。vLLM 日志仍为 KV cache 13,952 tokens、最大并发 27.25x，24 条全部在线。run.log 实测 rollout **129.34 s**，单步 **196.51 s**（`gen` 129.34、`old_log_prob` 24.82、`update_actor` 40.97、`adv` 0.08、`update_weights` 0.93、`dump_rollout_generations` 0.23 s），峰值 **106.60 GiB**（node2 99.80 / node3 101.70），rc=0、watchdog=0。相比 12/6/6 `acc122b-kv175-nseq24log-...`：rollout 163.44 → 129.34 s（**快 20.9%**），单步 251.22 → 196.51 s（**快 21.8%**），峰值 108.64 → 106.60 GiB（-2.04 GiB）；相比 8/8/8 rollout 179.70 → 129.34 s（快 28.0%）；相比 8 并发基线 rollout 231.36 → 129.34 s（-44.1%），单步 307.89 → 196.51 s（-36.2%）。临时补丁退出后已恢复原始 sha256 并清理配额文件。
    - **KV 1.75 GiB + 单相位 24/0/0** `acc122b-kv175-pp2400-pool8x1-20261221-035810`：全部 24 条固定在相位 0，实测首次 decode 全部 mod3=0，稳态循环 **24 → 空 → 空**；pure decode 256 个 step 中 254 个 batch=24（另有启动/收尾 17、7 各 1 个 step），515 个空 step 不跑前向；每轮只有 **1 次非空前向**；调度日志 step 1–775 跨度 126.91 s，3 步周期均值约 **480.8 ms**（12/12/0 约 441 ms），其中 batch=24 的 step 平均约 477 ms，两个空 step 各约 1.8–1.9 ms。vLLM 日志仍为 KV cache 13,952 tokens、最大并发 27.25x，24 条全部在线。run.log 实测 rollout **138.63 s**，单步 **204.90 s**（`gen` 138.63、`old_log_prob` 24.37、`update_actor` 40.64、`adv` 0.03、`update_weights` 0.95、`dump_rollout_generations` 0.22 s），峰值 **108.29 GiB**（node1 108.29 / node2 101.14 / node3 99.77），rc=0、watchdog=0。相比 12/12/0：rollout 129.34 → 138.63 s（**慢 7.2%**），单步 196.51 → 204.90 s（慢 4.3%），峰值 106.60 → 108.29 GiB（+1.69 GiB），周期约 441 → 480.8 ms（+9.0%）；相比 12/6/6 rollout 163.44 → 138.63 s（快 15.2%），单步 251.22 → 204.90 s（快 18.4%）；相比 8 并发基线 rollout 231.36 → 138.63 s（-40.1%）。结论：单次 batch=24 前向（约 477 ms）比 12/12/0 的两次 batch=12 前向合计（约 439 ms，由周期扣除空步推算）更慢；减少前向次数不是单调越快，batch 12→24 后激活/专家并集/访存或 PP 重叠损失抵消了少一次前向的收益。不采用。补丁退出后已恢复原始 sha256 并清理配额文件。
    - **KV 1.75 GiB + 偏斜两相位 16/8/0** `acc122b-kv175-pp1680-pool8x1-20261221-050636`：用参数化配额固定 16 条到相位 0、8 条到相位 1、第三相位空；实测首次 decode 相位为 **16 / 8 / 0**，稳态每轮 2 次非空前向；pure decode 510 个 step 均为 batch=16 或 batch=8（各 255 个），另有 263 个空 step。调度日志 step 1–773 跨度 131.25 s，3 步周期均值约 **498 ms**（其中 batch=16 相位步间隔约 382.5 ms、batch=8 约 114.5 ms、空步约 1.9 ms）。run.log 实测 rollout **142.52 s**，单步 **217.56 s**（`gen` 142.52、`old_log_prob` 32.99、`update_actor` 40.63、`adv` 0.10、`update_weights` 0.93、`dump_rollout_generations` 0.26 s），峰值 **108.52 GiB**（node2 102.38 / node3 102.37），rc=0、watchdog=0。相比 12/12/0：rollout 129.34 → 142.52 s（**慢 10.2%**），单步 196.51 → 217.56 s（慢 10.7%），峰值 106.60 → 108.52 GiB（+1.92 GiB），周期约 441 → 498 ms（+12.9%）。结论：同为 2 次非空前向，偏向大 batch 的 16/8 比均衡 12/12 更慢；不采用。补丁退出后已恢复原始 sha256 并清理配额文件。
-5. **机制/下一步：** 对外部分波（`max_num_seqs=8` 的 3 波）只是问题的一层；KV 1.5 GiB 时实际只能容纳 23 条，扩到 1.75 GiB 后 24 条才真正同时在线，rollout 从 231.36 s 降到 163.44 s。真实 24 条原始分档为 12/6/6；强制 8/8/8 实测反而更慢（rollout +9.9%），说明同是三相位时单纯均分不减少前向次数，未带来收益；两相位 12/12/0 把每轮非空前向从 3 次降到 2 次，rollout 降到 129.34 s（比 12/6/6 快 20.9%），且峰值更低；单相位 24/0/0 实测 rollout 138.63 s、单步 204.90 s、峰值 108.29 GiB，比 12/12/0 慢 7.2%；偏斜两相位 16/8/0 实测 rollout 142.52 s、单步 217.56 s、峰值 108.52 GiB，比 12/12/0 慢 10.2%，说明前向次数并非越少越好，且同为两次前向时均衡 12/12 优于偏斜 16/8；当前最优实测配置仍是 **KV 1.75 GiB + 24 并发 + 12/12/0**。实验补丁已做成参数化 `/tmp/pp_phase_quota` 机制，后续不再手改调度器。精度回归已完成：单组 24 请求固定响应下原始调度与 `12/12/0` 的 3 个 rank 梯度、LoRA adapter、optimizer 状态 hash 全部逐位一致；固定 greedy 输出波动与基线同量级，未发现相位配额导致精度退化。完整答案正确率评测尚未做（256 token 截断导致 score 全为 0）。下一步转向受控时间窗（而非全量）的 24 并发 trace，定位剩余等待后再决定是否修改 `PPHandler`/广播等待逻辑；训练侧优化放在最后。
+5. **机制/下一步：** 对外部分波（`max_num_seqs=8` 的 3 波）只是问题的一层；KV 1.5 GiB 时实际只能容纳 23 条，扩到 1.75 GiB 后 24 条才真正同时在线，rollout 从 231.36 s 降到 163.44 s。真实 24 条原始分档为 12/6/6；强制 8/8/8 实测反而更慢（rollout +9.9%），说明同是三相位时单纯均分不减少前向次数，未带来收益；两相位 12/12/0 把每轮非空前向从 3 次降到 2 次，rollout 降到 129.34 s（比 12/6/6 快 20.9%），且峰值更低；单相位 24/0/0 实测 rollout 138.63 s、单步 204.90 s、峰值 108.29 GiB，比 12/12/0 慢 7.2%；偏斜两相位 16/8/0 实测 rollout 142.52 s、单步 217.56 s、峰值 108.52 GiB，比 12/12/0 慢 10.2%，说明前向次数并非越少越好，且同为两次前向时均衡 12/12 优于偏斜 16/8；当前最优实测配置仍是 **KV 1.75 GiB + 24 并发 + 12/12/0**。实验补丁已做成参数化 `/tmp/pp_phase_quota` 机制，后续不再手改调度器。精度回归已完成：单组 24 请求固定响应下原始调度与 `12/12/0` 的 3 个 rank 梯度、LoRA adapter、optimizer 状态 hash 全部逐位一致；固定 greedy 输出波动与基线同量级，未发现相位配额导致精度退化。完整答案正确率评测当时尚未做（256 token 截断导致 score 全为 0；已由第16.5节完成）。下一步转向受控时间窗（而非全量）的 24 并发 trace，定位剩余等待后再决定是否修改 `PPHandler`/广播等待逻辑；训练侧优化放在最后。
 6. **早期结论的保留与限制：** 第 2–14 节中的并发扫描、硬件上限、CUDA Graph、训练侧时间线和 `decode_three_stages_v12_v8.txt` 保留为历史数据；其中第 12.2 节已按更正后的对齐重写。文中“读权重下限”均为按带宽推算的估算值，不是实测耗时，不能与实测忙碌时间混用。
+
+7. **本轮收尾结论（2026-12-21，详见第 16 节）：** 训练侧单变量 `EMPTY_CACHE_PER_MICRO_BATCH=0` 通过固定 24 响应逐位 parity，单步 195.23 s（基线 196.51 s，-0.65%）；受控 24 并发 rollout trace 确认 12/12/0 窗口内三节点非通信计算占空比 52.7%/44.7%/47.6%，空泡 47%–55% 来自下游计算/广播依赖等待而非链路传输带宽；将每次 active step 的两次广播合并为一次 int64 打包广播的 `PPHandler` 临时补丁单次 A/B 把 rollout 129.08→98.75 s（-23.5%）、单步 195.23→164.70 s（-15.6%），固定 24 响应逐位 parity 通过，峰值 108.99 GiB；补丁临时应用后已恢复原 `pp_utils.py` sha256。完整答案 greedy 门禁（24 个固定 prompt）：基线原 PP、960 token 上限 21/24=87.5%，3 题截断；最终候选 960 token 上限 22/24=91.67%，2 题截断；最终候选放宽到 1536 token、并发 6（实际 vLLM 日志 KV cache 48,832 tokens、1,792 tokens/请求最大并发 27.25x，峰值 109.78 GiB）后 **24/24=100%**，24 条全部含 `\boxed{}`、最大 1858 字符、无截断；按输入文本 sha256 匹配，最终候选 24 题全对，相对基线无回退。最终推荐性能候选：**KV 1.75 GiB + 24 并发 + 相位 12/12/0 + `EMPTY_CACHE_PER_MICRO_BATCH=0` + `PPHandler` 单次打包广播补丁**；补丁 diff/完整命令/日志/精度输出已合并归档，当前集群 vLLM 文件保持原始 sha256。限制：无 ncu/nsys，NVML `mem_util` 始终为 0，无法给出可信的内存带宽利用率直接测量值；IB RDMA 计数器全程静态，网络仅能引用 netdev 计数。
 
 ## 2. 每步时间构成
 
@@ -121,11 +123,13 @@
 - 24/0/0 单相位对照已完成（`acc122b-kv175-pp2400-pool8x1-20261221-035810`）：相位 24/0/0，rollout 138.63 s（比 12/12/0 慢 7.2%），单步 204.90 s，峰值 108.29 GiB，rc=0；不采用。
 - 16/8/0 偏斜两相位对照已完成（`acc122b-kv175-pp1680-pool8x1-20261221-050636`）：相位 16/8/0，rollout 142.52 s（比 12/12/0 慢 10.2%），单步 217.56 s，峰值 108.52 GiB，rc=0；不采用。
 - 真实 24 并发在内存安全范围内的算子级时间线；当前 8 并发 v12 空泡 172.1 ms 的结论不能直接套到 24 并发；下一次需用受控 token 时间窗限制 trace 体积和内存。
-- 相位配额配置的精度回归：已完成受控固定响应与固定 greedy 对照。决定性验证为单组 24 请求（1 prompt × `rollout.n=24`、固定 64-token 响应、scores `[1,0,0]×8`、KV 1.75 GiB）：原始调度 `acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809` 与 `12/12/0` `acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741` 的 `input_sha256=37082e57...` 相同，3 个 rank 的 `grad`、`adapter_before/after/delta`、`optimizer_state_before/after/delta` sha256 全部一致，`grad_norm=4.672774314880371`、`actor/pg_loss=5.960464477539063e-08`、`old_logprobs_mismatch_count=0`、advantage max/min `1.384434/-0.692217` 均逐位相同；两边 rc=0、无 Traceback/ERROR/worker death，峰值 108.90/108.62 GiB。固定 greedy 24 请求对照（`...051957` vs `...053152`）：基线与候选都因 MoE/批次数值非确定性出现同 prompt 多输出（基线 15/24 唯一输出、候选 17/24，重复样本平均字符相似度 0.930/0.962），差异未超出基线自身噪声。注意：256-token 截断使两轮 greedy score 全 0，**完整答案正确率/基准精度评测仍未做**，不能把上述一致性表述成完整模型精度 benchmark 通过；早期 fixed24/same8 对照因 prompt 顺序或 GRPO uid 分组随机而污染梯度，仅保留为排查记录，不作结论依据。
-- `PPHandler` 整步采样广播等待的源码级修改与验证（为什么 6→2 相邻步被前一组广播挡住、如何按请求组解除整步阻塞）。
+- 相位配额配置的精度回归：已完成受控固定响应与固定 greedy 对照。决定性验证为单组 24 请求（1 prompt × `rollout.n=24`、固定 64-token 响应、scores `[1,0,0]×8`、KV 1.75 GiB）：原始调度 `acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809` 与 `12/12/0` `acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741` 的 `input_sha256=37082e57...` 相同，3 个 rank 的 `grad`、`adapter_before/after/delta`、`optimizer_state_before/after/delta` sha256 全部一致，`grad_norm=4.672774314880371`、`actor/pg_loss=5.960464477539063e-08`、`old_logprobs_mismatch_count=0`、advantage max/min `1.384434/-0.692217` 均逐位相同；两边 rc=0、无 Traceback/ERROR/worker death，峰值 108.90/108.62 GiB。固定 greedy 24 请求对照（`...051957` vs `...053152`）：基线与候选都因 MoE/批次数值非确定性出现同 prompt 多输出（基线 15/24 唯一输出、候选 17/24，重复样本平均字符相似度 0.930/0.962），差异未超出基线自身噪声。注意：256-token 截断使两轮 greedy score 全 0，**完整答案正确率/基准精度评测当时仍未做（已由第16.5节补完）**，不能把上述一致性表述成完整模型精度 benchmark 通过；早期 fixed24/same8 对照因 prompt 顺序或 GRPO uid 分组随机而污染梯度，仅保留为排查记录，不作结论依据。
+- ~~真实 24 并发在内存安全范围内的算子级时间线~~：已完成受控时间窗三节点 trace（`acc122b-kv175-rollprof24w-pp1212-pool8x1-20261221-163322`，峰值 108.83/101.09/102.97 GiB，rc=0），分阶段计算/空转与广播等待见第 16.3 节。
+- ~~`PPHandler` 整步采样广播等待的源码级修改与验证~~：已完成最小安全补丁（sampled_tokens + num_sampled/num_rejected 打包为一次 int64 广播），单次 A/B 与固定响应 parity 通过，完整答案正确率见第 16.5 节；临时补丁退出后三节点 `pp_utils.py` sha256 均恢复为 `c3e10545...`。
+- ~~完整答案正确率/基准精度评测~~：2026-12-21 已完成 24 固定 prompt 的 greedy 门禁；基线 960 上限 21/24（3 题截断），最终候选 960 上限 22/24（2 题截断），最终候选 1536 上限 24/24=100%、全部含 `\boxed{}`、无截断；此前“完整答案正确率尚未做”的表述自此作废，仅保留为历史上下文。注意基线只跑到 960 上限，未单独跑基线 1536；最终候选 24/24 已达到该 24 题上限且覆盖基线 21 个正确样本，因此无回退，但严格同长度基线扩展对照未做。
+- 仍未完成/硬件限制：训练侧无 ncu/nsys（内存带宽无硬件计数器）、IB RDMA 计数器静态；无剖析器与带剖析器运行每步约 25% 差异及跨节点 trace 偏移根因仍保留为开放问题；`PPHandler` 补丁收益为单次性能 A/B，建议长期采用前再复测一次以排除主机/时序噪声（固定响应 parity、greedy 24 题 100% 与 coherence 输出已交叉验证正确性）。
 - 整步 graph（被检查拒绝，见第 6 节）。
 - FP8 权重：节点上已有 `/opt/models/Qwen3.5-122B-A10B-FP8`，但框架在共享基座模式下拒绝量化模型，需要改设计后才能测。
-- 无剖析器与带剖析器运行每步约 25% 的差异；跨节点 trace 时间戳偏移根因。
 
 ## 10. 本文档用到的 run
 
@@ -147,6 +151,13 @@
 - 精度：固定 greedy 24 请求基线/`12/12/0` `acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957` / `acc122b-kv175-prec-greedy-pp1212-pool8x1-20261221-053152`（基线/候选 15、17 个唯一输出，得分均 0，仅作输出波动对照）
 - 精度：早期固定响应 24 请求 `acc122b-kv175-prec-fixed24-orig-pool8x1-20261221-054350` / `...-pp1212-...055418`、8 个重复 prompt `acc122b-kv175-prec-same8-orig-pool8x1-20261221-060434` / `...-pp1212-...061431` / `...-orig2-...062627`（prompt 顺序或 uid 分组随机导致梯度污染，不作结论依据，仅保留排查记录）
 - 精度：单组 24 请求固定响应决定性对照 `acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809` / `acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741`（3 rank grad/adapter/optimizer hash 逐位一致，grad_norm 4.672774，rc=0）
+- 本轮收尾（2026-12-21，均在 `round4-metadata/round4-experiments.txt` 与合并归档 `round4-logs.tar.xz` 中保留 command/env/exit-code/peak/日志/sha）：
+  - 阶段1 训练三节点 trace：`acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902`（峰值 110.56 GiB；trace summary 归档）
+  - 阶段2 `EMPTY_CACHE_PER_MICRO_BATCH=0` 性能与固定响应精度：`acc122b-kv175-emptycache0-pp1212-pool8x1-20261221-161310` / `acc122b-kv175-prec-emptycache0-pp1212-1g24-pool8x1-20261221-162417`（峰值 111.40/111.01 GiB）
+  - 阶段3 24 并发受控 rollout trace：`acc122b-kv175-rollprof24w-pp1212-pool8x1-20261221-163322`（峰值 108.83 GiB）
+  - 阶段4 PPHandler 单次打包广播性能与固定响应精度：`acc122b-kv175-ppopt-pp1212-pool8x1-20261221-165809` / `acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831`（峰值 108.99/107.42 GiB，parity rc=0）
+  - 阶段5 完整答案 greedy 门禁：基线 `acc122b-accfull-base-greedy-1g24-20261221`（960 上限，21/24，3 题截断，峰值 108.60 GiB）；最终候选 960 上限 `acc122b-accfull-final-greedy-1g24-20261221`（22/24，2 题截断，峰值 109.21 GiB）；最终候选 1536 上限 `acc122b-accfull-final-greedy-1g24-ext1536-20261221`（24/24=100%，全部 `\boxed{}`，峰值 109.78 GiB）
+- 归档补充：`round4-logs.tar.xz` 的 `_fixtures/pp_utils.optimized.py`、`pp_utils_packed_broadcast.diff`、`pp_utils.orig.py` 保存 PPHandler 补丁与原文件；`_fixtures/stage5_accuracy_compare.txt` / `stage5_accuracy_compare_ext.txt` 保存按输入文本 sha256 匹配的分数对比（不同 run 的 uid 前缀/顺序会变化，不能按 uid 直接配对）。
 
 可复用相位配额实验工具（不修改原验收 runner/launcher）：`patches/06-pp-phase-quota/`；调度器补丁从容器内 `/tmp/pp_phase_quota` 读取 3 个非负整数配额，运行脚本 `phase_quota_run.sh "12,12,0" pp1212` 负责应用到三节点、采集日志/峰值、退出时恢复原始 `async_scheduler.py`。
 
@@ -241,7 +252,7 @@ node2、node3 的时间线写在各自本地的 `/workspace/learning/pp3-single-
 - 分段等待的核心证据是 node1 主计算流 134.39→306.50 毫秒无 kernel；同期 node2/node3 的 6-token 前向约 83.1/87.9 毫秒串行执行，之外还有约 0.5–1 毫秒广播/交接。
 - 权重从 BF16 换成 FP8 可以把读权重时间约减半；但按现有 trace，它的收益小于解决等待问题，且共享基座模式拒绝量化模型，需要先改设计。
 - 启动开销和 CUDA Graph 没有可争取的空间（分段 graph 实测慢 11%）。
-- 减少外部 3 波分批（`max_num_seqs` 提高到 24）实测有收益；1.5 GiB KV 只能容纳 23 条，第 24 条要等到尾部；把 KV 提到 1.75 GiB 后 24 条全部在线，原始相位 12/6/6 实测 rollout 163.44 s、单步 251.22 s、峰值 108.64 GiB；强制 8/8/8 实测更慢（rollout 179.70 s，+9.9%）；两相位 12/12/0 实测 rollout 129.34 s（比 12/6/6 快 20.9%）、单步 196.51 s（快 21.8%）、峰值 106.60 GiB；单相位 24/0/0 实测 rollout 138.63 s（比 12/12/0 慢 7.2%）、单步 204.90 s、峰值 108.29 GiB，不采用；偏斜两相位 16/8/0 实测 rollout 142.52 s（比 12/12/0 慢 10.2%）、单步 217.56 s、峰值 108.52 GiB，不采用；同为两次非空前向，均衡 12/12 优于偏斜 16/8。精度回归已完成：单组 24 请求固定响应下原始调度与 `12/12/0` 三 rank 梯度/adapter/optimizer hash 逐位一致，固定 greedy 输出波动未超出基线自身噪声；完整答案正确率评测尚未做。下一步在受控时间窗内补 24 并发 trace，之后再评估 `PPHandler` 整步广播等待修复。
+- 减少外部 3 波分批（`max_num_seqs` 提高到 24）实测有收益；1.5 GiB KV 只能容纳 23 条，第 24 条要等到尾部；把 KV 提到 1.75 GiB 后 24 条全部在线，原始相位 12/6/6 实测 rollout 163.44 s、单步 251.22 s、峰值 108.64 GiB；强制 8/8/8 实测更慢（rollout 179.70 s，+9.9%）；两相位 12/12/0 实测 rollout 129.34 s（比 12/6/6 快 20.9%）、单步 196.51 s（快 21.8%）、峰值 106.60 GiB；单相位 24/0/0 实测 rollout 138.63 s（比 12/12/0 慢 7.2%）、单步 204.90 s、峰值 108.29 GiB，不采用；偏斜两相位 16/8/0 实测 rollout 142.52 s（比 12/12/0 慢 10.2%）、单步 217.56 s、峰值 108.52 GiB，不采用；同为两次非空前向，均衡 12/12 优于偏斜 16/8。精度回归已完成：单组 24 请求固定响应下原始调度与 `12/12/0` 三 rank 梯度/adapter/optimizer hash 逐位一致，固定 greedy 输出波动未超出基线自身噪声；完整答案正确率评测当时尚未做（已由第16.5节完成）。下一步在受控时间窗内补 24 并发 trace，之后再评估 `PPHandler` 整步广播等待修复。
 
 ## 15. 分批实验总结与可复用相位配额工具（2026-12-21）
 
@@ -254,10 +265,108 @@ node2、node3 的时间线写在各自本地的 `/workspace/learning/pp3-single-
 - 单相位 24/0/0（每轮 1 次非空前向，24 → 空 → 空）实测 rollout 138.63 s（比 12/12/0 慢 7.2%，但比 12/6/6 快 15.2%），单步 204.90 s，周期约 480.8 ms，峰值 108.29 GiB。调度日志中单次 batch=24 前向约 477 ms，而 12/12/0 两次 batch=12 前向合计约 439 ms；减少前向次数并非单调越快，batch 12→24 后激活/专家并集/访存或 PP 重叠损失抵消了少一次前向的收益。结论：在 24 请求、KV 1.75 GiB 下，**2 次非空相位（12/12/0）优于 1 次（24/0/0）和 3 次（12/6/6、8/8/8）**。
 - 偏斜两相位 16/8/0（每轮仍是 2 次非空前向，16 → 8 → 空）实测 rollout 142.52 s（比 12/12/0 慢 10.2%），单步 217.56 s，3 步周期约 498 ms，峰值 108.52 GiB；batch=16 相位步间隔约 382.5 ms，batch=8 相位约 114.5 ms。说明同为 2 次前向时偏向大 batch 也不优，当前 12/12 均衡分档仍是最佳实测。
 - 下一步不再继续极端的相位配额组合；转向受控时间窗的 24 并发 trace 与 `PPHandler`/广播等待分析。
-- 精度回归（2026-12-21，`temperature=1.0`、`fixed_responses=` 的性能实验本身未做精度评测）：已完成受控固定响应与固定 greedy 对照。**决定性单组 24 请求对照**：1 prompt × `rollout.n=24`、固定 64-token 响应、scores `[1,0,0]×8`、同一 GRPO 组、KV 1.75 GiB，原始调度 `acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809` 与 `12/12/0` `acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741` 的输入 hash、3 个 rank 的 grad / adapter_before / adapter_after / adapter_delta / optimizer_state / optimizer_state_delta sha256 全部一致，`grad_norm=4.672774314880371`、`actor/pg_loss=5.960464477539063e-08`、`old_logprobs_mismatch_count=0`、advantage max/min `1.384434/-0.692217` 均逐位相同，rc=0、严格错误计数 0，峰值 108.90/108.62 GiB。**固定 greedy 24 请求对照**：`acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957` 与 `...-pp1212-...053152` 都存在同一 prompt 3 次 greedy 输出不完全一致（基线 15/24 唯一输出、候选 17/24；重复样本平均字符相似度 0.930/0.962），候选差异未超出基线自身噪声；两边 `old_logprobs_mismatch_count=1`、`rollout_probs_diff_mean` 0.0301/0.0331，score 因 256 token 截断全为 0。**局限**：早期 fixed24/same8 固定响应对照因 `SHUFFLE=false` 仍出现 prompt 顺序变化或固定响应按 batch key 顺序分配导致 GRPO 组配对随机，梯度差（如 same8 基线 3.53/3.41 vs 候选 2.77）是测试设计污染，已作废不作依据；完整答案正确率/外部基准精度评测尚未做，当前结论只能表述为“未发现相位配额导致推理/训练数值退化，受控训练一致性逐位通过”。
+- 精度回归（2026-12-21，`temperature=1.0`、`fixed_responses=` 的性能实验本身未做精度评测）：已完成受控固定响应与固定 greedy 对照。**决定性单组 24 请求对照**：1 prompt × `rollout.n=24`、固定 64-token 响应、scores `[1,0,0]×8`、同一 GRPO 组、KV 1.75 GiB，原始调度 `acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809` 与 `12/12/0` `acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741` 的输入 hash、3 个 rank 的 grad / adapter_before / adapter_after / adapter_delta / optimizer_state / optimizer_state_delta sha256 全部一致，`grad_norm=4.672774314880371`、`actor/pg_loss=5.960464477539063e-08`、`old_logprobs_mismatch_count=0`、advantage max/min `1.384434/-0.692217` 均逐位相同，rc=0、严格错误计数 0，峰值 108.90/108.62 GiB。**固定 greedy 24 请求对照**：`acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957` 与 `...-pp1212-...053152` 都存在同一 prompt 3 次 greedy 输出不完全一致（基线 15/24 唯一输出、候选 17/24；重复样本平均字符相似度 0.930/0.962），候选差异未超出基线自身噪声；两边 `old_logprobs_mismatch_count=1`、`rollout_probs_diff_mean` 0.0301/0.0331，score 因 256 token 截断全为 0。**局限**：早期 fixed24/same8 固定响应对照因 `SHUFFLE=false` 仍出现 prompt 顺序变化或固定响应按 batch key 顺序分配导致 GRPO 组配对随机，梯度差（如 same8 基线 3.53/3.41 vs 候选 2.77）是测试设计污染，已作废不作依据；完整答案正确率/外部基准精度评测当时尚未做（已由第16.5节补完24题门禁），当前结论只能表述为“未发现相位配额导致推理/训练数值退化，受控训练一致性逐位通过”。
 
 **为什么不再手改补丁：**
 
 - 以前每次分组都要改一次 `AsyncScheduler` 代码；现已改为统一的相位配额补丁：容器内 `/tmp/pp_phase_quota` 存放 3 个非负整数（对应相位 0/1/2 配额），补丁在请求首次进入 decode 时按配额把它固定到目标绝对相位，后续保持每 3 步 cadence；未提供配额文件时行为与原始调度一致。
 - 复用入口在 `patches/06-pp-phase-quota/`：`async_scheduler.phase_quota.py`、`phase_quota_run.sh`、`README.txt`。例：`bash phase_quota_run.sh "12,12,0" pp1212`。脚本负责三节点定时应用、写配额、跑原验收包装、采集调度日志/峰值/退出码，并在退出时恢复原 `async_scheduler.py` 和清理 `/tmp/pp_phase_quota`，不修改原验收 runner/launcher。
 - 后续只改参数即可比较 `12/12/0`、`24/0/0` 等；每次仍必须保留 command、seed、log、exit-code、峰值和调度日志，且临时补丁必须恢复原 sha256。脚本现已支持 `orig` 原始调度基线、precision/parity 环境变量覆写与自动收集 rollout/parity dump，默认行为仍是 24 请求性能配置。
+
+## 16. 2026-12-21 收尾轮：训练侧 A/B、24 并发受控 trace、PP 广播优化与完整答案精度
+
+本节所有数字按来源区分：**直接实测**指 run.log/调度日志/NVML/netdev/trace 中直接读出的值；**推算/换算**单独注明；**代码推断**单独注明。
+
+### 16.1 训练侧单变量与三节点 trace（阶段 1/2）
+
+- **阶段 1 训练 trace**（`acc122b-kv175-trainprof-pp1212-pool8x1-20261221-153902`，rc=0，峰值 110.56/103.61/105.94 GiB；profiling run 峰值高于正式 run 属预期）。
+  - 对齐方法（直接实测 + 换算）：以三节点 `gloo:all_gather` 序列配对，相对 node1 原始时间戳 node2 约 +30 ms、node3 约 +4 ms；对齐后 `actor_update` 起止时间差约 10–20 ms。
+  - 区间（直接实测）：`old_log_prob` marker 区间 25.545 s，`update_actor` marker 区间 41.814 s；node1 `actor_compute_log_prob` 22.404 s、`actor_update` 41.753 s。
+  - 启动/编译等待（直接实测 + 换算）：oldlog 前段 node1 torch.compile/dynamo CPU 约 4.65 s、compile_fx/AOT 约 4.6 s（CPU 段与 GPU 段有重叠）；node2/node3 首次 P2P/编译等待约 4.60/8.91 s。update 启动阶段 node1 `batch_op_issue` 阻塞约 5.96 s（在 marker 后 1.79 s 处），node2 约 3.22 s（在 1.36 s 处）；尾部 node3 最大空档 1.73 s（39.97 s 处），node2 尾段 0.96 s（40.76 s 处）。
+
+- **阶段 2 单变量优化**（`EMPTY_CACHE_PER_MICRO_BATCH=0`，`MICRO_BATCH=1`，其他配置不变；run `...emptycache0...161310` 与固定响应精度 `...prec-emptycache0...162417`，均 rc=0）。
+  - 直接实测性能对比（基线 `acc122b-kv175-pp1212-pool8x1-20261221-034438` → 候选 `...161310`）：`timing_s/gen` 129.3447 → 129.0833 s（-0.20%）；`old_log_prob` 24.8166 → 24.2246 s（-2.39%）；`update_actor` 40.9662 → 40.5010 s（-1.14%）；`perf/time_per_step` 196.5141 → 195.2273 s（-0.65%）；`perf/throughput` 13.8514 → 13.9427（+0.66%）；`global_seqlen/mean=8166`、`response_length/mean=256` 不变。
+  - 内存（直接实测）：候选性能 run 峰值 **111.40 / 101.64 / 101.37 GiB**，最大 111.40 GiB ≤112 GiB，但余量仅 0.60 GiB；固定响应精度 run 峰值 111.01 GiB。
+  - 精度（直接实测）：`compare_parity.py` 对基线精度 run `...064741` 返回 rc=0，固定 24 响应逐位一致。结论：该单变量可采纳，但接近内存红线。
+
+### 16.2 训练侧算力/内存带宽/网络带宽利用率与对齐流水线图（阶段 1 trace + 遥测）
+
+- **算力利用率（直接实测 + 换算）**：
+  - 按 NVML `gpu_util` 的相位时间加权平均（阶段 1 训练 trace run）：oldlog node1/node2/node3 = 60.8% / 45.2% / 27.8%；update = 72.2% / 76.9% / 79.1%；rollout = 85.9% / 81.5% / 56.3%。注意 NVML“GPU active”包含 NCCL 等待 kernel 空转占卡的时间，不等于有用浮点计算。
+  - 按 GPU trace 非通信计算 kernel 区间并集（直接实测 + 换算）：oldlog node1/node2/node3 = **37.3% / 32.3% / 31.0%**；update = **71.8% / 61.9% / 58.4%**。通信 kernel 并集占空比 oldlog = 25.2% / 15.4% / 0.1%，update = 1.5% / 16.6% / 22.2%。计算与通信有重叠，故各项之和可大于 busy 并集。
+- **内存带宽利用率（直接实测限制）**：遥测采样的 NVML `mem_util` 在阶段 1/2/4 所有样本均为 **0.00%**（该字段/驱动路径未给出有效数值），且无 ncu/nsys 硬件计数器；因此**不能给出可信的内存带宽利用率百分比，也不能把 0.00% 解读为空闲**。从 trace 看计算 kernel 以 GEMM 等大算子为主，update 属算力主导；但内存带宽侧无法定量，保留为限制。
+- **网络带宽利用率（直接实测 + 换算）**：
+  - netdev counters（阶段 1 遥测；4 个 200G 接口，聚合容量 100 GB/s/方向；单口 25 GB/s）：rollout rx/tx 约 0.001 GB/s；oldlog 约 0.002 GB/s；update 约 0.002–0.003 GB/s。折算聚合带宽利用率 ≤0.003%，按单 200G 口折算 ≤0.012%。阶段 2 遥测更新相位约 0.003 GB/s，量级一致。
+  - IB RDMA `/sys/class/infiniband/*/ports/1/counters/port_xmit_data|port_rcv_data` 在整轮及后续复采中始终不变（delta=0）；`analyze_telemetry.py` 的 `ports=0` 表示计数静态/无可见增量，**不能据此虚构 IB 利用率**。真实节点间流量主要被 netdev 计数捕获且远低于链路容量。
+- **瓶颈区分（直接实测 + 推断）**：
+  - oldlog：通信等待 + 启动串行化/编译为主（node1 通信并集 6.43 s、node2/node3 首次等待 4.60/8.91 s，node2/3 空转占比 52%/69%），不是链路带宽饱和。
+  - update：算力主导（node1 计算并集 71.8%，稳态几乎连续 GEMM），空泡主要是启动一次性 `batch_op_issue`（5.96/3.22 s）与尾部收尾（node3 1.73 s、node2 0.96 s）；网络带宽利用率极低；内存带宽无有效硬件读数，不能定量归为带宽瓶颈。
+- **对齐后的阶段占空比流水线图（ASCII，直接实测的累计并集，非逐事件先后顺序；对齐后 update 起止差约 10–20 ms）**：
+
+```text
+时间轴（对齐后）  0 ------------------------------------------------ wall(s)
+oldlog 25.545s
+node1  [ 计算 9.533s(37.3%) | 通信 6.432s(25.2%) | 空闲 9.550s(37.4%) ]
+node2  [ 计算 8.258s(32.3%) | 通信 3.926s(15.4%) | 空闲 13.331s(52.2%) ]  首次等待4.599s
+node3  [ 计算 7.924s(31.0%) | 通信0.025s(0.1%) | 空闲 17.565s(68.8%) ]  首次等待8.912s
+
+update 41.814s
+node1  [ 计算 30.020s(71.8%) | 通0.616s(1.5%) | 空闲 11.103s(26.6%) ]  启动阻塞5.961s@1.79s
+node2  [ 计算 25.901s(61.9%) | 通6.924s(16.6%)| 空闲 8.915s(21.3%) ]  启动3.219s@1.36s;尾0.955s@40.76s
+node3  [ 计算 24.423s(58.4%) | 通9.271s(22.2%)| 空闲 8.045s(19.2%) ]  尾1.729s@39.97s
+```
+注：上图各段为 trace 区间并集累计占空比，计算与通信可重叠；节点已按 gloo all_gather 配对偏移对齐，非 raw timestamp 直接拼接。
+
+### 16.3 24 并发受控 rollout trace 与空泡来源（阶段 3）
+
+- run `acc122b-kv175-rollprof24w-pp1212-pool8x1-20261221-163322`，rc=0，峰值 108.83/101.09/102.97 GiB；三节点 trace 有效窗口约 3.9–4.2 s，可重叠对齐。
+- **时钟对齐（直接实测 + 换算）**：用 Broadcast GPU kernel 配对得到对齐量（加在原始 ts）：node2 **+6.515 ms**、node3 **−200.34 ms**，Broadcast kernel 时间中位偏差 stdev 约 0.27 ms；这是本轮 v24 trace 的专属偏移，不能沿用旧 v12 trace 的 node2 −17.1 ms/node3 +67.9 ms。node2 约 14.1 s、node3 约 23.3 s 的极晚 SendRecv kernel 属停采/导出残留，已剔除，不参与稳态统计。
+- **调度形态（直接实测）**：窗口覆盖 36 个 worker step = 24 个 `generation_12(12)` active + 12 个 `generation_0(0)` empty，呈 A/B/E 重复；每节点每边界 24 组 SendRecv、每组 2 kernel；每节点 48 个 Broadcast kernel（24 active ×2 次）。稳态取 10 个完整对齐周期 342.93–3730.10 ms，平均周期 **338.7 ms**（这是受控 trace 窗口值，不等于整个 rollout 平均周期）。
+- **各流水线实际计算与空转（直接实测 + 换算，稳态 10 周期）**：
+  - node1：计算 busy **1785.4 ms / 10 周期 = 178.5 ms/周期（52.7%）**，空闲 **160.2 ms/周期（47.3%）**；逐周期计算 156.7–204.5 ms。
+  - node2：计算 busy **151.3 ms/周期（44.7%）**，空闲 **187.5 ms/周期（55.3%）**；逐周期 133.2–172.6 ms。
+  - node3：计算 busy **161.1 ms/周期（47.6%）**，空闲 **177.6 ms/周期（52.4%）**；逐周期 151.4–170.3 ms。
+  - 隐藏状态 SendRecv 接收 kernel 长等待（直接实测）：node2 20 个长 kernel 共 816.1 ms = **81.6 ms/周期**（max 81.6 ms）；node3 16 个长 kernel 共 636.3 ms = **63.6 ms/周期**（max 67.1 ms）；node1 发送 kernel 仅 0.03–0.05 ms。
+  - Broadcast 接收 kernel（直接实测）：node1 20 个长 kernel 共 2469.8 ms = **247.0 ms/周期**（max 174.1 ms）；node2 20 个长 kernel 共 1640.5 ms = **164.1 ms/周期**（max 88.1 ms）；node3 sender kernel 约 0.01 ms；接收端第二个广播 kernel 仅 0.02–0.04 ms。
+- **代表稳态周期 [986.50, 1325.35] ms 对齐时间线（直接实测，相对窗口起点）**：
+
+```text
+相对ms   0         91        178  249 262        339
+node1   |--A 90.9--|--B 87.2--|---- idle 160.7 ----|   sendA@91 sendB@178
+        bcast recv: [----- A wait 170.5 -----][-- B 77.3 --]  (主计算流等B广播返回才开下一周期)
+node2    [recvA wait 70.5]|--A 85.1--|recvB1.9|--B 71.1--| idle...
+         recvA kernel 20.3->90.8; 计算A 90.9->176.0; 计算B 178.0->249.1
+         bcast recv A 176.0->261.6, B 261.7->338.7 (与主计算流并行等待)
+node3              [recvA 64.0]|----A 84.5----|----B 77.1----|
+          hidden recvA kernel 112.9->177.0; 计算burst 177.2->338.8(161.6ms)
+          broadcastA@261.6; broadcastB@339.1
+```
+注：上图为相对周期起点 986.5 ms 的对齐时间；node2 的 `recvA` kernel 在 20.3→90.8 ms 期间等待，node3 的 `recvA` kernel 在 112.9→177.0 ms 期间等待；广播接收长 kernel 与主计算流并行，主计算流的空转在等待广播事件。
+- **空泡来源（直接实测 + 推断）**：
+  - node1 每周期约 160 ms 主计算流空转，等于等待下游 stage1/stage2 两段前向与采样广播返回的链路依赖；A 广播在约 261.5 ms 已完成，但下一周期要等到 B 广播约 338.8 ms 才启动（B 比 A 晚约 77 ms），并非链路带宽不足。
+  - node2/node3 的明显空转来自上游节拍等待与隐藏状态 P2P 接收等待（81.6/63.6 ms/周期）叠加；Broadcast 接收 kernel 自身长时间等待是等待下游计算/广播事件，不是 NCCL 传输耗时。
+  - **代码与 trace 的差异保留（代码推断）**：当前 `PPHandler` 源码 `ring_depth = get_pp_group().world_size = 3`，初始化预置 3 个 `None`，按代码应等 3 步前的 slot；但 trace 中下一周期明显在 B 广播完成后才启动，A 广播提前约 77 ms 未利用，表观上像“2 步等待”。该矛盾未查明前不修改 `ring_depth`，也不直接移除 `wait_stream`。
+
+### 16.4 PPHandler 单次打包广播补丁与阶段 4 A/B（直接实测 + 代码说明）
+
+- **补丁内容**：`PPHandler.broadcast()`/`receive()` 在每次 active step 原来顺序执行两次集体通信：int64 `sampled_tokens` 与 int32 `(num_sampled,num_rejected)`。补丁将两者按原有字节布局打包进单个 int64 buffer（`sampled_tokens.reshape(-1)` 后接 `combined.reshape(-1).view(torch.int64)`），sender/receiver 各仅调用一次 `torch.distributed.broadcast`；receiver 按 `num_reqs * max_sample_len` 切回 `sampled_tokens` 与 `combined.view(torch.int32).view(2,num_reqs)`，保留 `record_stream(main_stream)` 语义。未改动 draft_tokens 广播、`ring_depth` 或 `wait_stream`。
+- **阶段 4 性能 A/B（直接实测，单次运行）**：`EMPTY_CACHE_PER_MICRO_BATCH=0` 下，原 PP `...161310` → 打包广播 `acc122b-kv175-ppopt-pp1212-pool8x1-20261221-165809`：`gen` 129.0833 → **98.7545 s（-30.33 s，-23.5%）**；`old_log_prob` 24.2246 → 23.8333 s（-1.6%）；`update_actor` 40.5010 → 40.7019 s（+0.5%）；`perf/time_per_step` 195.2273 → **164.7004 s（-15.6%）**；`perf/throughput` 13.9427 → **16.5270（+18.5%）**；`global_seqlen/mean=8166`、`response_length/mean=256` 不变。调度日志周期中位数从原 PP 的约 456 ms 降至约 **333 ms** 且全程较平稳（原 PP 有从早期约310 ms 漂移到后期约456 ms 的现象）。峰值 **108.99/99.69/102.34 GiB**，≤112 GiB。
+- **阶段 4 精度 parity（直接实测）**：`acc122b-kv175-prec-ppopt-pp1212-1g24-pool8x1-20261221-170831` 对比阶段 2 固定响应 run `...162417`，`compare_parity.py` rc=0：3 个 rank `all_hash_equal=True`、`grad_norm=4.672774314880371`、`pg_loss` 一致，固定 24 响应逐位一致；峰值 107.42 GiB。
+- **收尾恢复（直接实测）**：stage4 及 stage5 final/ext 退出后三节点 `/usr/local/lib/python3.12/dist-packages/vllm/v1/worker/gpu/pp_utils.py` sha256 均为原值 `c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705`；`async_scheduler.py` 三节点均为原值 `b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e`，无残留 `/tmp/pp_phase_quota`。
+- **机制说明与谨慎性（直接实测 + 推断）**：trace 中第二次广播 GPU kernel 仅 0.02–0.04 ms，单 kernel 时间不足以解释 30 s 收益；推测收益主要来自去掉每次 active step 的第二次阻塞式 c10d broadcast 带来的 CPU/GPU 同步与发射耦合（未做 CPU 级独立 trace），属单次 A/B 实测，长期采用前建议复测；正确性已由固定响应逐位 parity 与完整答案 greedy 24/24 交叉验证。
+
+### 16.5 完整答案正确率门禁（阶段 5，直接实测）
+
+- 配置：`train-pool-v2.parquet` 前 24 个固定 prompt（`SHUFFLE=false`、`rollout.n=1`、`TEMPERATURE=0.0`、`IGNORE_EOS=false`、`MAX_PROMPT_LENGTH=256`、`MAX_NUM_BATCHED_TOKENS=512`、`MAX_NUM_SEQS=12`、`MAX_RESPONSE_LENGTH=960`、`MAX_MODEL_LEN=1024`、KV 1.75 GiB、相位 12/12/0；reward `q38_reward.py` → `rsi.grade.grade_one`）。
+- **基线**（原 PP + `EMPTY_CACHE_PER_MICRO_BATCH=1`，`acc122b-accfull-base-greedy-1g24-20261221`，rc=0，峰值 108.60/100.64/102.62 GiB）：rollout 455.15 s、old_log_prob 37.12 s、update_actor 51.43 s、单步 545.16 s；24 条输出，**21/24=87.5% 正确**，`by_score={1.0:21, 0.0:3}`，22 条含 `\boxed{}`，字符数 392–1512（均值 875.9）。3 条错题 `gts=2`（1368 字符）、`gts=67760`（1512 字符，尾部停在 `\boxed{6`）、`gts=110055`（1463 字符，尾部停在乘法表）均达到 960 token 上限被截断，不是完整作答。
+- **最终候选 960 上限**（`EMPTY_CACHE_PER_MICRO_BATCH=0` + 打包广播补丁，`acc122b-accfull-final-greedy-1g24-20261221`，rc=0，峰值 109.21/100.76/108.40 GiB）：rollout 422.56 s、old_log_prob 35.76 s、update_actor 49.25 s、单步 509.00 s；**22/24=91.67% 正确**，`by_score={1.0:22, 0.0:2}`，22 条含 `\boxed{}`，字符数 379–1483（均值 843.5）；剩余两条错题 `gts=2`（1369 字符）、`gts=110055`（1483 字符）仍是 960 token 截断；阶段 4 中被截断的 `gts=67760` 本轮在 960 内完成并答对。
+- **按输入文本 sha256 匹配的对照（换算）**：不同 run 的 uid 前缀/顺序会变，不能按 uid 配对；24 个输入 hash 全部相同。基线 vs 最终 960：同分 23/24，变化为 `gts=67760` 0→1（改善），无回退；注意 greedy 也有运行间数值非确定性（精确字符全同仅 5/24，且此前 fixed greedy 已见同 prompt 多输出），但本题集分数只升不降。
+- **最终候选放宽到 1536 token（完整答案门禁）**（`acc122b-accfull-final-greedy-1g24-ext1536-20261221`，`MAX_RESPONSE_LENGTH=1536`、`MAX_MODEL_LEN=1792`、`MAX_NUM_SEQS=6`、KV 1.75 GiB、打包广播 + `EMPTY_CACHE_PER_MICRO_BATCH=0`；vLLM 日志直接实测 GPU KV cache **48,832 tokens**、1,792 tokens/请求最大并发 **27.25x**，6 并发可完全容纳；rc=0，峰值 **109.78/101.10/107.24 GiB** ≤112 GiB）：rollout 615.15 s、old_log_prob 26.57 s、update_actor 52.60 s、单步 695.70 s；24 条输出 **24/24=100% 正确**，`by_score={1.0:24}`，24 条全部含 `\boxed{}`，字符数 392–1858（均值 896.5），无截断；基线 3 条截断题全部答对，基线已对的 21 题全部保持正确（按输入 hash 对比同分 21/24，`gts=67760,2,110055` 由 0→1；相对最终 960 同分 22/24，`gts=2,110055` 由 0→1）。
+- **结论**：完整答案门禁 24/24 通过，最终候选相对基线无正确率回退；基线未单独跑 1536 上限（960 已给出 21/24 的严格下界，理论上限 24/24），但最终候选已达到该 24 题上限并覆盖基线全部正确题，故可判定最终候选完整答案正确率不低于基线。未做更大规模/外部基准，不应外推为数据集总体精确率。
+
+### 16.6 最终冻结配置与收尾状态
+
+- 最终推荐推理/训练配置：**KV_CACHE_BYTES=1.75 GiB（1879048192）+ `max_num_seqs=24`（24 请求性能配置）+ 相位配额 12/12/0 + `EMPTY_CACHE_PER_MICRO_BATCH=0`（`MICRO_BATCH=1`）+ `PPHandler` 单次 int64 打包广播补丁**；固定响应逐位 parity rc=0；完整答案 1536 上限 24/24=100%，峰值 109.78 GiB（余量 2.22 GiB）。
+- 归档：本轮 9 个 run 的 command/env/exit-code/peak/日志/调度日志/rollout/parity/accuracy 与 PPHandler 补丁、原文件 diff 已合并写入 `round4-metadata/round4-experiments.txt` 与 `round4-metadata/round4-logs.tar.xz`（不新建 per-run 目录）；保留历史 run，不复用输出目录。
+- 临时 vLLM 文件已恢复（sha 见 16.4）；三节点服务未被重启；3B/27B 路径未修改/未运行。
+- 遗留限制：无 ncu/nsys（内存带宽利用率无有效直接值）、IB RDMA 计数器静态（不能报 IB 利用率）、无剖析器 vs 带剖析器约 25% 差异与跨节点时钟偏移根因未解、PPHandler 收益为单次性能 A/B 建议复测。
