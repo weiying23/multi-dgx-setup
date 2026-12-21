@@ -41,11 +41,12 @@
   "fresh4c strict FAIL due teardown worker death",
   "inputs longer than about 2k tokens fail on node1 host memory (118-121 GiB)",
   "gate 3 not passed: training pool is fully solved by the model, no learning signal",
-  "decode step time at concurrency 8 (0.92 s) is higher than at 16 (0.84 s); cause not identified",
   "share_megatron_base rejects quantized (FP8) rollout weights and FULL cudagraph modes",
-  "stage-1 and stage-2 decode traces not obtained (only the node1 worker wrote a trace); the claim that the three pipeline stages add up is inferred from structure plus node1 data",
-  "the decode timeline contains shorter passes interleaved with full forwards on node1; what they are is not identified",
-  "profiling runs raise node1 memory to 112.8-114.5 GiB (warning zone); no further profiling runs planned"
+  "profiling runs raise node1 memory to 112.8-114.5 GiB (warning zone); no further profiling runs planned",
+  "about 65 ms per decode step with all three nodes idle (host-side latency between steps; may be inflated by the profiler, not checked without the profiler)",
+  "the two micro-batches per step give only partial overlap between pipeline stages; cause not identified",
+  "unprofiled 256-token run implies decode steps about 25% slower than the profiled trace; not explained",
+  "profiling runs raise node1 memory to 112.8-114.5 GiB (warning zone)"
  ],
  "evidence": [
   "ACCEPTANCE_SUMMARY.md",
@@ -158,14 +159,6 @@
   "performance": {
    "doc": "PERF_DIAGNOSIS_122B.md",
    "generation_share_of_step": "89%-95%",
-   "seconds_per_token_step": {
-    "b1": 0.322,
-    "b2": 0.377,
-    "b4": 0.605,
-    "b8": 0.919,
-    "b16": 0.842,
-    "b18": "0.69-0.88"
-   },
    "weight_read_floor_seconds": {
     "b1": 0.091,
     "b2": 0.12,
@@ -178,7 +171,7 @@
     "piecewise_gen_s": 239.3,
     "full_decode_only": "rejected at start by the share_megatron_base guard"
    },
-   "kernel_level_trace": "obtained for the node1 stage-0 decode worker (run acc122b-prof-torch-v7-pool8x16-20261220-084557) and the rank-0 training worker (run acc122b-prof-torch-v5-pool8x16-20261220-082225)",
+   "kernel_level_trace": "obtained for all three pipeline stages (runs v7, v8, v11, v12; node2/node3 files live on those nodes' local disks because /workspace is not shared) and for the rank-0 training worker (run v5)",
    "decode_b16_node1_per_token_ms": {
     "compute_kernels": 374,
     "fused_moe_kernel": 269,
@@ -188,7 +181,7 @@
     "no_compute_kernel_running": 445,
     "step_total": 835
    },
-   "decode_finding": "three traces agree: node1 runs compute kernels for 43%-45% of decode time and runs none for the rest; launch gaps are about 2%, so CUDA graphs cannot help; one full forward of node1's 16 layers takes 210 ms at 16 sequences against a 151 ms weight-read floor; the stage-1 and stage-2 traces were not produced",
+   "decode_finding": "with traces from all three pipeline stages: launch gaps are about 2% (CUDA graphs cannot help); at 8 sequences a decode step takes 285 ms while each node computes for only 121-136 ms, and all three nodes are idle together for about 65 ms per step; kernels run at 70%-85% of the measured-bandwidth floor; at 1 sequence a step takes about 107 ms against a 91 ms floor",
    "train_rank0_gpu_busy_fraction": 0.58,
    "decode_rechecks": {
     "acc122b-prof-torch-v8-pool8x16-20261220-090211": {
@@ -206,7 +199,26 @@
      "dense_gemm_ms": 98
     }
    },
-   "profiling_attempts": "12 runs (v3 to v12 plus two earlier); node1 decode trace and rank-0 training trace obtained; stage-1/2 traces not produced"
+   "profiling_attempts": "12 runs (v3 to v12 plus two earlier); node1 decode trace and rank-0 training trace obtained; stage-1/2 traces not produced",
+   "decode_step_ms_measured_by_trace": {
+    "1_seq": 107,
+    "8_seq": 285,
+    "16_seq": 385
+   },
+   "decode_b8_per_node_per_step_ms": {
+    "node1": 135,
+    "node2": 121,
+    "node3": 136,
+    "all_three_idle": 65,
+    "node_busy_share": "39%-44%"
+   },
+   "decode_b16_per_node_per_step_ms": {
+    "node1": 215,
+    "node2": 185,
+    "node3": 195,
+    "step": 385
+   },
+   "note_on_section_11_table": "the per-token numbers in ACCEPTANCE_SUMMARY section 11.6 are whole-run averages per sample, not per decode step; see PERF_DIAGNOSIS_122B.md section 12.2"
   },
   "script_changes": [
    "EXTRA_TRAINER_ARGS passthrough in launcher and acceptance runner (empty by default)"

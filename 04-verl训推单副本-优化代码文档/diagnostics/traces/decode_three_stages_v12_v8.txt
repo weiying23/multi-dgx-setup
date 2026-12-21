@@ -1,0 +1,253 @@
+# Output of diagnostics/stage_table.py and diagnostics/stage_fine.py on the three pipeline-stage rollout traces, 2026-12-20 11:40.
+## v12 (8 sequences): kernel time per stage
+== v12_pp0: window 118.8 s, compute busy 51.7 s (44%)
+   fused_moe        35.83 s  n= 24576
+   dense_gemm       12.66 s  n=108972
+   other             1.25 s  n=685072
+   gdn               1.22 s  n= 18432
+   lora              0.88 s  n=154464
+   topk_gating       0.06 s  n= 12288
+   moe_lora_other    0.04 s  n= 12480
+   attention         0.01 s  n=  3072
+== v12_pp1: window 118.5 s, compute busy 46.4 s (39%)
+   fused_moe        32.02 s  n= 24576
+   dense_gemm       11.45 s  n=108972
+   other             1.13 s  n=685086
+   gdn               1.08 s  n= 18432
+   lora              0.80 s  n=153696
+   topk_gating       0.05 s  n= 12288
+   moe_lora_other    0.04 s  n= 12480
+   attention         0.01 s  n=  3072
+== v12_pp2: window 117.9 s, compute busy 52.0 s (44%)
+   fused_moe        32.11 s  n= 24576
+   dense_gemm       16.59 s  n=109740
+   other             1.24 s  n=708109
+   gdn               1.10 s  n= 18432
+   lora              0.93 s  n=155232
+   sampling          0.13 s  n=  1536
+   topk_gating       0.05 s  n= 12288
+   moe_lora_other    0.04 s  n= 12480
+   attention         0.01 s  n=  3072
+
+## v8 (16 then 8 sequences): kernel time per stage
+== v8_pp0: window 96.6 s, compute busy 41.4 s (43%)
+   fused_moe        32.43 s  n= 12320
+   dense_gemm        6.38 s  n= 55360
+   gdn               1.38 s  n=  9276
+   other             0.76 s  n=340411
+   lora              0.47 s  n= 83513
+   moe_lora_other    0.04 s  n= 10352
+   topk_gating       0.03 s  n=  6160
+   attention         0.01 s  n=  1540
+== v8_pp1: window 96.2 s, compute busy 35.7 s (37%)
+   fused_moe        27.48 s  n= 12320
+   dense_gemm        5.83 s  n= 55360
+   gdn               1.26 s  n=  9276
+   other             0.72 s  n=340425
+   lora              0.44 s  n= 83128
+   moe_lora_other    0.04 s  n= 10352
+   topk_gating       0.03 s  n=  6160
+   attention         0.01 s  n=  1540
+== v8_pp2: window 95.7 s, compute busy 37.5 s (39%)
+   fused_moe        26.53 s  n= 12320
+   dense_gemm        8.41 s  n= 55745
+   gdn               1.26 s  n=  9276
+   other             0.77 s  n=351960
+   lora              0.50 s  n= 83898
+   sampling          0.06 s  n=   770
+   moe_lora_other    0.04 s  n= 10352
+   topk_gating       0.03 s  n=  6160
+   attention         0.01 s  n=  1540
+
+## v12: aligned occupancy, 5 ms slots, three columns = node1/node2/node3
+columns: pp0 pp1 pp2   (digit = share of the 5 ms slot with compute kernels running, nccl waits excluded; w = nccl wait kernel running)
+ 59.997  9    9    9
+ 60.002  7    9    9
+ 60.007  9    9    3
+ 60.012  9    9    .
+ 60.017  9    9    .
+ 60.022  9    9    0
+ 60.027  9    9    w
+ 60.032  9    9    w
+ 60.037  9    1    w
+ 60.042  9    w    w
+ 60.047  9    w    w
+ 60.052  4    w    w
+ 60.057  w    w    4
+ 60.062  w    w    9
+ 60.067  w    0    9
+ 60.072  w    5    9
+ 60.077  w    9    9
+ 60.082  w    9    9
+ 60.087  w    9    9
+ 60.092  w    9    9
+ 60.097  w    9    9
+ 60.102  w    9    9
+ 60.107  w    9    9
+ 60.112  w    9    9
+ 60.117  w    9    9
+ 60.122  w    9    9
+ 60.127  w    9    9
+ 60.132  w    9    9
+ 60.137  w    9    .
+ 60.142  w    4    .
+ 60.147  w    w    .
+ 60.152  w    w    .
+ 60.157  w    w    .
+ 60.162  w    w    .
+ 60.167  w    w    .
+ 60.172  w    w    .
+ 60.177  w    w    .
+ 60.182  w    w    .
+ 60.187  w    w    .
+ 60.192  w    w    .
+ 60.197  w    w    .
+ 60.202  1    w    0
+ 60.207  7    w    w
+ 60.212  9    w    w
+ 60.217  9    w    w
+ 60.222  9    w    w
+ 60.227  9    .    w
+ 60.232  9    .    w
+ 60.237  9    .    0
+ 60.242  9    .    9
+ 60.247  9    .    9
+ 60.252  9    0    9
+ 60.257  7    0    9
+ 60.262  9    w    9
+ 60.267  9    w    9
+ 60.272  9    w    9
+ 60.277  9    8    9
+ 60.282  9    9    9
+ 60.287  9    9    9
+ 60.292  9    9    9
+ 60.297  9    9    1
+ 60.302  9    9    0
+ 60.307  9    9    0
+ 60.312  9    9    w
+ 60.317  9    9    w
+ 60.322  9    8    w
+ 60.327  9    w    w
+ 60.332  9    w    w
+ 60.337  5    w    w
+ 60.342  w    w    4
+ 60.347  w    w    9
+ 60.352  w    0    9
+ 60.357  w    6    9
+ 60.362  w    9    9
+ 60.367  w    9    9
+ 60.372  w    9    9
+ 60.377  w    9    9
+ 60.382  w    9    9
+ 60.387  w    9    9
+ 60.392  w    9    9
+ 60.397  w    9    9
+ 60.402  w    9    9
+ 60.407  w    9    9
+ 60.412  w    9    9
+ 60.417  w    9    9
+ 60.422  w    9    .
+ 60.427  w    4    .
+ 60.432  w    w    .
+ 60.437  w    w    .
+ 60.442  w    w    .
+ 60.447  w    w    .
+ 60.452  w    w    .
+ 60.457  w    w    .
+ 60.462  w    w    .
+ 60.467  w    w    .
+ 60.472  w    w    .
+ 60.477  w    w    .
+ 60.482  w    w    .
+ 60.487  1    w    0
+ 60.492  8    w    w
+ 60.497  9    w    w
+ 60.502  9    w    w
+ 60.507  9    w    w
+ 60.512  9    .    w
+ 60.517  9    .    w
+ 60.522  9    .    w
+ 60.527  9    .    9
+ 60.532  9    .    9
+ 60.537  9    0    9
+ 60.542  7    0    9
+ 60.547  9    w    9
+ 60.552  9    w    9
+ 60.557  9    w    9
+ 60.562  9    9    9
+ 60.567  9    9    9
+ 60.572  9    9    9
+ 60.577  9    9    9
+ 60.582  9    9    1
+ 60.587  9    9    0
+ 60.592  9    9    w
+ 60.597  9    9    w
+ 60.602  9    9    w
+ 60.607  9    9    w
+ 60.612  9    0    w
+ 60.617  9    w    w
+ 60.622  6    w    w
+ 60.627  w    w    5
+ 60.632  w    w    9
+ 60.637  w    w    9
+ 60.642  w    5    9
+ 60.647  w    9    9
+ 60.652  w    9    9
+ 60.657  w    9    9
+ 60.662  w    9    9
+ 60.667  w    9    9
+ 60.672  w    9    9
+ 60.677  w    9    9
+ 60.682  w    9    9
+ 60.687  w    9    9
+ 60.692  w    9    9
+ 60.697  w    9    9
+ 60.702  w    9    9
+ 60.707  w    9    3
+ 60.712  w    4    .
+ 60.717  w    w    .
+ 60.722  w    w    .
+ 60.727  w    w    .
+ 60.732  w    w    .
+ 60.737  w    w    .
+ 60.742  w    w    .
+ 60.747  w    w    .
+ 60.752  w    w    .
+ 60.757  w    w    .
+ 60.762  w    w    .
+ 60.767  w    w    .
+ 60.772  0    w    0
+ 60.777  6    w    w
+ 60.782  9    w    w
+ 60.787  9    w    w
+ 60.792  9    w    w
+ 60.797  9    .    w
+ 60.802  9    .    w
+ 60.807  9    .    w
+ 60.812  9    .    8
+ 60.817  9    .    9
+ 60.822  9    .    9
+ 60.827  9    0    9
+ 60.832  2    w    9
+ 60.837  9    w    9
+ 60.842  9    w    9
+ 60.847  9    5    9
+ 60.852  9    9    9
+ 60.857  9    9    9
+ 60.862  9    9    9
+ 60.867  9    9    3
+ 60.872  9    9    .
+ 60.877  9    9    0
+ 60.882  9    9    w
+ 60.887  9    9    w
+ 60.892  9    9    w
+ 60.897  9    0    w
+ 60.902  9    w    w
+ 60.907  9    w    w
+ 60.912  0    w    1
+ 60.917  w    w    9
+ 60.922  w    w    9
+ 60.927  w    2    9
+ 60.932  w    9    9
+ 60.937  w    9    9
+ 60.942  w    9    9
