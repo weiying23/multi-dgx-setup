@@ -458,3 +458,571 @@ native_norm_add_fp32=0
 --- status.txt ---
 2026-12-21T12:08:47Z DONE rc=0
 
+
+================================================================================
+RUN: acc122b-kv175-pp1680-pool8x1-20261221-050636
+================================================================================
+--- phase_quota.txt ---
+16 8 0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-pp1680-pool8x1-20261221-050636 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=256 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-pp1680-pool8x1-20261221-050636/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-pp1680-pool8x1-20261221-050636
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=256
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-pp1680-pool8x1-20261221-050636/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T13:06:39Z
+
+--- end_utc.txt ---
+2026-12-21T13:17:40Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.52, "node2": 102.38, "node3": 102.37}, "max": 108.52}
+
+--- status.txt ---
+2026-12-21T13:17:40Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+================================================================================
+RUN: acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957
+================================================================================
+--- phase_quota.txt ---
+orig
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=256 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=0.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=256
+temperature=0.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T13:19:58Z
+
+--- end_utc.txt ---
+2026-12-21T13:30:53Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 107.23, "node2": 100.24, "node3": 102.05}, "max": 107.23}
+
+--- status.txt ---
+2026-12-21T13:30:53Z DONE rc=0
+
+================================================================================
+RUN: acc122b-kv175-prec-greedy-pp1212-pool8x1-20261221-053152
+================================================================================
+--- phase_quota.txt ---
+12 12 0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-greedy-pp1212-pool8x1-20261221-053152 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=256 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=0.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-greedy-pp1212-pool8x1-20261221-053152/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-greedy-pp1212-pool8x1-20261221-053152
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=256
+temperature=0.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-greedy-pp1212-pool8x1-20261221-053152/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T13:31:54Z
+
+--- end_utc.txt ---
+2026-12-21T13:41:58Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.89, "node2": 99.24, "node3": 102.39}, "max": 108.89}
+
+--- status.txt ---
+2026-12-21T13:41:58Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+================================================================================
+RUN: acc122b-kv175-prec-fixed24-orig-pool8x1-20261221-054350
+================================================================================
+--- phase_quota.txt ---
+orig
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-fixed24-orig-pool8x1-20261221-054350 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-fixed24-orig-pool8x1-20261221-054350/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-fixed24-orig-pool8x1-20261221-054350/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-fixed24-orig-pool8x1-20261221-054350
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-fixed24-orig-pool8x1-20261221-054350/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-fixed24-orig-pool8x1-20261221-054350/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T13:43:52Z
+
+--- end_utc.txt ---
+2026-12-21T13:53:45Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 107.82, "node2": 100.03, "node3": 102.56}, "max": 107.82}
+
+--- status.txt ---
+2026-12-21T13:53:45Z DONE rc=0
+
+================================================================================
+RUN: acc122b-kv175-prec-fixed24-pp1212-pool8x1-20261221-055418
+================================================================================
+--- phase_quota.txt ---
+12 12 0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-fixed24-pp1212-pool8x1-20261221-055418 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-fixed24-pp1212-pool8x1-20261221-055418/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-fixed24-pp1212-pool8x1-20261221-055418/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-fixed24-pp1212-pool8x1-20261221-055418
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-fixed24-pp1212-pool8x1-20261221-055418/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-fixed24-pp1212-pool8x1-20261221-055418/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T13:54:20Z
+
+--- end_utc.txt ---
+2026-12-21T14:03:13Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 109.57, "node2": 99.5, "node3": 101.5}, "max": 109.57}
+
+--- status.txt ---
+2026-12-21T14:03:13Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+================================================================================
+RUN: acc122b-kv175-prec-same8-orig-pool8x1-20261221-060434
+================================================================================
+--- phase_quota.txt ---
+orig
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-same8-orig-pool8x1-20261221-060434 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS= -e DATA=/tmp/prec_same8.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-orig-pool8x1-20261221-060434/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-orig-pool8x1-20261221-060434/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-same8-orig-pool8x1-20261221-060434
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/tmp/prec_same8.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-orig-pool8x1-20261221-060434/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-orig-pool8x1-20261221-060434/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T14:04:35Z
+
+--- end_utc.txt ---
+2026-12-21T14:14:04Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 106.51, "node2": 99.93, "node3": 103.14}, "max": 106.51}
+
+--- status.txt ---
+2026-12-21T14:14:04Z DONE rc=0
+
+================================================================================
+RUN: acc122b-kv175-prec-same8-pp1212-pool8x1-20261221-061431
+================================================================================
+--- phase_quota.txt ---
+12 12 0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-same8-pp1212-pool8x1-20261221-061431 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS= -e DATA=/tmp/prec_same8.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-pp1212-pool8x1-20261221-061431/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-pp1212-pool8x1-20261221-061431/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-same8-pp1212-pool8x1-20261221-061431
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/tmp/prec_same8.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-pp1212-pool8x1-20261221-061431/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-pp1212-pool8x1-20261221-061431/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T14:14:33Z
+
+--- end_utc.txt ---
+2026-12-21T14:23:17Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.9, "node2": 99.7, "node3": 101.7}, "max": 108.9}
+
+--- status.txt ---
+2026-12-21T14:23:17Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+================================================================================
+RUN: acc122b-kv175-prec-same8-orig2-pool8x1-20261221-062627
+================================================================================
+--- phase_quota.txt ---
+orig
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-same8-orig2-pool8x1-20261221-062627 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS= -e DATA=/tmp/prec_same8.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-orig2-pool8x1-20261221-062627/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-orig2-pool8x1-20261221-062627/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-same8-orig2-pool8x1-20261221-062627
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/tmp/prec_same8.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-orig2-pool8x1-20261221-062627/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-same8-orig2-pool8x1-20261221-062627/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T14:26:28Z
+
+--- end_utc.txt ---
+2026-12-21T14:35:37Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 106.91, "node2": 102.08, "node3": 101.9}, "max": 106.91}
+
+--- status.txt ---
+2026-12-21T14:35:37Z DONE rc=0
+
+================================================================================
+RUN: acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809
+================================================================================
+--- phase_quota.txt ---
+orig
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=24 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T14:38:11Z
+
+--- end_utc.txt ---
+2026-12-21T14:47:09Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.9, "node2": 100.64, "node3": 102.8}, "max": 108.9}
+
+--- status.txt ---
+2026-12-21T14:47:09Z DONE rc=0
+
+================================================================================
+RUN: acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741
+================================================================================
+--- phase_quota.txt ---
+12 12 0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=1 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=24 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed24.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh
+
+--- command.txt ---
+run=acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed24.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- start_utc.txt ---
+2026-12-21T14:47:43Z
+
+--- end_utc.txt ---
+2026-12-21T14:56:26Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.62, "node2": 100.96, "node3": 103.88}, "max": 108.62}
+
+--- status.txt ---
+2026-12-21T14:56:26Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+
+================================================================================
+PRECISION_CONTROL_SUMMARY (2026-12-21)
+================================================================================
+
+Single-group 24-request fixed-response control (1 prompt x rollout.n=24, fixed 64-token responses, scores [1,0,0]x8):
+  baseline: acc122b-kv175-prec-1g24-orig-pool8x1-20261221-063809
+  quota 12/12/0: acc122b-kv175-prec-1g24-pp1212-pool8x1-20261221-064741
+  input_sha256: 37082e573374d1583c8a5dcb5a72d8c876ca58de4845cd34934f3345ffe25c5f (both)
+  fixture_sha256: prec_fixed24.json e009c498fec9be38875dc8b8573558e18a43cfee304d7f6dbe772e4e16b47d3a; prec_same8.parquet 6148c7a78db00ec4d93dc1570fe6ab16dbcf730e14987e6dd92e52d5652ecf90; prec_one1.parquet 7faf803f0d27c4f69e0177414333889e9301859a0cbab303ed4ead0ccc5727a7
+  scalar metrics equal: actor/pg_loss=5.960464477539063e-08, actor/grad_norm=4.672774314880371, actor/old_logprobs_mismatch_count=0, critic/score/mean=0.3333333432674408, advantages max=1.3844343423843384 min=-0.692217230796814, rc=0, errors=0
+  rank0: grad_sha_equal=True adapter_after_sha_equal=True optimizer_after_sha_equal=True grad_l2=1.7508435128636426
+  rank1: grad_sha_equal=True adapter_after_sha_equal=True optimizer_after_sha_equal=True grad_l2=2.6383280030154967
+  rank2: grad_sha_equal=True adapter_after_sha_equal=True optimizer_after_sha_equal=True grad_l2=3.436363816178928
+
+Greedy 24-request output control (8 prompts x3, temp=0, 256 tokens, scores all 0 due truncation):
+  baseline acc122b-kv175-prec-greedy-orig-pool8x1-20261221-051957: 15/24 unique outputs; duplicate-sample mean char ratio 0.930
+  candidate acc122b-kv175-prec-greedy-pp1212-pool8x1-20261221-053152: 17/24 unique outputs; duplicate-sample mean char ratio 0.962
+  conclusion: candidate variation is within baseline self-noise; full answer-accuracy benchmark not measured.
+
+Confounded early controls (kept for traceability only; not evidence): fixed24 orig/pp runs had different prompt order despite SHUFFLE=false; same8 orig/orig2/pp runs randomized fixed-response-to-GRPO-uid grouping; same8 grad_norm 3.5298/3.4085/2.7720.
+
