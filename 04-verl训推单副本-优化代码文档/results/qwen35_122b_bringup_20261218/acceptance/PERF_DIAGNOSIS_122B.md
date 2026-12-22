@@ -1,8 +1,8 @@
-# 122B 训练流程性能定位（2026-12-21 更新，已收尾）
+# 122B 训练流程性能定位（2026-12-22 更新，已收尾）
 
 所有数据来自三节点 GB10（每节点 128 GB 统一内存，20 核 aarch64）上的 Qwen3.5-122B-A10B BF16 训练流程，模型按层切成三段流水（PP3），每节点一段。未注明来源的数字均取自各 run 的 `run.log` 逐步指标、调度日志或保留的剖析 trace，run 名见文末。
 
-## 1. 结论（2026-12-21 更新）
+## 1. 结论（2026-12-22 更新）
 
 1. **当前单步主要瓶颈仍是 rollout 生成。** 8 并发 2+6 基线 `acc122b-bsweep-b8-eager-20261220-073023`：单步 307.89 s，其中 rollout 生成 231.36 s（75.1%），旧策略对数概率重算 33.69 s（10.9%），参数更新 41.44 s（13.5%）。24 并发配置 `acc122b-nseq24-pool8x1-20261221-022539`（`max_num_seqs=24`、KV 1.5 GiB）：单步 267.64 s，其中 rollout 生成 196.94 s（73.6%），`old_log_prob` 25.02 s（9.3%），`update_actor` 44.42 s（16.6%）。真实 24 并发 + KV 1.75 GiB `acc122b-kv175-nseq24log-pool8x1-20261221-030817`：单步 251.22 s，其中 rollout 生成 163.44 s（65.1%），`old_log_prob` 32.98 s（13.1%），`update_actor` 53.27 s（21.2%），其余约 0.6%。两相位均衡 `acc122b-kv175-pp1212-pool8x1-20261221-034438`（12/12/0）：单步 196.51 s，其中 rollout 生成 129.34 s（65.8%），`old_log_prob` 24.82 s（12.6%），`update_actor` 40.97 s（20.8%），其余约 0.7%。单相位 `24/0/0`（`acc122b-kv175-pp2400-pool8x1-20261221-035810`）：单步 204.90 s，其中 rollout 生成 138.63 s（67.7%），`old_log_prob` 24.37 s（11.9%），`update_actor` 40.64 s（19.8%），其余约 0.6%；比 12/12/0 慢，说明每轮前向次数不是越少越好。偏斜两相位 `16/8/0`（`acc122b-kv175-pp1680-pool8x1-20261221-050636`）：单步 217.56 s，其中 rollout 生成 142.52 s（65.5%），`old_log_prob` 32.99 s（15.2%），`update_actor` 40.63 s（18.7%），比 12/12/0 更慢。生成仍是最大单项；训练侧两项合计约 24%–34%，不是唯一瓶颈。
 2. **8 并发 v12 trace 的相位等待（已更正时钟对齐）：** 周期约 306.5 ms，node1 忙碌约 133 ms，空泡约 172.1 ms（约 56%）。node1 2-token 段约 [0, 43.9] ms、6-token 段约 [45, 134.4] ms，主计算流在 134.39→306.50 ms 没有 kernel；空泡约等于 node2 6-token [135.0, 218.1] 的 83.1 ms + node3 6-token [218.1, 306.0] 的 87.9 ms + 采样/广播/交接约 0.5–1 ms（末项为推断）。阶段间真实交接约 0.5–1 ms。
@@ -28,6 +28,8 @@
 6. **早期结论的保留与限制：** 第 2–14 节中的并发扫描、硬件上限、CUDA Graph、训练侧时间线和 `decode_three_stages_v12_v8.txt` 保留为历史数据；其中第 12.2 节已按更正后的对齐重写。文中“读权重下限”均为按带宽推算的估算值，不是实测耗时，不能与实测忙碌时间混用。
 
 7. **本轮收尾结论（2026-12-21，详见第 16 节）：** 训练侧单变量 `EMPTY_CACHE_PER_MICRO_BATCH=0` 通过固定 24 响应逐位 parity，单步 195.23 s（基线 196.51 s，-0.65%）；受控 24 并发 rollout trace 确认 12/12/0 窗口内三节点非通信计算占空比 52.7%/44.7%/47.6%，空泡 47%–55% 来自下游计算/广播依赖等待而非链路传输带宽；将每次 active step 的两次广播合并为一次 int64 打包广播的 `PPHandler` 临时补丁单次 A/B 把 rollout 129.08→98.75 s（-23.5%）、单步 195.23→164.70 s（-15.6%），固定 24 响应逐位 parity 通过，峰值 108.99 GiB；补丁临时应用后已恢复原 `pp_utils.py` sha256。完整答案 greedy 门禁（24 个固定 prompt）：基线原 PP、960 token 上限 21/24=87.5%，3 题截断；最终候选 960 token 上限 22/24=91.67%，2 题截断；最终候选放宽到 1536 token、并发 6（实际 vLLM 日志 KV cache 48,832 tokens、1,792 tokens/请求最大并发 27.25x，峰值 109.78 GiB）后 **24/24=100%**，24 条全部含 `\boxed{}`、最大 1858 字符、无截断；按输入文本 sha256 匹配，最终候选 24 题全对，相对基线无回退。最终推荐性能候选：**KV 1.75 GiB + 24 并发 + 相位 12/12/0 + `EMPTY_CACHE_PER_MICRO_BATCH=0` + `PPHandler` 单次打包广播补丁**；补丁 diff/完整命令/日志/精度输出已合并归档，当前集群 vLLM 文件保持原始 sha256。限制：无 ncu/nsys，NVML `mem_util` 始终为 0，无法给出可信的内存带宽利用率直接测量值；IB RDMA 计数器全程静态，网络仅能引用 netdev 计数。
+
+8. **多步稳态复核（2026-12-22，详见第 17 节）：** 在 6 prompts×n=3=18 请求、真实 EOS、384 token 响应上限、KV 1.75 GiB、相位 9/9/0、`EMPTY_CACHE_PER_MICRO_BATCH=0` 下无剖析器跑完 20 步（`acc122b-kv175-steady20cap384-pool8x1-20261222-023503`，rc=0，峰值 110.18/100.48/105.46 GiB）：step1 启动开销为 `old_log_prob` 31.173 s、`update_actor` 33.587 s、单步 228.970 s；稳态 step6–20 均值降到 **8.799 / 26.887 / 181.791 s**（`gen` 145.099 s），启动等待只出现在首步。稳态时间里 rollout 生成占 79.82%，`old_log_prob` 4.84%，`update_actor` 14.79%（训练两阶段内部 `old_log_prob` 约 24.7%、`update_actor` 约 75.3%）。step10 短窗口 trace（`acc122b-kv175-steadytr10-pool8x1-20261222-034654`，rc=0，峰值 108.30 GiB）直接实测：update 阶段 node1/node2/node3 非通信计算并集 **23.994 / 21.454 / 20.536 s**（node1/node3=1.168），通信并集 2.117 / 4.919 / 5.943 s，空闲 1.563 / 1.302 / 1.195 s；node1/stage0 计算仍是关键路径，node2/node3 的通信并集主要是等 stage0 的 SendRecv 等待；profiler 开/关的 oldlog/update 相位仅 +2.7%/+2.9%，但 trace 收尾使 step wall 从 181.57 s 增到 274.23 s。实测奖励混有完成=1、截断=0，20 步中 13 步 `grad_norm>0`；但这是截断驱动的学习信号，不是自然难度混合数据，真正收敛验证仍需困难题混合数据。内存带宽仍无有效硬件计数器，IB 计数器不可用，网络流量仍远低于链路容量。稳态 run 使用 18 请求/384 上限，步绝对值不能与第 16 节 24 请求/256 固定长度直接对比；相对比例与阶段不均衡可比。
 
 ## 2. 每步时间构成
 
@@ -370,3 +372,56 @@ node3              [recvA 64.0]|----A 84.5----|----B 77.1----|
 - 归档：本轮 9 个 run 的 command/env/exit-code/peak/日志/调度日志/rollout/parity/accuracy 与 PPHandler 补丁、原文件 diff 已合并写入 `round4-metadata/round4-experiments.txt` 与 `round4-metadata/round4-logs.tar.xz`（不新建 per-run 目录）；保留历史 run，不复用输出目录。
 - 临时 vLLM 文件已恢复（sha 见 16.4）；三节点服务未被重启；3B/27B 路径未修改/未运行。
 - 遗留限制：无 ncu/nsys（内存带宽利用率无有效直接值）、IB RDMA 计数器静态（不能报 IB 利用率）、无剖析器 vs 带剖析器约 25% 差异与跨节点时钟偏移根因未解、PPHandler 收益为单次性能 A/B 建议复测。
+
+## 17. 2026-12-22 多步稳态复核（训练侧启动 vs 稳态、step10 短窗口 trace）
+
+本节数字区分来源：**直接实测**来自 run.log、调度日志、三节点 torch trace、NVML/netdev/IB 遥测；**换算**为对直接值求和/求比；**推断**单独注明。
+
+### 17.1 无剖析器 20 步稳态（启动 vs 稳态）
+
+- 配置（直接实测）：`acc122b-kv175-steady20cap384-pool8x1-20261222-023503`，`train-pool-v2.parquet`，6 prompts×n=3=18 请求，真实 EOS（`IGNORE_EOS=false`），`MAX_RESPONSE_LENGTH=384`、`MAX_MODEL_LEN=512`、`MAX_NUM_BATCHED_TOKENS=512`、`MAX_NUM_SEQS=18`，KV 1.75 GiB，相位配额 9/9/0，`MICRO_BATCH=1`、`EMPTY_CACHE_PER_MICRO_BATCH=0`，`TEMPERATURE=1.0`，`SEED=42`，`TOTAL_STEPS=20`；rc=0、watchdog=0，峰值 **110.18 / 100.48 / 105.46 GiB** ≤112 GiB。使用 18 请求而非 24 请求是因为真实 EOS 下 24 请求×长输出主机内存超出 112 GiB 红线；此前 256 上限试跑 `acc122b-kv175-steady20-pool8x1-20261222-022020` 第 1 步 18/18 全部截断、`score=0`、`grad_norm=0`，已主动停止且不计入结果（原始 run 保留）。
+- 学习信号（直接实测）：step1–20 的 reward 在 0–1 间变化，20 步中 13 步 `grad_norm>0`；step6、7、9、11、16、17、18 因组内奖励全相同 `grad_norm=0`。奖励差异来自“真实完成且答对=1 / 达到 384 截断=0”，**不是自然难度混合下的正确/错误信号**，因此只解决“全步零梯度”，不能替代真正的困难题混合数据做收敛验证。
+- 逐步关键值（直接实测，秒）：
+
+```text
+step  old_log_prob  update_actor  gen      step     grad_norm   reward_mean  tokens
+1       31.173        33.587      162.801  228.970   0.133017    0.222222     8087
+2        8.921        26.534      150.805  187.294   0.167583    0.166667     8119
+5        8.729        26.211      144.764  180.679   0.092470    0.388889     7525
+10       8.855        26.985      144.769  181.570   0.068844    0.277778     8186
+20       8.769        26.617      144.782  181.226   0.086687    0.444444     7754
+```
+
+- 稳态统计（直接实测 + 换算，step6–20）：`old_log_prob` 均值 **8.799 s**（min 8.634 / max 8.903 / stdev 0.065）；`update_actor` 均值 **26.887 s**（26.481 / 27.243 / 0.231）；`gen` 均值 **145.099 s**（142.760 / 148.777 / 1.773）；单步均值 **181.791 s**（179.235 / 185.114 / 1.623）。相对 step1：`old_log_prob` -22.374 s（**-71.8%**）、`update_actor` -6.700 s（-19.9%）、`gen` -17.702 s（-10.9%）、单步 -47.179 s（-20.6%）。
+- 稳态占比（换算）：单步时间中 `gen` **79.82%**、`update_actor` **14.79%**、`old_log_prob` **4.84%**（其余约 0.6%）；只看训练两阶段，`update_actor` 约 **75.3%**、`old_log_prob` 约 **24.7%**。此前 step1 trace 中 oldlog 37%/update 27% 的占比确为启动污染；稳态 oldlog 占比显著下降，但它在训练侧仍不是可忽略项。
+- 内存稳定性（直接实测，按运行时间 5 等分桶的最大值 GiB）：node1 **110.18 / 103.48 / 106.45 / 105.89 / 106.57**；node2 **100.48 / 96.15 / 96.05 / 96.05 / 96.08**；node3 **105.46 / 104.97 / 104.81 / 104.02 / 105.10**。峰值出现在启动第一桶，后 4 桶 node1 稳定在 106.6 GiB 以下，没有随 20 步单调上涨；仍保留约 1.8 GiB 红线余量。
+- 恢复状态（直接实测）：三节点 `async_scheduler.py` sha256 均为原值 `b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e`，无 `/tmp/pp_phase_quota` 残留；本次未加载 PPHandler 打包补丁（只测训练稳态，rollout 走原 PP 路径）。
+
+### 17.2 step10 短窗口 trace 与遥测（稳态瓶颈拆解）
+
+- run `acc122b-kv175-steadytr10-pool8x1-20261222-034654`，与 17.1 同配置，`TOTAL_STEPS=10`、`global_profiler.steps=[10]`；rc=0、watchdog=0，峰值 **108.30 / 100.46 / 105.48 GiB**。三节点 trace 成功导出（约 87/103/95 MB `.json.gz`，不并入归档，只归档摘要）。日志出现 profiler/Kineto 的 `ERROR: External init callback must run in same thread as registerClient`（三个 worker pid 各一条），无 Traceback、无进程异常，属剖析器已知回调消息；因此严格 `ERROR` 扫描显示 strict=false，实际训练与导出 rc=0。
+- profiler 开/关对照（直接实测）：同为 step10，开剖析器 `old_log_prob` 9.095 vs 8.855 s（+2.7%）、`update_actor` 27.761 vs 26.985 s（+2.9%）、`gen` 146.773 vs 144.769 s（+1.4%）；但 `step` wall 274.235 vs 181.570 s（+92.66 s，+51.0%），增量来自剖析器收尾/导出，不应解读为训练计算变慢。相位计时在开关间差异 <3%。
+- step10 稳态拆解（直接实测的 GPU kernel 并集；wall 为 marker 区间 9.118 s / 27.761 s）：
+
+```text
+oldlog 9.118s       计算(非通信)      通信(含SendRecv等待)  空闲      wall
+  node1/stage0      7.618 s (93.3%*)   0.008 s             1.460 s   9.118 s
+  node2/stage1      6.822 s (79.4%*)   1.187 s             1.079 s   9.118 s
+  node3/stage2      6.640 s (73.5%*)   1.525 s             0.921 s   9.118 s
+
+update 27.761s      计算(非通信)      通信(含SendRecv等待)  空闲      wall
+  node1/stage0     23.994 s (86.4%)    2.117 s (7.6%)      1.563 s  27.761 s
+  node2/stage1     21.454 s (77.3%)    4.919 s (17.7%)     1.302 s  27.761 s
+  node3/stage2     20.536 s (74.0%)    5.943 s (21.4%)     1.195 s  27.761 s
+```
+注：* oldlog 百分比以各 rank `actor_compute_log_prob` annotation wall（8.167/8.595/9.034 s）为分母；update 百分比以 marker wall 27.761 s 为分母。计算与通信并集在本 trace 中不重叠（overlap=0）；通信并集中的 SendRecv kernel 很长部分是等待上游依赖，不等于网络传输耗时（代码 + 前轮 trace 推断）。
+- 阶段不均衡（换算）：update 非通信计算 node1/node2/node3 = **23.994 / 21.454 / 20.536 s**，node1 比 node3 高 **16.8%**、比 node2 高 **11.8%**；oldlog 计算 7.618/6.822/6.640 s，node1/node3=1.147；两阶段合计计算 31.612/28.276/27.176 s，node1/node3=1.163。node1 update 的 23.994 s 计算 + 2.117 s 通信 + 1.563 s 空闲 ≈27.674 s（加 memcpy/memset 约 0.088 s 即 27.762 s），与 wall 完全闭合；关键路径是 **stage0 的 update 计算**，不是 node2/node3 的通信等待。
+- 流水线空泡（直接实测）：update 三 rank idle 仅 1.195–1.563 s（占 wall 4.3%–5.6%），最大单 gap ≤33 ms；busy 并集约 94.4%–95.8%。稳态不存在秒级 `batch_op_issue`、编译或长空泡；node2/node3 的 SendRecv 等待（4.919/5.943 s）是随 stage0 计算节拍产生的稳态等待，不是带宽饱和。
+- 遥测（直接实测 + 换算）：step10 相位加权 NVML `gpu_util`（包含等待 kernel）：oldlog 82.83/88.72/89.75%，update 90.87/91.96/92.37%，rollout 95.85/90.74/62.08%。训练总窗口 netdev 聚合 rx/tx ≤0.004 GB/s（4×200G 聚合容量 100 GB/s/方向，利用率 ≤0.004%），网络不是瓶颈。IB 遥测 `ports=0`（RDMA counter 无可见增量，不能报 IB 利用率）；`mem_util` 仍恒 0，且无 ncu/nsys，内存带宽利用率仍无有效直接测量值，不能把计算主导写成“内存带宽已排除”。
+
+### 17.3 本轮结论与仍开放项
+
+- **启动 vs 稳态（直接实测）**：启动等待与编译阻塞只在 step1 出现；20 步稳态中 oldlog 8.8 s、update 26.9 s、单步 181.8 s，长时间训练不会反复支付 step1 的 oldlog 31.2 s/update 33.6 s。
+- **稳态主瓶颈（直接实测 + 推断）**：在完整 RL 步里生成占 79.8%，训练两阶段合计约 20%；训练内部 `update_actor` 占约 75%，其关键路径是 node1/stage0 计算（node1 比 node3 高 16.8%），不是网络带宽、PP 打包广播或 node2/node3 的 SendRecv。下一步若优化训练稳态，优先拆解 stage0 的 GEMM/MoE/attention/recompute 计算量或评估三段层数重配；任何重配都必须重新过 ≤112 GiB 内存门禁与完整答案精度；当前稳态峰值余量约 1.8 GiB。
+- **推理经验迁移边界不变**：PPHandler 打包广播只走 rollout 路径，不压缩训练 update 的 stage0 计算；`EMPTY_CACHE_PER_MICRO_BATCH=0` 已迁移且本轮保持；训练侧不能用 vLLM forward-only kernel/量化直接替代反向。
+- **开放项**：① 20 步的奖励信号由截断产生，真正自然混合正确/错误数据仍未具备；② 未跑 ncu/nsys，内存带宽利用率无直接值；③ IB counter 不可用；④ step10 trace 未做 CPU 级 Kineto/CUPTI 细粒度 stage0 子算子归因，需后续短窗口分析而不是长期开 profiler。

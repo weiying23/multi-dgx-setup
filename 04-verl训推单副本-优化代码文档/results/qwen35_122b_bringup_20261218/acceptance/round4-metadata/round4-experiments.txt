@@ -1829,3 +1829,5772 @@ score_changed_gts base->cand [('110055', 0.0, 1.0), ('2', 0.0, 1.0)]
 base_zero_gts ['110055', '2']
 cand_zero_gts []
 
+================================================================================
+RUN: acc122b-kv175-steady20-pool8x1-20261222-022020
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- command.txt ---
+run=acc122b-kv175-steady20-pool8x1-20261222-022020
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=256
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady20-pool8x1-20261222-022020/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady20-pool8x1-20261222-022020 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=256 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady20-pool8x1-20261222-022020/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T02:20:23Z
+
+--- end_utc.txt ---
+2026-12-22T02:32:58Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.81, "node2": 100.42, "node3": 102.64}, "max": 108.81}
+
+--- status.txt ---
+2026-12-22T02:32:58Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+
+
+--- pilot_note.txt ---
+pilot run acc122b-kv175-steady20-pool8x1-20261222-022020
+Intended as 20-step steady run with 8 prompts x n=3 = 24 sequences, real EOS, max_response_length=256, max_model_len=512, max_model_len=512, max_num_seqs=24, KV 1.75 GiB, quota 12/12/0, EMPTY_CACHE_PER_MICRO_BATCH=0.
+Stopped manually after step1 (Ray job stop) because all 24 responses hit the 256-token cap: response_length/mean=256.0, clip_ratio=1.0, critic/score/mean=0.0, actor/grad_norm=0.0. Step1 timing: gen=127.185 s, old_log_prob=23.844 s, update_actor=40.841 s, step=193.299 s; peak=108.81/100.42/102.64 GiB. Raw run/artifact preserved for history; not counted as steady result. Scheduler restored (sha b342ef3e...), no /tmp/pp_phase_quota residue.
+
+
+================================================================================
+RUN: acc122b-kv175-steady20cap384-pool8x1-20261222-023503
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- command.txt ---
+run=acc122b-kv175-steady20cap384-pool8x1-20261222-023503
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady20cap384-pool8x1-20261222-023503/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady20cap384-pool8x1-20261222-023503 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady20cap384-pool8x1-20261222-023503/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T02:35:05Z
+
+--- end_utc.txt ---
+2026-12-22T03:43:46Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 110.18, "node2": 100.48, "node3": 105.46}, "max": 110.18}
+
+--- status.txt ---
+2026-12-22T03:43:46Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
+
+
+--- steady20_summary.txt ---
+Qwen3.5-122B PP3 steady-state 20-step run (no profiler)
+run=acc122b-kv175-steady20cap384-pool8x1-20261222-023503
+rc=0 watchdog=0 peak GiB node1/node2/node3 = 110.18/100.48/105.46 (<=112)
+config: train-pool-v2.parquet, 6 prompts x n=3 = 18 sequences, real EOS, max_response_length=384, max_model_len=512, max_num_batched_tokens=512, max_num_seqs=18, KV_CACHE_BYTES=1.75 GiB, phase quota 9/9/0, MICRO_BATCH=1, EMPTY_CACHE_PER_MICRO_BATCH=0, temperature=1.0, seed=42, total_steps=20.
+learning signal: reward mean ranges 0.0-0.5, min=0/max=1 on mixed steps; grad_norm>0 on 13/20 steps; steps 6,7,9,11,16,17,18 had all groups same reward and grad_norm=0. Reward variation is driven by completion vs truncation at 384 tokens, not by natural difficulty-mixed correctness.
+step1 (startup): old_log_prob=31.173 s, update_actor=33.587 s, gen=162.801 s, step=228.970 s, grad_norm=0.133017, reward_mean=0.222222, total_tokens=8087.
+step2: oldlog=8.921 s, update=26.534 s, gen=150.805 s, step=187.294 s.
+step5: oldlog=8.729 s, update=26.211 s, gen=144.764 s, step=180.679 s, grad_norm=0.092470, reward_mean=0.388889.
+step10: oldlog=8.855 s, update=26.985 s, gen=144.769 s, step=181.570 s, grad_norm=0.068844, reward_mean=0.277778.
+step20: oldlog=8.769 s, update=26.617 s, gen=144.782 s, step=181.226 s, grad_norm=0.086687, reward_mean=0.444444.
+steady step6-20 mean/min/max: oldlog 8.799/8.634/8.903 s (stdev 0.065), update 26.887/26.481/27.243 s (stdev 0.231), gen 145.099/142.760/148.777 s (stdev 1.773), step 181.791/179.235/185.114 s (stdev 1.623).
+steady step6-20 shares of step: oldlog 4.84%, update 14.79%, gen 79.82%. Training-only (oldlog+update) shares: oldlog 24.66%, update 75.34%.
+startup->steady deltas (step1 vs mean step6-20): oldlog -22.374 s (-71.8%), update -6.700 s (-19.9%), gen -17.702 s (-10.9%), step -47.179 s (-20.6%).
+memory bucket max (5 equal time buckets) node1: 110.18/103.48/106.45/105.89/106.57 GiB; node2: 100.48/96.15/96.05/96.05/96.08; node3: 105.46/104.97/104.81/104.02/105.10. Peak occurs in first bucket; steady samples stay ~105-106.6 / ~96 / ~104-105 GiB, no upward memory drift.
+prior 256-cap pilot acc122b-kv175-steady20-pool8x1-20261222-022020 was stopped after step1 because ignore_eos=false/max_response=256 truncated all 18 responses (response_length mean=256, clip_ratio=1.0, score=0, grad_norm=0); raw run preserved, not counted.
+restore: async_scheduler.py sha256 on all 3 nodes = b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e; no /tmp/pp_phase_quota residue.
+
+
+================================================================================
+RUN: acc122b-kv175-steadytr10-pool8x1-20261222-034654
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- command.txt ---
+run=acc122b-kv175-steadytr10-pool8x1-20261222-034654
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=10
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steadytr10-pool8x1-20261222-034654/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steadytr10-pool8x1-20261222-034654 -e SEED=42 -e TOTAL_STEPS=10 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=+global_profiler.enable=true\ global_profiler.tool=torch\ global_profiler.steps=\[10\]\ global_profiler.save_path=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steadytr10-pool8x1-20261222-034654/profile\ ++actor_rollout_ref.actor.profiler.enable=true\ ++actor_rollout_ref.actor.profiler.tool=torch\ ++actor_rollout_ref.actor.profiler.save_path=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steadytr10-pool8x1-20261222-034654/profile/train\ ++actor_rollout_ref.actor.profiler.all_ranks=true\  -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steadytr10-pool8x1-20261222-034654/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T03:46:56Z
+
+--- end_utc.txt ---
+2026-12-22T04:27:34Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": false, "peak": {"node1": 108.3, "node2": 100.46, "node3": 105.48}, "max": 108.3}
+
+--- status.txt ---
+2026-12-22T04:27:34Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- extra_trainer_args.txt ---
++global_profiler.enable=true global_profiler.tool=torch global_profiler.steps=[10] global_profiler.save_path=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steadytr10-pool8x1-20261222-034654/profile ++actor_rollout_ref.actor.profiler.enable=true ++actor_rollout_ref.actor.profiler.tool=torch ++actor_rollout_ref.actor.profiler.save_path=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steadytr10-pool8x1-20261222-034654/profile/train ++actor_rollout_ref.actor.profiler.all_ranks=true 
+
+--- steadytr10_summary.txt ---
+Qwen3.5-122B PP3 steady-state step10 short trace (confirms steady-state bottleneck)
+run=acc122b-kv175-steadytr10-pool8x1-20261222-034654
+config same as steady20cap384: 6 prompts x n=3 = 18 sequences, real EOS, max_response_length=384, max_model_len=512, max_num_seqs=18, KV 1.75 GiB, quota 9/9/0, MICRO_BATCH=1, EMPTY_CACHE_PER_MICRO_BATCH=0; total_steps=10, global_profiler.steps=[10].
+rc=0 watchdog=0 peak GiB = 108.30/100.46/105.48 (<=112). strict=false only because profiler/Kineto emits benign "ERROR: External init callback must run in same thread as registerClient" on worker pids; no Traceback, no died unexpectedly. Three traces present (~87/103/95 MB .json.gz); trace files not copied into round4 archive, summary JSON/log kept.
+profiler-on vs profiler-off step10: old_log_prob 9.095 vs 8.855 s (+2.7%); update_actor 27.761 vs 26.985 s (+2.9%); gen 146.773 vs 144.769 s (+1.4%); step wall 274.235 vs 181.570 s (+51.0%; +92.66 s from profiler finalization/trace export, not training compute). So phase overhead is small; profiler step timing close to unprofiled steady phase timings.
+direct trace step10 wall: oldlog marker interval 9.118 s; update marker interval 27.761 s; update_weights annotation 1.378 s.
+oldlog steady decomposition (compute union / comm union / idle / wall):
+  node1 7.618 s (83.6% wall, 93.3% annotation) / 0.008 s / 1.460 s / 9.118 s
+  node2 6.822 s (74.8%) / 1.187 s / 1.079 s / 9.118 s
+  node3 6.640 s (72.8%) / 1.525 s / 0.921 s / 9.118 s
+  oldlog compute node1/node3 ratio=1.147.
+update steady decomposition (compute union / comm union / idle / wall):
+  node1 23.994 s (86.4% wall) / 2.117 s (7.6%) / 1.563 s / 27.761 s
+  node2 21.454 s (77.3%) / 4.919 s (17.7%) / 1.302 s / 27.761 s
+  node3 20.536 s (74.0%) / 5.943 s (21.4%) / 1.195 s / 27.761 s
+  update compute node1/node2/node3 = 23.994/21.454/20.536 s; node1/node3=1.168; node1/node2=1.118. Combined oldlog+update compute = 31.612/28.276/27.176 s; node1/node3=1.163. compute and comm do not overlap in this trace (ov=0). comm union on node2/node3 is SendRecv wait for stage0 compute/microbatch dependency; node1 compute is critical path, not communication bandwidth.
+top trace window gaps: update node1 idle1.563 s spread in tiny gaps (largest33ms), node2 idle1.302s (largest25ms), node3 idle1.195s (largest28ms); busy union ~95% update; pipeline bubble small.
+NVML telemetry step10 (weighted by phase): oldlog gpu_util 82.83/88.72/89.75%; update 90.87/91.96/92.37%; rollout 95.85/90.74/62.08% (includes comm wait kernels). netdev training_total rx/tx <=0.004 GB/s per node (aggregate 100 GB/s/4x200G per dir; <=0.004% aggregate), so NIC not bottleneck. IB telemetry ports=0 (counters unavailable/static; no IB utilization claimed). mem_util remains 0/no ncu; no credible memory-bandwidth utilization.
+scope caveat: this steady run uses 18 sequences x cap384 real-EOS (not the 24-sequence x 256 ignore_eos performance config), so absolute step times are not directly comparable to round4 196 s runs; it isolates training-side steady behavior and stage imbalance within the memory limit.
+
+--- steadytr10_telemetry.txt ---
+RUN acc122b-kv175-steadytr10-pool8x1-20261222-034654
+STEP_TIMING {'timing_s/gen': 146.77298531192355, 'timing_s/old_log_prob': 9.094730006996542, 'timing_s/update_actor': 27.760625205934048, 'timing_s/update_weights': 1.3812064409721643, 'perf/time_per_step': 274.23490148200653, 'global_seqlen/mean': 8176.0, 'response_length/mean': 368.5555419921875}
+PHASE rollout dur=146.773s window=[1797913350.557,1797913497.330]
+  node1 {"gpu_util_avg_pct": 95.85, "power_w_avg": 19.1, "sm_mhz_avg": 2392.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.01, "tx_GB": 0.107, "rx_GBs": 0.0, "tx_GBs": 0.001, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.001}, "enp1s0f1np1": {"rx": 0.0, "tx": 0.0}}}
+  node2 {"gpu_util_avg_pct": 90.74, "power_w_avg": 22.1, "sm_mhz_avg": 2473.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.105, "tx_GB": 0.106, "rx_GBs": 0.001, "tx_GBs": 0.001, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.001}, "enp1s0f1np1": {"rx": 0.001, "tx": 0.0}}}
+  node3 {"gpu_util_avg_pct": 62.08, "power_w_avg": 21.6, "sm_mhz_avg": 2488.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.105, "tx_GB": 0.006, "rx_GBs": 0.001, "tx_GBs": 0.0, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enp1s0f1np1": {"rx": 0.001, "tx": 0.0}}}
+PHASE oldlog_adv_interval dur=9.118s window=[1797913497.330,1797913506.448]
+  node1 {"gpu_util_avg_pct": 82.83, "power_w_avg": 27.2, "sm_mhz_avg": 2392.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.001, "tx_GB": 0.051, "rx_GBs": 0.0, "tx_GBs": 0.006, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.01, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.006}, "enp1s0f1np1": {"rx": 0.0, "tx": 0.0}}}
+  node2 {"gpu_util_avg_pct": 88.72, "power_w_avg": 31.9, "sm_mhz_avg": 2504.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.051, "tx_GB": 0.051, "rx_GBs": 0.006, "tx_GBs": 0.006, "nic_rx_util_pct": 0.01, "nic_tx_util_pct": 0.01, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.006}, "enp1s0f1np1": {"rx": 0.006, "tx": 0.0}}}
+  node3 {"gpu_util_avg_pct": 89.75, "power_w_avg": 32.4, "sm_mhz_avg": 2532.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.051, "tx_GB": 0.001, "rx_GBs": 0.006, "tx_GBs": 0.0, "nic_rx_util_pct": 0.01, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enp1s0f1np1": {"rx": 0.006, "tx": 0.0}}}
+PHASE update_actor dur=27.761s window=[1797913506.448,1797913534.208]
+  node1 {"gpu_util_avg_pct": 90.87, "power_w_avg": 27.9, "sm_mhz_avg": 2396.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.102, "tx_GB": 0.102, "rx_GBs": 0.004, "tx_GBs": 0.004, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.002, "tx": 0.004}, "enp1s0f1np1": {"rx": 0.002, "tx": 0.0}}}
+  node2 {"gpu_util_avg_pct": 91.96, "power_w_avg": 33.5, "sm_mhz_avg": 2509.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.102, "tx_GB": 0.102, "rx_GBs": 0.004, "tx_GBs": 0.004, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.002}, "enp1s0f1np1": {"rx": 0.004, "tx": 0.002}}}
+  node3 {"gpu_util_avg_pct": 92.37, "power_w_avg": 33.3, "sm_mhz_avg": 2521.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.051, "tx_GB": 0.051, "rx_GBs": 0.002, "tx_GBs": 0.002, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.002}, "enp1s0f1np1": {"rx": 0.002, "tx": 0.0}}}
+PHASE training_total dur=36.879s window=[1797913497.330,1797913534.208]
+  node1 {"gpu_util_avg_pct": 88.88, "power_w_avg": 27.8, "sm_mhz_avg": 2395.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.103, "tx_GB": 0.153, "rx_GBs": 0.003, "tx_GBs": 0.004, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.001, "tx": 0.004}, "enp1s0f1np1": {"rx": 0.001, "tx": 0.0}}}
+  node2 {"gpu_util_avg_pct": 91.16, "power_w_avg": 33.1, "sm_mhz_avg": 2508.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.153, "tx_GB": 0.153, "rx_GBs": 0.004, "tx_GBs": 0.004, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.003}, "enp1s0f1np1": {"rx": 0.004, "tx": 0.001}}}
+  node3 {"gpu_util_avg_pct": 91.72, "power_w_avg": 33.1, "sm_mhz_avg": 2524.0, "nic_active_200g": 4, "cap_GBs_per_dir": 100.0, "rx_GB": 0.102, "tx_GB": 0.052, "rx_GBs": 0.003, "tx_GBs": 0.001, "nic_rx_util_pct": 0.0, "nic_tx_util_pct": 0.0, "per_iface_GBs": {"enP2p1s0f0np0": {"rx": 0.0, "tx": 0.0}, "enP2p1s0f1np1": {"rx": 0.0, "tx": 0.0}, "enp1s0f0np0": {"rx": 0.0, "tx": 0.001}, "enp1s0f1np1": {"rx": 0.003, "tx": 0.0}}}
+IB_RDMA_SUMMARY (port_xmit_data/rcv_data *4 bytes; 200Gb/s=25GB/s per port/direction)
+  rollout node1 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  rollout node2 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  rollout node3 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  oldlog_adv_interval node1 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  oldlog_adv_interval node2 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  oldlog_adv_interval node3 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  update_actor node1 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  update_actor node2 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  update_actor node3 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  training_total node1 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  training_total node2 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+  training_total node3 ports=0 rx_GBs=0.000 tx_GBs=0.000 cap_per_dir=0.0GB/s rx_util=0.00% tx_util=0.00% detail={}
+
+--- steadytr10_analyze.log ---
+loading node1 actor-rollout_train_step10_rank0-of-3_tp0-pp0-dp0-cp0_pid1909209_20261222042229664.json.gz
+ loaded events 8048684
+ gpu events 698020
+loading node2 actor-rollout_train_step10_rank1-of-3_tp0-pp1-dp0-cp0_pid1057685_20261222042229975.json.gz
+ loaded events 7189007
+ gpu events 622645
+loading node3 actor-rollout_train_step10_rank2-of-3_tp0-pp2-dp0-cp0_pid1101879_20261222042229707.json.gz
+ loaded events 6395858
+ gpu events 554473
+wrote /tmp/opencode/wd_20261221/steadytr10_summary.json
+
+=== node1
+act_log start 7056471.023 dur 8.167 n 1
+act_update start 7056480.14 dur 27.728 n 1
+mini_batch0 start 7056480.153 dur 27.714 n 1
+update_weights start 7056507.915 dur 1.378 n 1
+ oldlog_marker_interval: wall=9.118s compute_u=7.618s(83.6%) comm_u=0.008s(0.1%) mem=0.032s busy=7.658s(84.0%) idle=1.460s ov=0.000s bursts=8
+   sum_kernel_s {'gemm': 20.897, 'other': 0.67, 'elementwise': 0.238, 'gdn': 0.112, 'triton_other': 0.039, 'memcpy': 0.025, 'norm': 0.023, 'comm': 0.008, 'memset': 0.008}
+   gaps {'2-10ms': 0.048, '10-50ms': 0.015, '1-2ms': 0.047, '>=50ms': 0.951} largest [(0.951, 8.167), (0.015, 0.009), (0.009, 0.821), (0.007, 0.0), (0.007, 8.067), (0.005, 4.463)]
+ update_marker_interval: wall=27.761s compute_u=23.994s(86.4%) comm_u=2.117s(7.6%) mem=0.088s busy=26.198s(94.4%) idle=1.563s ov=0.000s bursts=35
+   sum_kernel_s {'gemm': 59.074, 'other': 2.164, 'comm': 2.117, 'elementwise': 0.808, 'gdn': 0.547, 'norm': 0.104, 'triton_other': 0.075, 'memcpy': 0.061, 'memset': 0.026}
+   gaps {'10-50ms': 0.078, '1-2ms': 0.347, '2-10ms': 0.081} largest [(0.033, 27.728), (0.018, 0.016), (0.016, 0.0), (0.011, 5.571), (0.01, 27.712), (0.008, 12.742)]
+ actor_compute_log_prob_ann: wall=8.167s compute_u=7.618s(93.3%) comm_u=0.008s(0.1%) mem=0.032s busy=7.658s(93.8%) idle=0.509s ov=0.000s bursts=8
+   sum_kernel_s {'gemm': 20.897, 'other': 0.67, 'elementwise': 0.238, 'gdn': 0.112, 'triton_other': 0.039, 'memcpy': 0.025, 'norm': 0.023, 'comm': 0.008, 'memset': 0.008}
+   gaps {'2-10ms': 0.047, '10-50ms': 0.015, '1-2ms': 0.047} largest [(0.015, 0.008), (0.009, 0.819), (0.007, 8.066), (0.006, 0.0), (0.005, 4.462), (0.003, 8.074)]
+ actor_update_ann: wall=27.728s compute_u=23.994s(86.5%) comm_u=2.117s(7.6%) mem=0.088s busy=26.198s(94.5%) idle=1.530s ov=0.000s bursts=35
+   sum_kernel_s {'gemm': 59.074, 'other': 2.164, 'comm': 2.117, 'elementwise': 0.808, 'gdn': 0.547, 'norm': 0.104, 'triton_other': 0.075, 'memcpy': 0.061, 'memset': 0.026}
+   gaps {'10-50ms': 0.045, '1-2ms': 0.347, '2-10ms': 0.081} largest [(0.018, 0.016), (0.016, 0.0), (0.011, 5.571), (0.01, 27.712), (0.008, 12.742), (0.006, 19.73)]
+ mini_batch0_ann: wall=27.714s compute_u=23.994s(86.6%) comm_u=2.117s(7.6%) mem=0.088s busy=26.198s(94.5%) idle=1.516s ov=0.000s bursts=35
+   sum_kernel_s {'gemm': 59.074, 'other': 2.164, 'comm': 2.117, 'elementwise': 0.808, 'gdn': 0.547, 'norm': 0.104, 'triton_other': 0.075, 'memcpy': 0.061, 'memset': 0.026}
+   gaps {'2-10ms': 0.083, '10-50ms': 0.03, '1-2ms': 0.347} largest [(0.018, 0.003), (0.011, 5.558), (0.01, 27.699), (0.008, 12.729), (0.006, 19.717), (0.006, 26.746)]
+ update_weights_ann: wall=1.378s compute_u=0.000s(0.0%) comm_u=0.081s(5.9%) mem=0.003s busy=0.084s(6.1%) idle=1.293s ov=0.000s bursts=0
+   sum_kernel_s {'comm': 0.081, 'memcpy': 0.003}
+   gaps {'>=50ms': 0.778, '10-50ms': 0.062, '2-10ms': 0.158, '1-2ms': 0.219} largest [(0.778, 0.0), (0.037, 1.341), (0.013, 0.778), (0.012, 0.928), (0.005, 0.791), (0.004, 0.806)]
+
+=== node2
+act_log start 7056471.35 dur 8.595 n 1
+act_update start 7056480.467 dur 26.769 n 1
+mini_batch0 start 7056480.479 dur 26.756 n 1
+update_weights start 7056508.254 dur 1.372 n 1
+ oldlog_marker_interval: wall=9.118s compute_u=6.822s(74.8%) comm_u=1.187s(13.0%) mem=0.031s busy=8.039s(88.2%) idle=1.079s ov=0.000s bursts=19
+   sum_kernel_s {'gemm': 18.029, 'comm': 1.187, 'other': 0.603, 'elementwise': 0.234, 'gdn': 0.111, 'triton_other': 0.038, 'memcpy': 0.023, 'norm': 0.022, 'memset': 0.007}
+   gaps {'2-10ms': 0.011, '10-50ms': 0.033, '1-2ms': 0.052, '>=50ms': 0.523} largest [(0.523, 8.595), (0.017, 8.485), (0.016, 0.008), (0.006, 0.0), (0.003, 5.012), (0.003, 0.006)]
+ update_marker_interval: wall=27.761s compute_u=21.454s(77.3%) comm_u=4.919s(17.7%) mem=0.086s busy=26.459s(95.3%) idle=1.302s ov=0.000s bursts=43
+   sum_kernel_s {'gemm': 50.76, 'comm': 4.919, 'other': 1.924, 'elementwise': 0.797, 'gdn': 0.546, 'norm': 0.102, 'triton_other': 0.076, 'memcpy': 0.059, 'memset': 0.027}
+   gaps {'10-50ms': 0.098, '1-2ms': 0.193, '2-10ms': 0.034} largest [(0.025, 27.735), (0.018, 0.015), (0.017, 20.256), (0.014, 0.0), (0.013, 2.486), (0.011, 0.913)]
+ actor_compute_log_prob_ann: wall=8.595s compute_u=6.822s(79.4%) comm_u=1.187s(13.8%) mem=0.031s busy=8.039s(93.5%) idle=0.556s ov=0.000s bursts=19
+   sum_kernel_s {'gemm': 18.029, 'comm': 1.187, 'other': 0.603, 'elementwise': 0.234, 'gdn': 0.111, 'triton_other': 0.038, 'memcpy': 0.023, 'norm': 0.022, 'memset': 0.007}
+   gaps {'2-10ms': 0.011, '10-50ms': 0.033, '1-2ms': 0.053} largest [(0.017, 8.484), (0.016, 0.008), (0.005, 0.0), (0.003, 5.012), (0.003, 0.005), (0.002, 2.745)]
+ actor_update_ann: wall=26.769s compute_u=21.453s(80.1%) comm_u=3.954s(14.8%) mem=0.086s busy=25.492s(95.2%) idle=1.276s ov=0.000s bursts=43
+   sum_kernel_s {'gemm': 50.76, 'comm': 3.954, 'other': 1.924, 'elementwise': 0.797, 'gdn': 0.546, 'norm': 0.102, 'triton_other': 0.076, 'memcpy': 0.059, 'memset': 0.027}
+   gaps {'10-50ms': 0.073, '1-2ms': 0.193, '2-10ms': 0.034} largest [(0.018, 0.015), (0.017, 20.256), (0.014, 0.0), (0.013, 2.486), (0.011, 0.913), (0.01, 26.752)]
+ mini_batch0_ann: wall=26.756s compute_u=21.453s(80.2%) comm_u=3.953s(14.8%) mem=0.086s busy=25.492s(95.3%) idle=1.264s ov=0.000s bursts=43
+   sum_kernel_s {'gemm': 50.76, 'comm': 3.953, 'other': 1.924, 'elementwise': 0.797, 'gdn': 0.546, 'norm': 0.102, 'triton_other': 0.076, 'memcpy': 0.059, 'memset': 0.027}
+   gaps {'1-2ms': 0.195, '10-50ms': 0.059, '2-10ms': 0.034} largest [(0.018, 0.002), (0.017, 20.243), (0.013, 2.474), (0.011, 0.901), (0.01, 26.74), (0.006, 24.028)]
+ update_weights_ann: wall=1.372s compute_u=0.000s(0.0%) comm_u=0.065s(4.8%) mem=0.005s busy=0.070s(5.1%) idle=1.301s ov=0.000s bursts=0
+   sum_kernel_s {'comm': 0.065, 'memcpy': 0.005}
+   gaps {'>=50ms': 0.777, '2-10ms': 0.191, '1-2ms': 0.243, '10-50ms': 0.043} largest [(0.777, 0.0), (0.031, 1.341), (0.012, 0.928), (0.005, 0.943), (0.004, 1.248), (0.004, 0.806)]
+
+=== node3
+act_log start 7056471.07 dur 9.034 n 1
+act_update start 7056480.185 dur 27.733 n 1
+mini_batch0 start 7056480.197 dur 27.722 n 1
+update_weights start 7056507.969 dur 1.37 n 1
+ oldlog_marker_interval: wall=9.118s compute_u=6.640s(72.8%) comm_u=1.525s(16.7%) mem=0.032s busy=8.197s(89.9%) idle=0.921s ov=0.000s bursts=36
+   sum_kernel_s {'gemm': 15.527, 'comm': 1.525, 'other': 0.639, 'elementwise': 0.568, 'gdn': 0.112, 'triton_other': 0.039, 'memcpy': 0.024, 'norm': 0.023, 'memset': 0.008}
+   gaps {'2-10ms': 0.097, '10-50ms': 0.121, '1-2ms': 0.05, '>=50ms': 0.081} largest [(0.081, 9.037), (0.015, 1.774), (0.015, 4.014), (0.015, 0.01), (0.014, 3.562), (0.014, 2.676)]
+ update_marker_interval: wall=27.761s compute_u=20.536s(74.0%) comm_u=5.943s(21.4%) mem=0.088s busy=26.566s(95.7%) idle=1.195s ov=0.000s bursts=26
+   sum_kernel_s {'gemm': 43.471, 'comm': 5.943, 'other': 2.112, 'elementwise': 1.606, 'gdn': 0.55, 'norm': 0.1, 'triton_other': 0.077, 'memcpy': 0.061, 'memset': 0.027}
+   gaps {'10-50ms': 0.124, '1-2ms': 0.076, '2-10ms': 0.028} largest [(0.028, 27.733), (0.019, 0.013), (0.018, 13.928), (0.015, 9.346), (0.013, 0.0), (0.012, 3.024)]
+ actor_compute_log_prob_ann: wall=9.034s compute_u=6.640s(73.5%) comm_u=1.525s(16.9%) mem=0.032s busy=8.197s(90.7%) idle=0.838s ov=0.000s bursts=36
+   sum_kernel_s {'gemm': 15.527, 'comm': 1.525, 'other': 0.639, 'elementwise': 0.568, 'gdn': 0.112, 'triton_other': 0.039, 'memcpy': 0.024, 'norm': 0.023, 'memset': 0.008}
+   gaps {'2-10ms': 0.094, '10-50ms': 0.121, '1-2ms': 0.05} largest [(0.015, 1.772), (0.015, 4.011), (0.015, 0.007), (0.014, 3.559), (0.014, 2.673), (0.014, 1.321)]
+ actor_update_ann: wall=27.733s compute_u=20.536s(74.0%) comm_u=5.943s(21.4%) mem=0.088s busy=26.566s(95.8%) idle=1.168s ov=0.000s bursts=26
+   sum_kernel_s {'gemm': 43.471, 'comm': 5.943, 'other': 2.112, 'elementwise': 1.606, 'gdn': 0.55, 'norm': 0.1, 'triton_other': 0.077, 'memcpy': 0.061, 'memset': 0.027}
+   gaps {'10-50ms': 0.097, '1-2ms': 0.076, '2-10ms': 0.028} largest [(0.019, 0.013), (0.018, 13.928), (0.015, 9.346), (0.013, 0.0), (0.012, 3.024), (0.01, 1.315)]
+ mini_batch0_ann: wall=27.722s compute_u=20.536s(74.1%) comm_u=5.943s(21.4%) mem=0.088s busy=26.566s(95.8%) idle=1.156s ov=0.000s bursts=26
+   sum_kernel_s {'gemm': 43.471, 'comm': 5.943, 'other': 2.112, 'elementwise': 1.606, 'gdn': 0.55, 'norm': 0.1, 'triton_other': 0.077, 'memcpy': 0.061, 'memset': 0.027}
+   gaps {'1-2ms': 0.077, '10-50ms': 0.084, '2-10ms': 0.028} largest [(0.019, 0.002), (0.018, 13.917), (0.015, 9.335), (0.012, 3.013), (0.01, 1.304), (0.01, 25.89)]
+ update_weights_ann: wall=1.370s compute_u=0.000s(0.0%) comm_u=0.059s(4.3%) mem=0.004s busy=0.063s(4.6%) idle=1.307s ov=0.000s bursts=0
+   sum_kernel_s {'comm': 0.059, 'memcpy': 0.004}
+   gaps {'>=50ms': 0.777, '2-10ms': 0.177, '1-2ms': 0.257, '10-50ms': 0.042} largest [(0.777, 0.0), (0.03, 1.34), (0.013, 0.928), (0.006, 0.79), (0.004, 0.943), (0.004, 1.247)]
+
+--- steadytr10_summary.json ---
+{
+ "run": "acc122b-kv175-steadytr10-pool8x1-20261222-034654",
+ "step_timing": {
+  "timing_s/gen": 146.77298531192355,
+  "timing_s/old_log_prob": 9.094730006996542,
+  "timing_s/update_actor": 27.760625205934048,
+  "timing_s/update_weights": 1.3812064409721643,
+  "timing_s/step": 274.23490148200653,
+  "perf/time_per_step": 274.23490148200653,
+  "global_seqlen/mean": 8176.0,
+  "response_length/mean": 368.5555419921875
+ },
+ "markers": {
+  "rollout:start": 1797913350.556576,
+  "rollout:end": 1797913497.329706,
+  "update_actor:start": 1797913506.447606,
+  "update_actor:end": 1797913534.2083683
+ },
+ "ranks": {
+  "node1": {
+   "node": "node1",
+   "trace": "actor-rollout_train_step10_rank0-of-3_tp0-pp0-dp0-cp0_pid1909209_20261222042229664.json.gz",
+   "act_log": {
+    "ts": 7056471.022882366,
+    "dur": 8.166985013,
+    "tid": 1909318,
+    "n": 1,
+    "total": 8.166985013
+   },
+   "act_update": {
+    "ts": 7056480.139571875,
+    "dur": 27.728088817000003,
+    "tid": 1909318,
+    "n": 1,
+    "total": 27.728088817000003
+   },
+   "mini_batch0": {
+    "ts": 7056480.152819137,
+    "dur": 27.714213559,
+    "tid": 1909318,
+    "n": 1,
+    "total": 27.714213559
+   },
+   "update_weights": {
+    "ts": 7056507.915442404,
+    "dur": 1.377759454,
+    "tid": 1909318,
+    "n": 1,
+    "total": 1.377759454
+   },
+   "cpu_annotations": {
+    "actor_update": {
+     "n": 1,
+     "max_s": 27.728088817000003,
+     "sum_s": 27.728088817000003
+    },
+    "mini_batch0": {
+     "n": 1,
+     "max_s": 27.714213559,
+     "sum_s": 27.714213559
+    },
+    "actor_compute_log_prob": {
+     "n": 1,
+     "max_s": 8.166985013,
+     "sum_s": 8.166985013
+    },
+    "update_weights": {
+     "n": 1,
+     "max_s": 1.377759454,
+     "sum_s": 1.377759454
+    },
+    "gloo:all_gather": {
+     "n": 532,
+     "max_s": 0.11350742500000001,
+     "sum_s": 0.488040958
+    },
+    "broadcast": {
+     "n": 264,
+     "max_s": 0.000899998,
+     "sum_s": 0.011391507
+    },
+    "Optimizer.step#FusedAdam.step": {
+     "n": 1,
+     "max_s": 0.0007921219999999999,
+     "sum_s": 0.0007921219999999999
+    },
+    "all_reduce": {
+     "n": 3,
+     "max_s": 0.000720817,
+     "sum_s": 0.000760732
+    },
+    "batch_op_issue": {
+     "n": 38,
+     "max_s": 0.000478444,
+     "sum_s": 0.00264977
+    },
+    "enumerate(DataLoader)#_SingleProcessDataLoaderIter.__next__": {
+     "n": 2,
+     "max_s": 6.4729e-05,
+     "sum_s": 7.7207e-05
+    },
+    "send": {
+     "n": 36,
+     "max_s": 5.185e-05,
+     "sum_s": 0.000595484
+    },
+    "recv": {
+     "n": 18,
+     "max_s": 3.6092e-05,
+     "sum_s": 0.000265554
+    },
+    "reduceScatterSingleImpl": {
+     "n": 1,
+     "max_s": 2.7068999999999998e-05,
+     "sum_s": 2.7068999999999998e-05
+    },
+    "allGatherSingleImpl": {
+     "n": 1,
+     "max_s": 1.1342e-05,
+     "sum_s": 1.1342e-05
+    }
+   },
+   "gpu_total_s": {
+    "other": 2.8333874503150582,
+    "gemm": 79.97077175881714,
+    "elementwise": 1.0468024741858244,
+    "memset": 0.03399486746639013,
+    "norm": 0.1261663967743516,
+    "memcpy": 0.08920229692012072,
+    "gdn": 0.6594181274995208,
+    "triton_other": 0.1135479062795639,
+    "comm": 2.206459939479828
+   },
+   "gpu_top_kernels": [
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+     33.96243643946946
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+     8.777502221986651
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+     6.029263316653669
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+     6.001191267743707
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+     4.960401240736246
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+     4.8861862532794476
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+     3.7391820019111037
+    ],
+    [
+     "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+     2.1247716397047043
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+     1.9589285347610712
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+     1.6921949218958616
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x16x64_9_16x16x64_tmaAB_alignCD4_bz_NNNN",
+     1.145555704832077
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+     1.1224829778075218
+    ],
+    [
+     "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+     0.97976253926754
+    ],
+    [
+     "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+     0.9757423512637615
+    ],
+    [
+     "void transformer_engine::kv_cache::convert_bshd_to_thd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+     0.7703215936198831
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x2_nn_align8>(cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x2_nn_align8::Params)",
+     0.7070034919306636
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+     0.6039478108286858
+    ],
+    [
+     "nvjet_sm121_tst_mma_128x160x64_2_64x40x64_tmaAB_alignCD4_bz_TNNN",
+     0.5055813752114773
+    ],
+    [
+     "nvjet_sm121_tst_mma_112x64x128_2_112x16x128_tmaAB_alignCD4_bz_NNNN",
+     0.4094478692859411
+    ],
+    [
+     "_sort_chunks_by_map_kernel",
+     0.39026791974902153
+    ]
+   ],
+   "top_cuda_runtime_s": [
+    [
+     "cudaMemcpyAsync",
+     13.348871925000074
+    ],
+    [
+     "cudaEventSynchronize",
+     4.931675491999995
+    ],
+    [
+     "cudaStreamSynchronize",
+     0.4385395390000001
+    ],
+    [
+     "cudaLaunchKernel",
+     0.3508266709999992
+    ],
+    [
+     "cudaPointerGetAttributes",
+     0.26784962299964027
+    ],
+    [
+     "cudaStreamIsCapturing",
+     0.12410536099897465
+    ],
+    [
+     "cudaMemsetAsync",
+     0.09748997799961606
+    ],
+    [
+     "cudaDeviceGetAttribute",
+     0.07938717399975691
+    ],
+    [
+     "cudaMalloc",
+     0.06729675600000001
+    ],
+    [
+     "cudaLaunchKernelExC",
+     0.04871303700000008
+    ],
+    [
+     "cudaEventRecord",
+     0.03960945500000012
+    ],
+    [
+     "cudaFree",
+     0.011377918
+    ],
+    [
+     "cudaStreamWaitEvent",
+     0.009775998000000315
+    ],
+    [
+     "cudaEventQuery",
+     0.007092025999999987
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.0030481320000000133
+    ]
+   ],
+   "top_cpu_op_s": [
+    [
+     "autograd::engine::evaluate_function: CheckpointFunctionBackward",
+     16.955500020000006
+    ],
+    [
+     "CheckpointFunctionBackward",
+     16.94783096700001
+    ],
+    [
+     "aten::copy_",
+     13.880665984999897
+    ],
+    [
+     "aten::to",
+     13.873967061001677
+    ],
+    [
+     "aten::_to_copy",
+     13.871896773000044
+    ],
+    [
+     "CheckpointFunction",
+     8.308668712999992
+    ],
+    [
+     "autograd::engine::evaluate_function: _GroupedLinearBackward",
+     2.492758047000003
+    ],
+    [
+     "_GroupedLinearBackward",
+     2.475112563000001
+    ],
+    [
+     "_GroupedLinear",
+     2.4040832799999983
+    ],
+    [
+     "aten::split_with_sizes",
+     0.410724554
+    ],
+    [
+     "ChunkGatedDeltaRuleFunction",
+     0.3362691230000002
+    ],
+    [
+     "te_moe::permute_mask_map_fwd",
+     0.2704519600000004
+    ],
+    [
+     "Torch-Compiled Region: 1/1",
+     0.2376586760000001
+    ],
+    [
+     "aten::matmul",
+     0.23458069100000065
+    ],
+    [
+     "Torch-Compiled Region: 0/1",
+     0.2262038489999998
+    ]
+   ],
+   "windows": {
+    "oldlog_marker_interval": {
+     "start_rel_ann": -0.001210593618452549,
+     "end_rel_ann": 9.116689539514482,
+     "wall_s": 9.117900133132935,
+     "compute_union_s": 7.618444861844182,
+     "comm_union_s": 0.008250846527516842,
+     "memcpy_memset_union_s": 0.03221516590565443,
+     "busy_union_s": 7.657863463275135,
+     "idle_s": 1.4600366698578,
+     "compute_wall_pct": 83.55481800200924,
+     "comm_wall_pct": 0.09049064375617184,
+     "busy_wall_pct": 83.98713905022639,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memcpy": 0.024550508707761765,
+      "memset": 0.007664657197892666,
+      "elementwise": 0.23848627880215645,
+      "other": 0.6695037959143519,
+      "norm": 0.022604878060519695,
+      "gemm": 20.897249896079302,
+      "gdn": 0.11219445243477821,
+      "triton_other": 0.03880747966468334,
+      "comm": 0.008250846527516842
+     },
+     "sum_wall_pct": {
+      "memcpy": 0.2692561702726848,
+      "memset": 0.08406164891015394,
+      "elementwise": 2.615583361519139,
+      "other": 7.342741049350677,
+      "norm": 0.24791758771712494,
+      "gemm": 229.18928252067784,
+      "gdn": 1.2304856468769845,
+      "triton_other": 0.42561860843006394,
+      "comm": 0.09049064375617184
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       11.314533895812929
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       2.9294853005558252
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       1.651220721192658
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       1.6361242793500423
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       1.2479398287832737
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       0.6534676235169172
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.37680895160883665
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       0.3271105159074068
+      ],
+      [
+       "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+       0.23819872830063105
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+       0.20240589883178473
+      ],
+      [
+       "void transformer_engine::kv_cache::convert_bshd_to_thd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+       0.16962183453142643
+      ],
+      [
+       "nvjet_sm121_tst_mma_128x160x64_2_64x40x64_tmaAB_alignCD4_bz_TNNN",
+       0.16738076694309711
+      ]
+     ],
+     "gaps_wall_s": {
+      "2-10ms": 0.04831106588244438,
+      "10-50ms": 0.015351160429418087,
+      "1-2ms": 0.04666141513735056,
+      ">=50ms": 0.9505593338981271
+     },
+     "n_gaps": 53,
+     "largest_gaps": [
+      [
+       0.9505593338981271,
+       8.167340799234807
+      ],
+      [
+       0.015351160429418087,
+       0.009128834120929241
+      ],
+      [
+       0.009139901958405972,
+       0.8206747621297836
+      ],
+      [
+       0.007042788900434971,
+       0.0
+      ],
+      [
+       0.006808537989854813,
+       8.067124952562153
+      ],
+      [
+       0.004836178384721279,
+       4.462756186723709
+      ],
+      [
+       0.003356466069817543,
+       8.075166285969317
+      ],
+      [
+       0.003252957947552204,
+       4.475308580324054
+      ],
+      [
+       0.0029106279835104942,
+       8.080453900620341
+      ],
+      [
+       0.002521868795156479,
+       4.48098617233336
+      ],
+      [
+       0.002261511981487274,
+       5.8435971941798925
+      ],
+      [
+       0.002073502168059349,
+       3.8862503208220005
+      ],
+      [
+       0.0020711682736873627,
+       0.007047266699373722
+      ],
+      [
+       0.0020355554297566414,
+       2.674425627104938
+      ],
+      [
+       0.0019781216979026794,
+       0.8606902481988072
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.025930301286280155,
+       0.8206747621297836
+      ],
+      [
+       0.8298146640881896,
+       2.674425627104938
+      ],
+      [
+       2.6764611825346947,
+       3.8862503208220005
+      ],
+      [
+       3.88832382299006,
+       4.462756186723709
+      ],
+      [
+       4.46759236510843,
+       4.475308580324054
+      ],
+      [
+       4.483508041128516,
+       5.8435971941798925
+      ],
+      [
+       5.84585870616138,
+       8.067124952562153
+      ],
+      [
+       8.083364528603852,
+       8.166693990118802
+      ]
+     ]
+    },
+    "update_marker_interval": {
+     "start_rel_ann": 9.116689539514482,
+     "end_rel_ann": 36.87745175417513,
+     "wall_s": 27.760762214660645,
+     "compute_union_s": 23.994437150657177,
+     "comm_union_s": 2.117185713723302,
+     "memcpy_memset_union_s": 0.08762529492378235,
+     "busy_union_s": 26.198131614364684,
+     "idle_s": 1.562630600295961,
+     "compute_wall_pct": 86.43291911482731,
+     "comm_wall_pct": 7.626540284996937,
+     "busy_wall_pct": 94.37108178726186,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.026330210268497467,
+      "memcpy": 0.06129508465528488,
+      "elementwise": 0.808316195383668,
+      "other": 2.1638836544007063,
+      "norm": 0.1035615187138319,
+      "gemm": 59.073521862737834,
+      "gdn": 0.5472236750647426,
+      "triton_other": 0.07474042661488056,
+      "comm": 2.117185713723302
+     },
+     "sum_wall_pct": {
+      "memset": 0.09484685638275561,
+      "memcpy": 0.22079755657038314,
+      "elementwise": 2.9117219085461232,
+      "other": 7.79475591364687,
+      "norm": 0.37304998296891273,
+      "gemm": 212.79502848643224,
+      "gdn": 1.9712127168314928,
+      "triton_other": 0.2692304556947995,
+      "comm": 7.626540284996937
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       22.647902543656528
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       6.029263316653669
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       6.001191267743707
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       5.848016921430826
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       3.309180519543588
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       3.250061973929405
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       2.49124217312783
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       2.1165207931771874
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+       1.6921949218958616
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.305460911244154
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x16x64_9_16x16x64_tmaAB_alignCD4_bz_NNNN",
+       1.145555704832077
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.7456740261986852
+      ]
+     ],
+     "gaps_wall_s": {
+      "10-50ms": 0.07816999964416027,
+      "1-2ms": 0.34708112943917513,
+      "2-10ms": 0.08113540057092905
+     },
+     "n_gaps": 325,
+     "largest_gaps": [
+      [
+       0.03310605324804783,
+       27.727656161412597
+      ],
+      [
+       0.01818064507097006,
+       0.0158674456179142
+      ],
+      [
+       0.015504859387874603,
+       0.0
+      ],
+      [
+       0.01137844193726778,
+       5.571362346410751
+      ],
+      [
+       0.009899050928652287,
+       27.712387390434742
+      ],
+      [
+       0.00830991193652153,
+       12.741819257847965
+      ],
+      [
+       0.006374059244990349,
+       19.729824567213655
+      ],
+      [
+       0.005987158045172691,
+       26.75925738736987
+      ],
+      [
+       0.00487409345805645,
+       27.70726436562836
+      ],
+      [
+       0.004783639684319496,
+       16.479419883340597
+      ],
+      [
+       0.00373165775090456,
+       16.496411345899105
+      ],
+      [
+       0.0034790458157658577,
+       19.747743769548833
+      ],
+      [
+       0.003418251872062683,
+       26.755762793123722
+      ],
+      [
+       0.003104686737060547,
+       16.476244196295738
+      ],
+      [
+       0.0030441172420978546,
+       19.744670311920345
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.03578044567257166,
+       0.49104438070207834
+      ],
+      [
+       0.49323326256126165,
+       1.4007688304409385
+      ],
+      [
+       2.935521758161485,
+       4.2889465391635895
+      ],
+      [
+       4.291269007138908,
+       5.571362346410751
+      ],
+      [
+       5.589645924977958,
+       5.703685675747693
+      ],
+      [
+       5.706518646329641,
+       6.6284830225631595
+      ],
+      [
+       6.630491124466062,
+       7.103567999787629
+      ],
+      [
+       7.106374858878553,
+       8.505390314385295
+      ],
+      [
+       8.50823810044676,
+       8.79892061650753
+      ],
+      [
+       8.800956203602254,
+       9.918885633349419
+      ],
+      [
+       9.922341896221042,
+       11.331159603781998
+      ],
+      [
+       11.334171795286238,
+       12.741819257847965
+      ],
+      [
+       12.750129169784486,
+       12.764511700719595
+      ],
+      [
+       12.76656632591039,
+       12.777635520324111
+      ],
+      [
+       12.780337466858327,
+       14.19763255957514
+      ],
+      [
+       14.201353531330824,
+       15.620725038461387
+      ],
+      [
+       15.623859320767224,
+       16.476244196295738
+      ],
+      [
+       16.48796954471618,
+       16.496411345899105
+      ],
+      [
+       16.50014300365001,
+       17.075670710764825
+      ],
+      [
+       17.078803969547153,
+       18.148908064700663
+      ],
+      [
+       18.151288093999028,
+       18.35836514364928
+      ],
+      [
+       18.360585286282003,
+       18.500451378524303
+      ],
+      [
+       18.503476329147816,
+       19.729824567213655
+      ],
+      [
+       19.736198626458645,
+       19.744670311920345
+      ],
+      [
+       19.7512228153646,
+       19.757880395278335
+      ],
+      [
+       19.760515404865146,
+       19.97277550958097
+      ],
+      [
+       19.97532134503126,
+       21.394967549480498
+      ],
+      [
+       21.397827174514532,
+       22.821423727087677
+      ],
+      [
+       22.824309789575636,
+       23.45868304837495
+      ],
+      [
+       23.46134778112173,
+       24.272209659218788
+      ],
+      [
+       24.274893612600863,
+       25.237551152706146
+      ],
+      [
+       25.544464248232543,
+       26.50414710305631
+      ],
+      [
+       26.738691017962992,
+       26.755762793123722
+      ],
+      [
+       26.765244545415044,
+       26.772140689194202
+      ],
+      [
+       26.77839418593794,
+       27.70726436562836
+      ]
+     ]
+    },
+    "actor_compute_log_prob_ann": {
+     "start_rel_ann": 0.0,
+     "end_rel_ann": 8.166985012590885,
+     "wall_s": 8.166985012590885,
+     "compute_union_s": 7.618444861844182,
+     "comm_union_s": 0.008250846527516842,
+     "memcpy_memset_union_s": 0.03221516590565443,
+     "busy_union_s": 7.657863463275135,
+     "idle_s": 0.5091215493157506,
+     "compute_wall_pct": 93.28344364657178,
+     "comm_wall_pct": 0.10102683566575264,
+     "busy_wall_pct": 93.766101584234,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memcpy": 0.024550508707761765,
+      "memset": 0.007664657197892666,
+      "elementwise": 0.23848627880215645,
+      "other": 0.6695037959143519,
+      "norm": 0.022604878060519695,
+      "gemm": 20.897249896079302,
+      "gdn": 0.11219445243477821,
+      "triton_other": 0.03880747966468334,
+      "comm": 0.008250846527516842
+     },
+     "sum_wall_pct": {
+      "memcpy": 0.30060675598048375,
+      "memset": 0.0938492869287284,
+      "elementwise": 2.9201263187637383,
+      "other": 8.19768610916012,
+      "norm": 0.2767836358909706,
+      "gemm": 255.87471831847873,
+      "gdn": 1.3737560710814354,
+      "triton_other": 0.4751751056828755,
+      "comm": 0.10102683566575264
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       11.314533895812929
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       2.9294853005558252
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       1.651220721192658
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       1.6361242793500423
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       1.2479398287832737
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       0.6534676235169172
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.37680895160883665
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       0.3271105159074068
+      ],
+      [
+       "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+       0.23819872830063105
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+       0.20240589883178473
+      ],
+      [
+       "void transformer_engine::kv_cache::convert_bshd_to_thd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+       0.16962183453142643
+      ],
+      [
+       "nvjet_sm121_tst_mma_128x160x64_2_64x40x64_tmaAB_alignCD4_bz_TNNN",
+       0.16738076694309711
+      ]
+     ],
+     "gaps_wall_s": {
+      "2-10ms": 0.04710047226399183,
+      "10-50ms": 0.015351160429418087,
+      "1-2ms": 0.04666141513735056
+     },
+     "n_gaps": 52,
+     "largest_gaps": [
+      [
+       0.015351160429418087,
+       0.007918240502476692
+      ],
+      [
+       0.009139901958405972,
+       0.8194641685113311
+      ],
+      [
+       0.006808537989854813,
+       8.0659143589437
+      ],
+      [
+       0.005832195281982422,
+       0.0
+      ],
+      [
+       0.004836178384721279,
+       4.461545593105257
+      ],
+      [
+       0.003356466069817543,
+       8.073955692350864
+      ],
+      [
+       0.003252957947552204,
+       4.474097986705601
+      ],
+      [
+       0.0029106279835104942,
+       8.079243307001889
+      ],
+      [
+       0.002521868795156479,
+       4.479775578714907
+      ],
+      [
+       0.002261511981487274,
+       5.84238660056144
+      ],
+      [
+       0.002073502168059349,
+       3.885039727203548
+      ],
+      [
+       0.0020711682736873627,
+       0.005836673080921173
+      ],
+      [
+       0.0020355554297566414,
+       2.6732150334864855
+      ],
+      [
+       0.0019781216979026794,
+       0.8594796545803547
+      ],
+      [
+       0.0018482794985175133,
+       0.036585647612810135
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.024719707667827606,
+       0.8194641685113311
+      ],
+      [
+       0.828604070469737,
+       2.6732150334864855
+      ],
+      [
+       2.675250588916242,
+       3.885039727203548
+      ],
+      [
+       3.8871132293716073,
+       4.461545593105257
+      ],
+      [
+       4.466381771489978,
+       4.474097986705601
+      ],
+      [
+       4.482297447510064,
+       5.84238660056144
+      ],
+      [
+       5.844648112542927,
+       8.0659143589437
+      ],
+      [
+       8.0821539349854,
+       8.165483396500349
+      ]
+     ]
+    },
+    "actor_update_ann": {
+     "start_rel_ann": 9.11668950971216,
+     "end_rel_ann": 36.84477832634002,
+     "wall_s": 27.72808881662786,
+     "compute_union_s": 23.994437150657177,
+     "comm_union_s": 2.117185713723302,
+     "memcpy_memset_union_s": 0.08762529492378235,
+     "busy_union_s": 26.198131614364684,
+     "idle_s": 1.5299572022631764,
+     "compute_wall_pct": 86.53476735932949,
+     "comm_wall_pct": 7.635527020000301,
+     "busy_wall_pct": 94.48228396705908,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.026330210268497467,
+      "memcpy": 0.06129508465528488,
+      "elementwise": 0.808316195383668,
+      "other": 2.1638836544007063,
+      "norm": 0.1035615187138319,
+      "gemm": 59.073521862737834,
+      "gdn": 0.5472236750647426,
+      "triton_other": 0.07474042661488056,
+      "comm": 2.117185713723302
+     },
+     "sum_wall_pct": {
+      "memset": 0.09495861919162593,
+      "memcpy": 0.22105773340760404,
+      "elementwise": 2.9151529365375533,
+      "other": 7.803940865564012,
+      "norm": 0.37348956647790515,
+      "gemm": 213.0457755433648,
+      "gdn": 1.9735354956616622,
+      "triton_other": 0.2695477034466961,
+      "comm": 7.635527020000301
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       22.647902543656528
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       6.029263316653669
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       6.001191267743707
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       5.848016921430826
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       3.309180519543588
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       3.250061973929405
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       2.49124217312783
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       2.1165207931771874
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+       1.6921949218958616
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.305460911244154
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x16x64_9_16x16x64_tmaAB_alignCD4_bz_NNNN",
+       1.145555704832077
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.7456740261986852
+      ]
+     ],
+     "gaps_wall_s": {
+      "10-50ms": 0.04506397619843483,
+      "1-2ms": 0.34708112943917513,
+      "2-10ms": 0.08113540057092905
+     },
+     "n_gaps": 324,
+     "largest_gaps": [
+      [
+       0.01818064507097006,
+       0.015867475420236588
+      ],
+      [
+       0.015504889190196991,
+       0.0
+      ],
+      [
+       0.01137844193726778,
+       5.571362376213074
+      ],
+      [
+       0.009899050928652287,
+       27.712387420237064
+      ],
+      [
+       0.00830991193652153,
+       12.741819287650287
+      ],
+      [
+       0.006374059244990349,
+       19.729824597015977
+      ],
+      [
+       0.005987158045172691,
+       26.759257417172194
+      ],
+      [
+       0.00487409345805645,
+       27.707264395430684
+      ],
+      [
+       0.004783639684319496,
+       16.47941991314292
+      ],
+      [
+       0.00373165775090456,
+       16.496411375701427
+      ],
+      [
+       0.0034790458157658577,
+       19.747743799351156
+      ],
+      [
+       0.003418251872062683,
+       26.755762822926044
+      ],
+      [
+       0.003104686737060547,
+       16.47624422609806
+      ],
+      [
+       0.0030441172420978546,
+       19.744670341722667
+      ],
+      [
+       0.0029287366196513176,
+       16.48504083789885
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.03578047547489405,
+       0.49104441050440073
+      ],
+      [
+       0.49323329236358404,
+       1.4007688602432609
+      ],
+      [
+       2.9355217879638076,
+       4.288946568965912
+      ],
+      [
+       4.29126903694123,
+       5.571362376213074
+      ],
+      [
+       5.589645954780281,
+       5.703685705550015
+      ],
+      [
+       5.706518676131964,
+       6.628483052365482
+      ],
+      [
+       6.630491154268384,
+       7.103568029589951
+      ],
+      [
+       7.106374888680875,
+       8.505390344187617
+      ],
+      [
+       8.508238130249083,
+       8.798920646309853
+      ],
+      [
+       8.800956233404577,
+       9.918885663151741
+      ],
+      [
+       9.922341926023364,
+       11.33115963358432
+      ],
+      [
+       11.33417182508856,
+       12.741819287650287
+      ],
+      [
+       12.750129199586809,
+       12.764511730521917
+      ],
+      [
+       12.766566355712712,
+       12.777635550126433
+      ],
+      [
+       12.78033749666065,
+       14.197632589377463
+      ],
+      [
+       14.201353561133146,
+       15.62072506826371
+      ],
+      [
+       15.623859350569546,
+       16.47624422609806
+      ],
+      [
+       16.4879695745185,
+       16.496411375701427
+      ],
+      [
+       16.500143033452332,
+       17.075670740567148
+      ],
+      [
+       17.078803999349475,
+       18.148908094502985
+      ],
+      [
+       18.15128812380135,
+       18.358365173451602
+      ],
+      [
+       18.360585316084325,
+       18.500451408326626
+      ],
+      [
+       18.503476358950138,
+       19.729824597015977
+      ],
+      [
+       19.736198656260967,
+       19.744670341722667
+      ],
+      [
+       19.75122284516692,
+       19.757880425080657
+      ],
+      [
+       19.760515434667468,
+       19.972775539383292
+      ],
+      [
+       19.975321374833584,
+       21.39496757928282
+      ],
+      [
+       21.397827204316854,
+       22.82142375689
+      ],
+      [
+       22.82430981937796,
+       23.458683078177273
+      ],
+      [
+       23.461347810924053,
+       24.27220968902111
+      ],
+      [
+       24.274893642403185,
+       25.23755118250847
+      ],
+      [
+       25.544464278034866,
+       26.504147132858634
+      ],
+      [
+       26.738691047765315,
+       26.755762822926044
+      ],
+      [
+       26.765244575217366,
+       26.772140718996525
+      ],
+      [
+       26.778394215740263,
+       27.707264395430684
+      ]
+     ]
+    },
+    "mini_batch0_ann": {
+     "start_rel_ann": 9.129936771467328,
+     "end_rel_ann": 36.844150330871344,
+     "wall_s": 27.714213559404016,
+     "compute_union_s": 23.994437150657177,
+     "comm_union_s": 2.117185713723302,
+     "memcpy_memset_union_s": 0.08754319231957197,
+     "busy_union_s": 26.198049511760473,
+     "idle_s": 1.5161640476435423,
+     "compute_wall_pct": 86.578091415895,
+     "comm_wall_pct": 7.639349784128716,
+     "busy_wall_pct": 94.52929073959208,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.02624810766428709,
+      "memcpy": 0.06129508465528488,
+      "elementwise": 0.808316195383668,
+      "other": 2.1638836544007063,
+      "norm": 0.1035615187138319,
+      "gemm": 59.073521862737834,
+      "gdn": 0.5472236750647426,
+      "triton_other": 0.07474042661488056,
+      "comm": 2.117185713723302
+     },
+     "sum_wall_pct": {
+      "memset": 0.09470991340968633,
+      "memcpy": 0.2211684070482533,
+      "elementwise": 2.916612422182152,
+      "other": 7.8078479469119015,
+      "norm": 0.3736765558649284,
+      "gemm": 213.1524379579335,
+      "gdn": 1.974523555906778,
+      "triton_other": 0.26968265382915607,
+      "comm": 7.639349784128716
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       22.647902543656528
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       6.029263316653669
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       6.001191267743707
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       5.848016921430826
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       3.309180519543588
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       3.250061973929405
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       2.49124217312783
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       2.1165207931771874
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+       1.6921949218958616
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.305460911244154
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x16x64_9_16x16x64_tmaAB_alignCD4_bz_NNNN",
+       1.145555704832077
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.7456740261986852
+      ]
+     ],
+     "gaps_wall_s": {
+      "2-10ms": 0.0833930280059576,
+      "10-50ms": 0.02955908700823784,
+      "1-2ms": 0.34708112943917513
+     },
+     "n_gaps": 324,
+     "largest_gaps": [
+      [
+       0.01818064507097006,
+       0.0026202136650681496
+      ],
+      [
+       0.01137844193726778,
+       5.558115114457905
+      ],
+      [
+       0.009899050928652287,
+       27.699140158481896
+      ],
+      [
+       0.00830991193652153,
+       12.728572025895119
+      ],
+      [
+       0.006374059244990349,
+       19.71657733526081
+      ],
+      [
+       0.005987158045172691,
+       26.746010155417025
+      ],
+      [
+       0.00487409345805645,
+       27.694017133675516
+      ],
+      [
+       0.004783639684319496,
+       16.46617265138775
+      ],
+      [
+       0.00373165775090456,
+       16.48316411394626
+      ],
+      [
+       0.0034790458157658577,
+       19.734496537595987
+      ],
+      [
+       0.003418251872062683,
+       26.742515561170876
+      ],
+      [
+       0.003104686737060547,
+       16.462996964342892
+      ],
+      [
+       0.0030441172420978546,
+       19.7314230799675
+      ],
+      [
+       0.0029287366196513176,
+       16.471793576143682
+      ],
+      [
+       0.002676989883184433,
+       26.76246996410191
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.02253321371972561,
+       0.4777971487492323
+      ],
+      [
+       0.4799860306084156,
+       1.3875215984880924
+      ],
+      [
+       2.922274526208639,
+       4.275699307210743
+      ],
+      [
+       4.278021775186062,
+       5.558115114457905
+      ],
+      [
+       5.576398693025112,
+       5.6904384437948465
+      ],
+      [
+       5.693271414376795,
+       6.615235790610313
+      ],
+      [
+       6.6172438925132155,
+       7.090320767834783
+      ],
+      [
+       7.093127626925707,
+       8.492143082432449
+      ],
+      [
+       8.494990868493915,
+       8.785673384554684
+      ],
+      [
+       8.787708971649408,
+       9.905638401396573
+      ],
+      [
+       9.909094664268196,
+       11.317912371829152
+      ],
+      [
+       11.320924563333392,
+       12.728572025895119
+      ],
+      [
+       12.73688193783164,
+       12.751264468766749
+      ],
+      [
+       12.753319093957543,
+       12.764388288371265
+      ],
+      [
+       12.767090234905481,
+       14.184385327622294
+      ],
+      [
+       14.188106299377978,
+       15.607477806508541
+      ],
+      [
+       15.610612088814378,
+       16.462996964342892
+      ],
+      [
+       16.474722312763333,
+       16.48316411394626
+      ],
+      [
+       16.486895771697164,
+       17.06242347881198
+      ],
+      [
+       17.065556737594306,
+       18.135660832747817
+      ],
+      [
+       18.138040862046182,
+       18.345117911696434
+      ],
+      [
+       18.347338054329157,
+       18.487204146571457
+      ],
+      [
+       18.49022909719497,
+       19.71657733526081
+      ],
+      [
+       19.7229513945058,
+       19.7314230799675
+      ],
+      [
+       19.737975583411753,
+       19.74463316332549
+      ],
+      [
+       19.7472681729123,
+       19.959528277628124
+      ],
+      [
+       19.962074113078415,
+       21.381720317527652
+      ],
+      [
+       21.384579942561686,
+       22.80817649513483
+      ],
+      [
+       22.81106255762279,
+       23.445435816422105
+      ],
+      [
+       23.448100549168885,
+       24.258962427265942
+      ],
+      [
+       24.261646380648017,
+       25.2243039207533
+      ],
+      [
+       25.531217016279697,
+       26.490899871103466
+      ],
+      [
+       26.725443786010146,
+       26.742515561170876
+      ],
+      [
+       26.751997313462198,
+       26.758893457241356
+      ],
+      [
+       26.765146953985095,
+       27.694017133675516
+      ]
+     ]
+    },
+    "update_weights_ann": {
+     "start_rel_ann": 36.8925600387156,
+     "end_rel_ann": 38.270319492556155,
+     "wall_s": 1.3777594538405538,
+     "compute_union_s": 0,
+     "comm_union_s": 0.08102337922900915,
+     "memcpy_memset_union_s": 0.00335670355707407,
+     "busy_union_s": 0.08438008278608322,
+     "idle_s": 1.2933793710544705,
+     "compute_wall_pct": 0.0,
+     "comm_wall_pct": 5.880807350162148,
+     "busy_wall_pct": 6.124442300204925,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "comm": 0.08102337922900915,
+      "memcpy": 0.00335670355707407
+     },
+     "sum_wall_pct": {
+      "comm": 5.880807350162148,
+      "memcpy": 0.24363495004277697
+     },
+     "top_kernels": [
+      [
+       "ncclDevKernel_Broadcast_RING(ncclDevKernelArgsStorage<4096ul>)",
+       0.08102337922900915
+      ],
+      [
+       "Memcpy DtoH (Device -> Pageable)",
+       0.0022606421262025833
+      ],
+      [
+       "Memcpy HtoD (Pageable -> Device)",
+       0.0010960614308714867
+      ]
+     ],
+     "gaps_wall_s": {
+      ">=50ms": 0.7775712637230754,
+      "10-50ms": 0.0618504136800766,
+      "2-10ms": 0.15750724077224731,
+      "1-2ms": 0.21895391773432493
+     },
+     "n_gaps": 216,
+     "largest_gaps": [
+      [
+       0.7775712637230754,
+       0.0
+      ],
+      [
+       0.03666531573981047,
+       1.3410941381007433
+      ],
+      [
+       0.012861606664955616,
+       0.7775955824181437
+      ],
+      [
+       0.012323491275310516,
+       0.928321547806263
+      ],
+      [
+       0.0052828481420874596,
+       0.7914760550484061
+      ],
+      [
+       0.004054054617881775,
+       0.8060550773516297
+      ],
+      [
+       0.0037222839891910553,
+       0.872353876940906
+      ],
+      [
+       0.0035141771659255028,
+       0.8257226971909404
+      ],
+      [
+       0.0031723901629447937,
+       1.248376834206283
+      ],
+      [
+       0.0031214524060487747,
+       0.8913995493203402
+      ],
+      [
+       0.0031179646030068398,
+       0.8225954528898001
+      ],
+      [
+       0.0030380692332983017,
+       0.8848258331418037
+      ],
+      [
+       0.0030355099588632584,
+       0.8883464736863971
+      ],
+      [
+       0.003034805878996849,
+       1.2164301984012127
+      ],
+      [
+       0.0029575973749160767,
+       0.799952925182879
+      ]
+     ],
+     "compute_bursts_rel": []
+    }
+   },
+   "marker_offset": 1790857026.3080342
+  },
+  "node2": {
+   "node": "node2",
+   "trace": "actor-rollout_train_step10_rank1-of-3_tp0-pp1-dp0-cp0_pid1057685_20261222042229975.json.gz",
+   "act_log": {
+    "ts": 7056471.349547463,
+    "dur": 8.595206038,
+    "tid": 1057772,
+    "n": 1,
+    "total": 8.595206038
+   },
+   "act_update": {
+    "ts": 7056480.466811149,
+    "dur": 26.768724214000002,
+    "tid": 1057772,
+    "n": 1,
+    "total": 26.768724214000002
+   },
+   "mini_batch0": {
+    "ts": 7056480.479481211,
+    "dur": 26.755579894,
+    "tid": 1057772,
+    "n": 1,
+    "total": 26.755579894
+   },
+   "update_weights": {
+    "ts": 7056508.25406032,
+    "dur": 1.3716897190000001,
+    "tid": 1057772,
+    "n": 1,
+    "total": 1.3716897190000001
+   },
+   "cpu_annotations": {
+    "actor_update": {
+     "n": 1,
+     "max_s": 26.768724214000002,
+     "sum_s": 26.768724214000002
+    },
+    "mini_batch0": {
+     "n": 1,
+     "max_s": 26.755579894,
+     "sum_s": 26.755579894
+    },
+    "actor_compute_log_prob": {
+     "n": 1,
+     "max_s": 8.595206038,
+     "sum_s": 8.595206038
+    },
+    "update_weights": {
+     "n": 1,
+     "max_s": 1.3716897190000001,
+     "sum_s": 1.3716897190000001
+    },
+    "gloo:all_gather": {
+     "n": 532,
+     "max_s": 0.413973313,
+     "sum_s": 0.883793219
+    },
+    "broadcast": {
+     "n": 264,
+     "max_s": 0.010505359,
+     "sum_s": 0.020296092
+    },
+    "all_reduce": {
+     "n": 3,
+     "max_s": 0.001013845,
+     "sum_s": 0.001054022
+    },
+    "Optimizer.step#FusedAdam.step": {
+     "n": 1,
+     "max_s": 0.000750715,
+     "sum_s": 0.000750715
+    },
+    "send": {
+     "n": 54,
+     "max_s": 0.0007378980000000001,
+     "sum_s": 0.001500611
+    },
+    "batch_op_issue": {
+     "n": 75,
+     "max_s": 0.000458992,
+     "sum_s": 0.004268954
+    },
+    "enumerate(DataLoader)#_SingleProcessDataLoaderIter.__next__": {
+     "n": 2,
+     "max_s": 5.9106e-05,
+     "sum_s": 6.869e-05
+    },
+    "recv": {
+     "n": 54,
+     "max_s": 5.0146000000000004e-05,
+     "sum_s": 0.000918915
+    },
+    "allGatherSingleImpl": {
+     "n": 1,
+     "max_s": 1e-05,
+     "sum_s": 1e-05
+    },
+    "reduceScatterSingleImpl": {
+     "n": 1,
+     "max_s": 7.488e-06,
+     "sum_s": 7.488e-06
+    }
+   },
+   "gpu_total_s": {
+    "gemm": 68.78903689328581,
+    "other": 2.526781804859638,
+    "elementwise": 1.0313121806830168,
+    "memcpy": 0.08765103667974472,
+    "comm": 6.171312989667058,
+    "memset": 0.034529589116573334,
+    "norm": 0.12434582784771919,
+    "gdn": 0.6570628453046083,
+    "triton_other": 0.11394184827804565
+   },
+   "gpu_top_kernels": [
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+     28.73762215487659
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+     5.637850862927735
+    ],
+    [
+     "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+     5.133908648043871
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+     4.950264693237841
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+     4.284327449277043
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+     3.2620701184496284
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+     3.173509002663195
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+     2.663373756222427
+    ],
+    [
+     "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+     2.437029480934143
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+     2.168479030020535
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+     1.4310736320912838
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+     1.2343196496367455
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+     1.1813699081540108
+    ],
+    [
+     "ncclDevKernel_AllReduce_f32_TREE(ncclDevKernelArgsStorage<4096ul>)",
+     0.9721051240339875
+    ],
+    [
+     "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, false, false, 9, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+     0.9568530349060893
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x2_nn_align8>(cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x2_nn_align8::Params)",
+     0.8410733817145228
+    ],
+    [
+     "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+     0.7718355292454362
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x16x64_9_16x16x64_tmaAB_alignCD4_bz_NNNN",
+     0.7496447525918484
+    ],
+    [
+     "void transformer_engine::kv_cache::convert_bshd_to_thd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+     0.6660358915105462
+    ],
+    [
+     "nvjet_sm121_tst_mma_128x160x64_2_64x40x64_tmaAB_alignCD4_bz_TNNN",
+     0.5123445512726903
+    ]
+   ],
+   "top_cuda_runtime_s": [
+    [
+     "cudaMemcpyAsync",
+     14.929170676000023
+    ],
+    [
+     "cudaEventSynchronize",
+     4.194968998999997
+    ],
+    [
+     "cudaLaunchKernel",
+     0.4134409570000002
+    ],
+    [
+     "cudaStreamSynchronize",
+     0.39150071399999964
+    ],
+    [
+     "cudaPointerGetAttributes",
+     0.21771154099989412
+    ],
+    [
+     "cudaStreamIsCapturing",
+     0.10842955299936638
+    ],
+    [
+     "cudaMemsetAsync",
+     0.08113165499983407
+    ],
+    [
+     "cudaLaunchKernelExC",
+     0.06580363399999982
+    ],
+    [
+     "cudaMalloc",
+     0.063300703
+    ],
+    [
+     "cudaDeviceGetAttribute",
+     0.05007794099987313
+    ],
+    [
+     "cudaEventRecord",
+     0.03445504600000008
+    ],
+    [
+     "cudaFree",
+     0.010859373
+    ],
+    [
+     "cudaStreamWaitEvent",
+     0.01009657499999987
+    ],
+    [
+     "cudaEventQuery",
+     0.008554402999999995
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.0034865110000000168
+    ]
+   ],
+   "top_cpu_op_s": [
+    [
+     "aten::to",
+     15.431531312001724
+    ],
+    [
+     "aten::_to_copy",
+     15.428706961000005
+    ],
+    [
+     "aten::copy_",
+     15.419839001999955
+    ],
+    [
+     "autograd::engine::evaluate_function: CheckpointFunctionBackward",
+     15.249844052999997
+    ],
+    [
+     "CheckpointFunctionBackward",
+     15.242140920000002
+    ],
+    [
+     "CheckpointFunction",
+     7.2622906889999985
+    ],
+    [
+     "autograd::engine::evaluate_function: _GroupedLinearBackward",
+     2.359317879999999
+    ],
+    [
+     "_GroupedLinearBackward",
+     2.3368996020000004
+    ],
+    [
+     "_GroupedLinear",
+     2.199851458000001
+    ],
+    [
+     "aten::split_with_sizes",
+     0.34912510299999916
+    ],
+    [
+     "ChunkGatedDeltaRuleFunction",
+     0.33324147699999945
+    ],
+    [
+     "te_moe::permute_mask_map_fwd",
+     0.22764500199999985
+    ],
+    [
+     "Torch-Compiled Region: 1/1",
+     0.21834336800000018
+    ],
+    [
+     "te_moe::chunk_sort_fwd",
+     0.21782087099999972
+    ],
+    [
+     "aten::matmul",
+     0.21659455699999944
+    ]
+   ],
+   "windows": {
+    "oldlog_marker_interval": {
+     "start_rel_ann": -0.0006364155560731888,
+     "end_rel_ann": 9.117263717576861,
+     "wall_s": 9.117900133132935,
+     "compute_union_s": 6.8224937580525875,
+     "comm_union_s": 1.1867031585425138,
+     "memcpy_memset_union_s": 0.030719478614628315,
+     "busy_union_s": 8.039087232202291,
+     "idle_s": 1.078812900930643,
+     "compute_wall_pct": 74.82527400427186,
+     "comm_wall_pct": 13.015092743012524,
+     "busy_wall_pct": 88.16818691608152,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memcpy": 0.02329245675355196,
+      "memset": 0.007427021861076355,
+      "comm": 1.1867031585425138,
+      "elementwise": 0.23400129564106464,
+      "other": 0.6025403756648302,
+      "norm": 0.022450336255133152,
+      "gemm": 18.028890714980662,
+      "gdn": 0.11087269056588411,
+      "triton_other": 0.038279044441878796
+     },
+     "sum_wall_pct": {
+      "memcpy": 0.2554585640712497,
+      "memset": 0.08145539820169549,
+      "comm": 13.015092743012524,
+      "elementwise": 2.5663945889332873,
+      "other": 6.608323921812858,
+      "norm": 0.24622266012272231,
+      "gemm": 197.73073242452688,
+      "gdn": 1.2159893061670106,
+      "triton_other": 0.4198230281419634
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       9.586822828277946
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       1.8783618193119764
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       1.1867031585425138
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       1.0913411732763052
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       1.0617160080000758
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       0.891442684456706
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       0.8141310894861817
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       0.7242919923737645
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+       0.47898746374994516
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.415315929800272
+      ],
+      [
+       "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+       0.18328363541513681
+      ],
+      [
+       "nvjet_sm121_tst_mma_128x160x64_2_64x40x64_tmaAB_alignCD4_bz_TNNN",
+       0.16397838667035103
+      ]
+     ],
+     "gaps_wall_s": {
+      "2-10ms": 0.011274424381554127,
+      "10-50ms": 0.03291153535246849,
+      "1-2ms": 0.05172271188348532,
+      ">=50ms": 0.5231098365038633
+     },
+     "n_gaps": 49,
+     "largest_gaps": [
+      [
+       0.5231098365038633,
+       8.594790296629071
+      ],
+      [
+       0.01692192815244198,
+       8.485130432061851
+      ],
+      [
+       0.015989607200026512,
+       0.008210888132452965
+      ],
+      [
+       0.005605418235063553,
+       0.0
+      ],
+      [
+       0.0030724629759788513,
+       5.012409915216267
+      ],
+      [
+       0.0025965431705117226,
+       0.005608618259429932
+      ],
+      [
+       0.00190794188529253,
+       2.745221210643649
+      ],
+      [
+       0.0016390364617109299,
+       5.020157524384558
+      ],
+      [
+       0.001628924161195755,
+       0.4988013934344053
+      ],
+      [
+       0.0015758657827973366,
+       0.49674573447555304
+      ],
+      [
+       0.0015319595113396645,
+       8.50365683529526
+      ],
+      [
+       0.0013757627457380295,
+       0.535946105606854
+      ],
+      [
+       0.0013714106753468513,
+       0.507128095254302
+      ],
+      [
+       0.0013627046719193459,
+       0.9870801018550992
+      ],
+      [
+       0.0012768134474754333,
+       1.8656095964834094
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.4878264022991061,
+       0.9112953897565603
+      ],
+      [
+       0.9501700531691313,
+       1.3716680891811848
+      ],
+      [
+       1.4030883694067597,
+       1.8168816128745675
+      ],
+      [
+       1.857737340964377,
+       2.2744829803705215
+      ],
+      [
+       2.293998923152685,
+       2.7121762949973345
+      ],
+      [
+       2.737568802200258,
+       3.1613250970840454
+      ],
+      [
+       3.1867975778877735,
+       3.6079610092565417
+      ],
+      [
+       3.638087097555399,
+       4.0518947103992105
+      ],
+      [
+       4.086938738822937,
+       4.490445462986827
+      ],
+      [
+       4.553795034065843,
+       4.953355859033763
+      ],
+      [
+       5.015482378192246,
+       5.415718938224018
+      ],
+      [
+       5.458283209241927,
+       5.848290885798633
+      ],
+      [
+       5.907465522177517,
+       6.30375489871949
+      ],
+      [
+       6.355441997759044,
+       6.756481308490038
+      ],
+      [
+       6.807797960937023,
+       7.206034833565354
+      ],
+      [
+       7.257731277495623,
+       7.647832939401269
+      ],
+      [
+       7.704006411135197,
+       8.104368352331221
+      ],
+      [
+       8.175764041021466,
+       8.485130432061851
+      ],
+      [
+       8.502052360214293,
+       8.59417472127825
+      ]
+     ]
+    },
+    "update_marker_interval": {
+     "start_rel_ann": 9.117263717576861,
+     "end_rel_ann": 36.878025932237506,
+     "wall_s": 27.760762214660645,
+     "compute_union_s": 21.454419562593102,
+     "comm_union_s": 4.919310613535345,
+     "memcpy_memset_union_s": 0.0864680614322424,
+     "busy_union_s": 26.4591729240492,
+     "idle_s": 1.301589290611446,
+     "compute_wall_pct": 77.28325107465126,
+     "comm_wall_pct": 17.720373005239114,
+     "busy_wall_pct": 95.31140650769284,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.02710256725549698,
+      "memcpy": 0.059365494176745415,
+      "comm": 4.919310613535345,
+      "elementwise": 0.7973108850419521,
+      "other": 1.924241429194808,
+      "norm": 0.10189549159258604,
+      "gemm": 50.76014617830515,
+      "gdn": 0.5461901547387242,
+      "triton_other": 0.07566280383616686
+     },
+     "sum_wall_pct": {
+      "memset": 0.09762904579465737,
+      "memcpy": 0.21384677307381028,
+      "comm": 17.720373005239114,
+      "elementwise": 2.8720785073433137,
+      "other": 6.931515115887572,
+      "norm": 0.36704860912923476,
+      "gemm": 182.84853198842782,
+      "gdn": 1.9674897631242905,
+      "triton_other": 0.27255304898007743
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       19.150799326598644
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       4.950264693237841
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       4.284327449277043
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       3.947205489501357
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       3.7594890436157584
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       2.170728945173323
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       2.1117929946631193
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       1.7719310717657208
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.6228983914479613
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.4441870376467705
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+       1.1813699081540108
+      ],
+      [
+       "ncclDevKernel_AllReduce_f32_TREE(ncclDevKernelArgsStorage<4096ul>)",
+       0.9721051240339875
+      ]
+     ],
+     "gaps_wall_s": {
+      "10-50ms": 0.09846393298357725,
+      "1-2ms": 0.1929447054862976,
+      "2-10ms": 0.03350496292114258
+     },
+     "n_gaps": 185,
+     "largest_gaps": [
+      [
+       0.025281377136707306,
+       27.735480837523937
+      ],
+      [
+       0.017847913317382336,
+       0.014683660119771957
+      ],
+      [
+       0.017087308689951897,
+       20.25559939071536
+      ],
+      [
+       0.01432886254042387,
+       0.0
+      ],
+      [
+       0.013216288760304451,
+       2.4862935673445463
+      ],
+      [
+       0.010702182538807392,
+       0.9131835652515292
+      ],
+      [
+       0.009917864575982094,
+       26.75230097491294
+      ],
+      [
+       0.005935159511864185,
+       24.040274523198605
+      ],
+      [
+       0.003926287405192852,
+       26.748135126195848
+      ],
+      [
+       0.0036382442340254784,
+       13.352031517773867
+      ],
+      [
+       0.003147345967590809,
+       20.272760431282222
+      ],
+      [
+       0.0023986157029867172,
+       13.36181961838156
+      ],
+      [
+       0.002353525720536709,
+       20.281618865206838
+      ],
+      [
+       0.0021879198029637337,
+       6.197196401655674
+      ],
+      [
+       0.0019459901377558708,
+       17.990826800465584
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.5011601205915213,
+       0.9131835652515292
+      ],
+      [
+       0.9549242537468672,
+       1.3766530146822333
+      ],
+      [
+       2.0853241868317127,
+       2.4862935673445463
+      ],
+      [
+       2.4995098561048508,
+       2.9392680395394564
+      ],
+      [
+       2.9431082746014,
+       3.3595980843529105
+      ],
+      [
+       3.3636708799749613,
+       4.218036857433617
+      ],
+      [
+       4.299498798325658,
+       4.723891851492226
+      ],
+      [
+       4.730440984480083,
+       5.574917201884091
+      ],
+      [
+       5.714792982675135,
+       6.136786778457463
+      ],
+      [
+       6.140348828397691,
+       6.197196401655674
+      ],
+      [
+       6.199384321458638,
+       7.00568943284452
+      ],
+      [
+       7.11476728040725,
+       7.542955837212503
+      ],
+      [
+       7.54660102725029,
+       8.395852230489254
+      ],
+      [
+       8.516827737912536,
+       8.9266720963642
+      ],
+      [
+       8.931310185231268,
+       9.804566772654653
+      ],
+      [
+       9.931411135010421,
+       10.355092317797244
+      ],
+      [
+       10.359708037227392,
+       11.197142334654927
+      ],
+      [
+       11.343366692773998,
+       11.75229778047651
+      ],
+      [
+       11.75656673591584,
+       12.610330207273364
+      ],
+      [
+       12.789729698561132,
+       13.19183992408216
+      ],
+      [
+       13.195829511620104,
+       13.352031517773867
+      ],
+      [
+       13.355669762007892,
+       13.36181961838156
+      ],
+      [
+       13.364218234084547,
+       14.044373911805451
+      ],
+      [
+       14.210634941235185,
+       14.620030635036528
+      ],
+      [
+       14.623678492382169,
+       15.441003725863993
+      ],
+      [
+       15.63364155497402,
+       16.04498056229204
+      ],
+      [
+       16.048970435746014,
+       16.88487110938877
+      ],
+      [
+       17.088730403222144,
+       17.506379497237504
+      ],
+      [
+       17.50980163924396,
+       18.337198354303837
+      ],
+      [
+       18.513421186245978,
+       18.92671983782202
+      ],
+      [
+       18.93008602038026,
+       19.769474918954074
+      ],
+      [
+       19.985808967612684,
+       20.25559939071536
+      ],
+      [
+       20.275907777249813,
+       20.281618865206838
+      ],
+      [
+       20.283972390927374,
+       20.43035659752786
+      ],
+      [
+       20.434272771701217,
+       21.27865703124553
+      ],
+      [
+       21.408555197529495,
+       21.814229478128254
+      ],
+      [
+       21.818164916709065,
+       22.66522729024291
+      ],
+      [
+       22.834933945909142,
+       23.25072281435132
+      ],
+      [
+       23.25454102177173,
+       24.040274523198605
+      ],
+      [
+       24.04620968271047,
+       24.08090246655047
+      ],
+      [
+       24.286137175746262,
+       24.697680552490056
+      ],
+      [
+       24.701626745052636,
+       25.553261291235685
+      ],
+      [
+       25.900655643083155,
+       26.74744716566056
+      ]
+     ]
+    },
+    "actor_compute_log_prob_ann": {
+     "start_rel_ann": 0.0,
+     "end_rel_ann": 8.595206038095057,
+     "wall_s": 8.595206038095057,
+     "compute_union_s": 6.8224937580525875,
+     "comm_union_s": 1.1867031585425138,
+     "memcpy_memset_union_s": 0.030719478614628315,
+     "busy_union_s": 8.039087232202291,
+     "idle_s": 0.5561188058927655,
+     "compute_wall_pct": 79.37556968168558,
+     "comm_wall_pct": 13.806570235581242,
+     "busy_wall_pct": 93.5298955786752,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memcpy": 0.02329245675355196,
+      "memset": 0.007427021861076355,
+      "comm": 1.1867031585425138,
+      "elementwise": 0.23400129564106464,
+      "other": 0.6025403756648302,
+      "norm": 0.022450336255133152,
+      "gemm": 18.028890714980662,
+      "gdn": 0.11087269056588411,
+      "triton_other": 0.038279044441878796
+     },
+     "sum_wall_pct": {
+      "memcpy": 0.2709935823564531,
+      "memset": 0.08640888686273301,
+      "comm": 13.806570235581242,
+      "elementwise": 2.7224629008768475,
+      "other": 7.0101911809245046,
+      "norm": 0.2611960220107625,
+      "gemm": 209.75518952162756,
+      "gdn": 1.289936390989141,
+      "triton_other": 0.44535342459763216
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       9.586822828277946
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       1.8783618193119764
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       1.1867031585425138
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       1.0913411732763052
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       1.0617160080000758
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       0.891442684456706
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       0.8141310894861817
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       0.7242919923737645
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+       0.47898746374994516
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.415315929800272
+      ],
+      [
+       "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+       0.18328363541513681
+      ],
+      [
+       "nvjet_sm121_tst_mma_128x160x64_2_64x40x64_tmaAB_alignCD4_bz_TNNN",
+       0.16397838667035103
+      ]
+     ],
+     "gaps_wall_s": {
+      "2-10ms": 0.010638008825480938,
+      "10-50ms": 0.03291153535246849,
+      "1-2ms": 0.05277486890554428
+     },
+     "n_gaps": 49,
+     "largest_gaps": [
+      [
+       0.01692192815244198,
+       8.484494016505778
+      ],
+      [
+       0.015989607200026512,
+       0.007574472576379776
+      ],
+      [
+       0.004969002678990364,
+       0.0
+      ],
+      [
+       0.0030724629759788513,
+       5.011773499660194
+      ],
+      [
+       0.0025965431705117226,
+       0.004972202703356743
+      ],
+      [
+       0.00190794188529253,
+       2.744584795087576
+      ],
+      [
+       0.0016390364617109299,
+       5.019521108828485
+      ],
+      [
+       0.001628924161195755,
+       0.49816497787833214
+      ],
+      [
+       0.0015758657827973366,
+       0.49610931891947985
+      ],
+      [
+       0.0015319595113396645,
+       8.503020419739187
+      ],
+      [
+       0.0013757627457380295,
+       0.5353096900507808
+      ],
+      [
+       0.0013714106753468513,
+       0.5064916796982288
+      ],
+      [
+       0.0013627046719193459,
+       0.986443686299026
+      ],
+      [
+       0.0012768134474754333,
+       1.8649731809273362
+      ],
+      [
+       0.0012738071382045746,
+       0.9570306781679392
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.48718998674303293,
+       0.9106589742004871
+      ],
+      [
+       0.9495336376130581,
+       1.3710316736251116
+      ],
+      [
+       1.4024519538506866,
+       1.8162451973184943
+      ],
+      [
+       1.8571009254083037,
+       2.2738465648144484
+      ],
+      [
+       2.293362507596612,
+       2.7115398794412613
+      ],
+      [
+       2.7369323866441846,
+       3.160688681527972
+      ],
+      [
+       3.1861611623317003,
+       3.6073245937004685
+      ],
+      [
+       3.6374506819993258,
+       4.051258294843137
+      ],
+      [
+       4.086302323266864,
+       4.489809047430754
+      ],
+      [
+       4.553158618509769,
+       4.95271944347769
+      ],
+      [
+       5.014845962636173,
+       5.415082522667944
+      ],
+      [
+       5.4576467936858535,
+       5.84765447024256
+      ],
+      [
+       5.906829106621444,
+       6.303118483163416
+      ],
+      [
+       6.354805582202971,
+       6.755844892933965
+      ],
+      [
+       6.80716154538095,
+       7.205398418009281
+      ],
+      [
+       7.2570948619395494,
+       7.647196523845196
+      ],
+      [
+       7.7033699955791235,
+       8.103731936775148
+      ],
+      [
+       8.175127625465393,
+       8.484494016505778
+      ],
+      [
+       8.50141594465822,
+       8.593538305722177
+      ]
+     ]
+    },
+    "actor_update_ann": {
+     "start_rel_ann": 9.117263686843216,
+     "end_rel_ann": 35.88598790112883,
+     "wall_s": 26.768724214285612,
+     "compute_union_s": 21.453434511087835,
+     "comm_union_s": 3.9537108335644007,
+     "memcpy_memset_union_s": 0.08632719237357378,
+     "busy_union_s": 25.49244722351432,
+     "idle_s": 1.2762769907712936,
+     "compute_wall_pct": 80.14365697577333,
+     "comm_wall_pct": 14.769888926773849,
+     "busy_wall_pct": 95.23220837663162,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.026961698196828365,
+      "memcpy": 0.059365494176745415,
+      "comm": 3.9537108335644007,
+      "elementwise": 0.79705776181072,
+      "other": 1.9235095009207726,
+      "norm": 0.10189549159258604,
+      "gemm": 50.76014617830515,
+      "gdn": 0.5461901547387242,
+      "triton_other": 0.07566280383616686
+     },
+     "sum_wall_pct": {
+      "memset": 0.1007208934613319,
+      "memcpy": 0.22177184725547716,
+      "comm": 14.769888926773849,
+      "elementwise": 2.9775709721173627,
+      "other": 7.185659972148605,
+      "norm": 0.38065128086383615,
+      "gemm": 189.62482399970366,
+      "gdn": 2.040404131203384,
+      "triton_other": 0.2826537538004446
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       19.150799326598644
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       4.950264693237841
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       4.284327449277043
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       3.947205489501357
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       3.7594890436157584
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       2.170728945173323
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       2.1117929946631193
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       1.7719310717657208
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.6228983914479613
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.4441870376467705
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+       1.1813699081540108
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, false, false, 9, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       0.9568530349060893
+      ]
+     ],
+     "gaps_wall_s": {
+      "10-50ms": 0.07318258658051491,
+      "1-2ms": 0.1929447054862976,
+      "2-10ms": 0.03350496292114258
+     },
+     "n_gaps": 184,
+     "largest_gaps": [
+      [
+       0.017847913317382336,
+       0.01468369085341692
+      ],
+      [
+       0.017087308689951897,
+       20.255599421449006
+      ],
+      [
+       0.014328893274068832,
+       0.0
+      ],
+      [
+       0.013216288760304451,
+       2.4862935980781913
+      ],
+      [
+       0.010702182538807392,
+       0.9131835959851742
+      ],
+      [
+       0.009917864575982094,
+       26.752301005646586
+      ],
+      [
+       0.005935159511864185,
+       24.04027455393225
+      ],
+      [
+       0.003926287405192852,
+       26.748135156929493
+      ],
+      [
+       0.0036382442340254784,
+       13.352031548507512
+      ],
+      [
+       0.003147345967590809,
+       20.272760462015867
+      ],
+      [
+       0.0023986157029867172,
+       13.361819649115205
+      ],
+      [
+       0.002353525720536709,
+       20.281618895940483
+      ],
+      [
+       0.0021879198029637337,
+       6.197196432389319
+      ],
+      [
+       0.0019459901377558708,
+       17.99082683119923
+      ],
+      [
+       0.0018268832936882973,
+       2.5072545520961285
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.5011601513251662,
+       0.9131835959851742
+      ],
+      [
+       0.9549242844805121,
+       1.3766530454158783
+      ],
+      [
+       2.0853242175653577,
+       2.4862935980781913
+      ],
+      [
+       2.4995098868384957,
+       2.9392680702731013
+      ],
+      [
+       2.943108305335045,
+       3.3595981150865555
+      ],
+      [
+       3.3636709107086062,
+       4.218036888167262
+      ],
+      [
+       4.299498829059303,
+       4.723891882225871
+      ],
+      [
+       4.730441015213728,
+       5.574917232617736
+      ],
+      [
+       5.71479301340878,
+       6.136786809191108
+      ],
+      [
+       6.140348859131336,
+       6.197196432389319
+      ],
+      [
+       6.199384352192283,
+       7.005689463578165
+      ],
+      [
+       7.114767311140895,
+       7.542955867946148
+      ],
+      [
+       7.546601057983935,
+       8.395852261222899
+      ],
+      [
+       8.51682776864618,
+       8.926672127097845
+      ],
+      [
+       8.931310215964913,
+       9.804566803388298
+      ],
+      [
+       9.931411165744066,
+       10.355092348530889
+      ],
+      [
+       10.359708067961037,
+       11.197142365388572
+      ],
+      [
+       11.343366723507643,
+       11.752297811210155
+      ],
+      [
+       11.756566766649485,
+       12.610330238007009
+      ],
+      [
+       12.789729729294777,
+       13.191839954815805
+      ],
+      [
+       13.19582954235375,
+       13.352031548507512
+      ],
+      [
+       13.355669792741537,
+       13.361819649115205
+      ],
+      [
+       13.364218264818192,
+       14.044373942539096
+      ],
+      [
+       14.21063497196883,
+       14.620030665770173
+      ],
+      [
+       14.623678523115814,
+       15.441003756597638
+      ],
+      [
+       15.633641585707664,
+       16.044980593025684
+      ],
+      [
+       16.04897046647966,
+       16.884871140122414
+      ],
+      [
+       17.08873043395579,
+       17.50637952797115
+      ],
+      [
+       17.509801669977605,
+       18.337198385037482
+      ],
+      [
+       18.513421216979623,
+       18.926719868555665
+      ],
+      [
+       18.930086051113904,
+       19.76947494968772
+      ],
+      [
+       19.98580899834633,
+       20.255599421449006
+      ],
+      [
+       20.275907807983458,
+       20.281618895940483
+      ],
+      [
+       20.28397242166102,
+       20.430356628261507
+      ],
+      [
+       20.43427280243486,
+       21.278657061979175
+      ],
+      [
+       21.40855522826314,
+       21.8142295088619
+      ],
+      [
+       21.81816494744271,
+       22.665227320976555
+      ],
+      [
+       22.834933976642787,
+       23.250722845084965
+      ],
+      [
+       23.254541052505374,
+       24.04027455393225
+      ],
+      [
+       24.046209713444114,
+       24.080902497284114
+      ],
+      [
+       24.286137206479907,
+       24.6976805832237
+      ],
+      [
+       24.70162677578628,
+       25.55326132196933
+      ],
+      [
+       25.9006556738168,
+       26.747447196394205
+      ]
+     ]
+    },
+    "mini_batch0_ann": {
+     "start_rel_ann": 9.12993374839425,
+     "end_rel_ann": 35.885513642802835,
+     "wall_s": 26.755579894408584,
+     "compute_union_s": 21.453434511087835,
+     "comm_union_s": 3.9532365752384067,
+     "memcpy_memset_union_s": 0.08632719237357378,
+     "busy_union_s": 25.491972965188324,
+     "idle_s": 1.2636069292202592,
+     "compute_wall_pct": 80.18302946807444,
+     "comm_wall_pct": 14.775372430124602,
+     "busy_wall_pct": 95.27722092286129,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.026961698196828365,
+      "memcpy": 0.059365494176745415,
+      "comm": 3.9532365752384067,
+      "elementwise": 0.79705776181072,
+      "other": 1.9235095009207726,
+      "norm": 0.10189549159258604,
+      "gemm": 50.76014617830515,
+      "gdn": 0.5461901547387242,
+      "triton_other": 0.07566280383616686
+     },
+     "sum_wall_pct": {
+      "memset": 0.10077037501423342,
+      "memcpy": 0.22188079799067145,
+      "comm": 14.775372430124602,
+      "elementwise": 2.9790337752211835,
+      "other": 7.189190099829419,
+      "norm": 0.3808382849286713,
+      "gemm": 189.71798173925234,
+      "gdn": 2.041406528635426,
+      "triton_other": 0.2827926142313924
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       19.150799326598644
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       4.950264693237841
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       4.284327449277043
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       3.947205489501357
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       3.7594890436157584
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       2.170728945173323
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       2.1117929946631193
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       1.7719310717657208
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.6228983914479613
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.4441870376467705
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+       1.1813699081540108
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, false, false, 9, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       0.9568530349060893
+      ]
+     ],
+     "gaps_wall_s": {
+      "1-2ms": 0.194603537209332,
+      "10-50ms": 0.058853693306446075,
+      "2-10ms": 0.03350496292114258
+     },
+     "n_gaps": 184,
+     "largest_gaps": [
+      [
+       0.017847913317382336,
+       0.002013629302382469
+      ],
+      [
+       0.017087308689951897,
+       20.24292935989797
+      ],
+      [
+       0.013216288760304451,
+       2.473623536527157
+      ],
+      [
+       0.010702182538807392,
+       0.9005135344341397
+      ],
+      [
+       0.009917864575982094,
+       26.739630944095552
+      ],
+      [
+       0.005935159511864185,
+       24.027604492381215
+      ],
+      [
+       0.003926287405192852,
+       26.73546509537846
+      ],
+      [
+       0.0036382442340254784,
+       13.339361486956477
+      ],
+      [
+       0.003147345967590809,
+       20.260090400464833
+      ],
+      [
+       0.0023986157029867172,
+       13.34914958756417
+      ],
+      [
+       0.002353525720536709,
+       20.268948834389448
+      ],
+      [
+       0.0021879198029637337,
+       6.1845263708382845
+      ],
+      [
+       0.0019459901377558708,
+       17.978156769648194
+      ],
+      [
+       0.0018268832936882973,
+       2.494584490545094
+      ],
+      [
+       0.001790529116988182,
+       24.003089389763772
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.4884900897741318,
+       0.9005135344341397
+      ],
+      [
+       0.9422542229294777,
+       1.3639829838648438
+      ],
+      [
+       2.0726541560143232,
+       2.473623536527157
+      ],
+      [
+       2.4868398252874613,
+       2.926598008722067
+      ],
+      [
+       2.9304382437840104,
+       3.346928053535521
+      ],
+      [
+       3.351000849157572,
+       4.205366826616228
+      ],
+      [
+       4.286828767508268,
+       4.711221820674837
+      ],
+      [
+       4.7177709536626935,
+       5.562247171066701
+      ],
+      [
+       5.702122951857746,
+       6.124116747640073
+      ],
+      [
+       6.127678797580302,
+       6.1845263708382845
+      ],
+      [
+       6.186714290641248,
+       6.99301940202713
+      ],
+      [
+       7.10209724958986,
+       7.5302858063951135
+      ],
+      [
+       7.5339309964329,
+       8.383182199671865
+      ],
+      [
+       8.504157707095146,
+       8.91400206554681
+      ],
+      [
+       8.918640154413879,
+       9.791896741837263
+      ],
+      [
+       9.918741104193032,
+       10.342422286979854
+      ],
+      [
+       10.347038006410003,
+       11.184472303837538
+      ],
+      [
+       11.330696661956608,
+       11.739627749659121
+      ],
+      [
+       11.74389670509845,
+       12.597660176455975
+      ],
+      [
+       12.777059667743742,
+       13.17916989326477
+      ],
+      [
+       13.183159480802715,
+       13.339361486956477
+      ],
+      [
+       13.342999731190503,
+       13.34914958756417
+      ],
+      [
+       13.351548203267157,
+       14.031703880988061
+      ],
+      [
+       14.197964910417795,
+       14.607360604219139
+      ],
+      [
+       14.61100846156478,
+       15.428333695046604
+      ],
+      [
+       15.62097152415663,
+       16.03231053147465
+      ],
+      [
+       16.036300404928625,
+       16.87220107857138
+      ],
+      [
+       17.076060372404754,
+       17.493709466420114
+      ],
+      [
+       17.49713160842657,
+       18.324528323486447
+      ],
+      [
+       18.50075115542859,
+       18.91404980700463
+      ],
+      [
+       18.91741598956287,
+       19.756804888136685
+      ],
+      [
+       19.973138936795294,
+       20.24292935989797
+      ],
+      [
+       20.263237746432424,
+       20.268948834389448
+      ],
+      [
+       20.271302360109985,
+       20.417686566710472
+      ],
+      [
+       20.421602740883827,
+       21.26598700042814
+      ],
+      [
+       21.395885166712105,
+       21.801559447310865
+      ],
+      [
+       21.805494885891676,
+       22.65255725942552
+      ],
+      [
+       22.822263915091753,
+       23.23805278353393
+      ],
+      [
+       23.24187099095434,
+       24.027604492381215
+      ],
+      [
+       24.03353965189308,
+       24.06823243573308
+      ],
+      [
+       24.273467144928873,
+       24.685010521672666
+      ],
+      [
+       24.688956714235246,
+       25.540591260418296
+      ],
+      [
+       25.887985612265766,
+       26.73477713484317
+      ]
+     ]
+    },
+    "update_weights_ann": {
+     "start_rel_ann": 36.90451285708696,
+     "end_rel_ann": 38.27620257623494,
+     "wall_s": 1.3716897191479802,
+     "compute_union_s": 0,
+     "comm_union_s": 0.06529921758919954,
+     "memcpy_memset_union_s": 0.004993085749447346,
+     "busy_union_s": 0.07029230333864689,
+     "idle_s": 1.3013974158093333,
+     "compute_wall_pct": 0.0,
+     "comm_wall_pct": 4.760494788118693,
+     "busy_wall_pct": 5.12450464251556,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "comm": 0.06529921758919954,
+      "memcpy": 0.004993085749447346
+     },
+     "sum_wall_pct": {
+      "comm": 4.760494788118693,
+      "memcpy": 0.36400985439686623
+     },
+     "top_kernels": [
+      [
+       "ncclDevKernel_Broadcast_RING(ncclDevKernelArgsStorage<4096ul>)",
+       0.06529921758919954
+      ],
+      [
+       "Memcpy DtoH (Device -> Pageable)",
+       0.003947882913053036
+      ],
+      [
+       "Memcpy HtoD (Pageable -> Device)",
+       0.00104520283639431
+      ]
+     ],
+     "gaps_wall_s": {
+      ">=50ms": 0.7772141713649035,
+      "2-10ms": 0.19067838694900274,
+      "1-2ms": 0.24317103158682585,
+      "10-50ms": 0.0427881320938468
+     },
+     "n_gaps": 243,
+     "largest_gaps": [
+      [
+       0.7772141713649035,
+       0.0
+      ],
+      [
+       0.030887538567185402,
+       1.3408021805807948
+      ],
+      [
+       0.011900593526661396,
+       0.9282761197537184
+      ],
+      [
+       0.004576999694108963,
+       0.943295962177217
+      ],
+      [
+       0.004242489114403725,
+       1.248085493221879
+      ],
+      [
+       0.004172120243310928,
+       0.805590596050024
+      ],
+      [
+       0.003655204549431801,
+       0.8720294637605548
+      ],
+      [
+       0.0036077164113521576,
+       1.0709615061059594
+      ],
+      [
+       0.003555040806531906,
+       1.2162954388186336
+      ],
+      [
+       0.003285624086856842,
+       1.2585004959255457
+      ],
+      [
+       0.0031466111540794373,
+       0.8223669184371829
+      ],
+      [
+       0.003111600875854492,
+       0.8881144654005766
+      ],
+      [
+       0.003094225190579891,
+       0.8943567080423236
+      ],
+      [
+       0.003093521110713482,
+       0.8256673272699118
+      ],
+      [
+       0.0030448464676737785,
+       0.7995485523715615
+      ]
+     ],
+     "compute_bursts_rel": []
+    }
+   },
+   "marker_offset": 1790857025.980795
+  },
+  "node3": {
+   "node": "node3",
+   "trace": "actor-rollout_train_step10_rank2-of-3_tp0-pp2-dp0-cp0_pid1101879_20261222042229707.json.gz",
+   "act_log": {
+    "ts": 7056471.070160765,
+    "dur": 9.034307028999999,
+    "tid": 1101970,
+    "n": 1,
+    "total": 9.034307028999999
+   },
+   "act_update": {
+    "ts": 7056480.185476985,
+    "dur": 27.733468113,
+    "tid": 1101970,
+    "n": 1,
+    "total": 27.733468113
+   },
+   "mini_batch0": {
+    "ts": 7056480.196505698,
+    "dur": 27.721616818999998,
+    "tid": 1101970,
+    "n": 1,
+    "total": 27.721616818999998
+   },
+   "update_weights": {
+    "ts": 7056507.969170638,
+    "dur": 1.369717743,
+    "tid": 1101970,
+    "n": 1,
+    "total": 1.369717743
+   },
+   "cpu_annotations": {
+    "actor_update": {
+     "n": 1,
+     "max_s": 27.733468113,
+     "sum_s": 27.733468113
+    },
+    "mini_batch0": {
+     "n": 1,
+     "max_s": 27.721616818999998,
+     "sum_s": 27.721616818999998
+    },
+    "actor_compute_log_prob": {
+     "n": 1,
+     "max_s": 9.034307028999999,
+     "sum_s": 9.034307028999999
+    },
+    "update_weights": {
+     "n": 1,
+     "max_s": 1.369717743,
+     "sum_s": 1.369717743
+    },
+    "gloo:all_gather": {
+     "n": 536,
+     "max_s": 0.050869065000000005,
+     "sum_s": 0.355648617
+    },
+    "broadcast": {
+     "n": 264,
+     "max_s": 0.010022164,
+     "sum_s": 0.022360856
+    },
+    "all_reduce": {
+     "n": 5,
+     "max_s": 0.009790627,
+     "sum_s": 0.011520492
+    },
+    "batch_op_issue": {
+     "n": 37,
+     "max_s": 0.0008797480000000001,
+     "sum_s": 0.003332807
+    },
+    "Optimizer.step#FusedAdam.step": {
+     "n": 1,
+     "max_s": 0.000727956,
+     "sum_s": 0.000727956
+    },
+    "recv": {
+     "n": 36,
+     "max_s": 6.8897e-05,
+     "sum_s": 0.001155209
+    },
+    "enumerate(DataLoader)#_SingleProcessDataLoaderIter.__next__": {
+     "n": 2,
+     "max_s": 6.888100000000001e-05,
+     "sum_s": 8.296100000000001e-05
+    },
+    "send": {
+     "n": 18,
+     "max_s": 1.6559999999999997e-05,
+     "sum_s": 0.000231984
+    },
+    "allGatherSingleImpl": {
+     "n": 1,
+     "max_s": 9.888e-06,
+     "sum_s": 9.888e-06
+    },
+    "reduceScatterSingleImpl": {
+     "n": 1,
+     "max_s": 6.912e-06,
+     "sum_s": 6.912e-06
+    }
+   },
+   "gpu_total_s": {
+    "gemm": 58.997571744024754,
+    "other": 2.7507602451369166,
+    "elementwise": 2.174028290435672,
+    "norm": 0.12290304899215698,
+    "memcpy": 0.08965261559933424,
+    "memset": 0.034422301687300205,
+    "gdn": 0.6618614383041859,
+    "triton_other": 0.11609429307281971,
+    "comm": 7.526743175461888
+   },
+   "gpu_top_kernels": [
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+     23.084553866647184
+    ],
+    [
+     "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+     5.650255724787712
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+     3.908702390268445
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+     3.799116875976324
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+     3.08331604860723
+    ],
+    [
+     "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+     2.766581633128226
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+     2.4349905103445053
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+     2.416859910823405
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+     2.256972069852054
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+     2.1228291196748614
+    ],
+    [
+     "ncclDevKernel_AllReduce_f32_TREE(ncclDevKernelArgsStorage<4096ul>)",
+     1.8175616366788745
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+     1.5999953746795654
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+     1.3947009658440948
+    ],
+    [
+     "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, false, false, 9, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+     1.0808058949187398
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN",
+     0.9225787222385406
+    ],
+    [
+     "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+     0.8625097377225757
+    ],
+    [
+     "void cutlass::Kernel2<cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x2_nn_align8>(cutlass_80_wmma_tensorop_s161616gemm_bf16_16x16_64x2_nn_align8::Params)",
+     0.7935937568545341
+    ],
+    [
+     "nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_alignCD4_bz_TNNN",
+     0.6636223904788494
+    ],
+    [
+     "void transformer_engine::kv_cache::convert_bshd_to_thd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+     0.6599498735740781
+    ],
+    [
+     "nvjet_sm121_tst_mma_64x16x64_9_16x16x64_tmaAB_alignCD4_bz_NNNN",
+     0.5518772136420012
+    ]
+   ],
+   "top_cuda_runtime_s": [
+    [
+     "cudaMemcpyAsync",
+     15.635293523000005
+    ],
+    [
+     "cudaEventSynchronize",
+     4.772550772999997
+    ],
+    [
+     "cudaStreamSynchronize",
+     1.8781880690000092
+    ],
+    [
+     "cudaLaunchKernel",
+     0.4096043830000058
+    ],
+    [
+     "cudaMalloc",
+     0.29136042
+    ],
+    [
+     "cudaPointerGetAttributes",
+     0.18896906100000738
+    ],
+    [
+     "cudaStreamIsCapturing",
+     0.08639818499964146
+    ],
+    [
+     "cudaMemsetAsync",
+     0.08034235299983625
+    ],
+    [
+     "cudaFree",
+     0.061068191
+    ],
+    [
+     "cudaLaunchKernelExC",
+     0.05161611900000012
+    ],
+    [
+     "cudaDeviceGetAttribute",
+     0.044887760999905865
+    ],
+    [
+     "cudaEventRecord",
+     0.03206660300000003
+    ],
+    [
+     "cudaStreamWaitEvent",
+     0.009574554999999893
+    ],
+    [
+     "cudaEventQuery",
+     0.0057187219999999895
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.0031910020000000087
+    ]
+   ],
+   "top_cpu_op_s": [
+    [
+     "aten::to",
+     17.753576089001992
+    ],
+    [
+     "aten::_to_copy",
+     17.750698038000007
+    ],
+    [
+     "aten::copy_",
+     17.599788913999948
+    ],
+    [
+     "autograd::engine::evaluate_function: CheckpointFunctionBackward",
+     14.255586145000017
+    ],
+    [
+     "CheckpointFunctionBackward",
+     14.249338504000002
+    ],
+    [
+     "CheckpointFunction",
+     6.538001065
+    ],
+    [
+     "autograd::engine::evaluate_function: _GroupedLinearBackward",
+     1.9382895010000012
+    ],
+    [
+     "_GroupedLinearBackward",
+     1.9225226789999985
+    ],
+    [
+     "_GroupedLinear",
+     1.7953044669999998
+    ],
+    [
+     "aten::split_with_sizes",
+     0.3500216490000007
+    ],
+    [
+     "ChunkGatedDeltaRuleFunction",
+     0.33227636300000013
+    ],
+    [
+     "aten::matmul",
+     0.23526173000000059
+    ],
+    [
+     "Torch-Compiled Region: 1/1",
+     0.23521675699999994
+    ],
+    [
+     "aten::mm",
+     0.2236459709999995
+    ],
+    [
+     "Torch-Compiled Region: 0/1",
+     0.21368240099999988
+    ]
+   ],
+   "windows": {
+    "oldlog_marker_interval": {
+     "start_rel_ann": -0.002583879977464676,
+     "end_rel_ann": 9.11531625315547,
+     "wall_s": 9.117900133132935,
+     "compute_union_s": 6.640025042928755,
+     "comm_union_s": 1.5252809235826135,
+     "memcpy_memset_union_s": 0.03205570112913847,
+     "busy_union_s": 8.196789866313338,
+     "idle_s": 0.9211102668195963,
+     "compute_wall_pct": 72.82405977227155,
+     "comm_wall_pct": 16.728423225869694,
+     "busy_wall_pct": 89.89778070202333,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memcpy": 0.024435291066765785,
+      "memset": 0.0076204100623726845,
+      "comm": 1.5252809235826135,
+      "elementwise": 0.5677530942484736,
+      "other": 0.6385766845196486,
+      "norm": 0.022919923067092896,
+      "gemm": 15.526626981794834,
+      "gdn": 0.11212270148098469,
+      "triton_other": 0.03871969413012266
+     },
+     "sum_wall_pct": {
+      "memcpy": 0.2679925279941595,
+      "memset": 0.08357637121601474,
+      "comm": 16.728423225869694,
+      "elementwise": 6.2267965864788675,
+      "other": 7.003549887535694,
+      "norm": 0.2513728241418844,
+      "gemm": 170.2873112787631,
+      "gdn": 1.2296987227744403,
+      "triton_other": 0.42465582606483837
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       7.699756863527
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       1.5252809235826135
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       1.2672580061480403
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       0.9218572042882442
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       0.816316288895905
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       0.8058620262891054
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       0.7538037160411477
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       0.7071941746398807
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+       0.5334013281390071
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.46610720269382
+      ],
+      [
+       "nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_alignCD4_bz_TNNN",
+       0.22159495577216148
+      ],
+      [
+       "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+       0.22039497178047895
+      ]
+     ],
+     "gaps_wall_s": {
+      "2-10ms": 0.09678205754607916,
+      "10-50ms": 0.12065841816365719,
+      "1-2ms": 0.050180100835859776,
+      ">=50ms": 0.08120082877576351
+     },
+     "n_gaps": 66,
+     "largest_gaps": [
+      [
+       0.08120082877576351,
+       9.036699304357171
+      ],
+      [
+       0.01547060813754797,
+       1.7744302758947015
+      ],
+      [
+       0.014660843648016453,
+       4.013590447604656
+      ],
+      [
+       0.014583948068320751,
+       0.009620926342904568
+      ],
+      [
+       0.014470603317022324,
+       3.561560350470245
+      ],
+      [
+       0.014079656451940536,
+       2.675842298194766
+      ],
+      [
+       0.013751975260674953,
+       1.3237003777176142
+      ],
+      [
+       0.011904477141797543,
+       1.3022716902196407
+      ],
+      [
+       0.011666877195239067,
+       1.7535143587738276
+      ],
+      [
+       0.010069428943097591,
+       5.547358131036162
+      ],
+      [
+       0.00986731518059969,
+       9.023348450660706
+      ],
+      [
+       0.009029102511703968,
+       3.9943202044814825
+      ],
+      [
+       0.008538797497749329,
+       2.657751771621406
+      ],
+      [
+       0.008433259092271328,
+       5.532075301744044
+      ],
+      [
+       0.008177482523024082,
+       3.5435645766556263
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.9110510610044003,
+       1.286119700409472
+      ],
+      [
+       1.2934749722480774,
+       1.3022716902196407
+      ],
+      [
+       1.3141761673614383,
+       1.3237003777176142
+      ],
+      [
+       1.3374523529782891,
+       1.3475002124905586
+      ],
+      [
+       1.3714111540466547,
+       1.7535143587738276
+      ],
+      [
+       1.7651812359690666,
+       1.7744302758947015
+      ],
+      [
+       1.7899008840322495,
+       1.8000718178227544
+      ],
+      [
+       1.8166913278400898,
+       1.896522719413042
+      ],
+      [
+       1.901382489129901,
+       1.915372353978455
+      ],
+      [
+       1.926729628816247,
+       2.222764610312879
+      ],
+      [
+       2.274509391747415,
+       2.282063734717667
+      ],
+      [
+       2.2841426581144333,
+       2.657751771621406
+      ],
+      [
+       2.6662905691191554,
+       2.675842298194766
+      ],
+      [
+       2.6899219546467066,
+       2.7002439610660076
+      ],
+      [
+       2.7118593165650964,
+       3.10517998971045
+      ],
+      [
+       3.160982104949653,
+       3.5435645766556263
+      ],
+      [
+       3.5517420591786504,
+       3.561560350470245
+      ],
+      [
+       3.576030953787267,
+       3.5869810916483402
+      ],
+      [
+       3.6082377126440406,
+       3.9943202044814825
+      ],
+      [
+       4.0033493069931865,
+       4.013590447604656
+      ],
+      [
+       4.028251291252673,
+       4.039147732779384
+      ],
+      [
+       4.051566390320659,
+       4.4616537084802985
+      ],
+      [
+       4.49007638450712,
+       4.889861308038235
+      ],
+      [
+       4.95286556892097,
+       5.348119666799903
+      ],
+      [
+       5.41538058873266,
+       5.532075301744044
+      ],
+      [
+       5.540508560836315,
+       5.547358131036162
+      ],
+      [
+       5.55742755997926,
+       5.8546869764104486
+      ],
+      [
+       5.857279183343053,
+       6.259237251244485
+      ],
+      [
+       6.303564357571304,
+       6.711992987431586
+      ],
+      [
+       6.75613362994045,
+       7.156714539974928
+      ],
+      [
+       7.206495339050889,
+       7.617155021056533
+      ],
+      [
+       7.6478500589728355,
+       8.047237104736269
+      ],
+      [
+       8.104269239120185,
+       8.507133464328945
+      ],
+      [
+       8.593932387419045,
+       8.912610230967402
+      ],
+      [
+       8.918170869350433,
+       8.925649436190724
+      ],
+      [
+       8.939639528281987,
+       9.023348450660706
+      ]
+     ]
+    },
+    "update_marker_interval": {
+     "start_rel_ann": 9.11531625315547,
+     "end_rel_ann": 36.876078467816114,
+     "wall_s": 27.760762214660645,
+     "compute_union_s": 20.53632909990847,
+     "comm_union_s": 5.942536437883973,
+     "memcpy_memset_union_s": 0.08801266551017761,
+     "busy_union_s": 26.5657889097929,
+     "idle_s": 1.1949733048677444,
+     "compute_wall_pct": 73.97609957936636,
+     "comm_wall_pct": 21.406243790906,
+     "busy_wall_pct": 95.69545931186042,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.02680189162492752,
+      "memcpy": 0.06121077388525009,
+      "comm": 5.942536437883973,
+      "elementwise": 1.6062751961871982,
+      "other": 2.112183560617268,
+      "norm": 0.09998312592506409,
+      "gemm": 43.47094476222992,
+      "gdn": 0.5497387368232012,
+      "triton_other": 0.07737459894269705
+     },
+     "sum_wall_pct": {
+      "memset": 0.09654595006319121,
+      "memcpy": 0.22049385176075703,
+      "comm": 21.406243790906,
+      "elementwise": 5.78613506274303,
+      "other": 7.608521496221058,
+      "norm": 0.3601598729600527,
+      "gemm": 156.59132276732885,
+      "gdn": 1.9802724888183383,
+      "triton_other": 0.2787192885569799
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       15.384797003120184
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       4.124974801205099
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       3.908702390268445
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       3.08331604860723
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       2.531858869828284
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.8447244288399816
+      ],
+      [
+       "ncclDevKernel_AllReduce_f32_TREE(ncclDevKernelArgsStorage<4096ul>)",
+       1.8175616366788745
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       1.6186742214486003
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.6109978845342994
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       1.5031683538109064
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       1.4156349450349808
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, false, false, 9, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.0808058949187398
+      ]
+     ],
+     "gaps_wall_s": {
+      "10-50ms": 0.12435019481927156,
+      "1-2ms": 0.07556247152388096,
+      "2-10ms": 0.028492403216660023
+     },
+     "n_gaps": 82,
+     "largest_gaps": [
+      [
+       0.02762294840067625,
+       27.73313926625997
+      ],
+      [
+       0.018536578863859177,
+       0.01296757347881794
+      ],
+      [
+       0.018238077871501446,
+       13.92798637598753
+      ],
+      [
+       0.014746125787496567,
+       9.345773914828897
+      ],
+      [
+       0.012628212571144104,
+       0.0
+      ],
+      [
+       0.012059646658599377,
+       3.024288141168654
+      ],
+      [
+       0.0103914150968194,
+       1.3146803472191095
+      ],
+      [
+       0.010127189569175243,
+       25.90122875291854
+      ],
+      [
+       0.006180095486342907,
+       3.0444055274128914
+      ],
+      [
+       0.005256762728095055,
+       20.905823859386146
+      ],
+      [
+       0.0036962414160370827,
+       6.797134707681835
+      ],
+      [
+       0.0030776793137192726,
+       25.897930720821023
+      ],
+      [
+       0.002973455935716629,
+       6.793178813531995
+      ],
+      [
+       0.002794831059873104,
+       13.925121593289077
+      ],
+      [
+       0.0024953093379735947,
+       3.051735069602728
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.9125824114307761,
+       1.314615385606885
+      ],
+      [
+       1.325071762315929,
+       2.0787876192480326
+      ],
+      [
+       2.0826506474986672,
+       3.024288141168654
+      ],
+      [
+       3.0363477878272533,
+       3.0444055274128914
+      ],
+      [
+       3.0542303789407015,
+       3.3243238208815455
+      ],
+      [
+       3.3605510713532567,
+       4.528817025944591
+      ],
+      [
+       4.725870435126126,
+       5.936545912176371
+      ],
+      [
+       6.136776298284531,
+       6.793178813531995
+      ],
+      [
+       6.800830949097872,
+       7.348380723036826
+      ],
+      [
+       7.543351722881198,
+       8.747579694725573
+      ],
+      [
+       8.927166038192809,
+       9.345773914828897
+      ],
+      [
+       9.360520040616393,
+       10.16836450714618
+      ],
+      [
+       10.355716362595558,
+       11.578904448077083
+      ],
+      [
+       11.752560520544648,
+       12.946190959773958
+      ],
+      [
+       13.191799566149712,
+       13.925121593289077
+      ],
+      [
+       13.946224453859031,
+       14.402786479331553
+      ],
+      [
+       14.619926906190813,
+       15.824524581432343
+      ],
+      [
+       16.0451820185408,
+       17.250761898234487
+      ],
+      [
+       17.506618526764214,
+       18.72049524821341
+      ],
+      [
+       18.926249345764518,
+       20.109613223932683
+      ],
+      [
+       20.429866504855454,
+       20.828283520415425
+      ],
+      [
+       20.83032897207886,
+       20.905823859386146
+      ],
+      [
+       20.91108062211424,
+       21.668032173998654
+      ],
+      [
+       21.814120966009796,
+       22.999002548865974
+      ],
+      [
+       23.25037928018719,
+       24.453256360255182
+      ],
+      [
+       24.697862566448748,
+       25.893397129140794
+      ]
+     ]
+    },
+    "actor_compute_log_prob_ann": {
+     "start_rel_ann": 0.0,
+     "end_rel_ann": 9.034307029098272,
+     "wall_s": 9.034307029098272,
+     "compute_union_s": 6.640025042928755,
+     "comm_union_s": 1.5252809235826135,
+     "memcpy_memset_union_s": 0.03205570112913847,
+     "busy_union_s": 8.196789866313338,
+     "idle_s": 0.837517162784934,
+     "compute_wall_pct": 73.49789000464716,
+     "comm_wall_pct": 16.883208846786935,
+     "busy_wall_pct": 90.72959154379627,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memcpy": 0.024435291066765785,
+      "memset": 0.0076204100623726845,
+      "comm": 1.5252809235826135,
+      "elementwise": 0.5677530942484736,
+      "other": 0.6385766845196486,
+      "norm": 0.022919923067092896,
+      "gemm": 15.526626981794834,
+      "gdn": 0.11212270148098469,
+      "triton_other": 0.03871969413012266
+     },
+     "sum_wall_pct": {
+      "memcpy": 0.2704722231385655,
+      "memset": 0.08434969099266143,
+      "comm": 16.883208846786935,
+      "elementwise": 6.284412212467633,
+      "other": 7.06835269670247,
+      "norm": 0.2536987396296246,
+      "gemm": 171.86295453304479,
+      "gdn": 1.2410769428120247,
+      "triton_other": 0.42858510348842255
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       7.699756863527
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       1.5252809235826135
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       1.2672580061480403
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       0.9218572042882442
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       0.816316288895905
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       0.8058620262891054
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       0.7538037160411477
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       0.7071941746398807
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8::Params)",
+       0.5334013281390071
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN",
+       0.46610720269382
+      ],
+      [
+       "nvjet_sm121_tst_mma_128x64x64_4_32x64x64_tmaAB_alignCD4_bz_TNNN",
+       0.22159495577216148
+      ],
+      [
+       "void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, int, int, int)",
+       0.22039497178047895
+      ]
+     ],
+     "gaps_wall_s": {
+      "2-10ms": 0.09419817756861448,
+      "10-50ms": 0.12065841816365719,
+      "1-2ms": 0.050180100835859776
+     },
+     "n_gaps": 65,
+     "largest_gaps": [
+      [
+       0.01547060813754797,
+       1.7718463959172368
+      ],
+      [
+       0.014660843648016453,
+       4.0110065676271915
+      ],
+      [
+       0.014583948068320751,
+       0.007037046365439892
+      ],
+      [
+       0.014470603317022324,
+       3.55897647049278
+      ],
+      [
+       0.014079656451940536,
+       2.6732584182173014
+      ],
+      [
+       0.013751975260674953,
+       1.3211164977401495
+      ],
+      [
+       0.011904477141797543,
+       1.299687810242176
+      ],
+      [
+       0.011666877195239067,
+       1.7509304787963629
+      ],
+      [
+       0.010069428943097591,
+       5.544774251058698
+      ],
+      [
+       0.00986731518059969,
+       9.020764570683241
+      ],
+      [
+       0.009029102511703968,
+       3.991736324504018
+      ],
+      [
+       0.008538797497749329,
+       2.6551678916439414
+      ],
+      [
+       0.008433259092271328,
+       5.529491421766579
+      ],
+      [
+       0.008177482523024082,
+       3.5409806966781616
+      ],
+      [
+       0.007355271838605404,
+       1.2835358204320073
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.9084671810269356,
+       1.2835358204320073
+      ],
+      [
+       1.2908910922706127,
+       1.299687810242176
+      ],
+      [
+       1.3115922873839736,
+       1.3211164977401495
+      ],
+      [
+       1.3348684730008245,
+       1.344916332513094
+      ],
+      [
+       1.36882727406919,
+       1.7509304787963629
+      ],
+      [
+       1.762597355991602,
+       1.7718463959172368
+      ],
+      [
+       1.7873170040547848,
+       1.7974879378452897
+      ],
+      [
+       1.8141074478626251,
+       1.8939388394355774
+      ],
+      [
+       1.8987986091524363,
+       1.9127884740009904
+      ],
+      [
+       1.9241457488387823,
+       2.2201807303354144
+      ],
+      [
+       2.2719255117699504,
+       2.2794798547402024
+      ],
+      [
+       2.2815587781369686,
+       2.6551678916439414
+      ],
+      [
+       2.6637066891416907,
+       2.6732584182173014
+      ],
+      [
+       2.687338074669242,
+       2.697660081088543
+      ],
+      [
+       2.7092754365876317,
+       3.1025961097329855
+      ],
+      [
+       3.1583982249721885,
+       3.5409806966781616
+      ],
+      [
+       3.5491581792011857,
+       3.55897647049278
+      ],
+      [
+       3.5734470738098025,
+       3.5843972116708755
+      ],
+      [
+       3.605653832666576,
+       3.991736324504018
+      ],
+      [
+       4.000765427015722,
+       4.0110065676271915
+      ],
+      [
+       4.025667411275208,
+       4.036563852801919
+      ],
+      [
+       4.048982510343194,
+       4.459069828502834
+      ],
+      [
+       4.487492504529655,
+       4.88727742806077
+      ],
+      [
+       4.950281688943505,
+       5.345535786822438
+      ],
+      [
+       5.412796708755195,
+       5.529491421766579
+      ],
+      [
+       5.5379246808588505,
+       5.544774251058698
+      ],
+      [
+       5.554843680001795,
+       5.852103096432984
+      ],
+      [
+       5.854695303365588,
+       6.256653371267021
+      ],
+      [
+       6.300980477593839,
+       6.709409107454121
+      ],
+      [
+       6.7535497499629855,
+       7.154130659997463
+      ],
+      [
+       7.203911459073424,
+       7.614571141079068
+      ],
+      [
+       7.645266178995371,
+       8.044653224758804
+      ],
+      [
+       8.10168535914272,
+       8.50454958435148
+      ],
+      [
+       8.59134850744158,
+       8.910026350989938
+      ],
+      [
+       8.915586989372969,
+       8.92306555621326
+      ],
+      [
+       8.937055648304522,
+       9.020764570683241
+      ]
+     ]
+    },
+    "actor_update_ann": {
+     "start_rel_ann": 9.115316219627857,
+     "end_rel_ann": 36.84878433216363,
+     "wall_s": 27.733468112535775,
+     "compute_union_s": 20.53632909990847,
+     "comm_union_s": 5.942536437883973,
+     "memcpy_memset_union_s": 0.08801266551017761,
+     "busy_union_s": 26.5657889097929,
+     "idle_s": 1.1676792027428746,
+     "compute_wall_pct": 74.04890371653832,
+     "comm_wall_pct": 21.427310907422694,
+     "busy_wall_pct": 95.78963872096807,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.02680189162492752,
+      "memcpy": 0.06121077388525009,
+      "comm": 5.942536437883973,
+      "elementwise": 1.6062751961871982,
+      "other": 2.112183560617268,
+      "norm": 0.09998312592506409,
+      "gemm": 43.47094476222992,
+      "gdn": 0.5497387368232012,
+      "triton_other": 0.07737459894269705
+     },
+     "sum_wall_pct": {
+      "memset": 0.09664096648919587,
+      "memcpy": 0.22071085245044517,
+      "comm": 21.427310907422694,
+      "elementwise": 5.791829531270009,
+      "other": 7.616009480121753,
+      "norm": 0.3605143270194571,
+      "gemm": 156.74543330042687,
+      "gdn": 1.9822213889459948,
+      "triton_other": 0.2789935922500909
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       15.384797003120184
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       4.124974801205099
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       3.908702390268445
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       3.08331604860723
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       2.531858869828284
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.8447244288399816
+      ],
+      [
+       "ncclDevKernel_AllReduce_f32_TREE(ncclDevKernelArgsStorage<4096ul>)",
+       1.8175616366788745
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       1.6186742214486003
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.6109978845342994
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       1.5031683538109064
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       1.4156349450349808
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, false, false, 9, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.0808058949187398
+      ]
+     ],
+     "gaps_wall_s": {
+      "10-50ms": 0.096727279946208,
+      "1-2ms": 0.07556247152388096,
+      "2-10ms": 0.028492403216660023
+     },
+     "n_gaps": 81,
+     "largest_gaps": [
+      [
+       0.018536578863859177,
+       0.012967607006430626
+      ],
+      [
+       0.018238077871501446,
+       13.927986409515142
+      ],
+      [
+       0.014746125787496567,
+       9.34577394835651
+      ],
+      [
+       0.01262824609875679,
+       0.0
+      ],
+      [
+       0.012059646658599377,
+       3.0242881746962667
+      ],
+      [
+       0.0103914150968194,
+       1.3146803807467222
+      ],
+      [
+       0.010127189569175243,
+       25.901228786446154
+      ],
+      [
+       0.006180095486342907,
+       3.044405560940504
+      ],
+      [
+       0.005256762728095055,
+       20.90582389291376
+      ],
+      [
+       0.0036962414160370827,
+       6.797134741209447
+      ],
+      [
+       0.0030776793137192726,
+       25.897930754348636
+      ],
+      [
+       0.002973455935716629,
+       6.7931788470596075
+      ],
+      [
+       0.002794831059873104,
+       13.92512162681669
+      ],
+      [
+       0.0024953093379735947,
+       3.0517351031303406
+      ],
+      [
+       0.002018027938902378,
+       20.828283553943038
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.9125824449583888,
+       1.3146154191344976
+      ],
+      [
+       1.3250717958435416,
+       2.0787876527756453
+      ],
+      [
+       2.08265068102628,
+       3.0242881746962667
+      ],
+      [
+       3.036347821354866,
+       3.044405560940504
+      ],
+      [
+       3.054230412468314,
+       3.3243238544091582
+      ],
+      [
+       3.3605511048808694,
+       4.528817059472203
+      ],
+      [
+       4.7258704686537385,
+       5.936545945703983
+      ],
+      [
+       6.136776331812143,
+       6.7931788470596075
+      ],
+      [
+       6.8008309826254845,
+       7.348380756564438
+      ],
+      [
+       7.543351756408811,
+       8.747579728253186
+      ],
+      [
+       8.927166071720421,
+       9.34577394835651
+      ],
+      [
+       9.360520074144006,
+       10.168364540673792
+      ],
+      [
+       10.35571639612317,
+       11.578904481604695
+      ],
+      [
+       11.75256055407226,
+       12.94619099330157
+      ],
+      [
+       13.191799599677324,
+       13.92512162681669
+      ],
+      [
+       13.946224487386644,
+       14.402786512859166
+      ],
+      [
+       14.619926939718425,
+       15.824524614959955
+      ],
+      [
+       16.045182052068412,
+       17.2507619317621
+      ],
+      [
+       17.506618560291827,
+       18.720495281741023
+      ],
+      [
+       18.92624937929213,
+       20.109613257460296
+      ],
+      [
+       20.429866538383067,
+       20.828283553943038
+      ],
+      [
+       20.830329005606472,
+       20.90582389291376
+      ],
+      [
+       20.911080655641854,
+       21.668032207526267
+      ],
+      [
+       21.81412099953741,
+       22.999002582393587
+      ],
+      [
+       23.250379313714802,
+       24.453256393782794
+      ],
+      [
+       24.69786259997636,
+       25.893397162668407
+      ]
+     ]
+    },
+    "mini_batch0_ann": {
+     "start_rel_ann": 9.12634493317455,
+     "end_rel_ann": 36.84796175174415,
+     "wall_s": 27.7216168185696,
+     "compute_union_s": 20.53632909990847,
+     "comm_union_s": 5.942536437883973,
+     "memcpy_memset_union_s": 0.08794140070676804,
+     "busy_union_s": 26.56571764498949,
+     "idle_s": 1.15589917358011,
+     "compute_wall_pct": 74.08056043164123,
+     "comm_wall_pct": 21.436471316865276,
+     "busy_wall_pct": 95.83033276469712,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "memset": 0.026730626821517944,
+      "memcpy": 0.06121077388525009,
+      "comm": 5.942536437883973,
+      "elementwise": 1.6062751961871982,
+      "other": 2.112183560617268,
+      "norm": 0.09998312592506409,
+      "gemm": 43.47094476222992,
+      "gdn": 0.5497387368232012,
+      "triton_other": 0.07737459894269705
+     },
+     "sum_wall_pct": {
+      "memset": 0.09642520851674195,
+      "memcpy": 0.22080520875047752,
+      "comm": 21.436471316865276,
+      "elementwise": 5.794305601653143,
+      "other": 7.619265407356763,
+      "norm": 0.360668450831805,
+      "gemm": 156.8124436851406,
+      "gdn": 1.9830688102396439,
+      "triton_other": 0.2791128650579533
+     },
+     "top_kernels": [
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8::Params)",
+       15.384797003120184
+      ],
+      [
+       "ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)",
+       4.124974801205099
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8::Params)",
+       3.908702390268445
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8::Params)",
+       3.08331604860723
+      ],
+      [
+       "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)",
+       2.531858869828284
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.8447244288399816
+      ],
+      [
+       "ncclDevKernel_AllReduce_f32_TREE(ncclDevKernelArgsStorage<4096ul>)",
+       1.8175616366788745
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN",
+       1.6186742214486003
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN",
+       1.6109978845342994
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN",
+       1.5031683538109064
+      ],
+      [
+       "nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN",
+       1.4156349450349808
+      ],
+      [
+       "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, false, false, 9, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16 const>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>)",
+       1.0808058949187398
+      ]
+     ],
+     "gaps_wall_s": {
+      "1-2ms": 0.07673950120806694,
+      "10-50ms": 0.08409903384745121,
+      "2-10ms": 0.028492403216660023
+     },
+     "n_gaps": 81,
+     "largest_gaps": [
+      [
+       0.018536578863859177,
+       0.0019388934597373009
+      ],
+      [
+       0.018238077871501446,
+       13.91695769596845
+      ],
+      [
+       0.014746125787496567,
+       9.334745234809816
+      ],
+      [
+       0.012059646658599377,
+       3.0132594611495733
+      ],
+      [
+       0.0103914150968194,
+       1.303651667200029
+      ],
+      [
+       0.010127189569175243,
+       25.89020007289946
+      ],
+      [
+       0.006180095486342907,
+       3.0333768473938107
+      ],
+      [
+       0.005256762728095055,
+       20.894795179367065
+      ],
+      [
+       0.0036962414160370827,
+       6.786106027662754
+      ],
+      [
+       0.0030776793137192726,
+       25.886902040801942
+      ],
+      [
+       0.002973455935716629,
+       6.782150133512914
+      ],
+      [
+       0.002794831059873104,
+       13.914092913269997
+      ],
+      [
+       0.0024953093379735947,
+       3.0407063895836473
+      ],
+      [
+       0.002018027938902378,
+       20.817254840396345
+      ],
+      [
+       0.001985962502658367,
+       6.773990827612579
+      ]
+     ],
+     "compute_bursts_rel": [
+      [
+       0.9015537314116955,
+       1.3035867055878043
+      ],
+      [
+       1.3140430822968483,
+       2.067758939228952
+      ],
+      [
+       2.0716219674795866,
+       3.0132594611495733
+      ],
+      [
+       3.0253191078081727,
+       3.0333768473938107
+      ],
+      [
+       3.043201698921621,
+       3.313295140862465
+      ],
+      [
+       3.349522391334176,
+       4.51778834592551
+      ],
+      [
+       4.714841755107045,
+       5.92551723215729
+      ],
+      [
+       6.12574761826545,
+       6.782150133512914
+      ],
+      [
+       6.789802269078791,
+       7.337352043017745
+      ],
+      [
+       7.532323042862117,
+       8.736551014706492
+      ],
+      [
+       8.916137358173728,
+       9.334745234809816
+      ],
+      [
+       9.349491360597312,
+       10.157335827127099
+      ],
+      [
+       10.344687682576478,
+       11.567875768058002
+      ],
+      [
+       11.741531840525568,
+       12.935162279754877
+      ],
+      [
+       13.180770886130631,
+       13.914092913269997
+      ],
+      [
+       13.93519577383995,
+       14.391757799312472
+      ],
+      [
+       14.608898226171732,
+       15.813495901413262
+      ],
+      [
+       16.03415333852172,
+       17.239733218215406
+      ],
+      [
+       17.495589846745133,
+       18.70946656819433
+      ],
+      [
+       18.915220665745437,
+       20.098584543913603
+      ],
+      [
+       20.418837824836373,
+       20.817254840396345
+      ],
+      [
+       20.81930029205978,
+       20.894795179367065
+      ],
+      [
+       20.90005194209516,
+       21.657003493979573
+      ],
+      [
+       21.803092285990715,
+       22.987973868846893
+      ],
+      [
+       23.23935060016811,
+       24.4422276802361
+      ],
+      [
+       24.686833886429667,
+       25.882368449121714
+      ]
+     ]
+    },
+    "update_weights_ann": {
+     "start_rel_ann": 36.89900987315923,
+     "end_rel_ann": 38.26872761640698,
+     "wall_s": 1.3697177432477474,
+     "compute_union_s": 0,
+     "comm_union_s": 0.058925813995301723,
+     "memcpy_memset_union_s": 0.004006550647318363,
+     "busy_union_s": 0.06293236464262009,
+     "idle_s": 1.3067853786051273,
+     "compute_wall_pct": 0.0,
+     "comm_wall_pct": 4.302040642007185,
+     "busy_wall_pct": 4.5945498591119005,
+     "compute_comm_overlap_s": 0.0,
+     "sum_kernel_s": {
+      "comm": 0.058925813995301723,
+      "memcpy": 0.004006550647318363
+     },
+     "sum_wall_pct": {
+      "comm": 4.302040642007185,
+      "memcpy": 0.2925092171047155
+     },
+     "top_kernels": [
+      [
+       "ncclDevKernel_Broadcast_RING(ncclDevKernelArgsStorage<4096ul>)",
+       0.058925813995301723
+      ],
+      [
+       "Memcpy DtoH (Device -> Pageable)",
+       0.0029763616621494293
+      ],
+      [
+       "Memcpy HtoD (Pageable -> Device)",
+       0.0010301889851689339
+      ]
+     ],
+     "gaps_wall_s": {
+      ">=50ms": 0.7771800588816404,
+      "2-10ms": 0.17743663862347603,
+      "1-2ms": 0.25701788160949945,
+      "10-50ms": 0.04245978407561779
+     },
+     "n_gaps": 243,
+     "largest_gaps": [
+      [
+       0.7771800588816404,
+       0.0
+      ],
+      [
+       0.02980416640639305,
+       1.3399135768413544
+      ],
+      [
+       0.012655617669224739,
+       0.9280146677047014
+      ],
+      [
+       0.005686173215508461,
+       0.7904678722843528
+      ],
+      [
+       0.00445976760238409,
+       0.9428009521216154
+      ],
+      [
+       0.004334934055805206,
+       1.2472084555774927
+      ],
+      [
+       0.003720051608979702,
+       1.2150910403579473
+      ],
+      [
+       0.003306834027171135,
+       1.2302448470145464
+      ],
+      [
+       0.003250928595662117,
+       0.8878910345956683
+      ],
+      [
+       0.0031996332108974457,
+       1.257688669487834
+      ],
+      [
+       0.0031849462538957596,
+       0.8223065650090575
+      ],
+      [
+       0.003156912513077259,
+       0.825808472931385
+      ],
+      [
+       0.003050832077860832,
+       0.8941776268184185
+      ],
+      [
+       0.0030362075194716454,
+       1.2544024772942066
+      ],
+      [
+       0.003016398288309574,
+       1.070765906944871
+      ]
+     ],
+     "compute_bursts_rel": []
+    }
+   },
+   "marker_offset": 1790857026.262129
+  }
+ }
+}
+
