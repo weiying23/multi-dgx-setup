@@ -9272,3 +9272,681 @@ Interpretation (direct values + code/mechanism inference):
 - Single-call MoE pair costs 6.704 ms (4.447 + 2.257, derived), far larger than LoRA shrink+expand (~28.5 us total) and GDN packed decode (~0.454 ms) in these shapes. This is consistent with the earlier torch trace showing MoE = 72.0% of decode compute-kernel busy time, dense GEMM 21.8%, GDN 2.6%, LoRA 1.4%.
 - ncu SOL percentages show low SM compute utilization (3-7%) for all three categories and modest memory throughput (1.85-13.09% of peak in this basic-set metric), especially tiny LoRA grids (<1 wave/SM) and decode GDN; MoE launches have large grids (3072/4608 blocks) but only ~8.3% achieved occupancy. These are component-shape observations, not end-to-end GPU utilization; DRAM-specific percentage is not separately exposed by the basic CSV used here, so no DRAM-only claim is made.
 - Reports saved: ncu_decode_20261223/reports/{moe,lora_shrink,lora_expand,gdn,gdn_packed}.csv.
+
+================================================================================
+RUN: acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+
+--- mtp_overrides.txt ---
+actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+KV_CACHE_BYTES=2818572288
+
+--- command.txt ---
+run=acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=2
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819 -e SEED=42 -e TOTAL_STEPS=2 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=2818572288 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{_target_:verl.workers.config.MtpConfig\,enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T06:48:22Z
+
+--- end_utc.txt ---
+2026-12-23T07:02:14Z
+
+--- exit-code ---
+0
+
+--- acceptance-exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.89, "node2": 102.32, "node3": 109.06}, "max": 109.06}
+
+--- status.txt ---
+2026-12-23T07:02:14Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- vu_restore_sha.txt ---
+node1 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node2 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node3 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+
+--- vu_patched_sha.txt ---
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+
+--- mtp_kv2625_analysis.txt ---
+2026-12-23 MTP kv2625 final analysis (Qwen3.5-122B-A10B PP3, 18 requests x cap384, 9/9/0)
+
+Direct measured:
+- Baseline acc122b-kv175-steady18pp-pool8x1-20261222-045744 step6-20 mean: gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s, tokens 8111.07, throughput 18.4352; peak 107.84/99.73/104.06 GiB.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819 (2 steps): rc0 strict=true peak 108.89/102.32/109.06 GiB; KV cache 9,581 tokens / 18.71x; step2 gen 110.656, oldlog 8.738, update 26.739, step 147.136 s.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437 (20 steps): completed 20/20 steps; peak 109.40/99.89/113.27 GiB; node3 exceeded 112.0 GiB at 09:46Z (watchdog wd=2, wrapper rc=1; stop JSON job_id empty, job ran to 10:01Z). step6-20 mean: gen 108.871 s, old_log_prob 8.830 s, update_actor 26.897 s, step 145.598 s, tokens 8084.73, throughput 18.5071.
+- Relative to baseline: gen -0.95%, old_log_prob -0.45%, update_actor +0.18%, step -0.74%, throughput +0.39%. No net benefit.
+- MTP kv2625 parity acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220: rc0 strict=true peak 109.53/100.69/107.02 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- MTP kv2625 full-answer acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155: 24/24=100%, all 24 boxed, chars 379-2054 mean 886.375, peak 108.65/100.18/110.11 GiB, rc0; teardown EngineDeadError -> strict=false.
+- Acceptance (kv175 stats run 053215, same MTP config): accepted 3149/drafted 3363 = 93.64%, mean acceptance length 1.936. kv2625 20-step did not enable vLLM stats.
+
+Scheduler log counts (direct from pp_sched.node1.log):
+- Baseline decode forward calls 15,340; decode scheduled tokens 131,446; avg 8.57 token/call.
+- MTP kv2625 decode forward calls 8,065 (52.6% of baseline); decode scheduled tokens 135,660 (+3.2%); avg 16.82 token/call (1.96x, 2 token/request).
+- All active forwards incl prefill: baseline 15,434 calls/161,888 tokens; MTP 8,167 calls/166,176 tokens (+2.65% tokens, 52.9% calls).
+- Acceptance 1.936 predicts decode call ratio 1/1.936=51.7%; measured 52.6%, so step reduction materialized.
+
+Derived / mechanism inference:
+- gen time ratio 108.871/109.915=0.9905; per-decode-forward cost ratio approx 0.9905/(8065/15340)=1.884x (all active forward approx 1.87x). Halving calls is canceled by nearly doubled per-call token work.
+- With num_speculative_tokens=1, each decode step schedules draft+bonus verifier tokens (2 per request). Target forward token work nearly doubles; Qwen3.5 decode is dominated by token-scaled MoE/dense compute (ncu microbench MoE pair 6.704 ms; historical trace MoE 72.0%/dense GEMM 21.8%), not fixed per-step latency. MTP draft forward also adds work. Only per-step scheduling/PP sync/kernel-launch fixed overhead is halved, giving ~1% gen gain.
+- Conclusion: token-work-bound workload; MTP step reduction cancels with verification token-cost increase. Plus 20-step peak 113.27 GiB >112.0 GiB gate and strict=false accuracy teardown, so reject; keep MTP off.
+
+
+================================================================================
+RUN: acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+
+--- mtp_overrides.txt ---
+actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+KV_CACHE_BYTES=2818572288
+
+--- command.txt ---
+run=acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=2818572288 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{_target_:verl.workers.config.MtpConfig\,enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T09:04:40Z
+
+--- end_utc.txt ---
+2026-12-23T10:01:56Z
+
+--- exit-code ---
+1
+
+--- acceptance-exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 109.4, "node2": 99.89, "node3": 113.27}, "max": 113.27}
+
+--- status.txt ---
+2026-12-23T10:01:56Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- vu_restore_sha.txt ---
+node1 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node2 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node3 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+
+--- vu_patched_sha.txt ---
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+
+--- watchdog-stop.json ---
+{
+  "run": "acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437",
+  "action": "ray_job_stop",
+  "job_id": "",
+  "red_line_gib": 112.0,
+  "breach": {
+    "node3": 112.79178237915039
+  },
+  "peak_gib": {
+    "node1": 109.1876220703125,
+    "node2": 99.89037704467773,
+    "node3": 112.79178237915039
+  },
+  "time": "2026-12-23T09:46:28Z"
+}
+
+--- mtp_kv2625_analysis.txt ---
+2026-12-23 MTP kv2625 final analysis (Qwen3.5-122B-A10B PP3, 18 requests x cap384, 9/9/0)
+
+Direct measured:
+- Baseline acc122b-kv175-steady18pp-pool8x1-20261222-045744 step6-20 mean: gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s, tokens 8111.07, throughput 18.4352; peak 107.84/99.73/104.06 GiB.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819 (2 steps): rc0 strict=true peak 108.89/102.32/109.06 GiB; KV cache 9,581 tokens / 18.71x; step2 gen 110.656, oldlog 8.738, update 26.739, step 147.136 s.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437 (20 steps): completed 20/20 steps; peak 109.40/99.89/113.27 GiB; node3 exceeded 112.0 GiB at 09:46Z (watchdog wd=2, wrapper rc=1; stop JSON job_id empty, job ran to 10:01Z). step6-20 mean: gen 108.871 s, old_log_prob 8.830 s, update_actor 26.897 s, step 145.598 s, tokens 8084.73, throughput 18.5071.
+- Relative to baseline: gen -0.95%, old_log_prob -0.45%, update_actor +0.18%, step -0.74%, throughput +0.39%. No net benefit.
+- MTP kv2625 parity acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220: rc0 strict=true peak 109.53/100.69/107.02 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- MTP kv2625 full-answer acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155: 24/24=100%, all 24 boxed, chars 379-2054 mean 886.375, peak 108.65/100.18/110.11 GiB, rc0; teardown EngineDeadError -> strict=false.
+- Acceptance (kv175 stats run 053215, same MTP config): accepted 3149/drafted 3363 = 93.64%, mean acceptance length 1.936. kv2625 20-step did not enable vLLM stats.
+
+Scheduler log counts (direct from pp_sched.node1.log):
+- Baseline decode forward calls 15,340; decode scheduled tokens 131,446; avg 8.57 token/call.
+- MTP kv2625 decode forward calls 8,065 (52.6% of baseline); decode scheduled tokens 135,660 (+3.2%); avg 16.82 token/call (1.96x, 2 token/request).
+- All active forwards incl prefill: baseline 15,434 calls/161,888 tokens; MTP 8,167 calls/166,176 tokens (+2.65% tokens, 52.9% calls).
+- Acceptance 1.936 predicts decode call ratio 1/1.936=51.7%; measured 52.6%, so step reduction materialized.
+
+Derived / mechanism inference:
+- gen time ratio 108.871/109.915=0.9905; per-decode-forward cost ratio approx 0.9905/(8065/15340)=1.884x (all active forward approx 1.87x). Halving calls is canceled by nearly doubled per-call token work.
+- With num_speculative_tokens=1, each decode step schedules draft+bonus verifier tokens (2 per request). Target forward token work nearly doubles; Qwen3.5 decode is dominated by token-scaled MoE/dense compute (ncu microbench MoE pair 6.704 ms; historical trace MoE 72.0%/dense GEMM 21.8%), not fixed per-step latency. MTP draft forward also adds work. Only per-step scheduling/PP sync/kernel-launch fixed overhead is halved, giving ~1% gen gain.
+- Conclusion: token-work-bound workload; MTP step reduction cancels with verification token-cost increase. Plus 20-step peak 113.27 GiB >112.0 GiB gate and strict=false accuracy teardown, so reject; keep MTP off.
+
+
+================================================================================
+RUN: acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=18 actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+
+--- mtp_overrides.txt ---
+actor_rollout_ref.rollout.n=18 actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+KV_CACHE_BYTES=2818572288
+
+--- command.txt ---
+run=acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed18.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=2818572288 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=18\ actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{_target_:verl.workers.config.MtpConfig\,enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed18.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T10:02:23Z
+
+--- end_utc.txt ---
+2026-12-23T10:11:29Z
+
+--- exit-code ---
+0
+
+--- acceptance-exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 109.53, "node2": 100.69, "node3": 107.02}, "max": 109.53}
+
+--- status.txt ---
+2026-12-23T10:11:29Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- vu_restore_sha.txt ---
+node1 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node2 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node3 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+
+--- vu_patched_sha.txt ---
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+
+--- parity_compare.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+PARITY PASS worst_delta {}
+
+--- mtp_kv2625_analysis.txt ---
+2026-12-23 MTP kv2625 final analysis (Qwen3.5-122B-A10B PP3, 18 requests x cap384, 9/9/0)
+
+Direct measured:
+- Baseline acc122b-kv175-steady18pp-pool8x1-20261222-045744 step6-20 mean: gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s, tokens 8111.07, throughput 18.4352; peak 107.84/99.73/104.06 GiB.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819 (2 steps): rc0 strict=true peak 108.89/102.32/109.06 GiB; KV cache 9,581 tokens / 18.71x; step2 gen 110.656, oldlog 8.738, update 26.739, step 147.136 s.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437 (20 steps): completed 20/20 steps; peak 109.40/99.89/113.27 GiB; node3 exceeded 112.0 GiB at 09:46Z (watchdog wd=2, wrapper rc=1; stop JSON job_id empty, job ran to 10:01Z). step6-20 mean: gen 108.871 s, old_log_prob 8.830 s, update_actor 26.897 s, step 145.598 s, tokens 8084.73, throughput 18.5071.
+- Relative to baseline: gen -0.95%, old_log_prob -0.45%, update_actor +0.18%, step -0.74%, throughput +0.39%. No net benefit.
+- MTP kv2625 parity acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220: rc0 strict=true peak 109.53/100.69/107.02 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- MTP kv2625 full-answer acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155: 24/24=100%, all 24 boxed, chars 379-2054 mean 886.375, peak 108.65/100.18/110.11 GiB, rc0; teardown EngineDeadError -> strict=false.
+- Acceptance (kv175 stats run 053215, same MTP config): accepted 3149/drafted 3363 = 93.64%, mean acceptance length 1.936. kv2625 20-step did not enable vLLM stats.
+
+Scheduler log counts (direct from pp_sched.node1.log):
+- Baseline decode forward calls 15,340; decode scheduled tokens 131,446; avg 8.57 token/call.
+- MTP kv2625 decode forward calls 8,065 (52.6% of baseline); decode scheduled tokens 135,660 (+3.2%); avg 16.82 token/call (1.96x, 2 token/request).
+- All active forwards incl prefill: baseline 15,434 calls/161,888 tokens; MTP 8,167 calls/166,176 tokens (+2.65% tokens, 52.9% calls).
+- Acceptance 1.936 predicts decode call ratio 1/1.936=51.7%; measured 52.6%, so step reduction materialized.
+
+Derived / mechanism inference:
+- gen time ratio 108.871/109.915=0.9905; per-decode-forward cost ratio approx 0.9905/(8065/15340)=1.884x (all active forward approx 1.87x). Halving calls is canceled by nearly doubled per-call token work.
+- With num_speculative_tokens=1, each decode step schedules draft+bonus verifier tokens (2 per request). Target forward token work nearly doubles; Qwen3.5 decode is dominated by token-scaled MoE/dense compute (ncu microbench MoE pair 6.704 ms; historical trace MoE 72.0%/dense GEMM 21.8%), not fixed per-step latency. MTP draft forward also adds work. Only per-step scheduling/PP sync/kernel-launch fixed overhead is halved, giving ~1% gen gain.
+- Conclusion: token-work-bound workload; MTP step reduction cancels with verification token-cost increase. Plus 20-step peak 113.27 GiB >112.0 GiB gate and strict=false accuracy teardown, so reject; keep MTP off.
+
+
+================================================================================
+RUN: acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=1 algorithm.grpo_adv_epsilon=1.0 actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+
+--- mtp_overrides.txt ---
+actor_rollout_ref.rollout.n=1 algorithm.grpo_adv_epsilon=1.0 actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+KV_CACHE_BYTES=2818572288
+
+--- command.txt ---
+run=acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=1536
+temperature=0.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=1792
+max_num_batched_tokens=512
+prompts_per_step=24
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=1536 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=1792 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=24 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=0.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=6 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=2818572288 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=1\ algorithm.grpo_adv_epsilon=1.0\ actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{_target_:verl.workers.config.MtpConfig\,enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T10:12:00Z
+
+--- end_utc.txt ---
+2026-12-23T10:29:15Z
+
+--- exit-code ---
+0
+
+--- acceptance-exit-code ---
+0
+
+--- peaks.json ---
+{"strict": false, "peak": {"node1": 108.65, "node2": 100.18, "node3": 110.11}, "max": 110.11}
+
+--- status.txt ---
+2026-12-23T10:29:15Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- vu_restore_sha.txt ---
+node1 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node2 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node3 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+
+--- vu_patched_sha.txt ---
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+
+--- accuracy.json ---
+{
+  "rows": 24,
+  "correct": 24,
+  "accuracy": 1.0,
+  "by_score": {
+    "1.0": 24
+  },
+  "mean_output_chars": 886.375,
+  "min_output_chars": 379,
+  "max_output_chars": 2054,
+  "outputs_with_boxed": 24,
+  "per_row": [
+    {
+      "uid": "083e1005-82a6-4cc3-927b-35361ca87a34_0_0",
+      "score": 1.0,
+      "chars": 567,
+      "tail": "mes 89$$\n$$= 7120 + 445$$\n$$= 7565$$\n\n**结论**\n新长方形的面积是 $7565$ 平方厘米。\n\n\\boxed{7565}"
+    },
+    {
+      "uid": "0acb1f82-d697-4ec1-9325-43fb5165aff8_0_0",
+      "score": 1.0,
+      "chars": 613,
+      "tail": "imes 0.7 = 924 $$\n计算结果与题目已知条件一致，答案正确。\n\n**5. 最终结论**\n该商品的原价是 1320 元。\n\n\\boxed{1320}"
+    },
+    {
+      "uid": "0cfc0499-7231-4d9f-9213-d68bffb3eced_0_0",
+      "score": 1.0,
+      "chars": 1380,
+      "tail": "8, 12, 24\n*   28 的因数：1, 2, 4, 7, 14, 28\n它们没有大于 1 的公共因数，所以 2 确实是最大公约数。\n\n\\boxed{2}"
+    },
+    {
+      "uid": "34ef5753-0974-4221-add0-5d8267c10ab8_0_0",
+      "score": 1.0,
+      "chars": 535,
+      "tail": " 已经是最简分数。\n\n题目要求若为整数或小数直接写出，若为分数用最简分数表示。这里 $101.25$ 是有限小数，可以直接写出。\n\n\\boxed{101.25}"
+    },
+    {
+      "uid": "482d0ee0-3526-42da-8b20-0e37fe9a797d_0_0",
+      "score": 1.0,
+      "chars": 2054,
+      "tail": "0\n\n计算无误。\n\n**最终结果**\n$$ 11 \\times 22 \\times 20 \\times 14 = 67760 $$\n\n\\boxed{67760}"
+    },
+    {
+      "uid": "62ca1770-f9d6-47a9-821c-3f315765bdde_0_0",
+      "score": 1.0,
+      "chars": 1105,
+      "tail": " + 264 = 1144 $$\n    结果与题目给出的售价一致，计算正确。\n\n### 最终结论\n\n该商品的原价是 1760 元。\n\n\\boxed{1760}"
+    },
+    {
+      "uid": "6e0a4a52-2f1d-41f8-98b0-48cf94b4d570_0_0",
+      "score": 1.0,
+      "chars": 963,
+      "tail": " 62.9 \\times 10 = 629 $$\n计算结果与题目中的售价一致，答案正确。\n\n**结论**\n该商品的原价是 740 元。\n\n\\boxed{740}"
+    },
+    {
+      "uid": "71e520f0-7922-4f21-bdb5-21ec0d7e7ad8_0_0",
+      "score": 1.0,
+      "chars": 548,
+      "tail": "83)\n 3320  (40 * 83)\n ----\n 3901\n```\n\n**结论**\n新长方形的面积是 $3901$ 平方厘米。\n\n\\boxed{3901}"
+    },
+    {
+      "uid": "723bfd2c-a7ac-4eab-8fce-8b62b165ffe2_0_0",
+      "score": 1.0,
+      "chars": 379,
+      "tail": "4 \\frac{1}{4}$$\n\n题目要求若为小数直接写出，若为分数用最简分数表示。$144.25$ 是有限小数，可以直接写出。\n\n\\boxed{144.25}"
+    },
+    {
+      "uid": "7ac73662-f608-4995-9db7-53fb15236e69_0_0",
+      "score": 1.0,
+      "chars": 1250,
+      "tail": ", 49\n    *   22 的因数：1, 2, 11, 22\n    *   它们没有大于 1 的公因数，因此 3 确实是最大公约数。\n\n\\boxed{3}"
+    },
+    {
+      "uid": "7cb5179b-669e-41a5-8484-200baa35e3e2_0_0",
+      "score": 1.0,
+      "chars": 486,
+      "tail": "$$\\frac{266}{4} = \\frac{133}{2} = 66.5$$\n\n**结论**\n这 4 个数的平均数是 66.5。\n\n\\boxed{66.5}"
+    },
+    {
+      "uid": "7d0d812c-3308-4588-a3ca-d92ee9fdbbd7_0_0",
+      "score": 1.0,
+      "chars": 744,
+      "tail": " 52$\n  - 总腿数：$176 + 52 = 228$\n  \n计算结果与题目条件完全吻合。\n\n### 结论\n兔子的数量是 44 只。\n\n\\boxed{44}"
+    },
+    {
+      "uid": "7e05498a-1623-42ab-9f2b-b097300ca56a_0_0",
+      "score": 1.0,
+      "chars": 518,
+      "tail": "3.5$ 有一位小数，所以结果向左移动一位小数点：\n    $$399.0$$\n\n**4. 最终结果**\n汽车共行驶了 399 千米。\n\n\\boxed{399}"
+    },
+    {
+      "uid": "858b3792-34c7-45c0-8cc4-cd6a248d4099_0_0",
+      "score": 1.0,
+      "chars": 937,
+      "tail": "+ 3) = 1200 + 480 + 36 = 1716 $$\n\n### 结论\n\n22、12 和 13 的最小公倍数是 1716。\n\n\\boxed{1716}"
+    },
+    {
+      "uid": "a3af5687-9cfa-43f3-97c7-9cbf6d6984bb_0_0",
+      "score": 1.0,
+      "chars": 1052,
+      "tail": "    $$90 \\div 2 = 45 \\text{ (只)}$$\n\n### 结论\n\n通过上述两种方法计算，兔子的数量均为 45 只。\n\n\\boxed{45}"
+    },
+    {
+      "uid": "b45b96bf-b1f5-448c-8c2b-07da7f9d8ccf_0_0",
+      "score": 1.0,
+      "chars": 1046,
+      "tail": "\n*   $56 \\div 8 = 7$ (整除)\n*   14, 5, 7 互质（没有大于 1 的公因数），因此 8 确实是最大公约数。\n\n\\boxed{8}"
+    },
+    {
+      "uid": "c36cb9b0-95ff-4532-b180-857fe559d905_0_0",
+      "score": 1.0,
+      "chars": 964,
+      "tail": "4$）。\n因此，$\\frac{47}{80}$ 已经是最简分数。\n\n**最终结论**\n计算结果为 $\\frac{47}{80}$。\n\n\\boxed{47/80}"
+    },
+    {
+      "uid": "c7ac981c-5b85-4531-9938-67b1eaa49d2d_0_0",
+      "score": 1.0,
+      "chars": 1852,
+      "tail": "：\n$1595 + 12760 = 14355$\n$14355 + 95700 = 110055$\n\n最终结果为 110055。\n\n\\boxed{110055}"
+    },
+    {
+      "uid": "cf8decdb-c09d-402b-a262-82df1f06ff40_0_0",
+      "score": 1.0,
+      "chars": 1093,
+      "tail": " 9)\n 2520  (126 * 20)\n-----\n 3654\n\n**结论**\n\n29、7 和 18 的最小公倍数是 3654。\n\n\\boxed{3654}"
+    },
+    {
+      "uid": "d7f9bd5d-09b4-40b8-8313-4c1a00ab6b88_0_0",
+      "score": 1.0,
+      "chars": 542,
+      "tail": "5670$  ($63 \\times 90$)\n-----\n$5796$\n\n**结论**\n新长方形的面积是 $5796$ 平方厘米。\n\n\\boxed{5796}"
+    },
+    {
+      "uid": "dec12944-10ae-4518-99c7-58dc738d8873_0_0",
+      "score": 1.0,
+      "chars": 622,
+      "tail": "7470$  ($90 \\times 83$)\n-----\n$8217$\n\n**结论**\n新长方形的面积是 $8217$ 平方厘米。\n\n\\boxed{8217}"
+    },
+    {
+      "uid": "f9f921e5-8ac4-4200-8686-2b366fc2a625_0_0",
+      "score": 1.0,
+      "chars": 463,
+      "tail": "  ($41 \\times 2$)\n-------\n$102.5$\n\n**4. 得出结论**\n汽车共行驶了 $102.5$ 千米。\n\n\\boxed{102.5}"
+    },
+    {
+      "uid": "fa3673be-6532-4ddf-bf0f-e64d286b462c_0_0",
+      "score": 1.0,
+      "chars": 934,
+      "tail": " - 413 = 0$\n    *   商的个位是 $7$。\n\n所以：\n$$ x = 917 $$\n\n**结论**\n这个数是 917。\n\n\\boxed{917}"
+    },
+    {
+      "uid": "fdeb1de5-3757-4b81-8906-eb6e02227f0d_0_0",
+      "score": 1.0,
+      "chars": 626,
+      "tail": " 3)\n 1410  (47 * 30)\n ----\n 1551\n```\n\n**结论**\n新长方形的面积是 $1551$ 平方厘米。\n\n\\boxed{1551}"
+    }
+  ]
+}
+
+--- mtp_kv2625_analysis.txt ---
+2026-12-23 MTP kv2625 final analysis (Qwen3.5-122B-A10B PP3, 18 requests x cap384, 9/9/0)
+
+Direct measured:
+- Baseline acc122b-kv175-steady18pp-pool8x1-20261222-045744 step6-20 mean: gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s, tokens 8111.07, throughput 18.4352; peak 107.84/99.73/104.06 GiB.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819 (2 steps): rc0 strict=true peak 108.89/102.32/109.06 GiB; KV cache 9,581 tokens / 18.71x; step2 gen 110.656, oldlog 8.738, update 26.739, step 147.136 s.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437 (20 steps): completed 20/20 steps; peak 109.40/99.89/113.27 GiB; node3 exceeded 112.0 GiB at 09:46Z (watchdog wd=2, wrapper rc=1; stop JSON job_id empty, job ran to 10:01Z). step6-20 mean: gen 108.871 s, old_log_prob 8.830 s, update_actor 26.897 s, step 145.598 s, tokens 8084.73, throughput 18.5071.
+- Relative to baseline: gen -0.95%, old_log_prob -0.45%, update_actor +0.18%, step -0.74%, throughput +0.39%. No net benefit.
+- MTP kv2625 parity acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220: rc0 strict=true peak 109.53/100.69/107.02 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- MTP kv2625 full-answer acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155: 24/24=100%, all 24 boxed, chars 379-2054 mean 886.375, peak 108.65/100.18/110.11 GiB, rc0; teardown EngineDeadError -> strict=false.
+- Acceptance (kv175 stats run 053215, same MTP config): accepted 3149/drafted 3363 = 93.64%, mean acceptance length 1.936. kv2625 20-step did not enable vLLM stats.
+
+Scheduler log counts (direct from pp_sched.node1.log):
+- Baseline decode forward calls 15,340; decode scheduled tokens 131,446; avg 8.57 token/call.
+- MTP kv2625 decode forward calls 8,065 (52.6% of baseline); decode scheduled tokens 135,660 (+3.2%); avg 16.82 token/call (1.96x, 2 token/request).
+- All active forwards incl prefill: baseline 15,434 calls/161,888 tokens; MTP 8,167 calls/166,176 tokens (+2.65% tokens, 52.9% calls).
+- Acceptance 1.936 predicts decode call ratio 1/1.936=51.7%; measured 52.6%, so step reduction materialized.
+
+Derived / mechanism inference:
+- gen time ratio 108.871/109.915=0.9905; per-decode-forward cost ratio approx 0.9905/(8065/15340)=1.884x (all active forward approx 1.87x). Halving calls is canceled by nearly doubled per-call token work.
+- With num_speculative_tokens=1, each decode step schedules draft+bonus verifier tokens (2 per request). Target forward token work nearly doubles; Qwen3.5 decode is dominated by token-scaled MoE/dense compute (ncu microbench MoE pair 6.704 ms; historical trace MoE 72.0%/dense GEMM 21.8%), not fixed per-step latency. MTP draft forward also adds work. Only per-step scheduling/PP sync/kernel-launch fixed overhead is halved, giving ~1% gen gain.
+- Conclusion: token-work-bound workload; MTP step reduction cancels with verification token-cost increase. Plus 20-step peak 113.27 GiB >112.0 GiB gate and strict=false accuracy teardown, so reject; keep MTP off.
+
+
+================================================================================
+MTP KV2625 FINAL ANALYSIS
+================================================================================
+2026-12-23 MTP kv2625 final analysis (Qwen3.5-122B-A10B PP3, 18 requests x cap384, 9/9/0)
+
+Direct measured:
+- Baseline acc122b-kv175-steady18pp-pool8x1-20261222-045744 step6-20 mean: gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s, tokens 8111.07, throughput 18.4352; peak 107.84/99.73/104.06 GiB.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625-pool8x1-20261223-064819 (2 steps): rc0 strict=true peak 108.89/102.32/109.06 GiB; KV cache 9,581 tokens / 18.71x; step2 gen 110.656, oldlog 8.738, update 26.739, step 147.136 s.
+- MTP kv2625 acc122b-kv2625-steady18mtpkv2625s20-pool8x1-20261223-090437 (20 steps): completed 20/20 steps; peak 109.40/99.89/113.27 GiB; node3 exceeded 112.0 GiB at 09:46Z (watchdog wd=2, wrapper rc=1; stop JSON job_id empty, job ran to 10:01Z). step6-20 mean: gen 108.871 s, old_log_prob 8.830 s, update_actor 26.897 s, step 145.598 s, tokens 8084.73, throughput 18.5071.
+- Relative to baseline: gen -0.95%, old_log_prob -0.45%, update_actor +0.18%, step -0.74%, throughput +0.39%. No net benefit.
+- MTP kv2625 parity acc122b-kv175-prec18-mtpkv2625-pool8x1-20261223-100220: rc0 strict=true peak 109.53/100.69/107.02 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- MTP kv2625 full-answer acc122b-accfull-mtpkv2625-greedy-ext1536-20261223-101155: 24/24=100%, all 24 boxed, chars 379-2054 mean 886.375, peak 108.65/100.18/110.11 GiB, rc0; teardown EngineDeadError -> strict=false.
+- Acceptance (kv175 stats run 053215, same MTP config): accepted 3149/drafted 3363 = 93.64%, mean acceptance length 1.936. kv2625 20-step did not enable vLLM stats.
+
+Scheduler log counts (direct from pp_sched.node1.log):
+- Baseline decode forward calls 15,340; decode scheduled tokens 131,446; avg 8.57 token/call.
+- MTP kv2625 decode forward calls 8,065 (52.6% of baseline); decode scheduled tokens 135,660 (+3.2%); avg 16.82 token/call (1.96x, 2 token/request).
+- All active forwards incl prefill: baseline 15,434 calls/161,888 tokens; MTP 8,167 calls/166,176 tokens (+2.65% tokens, 52.9% calls).
+- Acceptance 1.936 predicts decode call ratio 1/1.936=51.7%; measured 52.6%, so step reduction materialized.
+
+Derived / mechanism inference:
+- gen time ratio 108.871/109.915=0.9905; per-decode-forward cost ratio approx 0.9905/(8065/15340)=1.884x (all active forward approx 1.87x). Halving calls is canceled by nearly doubled per-call token work.
+- With num_speculative_tokens=1, each decode step schedules draft+bonus verifier tokens (2 per request). Target forward token work nearly doubles; Qwen3.5 decode is dominated by token-scaled MoE/dense compute (ncu microbench MoE pair 6.704 ms; historical trace MoE 72.0%/dense GEMM 21.8%), not fixed per-step latency. MTP draft forward also adds work. Only per-step scheduling/PP sync/kernel-launch fixed overhead is halved, giving ~1% gen gain.
+- Conclusion: token-work-bound workload; MTP step reduction cancels with verification token-cost increase. Plus 20-step peak 113.27 GiB >112.0 GiB gate and strict=false accuracy teardown, so reject; keep MTP off.
+
