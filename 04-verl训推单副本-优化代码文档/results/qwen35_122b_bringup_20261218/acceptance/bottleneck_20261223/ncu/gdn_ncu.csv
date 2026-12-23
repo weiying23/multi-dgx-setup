@@ -1,0 +1,17 @@
+==PROF== Connected to process 98 (/usr/bin/python3.12)
+gdn_fp32 {"dtype": "torch.float32", "median_ms": 0.40537600219249725, "min_ms": 0.4028480052947998, "max_ms": 0.41174399852752686, "state_rw_bytes": 75497472, "GBps_state_rw": 186.24060524468146}
+gdn_bf16 {"dtype": "torch.bfloat16", "median_ms": 0.1695519983768463, "min_ms": 0.16687999665737152, "max_ms": 0.18220800161361694, "state_rw_bytes": 37748736, "GBps_state_rw": 222.63810725544886}
+==PROF== Disconnected from process 98
+"ID","Process ID","Process Name","Host Name","Kernel Name","Context","Stream","Block Size","Grid Size","Device","CC","Section Name","Metric Name","Metric Unit","Metric Value"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed","%","13.50"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","gpu__time_duration.sum","ns","328704"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","l1tex__throughput.avg.pct_of_peak_sustained_elapsed","%","8.00"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","lts__t_bytes.sum","byte","76869312"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","lts__throughput.avg.pct_of_peak_sustained_elapsed","%","13.50"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","sm__mem_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed","","n/a"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","sm__pipe_alu_cycles_active.avg.pct_of_peak_sustained_elapsed","%","0.30"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","sm__pipe_fma_cycles_active.avg.pct_of_peak_sustained_elapsed","%","1.77"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","sm__pipe_tc_cycles_active.avg.pct_of_peak_sustained_elapsed","","n/a"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed","%","0"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","sm__throughput.avg.pct_of_peak_sustained_elapsed","%","5.81"
+"0","98","python3.12","127.0.0.1","fused_recurrent_gated_delta_rule_packed_decode_kernel","1","7","(32, 1, 1)","(4, 576, 1)","0","12.1","Command line profiler metrics","sm__warps_active.avg.pct_of_peak_sustained_active","%","21.98"

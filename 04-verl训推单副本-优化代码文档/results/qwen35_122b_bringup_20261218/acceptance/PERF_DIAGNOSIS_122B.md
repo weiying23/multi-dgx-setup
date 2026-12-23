@@ -1,6 +1,6 @@
-# 122B 训练流程性能定位（2026-12-22 更新，已收尾）
+# 122B 训练流程性能定位（2026-12-23 更新，已收尾）
 
-所有数据来自三节点 GB10（每节点 128 GB 统一内存，20 核 aarch64）上的 Qwen3.5-122B-A10B BF16 训练流程，模型按层切成三段流水（PP3），每节点一段。未注明来源的数字均取自各 run 的 `run.log` 逐步指标、调度日志或保留的剖析 trace，run 名见文末。
+所有数据来自三节点 GB10（每节点 128 GB 统一内存，20 核 aarch64）上的 Qwen3.5-122B-A10B BF16 训练流程，模型按层切成三段流水（PP3），每节点一段。未注明来源的数字均取自各 run 的 `run.log` 逐步指标、调度日志或保留的剖析 trace，run 名见文末。 第 2–18 节为历史过程记录；其中“无 ncu/内存带宽无法定量”等旧限制已在第 19 节用单算子 ncu 微基准补齐，最终瓶颈口径以第 19 节为准；合成随机路由与 64-token 局部路由数据已删除。
 
 ## 1. 结论（2026-12-22 更新）
 
@@ -33,7 +33,7 @@
 
 9. **收尾轮结论（2026-12-23，详见第 18 节）：** 18 请求稳态相位 A/B 锁定 **9/9/0**（step6–20 `gen` 109.915 s、单步 146.681 s、峰值 107.84/99.73/104.06 GiB）；P2P 原型 parity 通过但单步慢 3.37%，淘汰；24×384 探测吞吐 +10.29% 但单步慢 20.42%，未采用，保留 18×384；MTP 修复后固定响应 parity PASS、kv175 接受率 93.64%/平均接受长度 1.936，但 kv175 回退是 KV 容量瓶颈；扩到 kv2625 后 20 步稳态 `gen` 108.871 s、单步 145.598 s，相对基线仅快 0.95%/0.74%（throughput +0.39%），基本持平，且峰值 node3 **113.27 GiB** 超过 112 GiB 门禁，完整答案轮 24/24 但 teardown `EngineDeadError` 导致 strict=false；**MTP 不采用，默认关闭**。MTP 无效的直接原因是 decode 调度次数降到 52.6%，但每次 verify 调度 token 数增至 1.96 倍、单次成本约增至 1.88 倍，步骤减半被每步 token 计算翻倍抵消。机器当前空闲，下一步是 P0 自然正确/错误混合数据，不再追加 MTP 实验。
 
-10. **MoE 算子级 profile 与真实路由纠偏（2026-12-23，详见 18.7）：** 合成组件微基准（随机非零权重、uniform 随机 top-k，M=9/M=12）中 vLLM 实际 kernel 的数据只适用于该合成路由：随机路由下 M=9/M=12 active experts 为 64/80，padding 14.22x/13.33x，有用行 7.03%/7.50%，sysmem fill 1.2085/1.5108 GB、折合 227–230 GB/s，Tensor active 3.4%–3.5%，occupancy 8.3%–8.8%，Long Scoreboard 主导。随后在真实 rollout（18 请求、9/9/0、decode 前 64 token，6048 次 M=9 层调用）抓取真实 `topk_ids` 后纠正：真实 active experts 均值 **48.19**（中位 48、p10 34、p90 62、范围 14–70），明显低于随机路由的 64（随机值比真实高 32.8%）；真实 padding factor 均值 **10.71x**（范围 3.11–15.56），有用行均值 **9.96%**（范围 6.43%–32.14%），每 active expert 平均 1.494 token；层均值范围 37.11–57.73。按每 active expert 读完整 w1+w2 18.87 MB 换算，真实每调用权重约 **0.910 GB**（随机 M=9 为 1.208 GB，随机值高 32.8%），这是换算不是端到端实测。因此 64/80 active、14.22x padding、1.21–1.51 GB/次不能当作模型事实；真实路由下权重流量估算更低、MoE 占比需端到端 nsys/ncu 重测，不能仅凭合成微基准断言真实墙钟“内存带宽 bound”。真实 M=12/24×384 与 384 全程路由尚未采集；ncu `Memory Throughput` 11.6%–11.9% 是 L2 管线口径，227–230 GB/s 是 fill 字节/时长换算，220.2 GB/s 是 copy 参考值。
+10. **全算子瓶颈实测（2026-12-23，详见第 19 节）：** 训练侧用真实 steady step10 三节点 trace（`total_steps=10`、`global_profiler.steps=[10]`），rollout 用 18×384 9/9/0 在 `profile_token_start=12`、`profile_token_end=48` 后的稳定 decode 窗口（非首 token，窗口内 24 次广播调用），单算子带宽、算力、occupancy 用真实形状 ncu 微基准直接测量；GB10 是 128 GB LPDDR5X 统一内存，没有 HBM，ncu `mcc__dram_*` 为 `n/a`，带宽利用率为 `lts__t_bytes/时间` 或权重/状态字节÷时间再对照同卡实测只读峰值 232.8 GB/s 的换算值。结论：Rollout 墙钟主要损失是 PP 依赖等待/阶段不均衡气泡（每节点非通信计算 busy 占 68.3%/58.1%/67.0%，依赖等待/气泡占 31.7%/41.9%/33.0%），根因是 stage 串行依赖、计算时长 77.7/65.2/70.0 ms 不均衡和 3 级 decode 微批不足以隐藏，不是纯通信（纯传输每步 <0.1 ms）；计算算子 MoE/dense/GDN 都是统一内存带宽受限（Tensor 0%–3.4%，权重/状态带宽 79%–99.6% 实测峰值）。Training 主瓶颈是 grouped expert GEMM（node1 占 90.7% kernel 时间；Tensor 2.6%–3.0%，warps 5%–8%，时间加权 occupancy 5.85%，权重带宽 74%–84% 峰值），是 per-expert 小 kernel 调度/occupancy 限制，不是 Tensor 算力或统一内存峰值。
 
 ## 2. 每步时间构成
 
@@ -509,47 +509,98 @@ fused_sigmoid_gating_delta_rule_update      (1,4,768) blk128 469.216 us 7.46 12.
 - 一句话结论：这里是 **token 计算量受限**，不是 decode 步数/固定开销受限；MTP 把 decode 次数减半，同时把每步 token 计算翻倍，净收益约等于零。加上 20 步峰值 113.27 GiB 超过 112 GiB 门禁，MTP 没有采用理由。
 - 证据边界：接受率 93.64%/1.936 来自 kv175 开启 vLLM stats 的轮次，kv2625 20 步未重复采集接受率；`pp_sched` 计数和 step 均值是直接实测，单次成本 1.88 倍是由二者换算；未对 MTP 的 verify forward 做端到端 ncu/nsys 或 M=24 微基准，目标 verify、draft 前向和 PP 同步三者的精确占比未单独隔离。
 
-### 18.7 MoE 算子级深挖 profile（合成随机路由微基准）与真实路由纠偏（2026-12-23，M=9/M=12）
+## 19. 122B 全算子瓶颈实测：占比、带宽、算力（2026-12-23）
 
-- 方法与环境（直接实测；合成随机路由微基准，不代表真实模型路由）：host Nsight Compute 2025.3.1，GB10 CC 12.1（48 SM、1536 threads/SM、102400 B smem/SM 上限）；临时 privileged 容器（image `q38-megatron:26.10`，只读挂载 host nsight-compute），不停止/不修改现有服务。脚本调用 vLLM 0.31 实际 `fused_experts`，形状 `E=256, topk=8, hidden=3072, intermediate=1024`、BF16、随机非零权重（避免全零权重压缩伪影）、随机 uniform top-k、seed 0；测 M=9（当前 18 请求 9/9/0 的单相位 token 形状）和 M=12。ncu sections：SpeedOfLight、ComputeWorkloadAnalysis、MemoryWorkloadAnalysis、MemoryWorkloadAnalysis_Tables、Occupancy、LaunchStats、SchedulerStats、WarpStateStats、InstructionStats，`--print-details all`；每次 `fused_experts` 产生 w1/w2 两个 `fused_moe_kernel`。未开 CUDA graph，未改 old_log_prob/update_actor。
-- 合成随机路由与 pad（直接统计，仅适用于本节微基准）：vLLM 默认配置（无 GB10 config 文件）`BLOCK_SIZE_M=16, N=64, K=128, GROUP_SIZE_M=1, num_warps=4, num_stages=4`，实际 dynamic smem 61,440 B + driver 1,024 B = 62,464 B/block，block=128 threads，w1/w2 寄存器 64/72。
-  - M=9：topk 分配 72 次，active experts 64（56 个 1 token、8 个 2 token，均值 1.125 token/expert），padded rows 1,024，padding factor **14.2222x**，有用行 **7.03%**。
-  - M=12：topk 分配 96 次，active experts 80（65 个 1 token、14 个 2 token、1 个 3 token，均值 1.2 token/expert），padded rows 1,280，padding factor **13.3333x**，有用行 **7.50%**。
-  - grid 里有 early-return 空块：M=9 active M-block 64 vs grid 72（11.1% early return）；M=12 80 vs 96（16.7% early return）。
-- ncu 直接值（w1 / w2）：
+- 术语纠正：GB10 使用 128 GB LPDDR5X 统一内存（unified memory），没有 HBM；本节及前文涉及 GB10 的“HBM”表述一律更正为“统一内存/LPDDR5X”。ncu 的 `mcc__dram_*` 是 DRAM 子系统计数器、在 GB10 上为 `n/a`，不能用于声称 HBM 利用率。
+
+- 测量隔离（直接状态）：所有微基准/ncu/trace 分析期间确认 GPU 0% 空闲，无 rollout/training/ncu 残留进程；未停止原有 `q38-mg`/`q38-grpo`/`msswift`/`vllm` 服务。本次测量脚本、原始 CSV、汇总见 `/tmp/opencode/hw_micro_20261223/` 和 `/home/shanhaizhibian/yw/learning/pp3-single-opt/output/hw_micro_result.json`。
+- 采样阶段（直接状态）：Training 数据来自 `acc122b-kv175-steadytr10-pool8x1-20261222-034654`（`total_steps=10`、`global_profiler.steps=[10]`），取稳定 step10，不是首步；Rollout 数据来自 `acc122b-rollprof18-pp900-pool8x1-20261223-133706`（`profile_token_start=12`、`profile_token_end=48`、`discrete=true`），排除 prefill/首 token，trace 为第 12 token 之后的连续稳定 decode 窗口（约 2.6 s、24 次广播），不是第一步，也不是 384 token 全程平均；ncu 单算子为真实形状、GPU 空闲时的隔离微基准，不是整模型同步 ncu；全生成平均带宽是全长路由权重字节÷gen 109.915 s 的换算值。
+- 口径（直接实测 vs 换算）：GB10 上 ncu `mcc__dram_*`/DRAM 直接计数器仍为 `n/a`；本文带宽均为 ncu 直接计数器 `lts__t_bytes.sum / gpu__time_duration.sum` 或实际权重/状态字节 ÷ kernel 时间换算，并对照同卡实测统一内存只读上限；不使用 ncu `Memory Throughput` 冒充 统一内存利用率。Tensor/SM/L2 百分比、active warps、kernel duration、occupancy、kernel 时间占比为直接实测；全生成里程折算的 GB/s/FLOPs 为换算。
+
+### 19.1 GB10 实测硬件上限（直接实测）
 
 ```text
-M   kernel  grid  block  dur_ms  Tensor%  Compute%  occ%   L1hit% L2hit% fill_GB fill_GBs long_sb barrier warp_cyc/inst issue%
-9   w1      2304  128    3.497   3.49     3.62      8.43   0.15   1.72   0.8057  230.4   39.58   11.53   57.05         1.72
-9   w2      3456  128    1.757   3.47     4.13      8.31   0.73   1.77   0.4028  229.3   29.52    5.26   40.30         2.48
-12  w1      3072  128    4.395   3.47     3.60      8.76   0.15   1.82   1.0072  229.2   40.19   13.01   60.55         1.75
-12  w2      4608  128    2.249   3.39     4.03      8.39   0.74   1.87   0.5036  223.9   29.52    6.25   40.68         2.48
+项目                                     结果
+统一内存 read-only (Triton 4 GiB read)        232.8 GB/s
+统一内存 copy (read+write, 4 GiB)            223.1 GB/s
+统一内存 write (fill 4 GiB)                  197.7 GB/s
+BF16 GEMM peak (torch.matmul 8192^3)     97.37 TFLOPS
+BF16 GEMM 4096^3                         92.78 TFLOPS
+FP32 GEMM 4096^3                         18.96 TFLOPS
+Roofline ridge point                     97.37 TFLOPS / 232.8 GB/s = 418 FLOP/byte
+ncu 8192 GEMM tensor pipe                88.33% (SM 88.33%)
+ncu M=768 N=8192 K=3072 TN tensor pipe   68.29%
+ncu M=384 N=8192 K=3072 TN tensor pipe   49.18%
+ncu M=9 N=8192 K=3072 TN tensor pipe      2.79%–3.18%
 ```
 
-- 直接统计 + 换算：
-  - 单次 MoE 总时长 M=9 为 5.254 ms、M=12 为 6.644 ms；sysmem 填充量 M=9 为 1.2085 GB（约 230 GB/s）、M=12 为 1.5108 GB（约 227 GB/s）。理论权重字节：64×18,874,368 B=1.2080 GB、80×18,874,368 B=1.5099 GB，与实测填充相差 <0.1%。
-  - 同卡 1 GiB fp32 copy 微基准实测 **220.2 GB/s**（read+write），1 GiB sum 146.7 GB/s；MoE 权重读取折算 227–230 GB/s，与 copy 同量级。
-  - FLOPs：M=9 有用 1.359 GFLOP、padded 执行 19.327 GFLOP（有用 7.03%）；M=12 有用 1.812 GFLOP、padded 执行 24.159 GFLOP（有用 7.50%）。有用算力 0.259 / 0.273 TFLOP/s，padded 执行算力 3.68 / 3.64 TFLOP/s。
-  - M=9→M=12：token/分配次数 +33.3%，active experts 和权重字节 +25.0%，MoE 时长 +26.5%；时长跟随 active expert 权重字节，而不是 token 数。
-  - shared memory 占用：62,464 B/block，两个 block 需要 124,928 B，超过设备 102,400 B/SM 上限（也超过本 kernel 65,536 B shared config），因此最多 1 block/SM；128 threads=4 warps / 48 warps = 8.33% 理论 occupancy，实测 8.3%–8.8% 与此一致。每 scheduler 约 1 个 active warp，Issue Active 1.7%–2.5%、IPC 0.07–0.10 inst/cycle，No Eligible 97.5%–98.3%；shared-memory bank conflicts 仅约占 shared wavefronts 0.3%，不是主因。
-  - stall（每 issued instruction 的 warp 等待周期）：Long Scoreboard 39.58/29.52（M=9）和 40.19/29.52（M=12）主导，Barrier 11.53/5.26 和 13.01/6.25 次之。
-- 归因（仅针对上述合成随机路由微基准的直接值 + 机制推断）：
-  1. **有用矩阵效率低的第一层原因是 16-row padding 浪费（合成路由）**：每个 active expert 仅约 1.1–1.2 个 token，却被对齐到 `BLOCK_SIZE_M=16`，约 92.5%–93.0% 执行行是 padding；有用 FLOPs 只占 padded 执行的 7.03%–7.50%，Tensor pipe active 仅 3.4%–3.5%。真实路由 18.7.1 已测得每 active expert 平均 1.494 token、padding 10.71x、有用行 9.96%，比合成路由略好，但仍存在显著 16-row padding。
-  2. **在该合成微基准里，墙钟跟随 active expert 权重流量，不是张量核算力**：64/80 个 active expert 各读完整 w1+w2 18.87 MB，单次 1.21–1.51 GB；L1/L2 hit 低（<0.8%/1.7%–1.9%），fill 字节/时长折算 227–230 GB/s，与同卡 copy 220.2 GB/s 同量级；Long Scoreboard 主导，Tensor/Compute 很低。**但这不是真实模型路由的定论**：真实 M=9 路由均值只有 48.19 个 active expert，按同一权重字节换算每调用约 0.91 GB（不是 1.21 GB），连续 decode 还可能有跨 token/层的 L2 复用；真实 18×384 9/9/0 的 MoE 时间占比、DRAM/HBM 利用率、occupancy 和调度占比必须用端到端 nsys/ncu 实测（当前未做），不能再把合成微基准的“内存带宽 bound”直接写成真实结论。
-  3. **低 occupancy 来自 shared memory（合成微基准直接值）**：62.5 KiB/block 使每 SM 只能 1 个 block（4 warps）；但“外部带宽已经接近屋顶”只在合成微基准的 fill 字节换算下成立，ncu `Memory Throughput` 11.6%–11.9% 是 GB10 L2 管线口径，不能证明 HBM 打满；真实路由下需要先分清是 occupancy/延迟隐藏还是外部内存流量主导，再决定调 kernel 配置或换硬件。
-  4. 下一步（待验证）：先做真实 18×384 9/9/0 的端到端 nsys/ncu 与全长路由采样，再用真实 active expert 分布离线扫 `BLOCK_SIZE_M/N/K`、`num_warps`、`num_stages`、tile/shared memory；之后才评估减少每 token 唯一专家权重字节（更大有效 M、权重精度、缓存/复用）和专家分组/EP；任何改配置都需固定响应 parity、20 步和峰值门禁。
-- 证据边界（直接实测 vs 推断）：本节 ncu 与 64/80 路由数字全部来自固定形状的合成组件微基准（uniform 随机 top-k、随机非零权重），只适用该合成路由；真实 rollout 路由实测、数据与纠正见 18.7.1 和归档 `_fixtures/moe_route_probe_20261223/`。ncu 的 `Memory Throughput` 11.6%–11.9% 是 GB10 的 L2 管线口径，不能直接当外部内存带宽百分比；227–230 GB/s 由 `lts__d_sectors_fill_sysmem` 字节数除以 kernel duration 换算，220.2 GB/s 是 copy 参考值而非认证峰值。未做真实路由的 MTP/端到端 decode ncu；合成原始 CSV 与脚本已并入归档 `_fixtures/moe_profile_20261223/`。
+### 19.2 Rollout 侧算子占比与瓶颈（stage2 真实 18×384 9/9/0 trace + 真实路由 ncu + 单算子微基准）
 
-### 18.7.1 真实 rollout 路由实测与纠正（2026-12-23）
+三节点 stage2 窗口 kernel 时间总和 11336.09 ms（node1 4529.77 / node2 4290.99 / node3 2515.33；含多 stream/等待，不是墙钟时间）：
 
-- 方法与运行（直接实测）：临时在 vLLM `.../fused_moe/experts/triton_moe.py` 的 `TritonExperts.apply`（`moe_problem_size()` 之后）注入轻量日志，仅当 `M<=32` 时记录 `M`、`E`、`topk_ids` 到各节点容器 `/tmp/moe_route_dump/pid_<pid>.jsonl`；未改数值计算。先探测发现 rollout 实际走 `TritonExperts.apply`，不是 `fused_experts_impl`（第一次注入 `fused_experts.py` 的尝试未产生记录，已恢复，不用于结论）。
-- 采集 run：`acc122b-routeprobe2-realroute-pool8x1-20261223-130453`，真实 18 请求（6 prompts×n=3）、相位 9/9/0、`TOTAL_STEPS=1`、`MAX_RESPONSE_LENGTH=64`、`MAX_MODEL_LEN=512`、`MAX_NUM_BATCHED_TOKENS=512`、`SHUFFLE=true`、`DATA=train-pool-v2.parquet`；rc=0、strict=true、watchdog=0，峰值 109.16/98.79/102.53 GiB。采集后三节点 `triton_moe.py` sha256 均恢复原值 `ee6b83b108a0460e6308e35447434165d0778a053aa39f0c6c8ed7f36a3ddbab`，`/tmp/moe_route_dump` 已清理。探针每层有一次 `.cpu()` 同步且只生成 64 token，wall 时间不作性能数据。
-- 范围与限制（直接边界）：3 节点 ×16 本地层 ×126 次调用 = 6048 次，全部 M=9、E=256、top-8（435,456 次分配）；126 次/层=2 个非空相位×63 个 decode step。覆盖的只是 decode 前 64 token；未覆盖 prefill（M>32）、384 全程、真实 M=12/24×384 路由或 update_actor 路由。
-- 真实路由统计（直接实测）：
-  - 每次调用 active experts：均值 **48.19**、中位 **48**、p10 34、p90 62、最小 14、最大 70、总体标准差 10.76；291,464 个 active expert-call 对，平均每个 active expert **1.494** token，单次单专家最多 9 token。
-  - 每专家 token 数分布（291,464 个 expert-call 对）：1 token 208,422（71.51%）、2 token 52,711（18.08%）、3 token 16,622（5.70%）、4 token 6,109（2.10%）、5 token 3,015（1.03%）、6 token 1,963（0.67%）、7 token 1,165（0.40%）、8 token 811（0.28%）、9 token 646（0.22%）。
-  - padded rows 每次均值 771.07（有用 72 行）；padding factor 均值 **10.7093x**、范围 3.1111–15.5556x；有用行比例均值 **9.9588%**、范围 6.4286%–32.1429%。
-  - 分节点 active experts 均值：node1 55.86（中位 59，p10/p90 43/64，范围 15–70，padding 12.41x，有用行 8.39%）；node2 46.80（中位 47.5，p10/p90 32/59，范围 14–68，padding 10.40x，有用行 10.27%）；node3 41.92（中位 43，p10/p90 31/51，范围 14–63，padding 9.32x，有用行 11.21%）。
-  - 按每节点调用顺序每 16 次分组为本地 16 层（126 次/层）的层均值范围：node1 51.25–57.73、node2 37.83–54.87、node3 37.11–48.98；总体层均值 37.11–57.73。
-- 换算（由真实 active expert 数与 18,874,368 B/active expert w1+w2 权重计算，不是端到端实测）：每 M=9 调用平均权重字节 = 48.1918×18,874,368 B = **909,589,748 B ≈ 0.9096 GB（0.8471 GiB）**。相对合成随机路由 M=9 的 64 active / 1.2080 GB，随机假设高 32.8%；padding 14.2222x 相对真实均值 10.7093x 高 32.8%（真实均值低 24.7%）；有用行 7.03% vs 真实均值 9.96%（+2.93 个百分点）。合成 M=12 的 80 active / 1.5099 GB 不是真实 M=12 测量值。
-- 纠正结论：合成微基准的 64/80 active、14.22x/13.33x padding、1.21–1.51 GB/次与 227–230 GB/s 只能作为该合成随机路由实验的记录，不能当真实模型事实；真实路由 active expert 数和权重流量估算都更低。真实路由下“内存带宽 bound”尚未通过端到端 DRAM/HBM 利用率和 kernel 时间占比确认；下一步必须以真实 18×384 9/9/0 的端到端 nsys/ncu 和全长路由采样为准。归档：`_fixtures/moe_route_probe_20261223/` 含 3 节点原始 jsonl、分析脚本/stats、探针与恢复 sha 记录。
+```text
+算子/类别                                   三节点合计       占比      node1/node2/node3 占比
+PP 通信 record_param_comms (kernel累计,非墙钟) 6205.86 ms     54.74%    58.6% / 63.4% / 32.9%
+MoE vllm::moe_forward_shared                3419.53 ms     30.17%    30.1% / 24.8% / 39.8%
+Dense aten::mm (cutlass wmma TN)            1235.92 ms     10.90%     7.8% /  8.4% / 20.9%
+GDN qwen_gdn_attention_core                  268.96 ms      2.37%     2.0% /  2.1% /  3.6%
+LoRA expand + shrink                          76.91 ms      0.68%     0.55% / 0.56% / 1.11%
+其余 (align/topk/sum/act/flash/elementwise)   ~128 ms        1.13%     — / — / —
+```
+
+- **MoE `fused_moe_kernel`（最大计算算子；直接 ncu 真实路由，M=9，3 条真实 top-k 路由，route0 active experts=53）**
+  - w1：duration 2.9136 ms，Tensor pipe **3.47%**，SM throughput 3.60%，active warps 8.33%，L2 throughput 23.17%，L2 hit 2.07%；lts bytes 681.65 MB → **233.9 GB/s**；仅 active expert 权重 53×12.583 MB=666.9 MB → **228.9 GB/s（98.3% 实测只读峰值）**。
+  - w2：duration 1.4708 ms，Tensor pipe **3.43%**，SM throughput 4.09%，active warps 8.33%，L2 throughput 22.95%；lts bytes 341.83 MB → **232.4 GB/s**；权重 53×6.291 MB=333.4 MB → **226.7 GB/s（97.4% 只读峰值）**。
+  - route1/route2 的真实 w1/w2 lts bytes/时间=230.1–231.3 GB/s；真实全 384 路由 active experts 均值 node1/2/3=57.288/50.979/45.109，padding factor=13.32/11.87/10.51，有用行 7.61%/8.69%/9.75%。
+  - 结论：**统一内存 读权重带宽瓶颈**（活跃时 97%–98% 实测只读峰值），Tensor 算力仅 3.4%，不是算力瓶颈；全长 18×384 权重流量换算 node1/2/3=13.269/11.808/10.448 TB，按 gen 109.915 s 折算全程均值仅 120.7/107.4/95.1 GB/s（kernel 活跃时约 228 GB/s，其余是 PP 等待/不均衡）；有用 FLOPs 15.979 TFLOP/节点/段，折合仅 0.145 TFLOPS。
+- **Rollout dense `aten::mm`（cutlass wmma TN，M=9，ncu 冷缓存；实际权重带宽换算）**
+  - qkv N=8192,K=3072：0.2732 ms，Tensor **2.79%**，SM 8.57%，L2 18.68%，warps 9.81%；权重 50.33 MB→184.2 GB/s（79.1% 峰值）。
+  - qkv gate N=16384,K=3072：0.4793 ms，Tensor **3.18%**，SM 9.77%，L2 21.27%，warps 10.00%；100.66 MB→210.0 GB/s（90.2%）。
+  - shared/GDN N=2048,K=3072：0.0638 ms，Tensor **2.99%**，L2 20.09%，warps 5.47%；12.58 MB→197.2 GB/s。
+  - down N=3072,K=1024：0.0343 ms，Tensor **2.78%**，L2 18.69%，warps 7.87%；6.29 MB→183.4 GB/s。
+  - o_proj N=3072,K=3072：0.0961 ms，Tensor **2.97%**，L2 19.96%，warps 8.03%；18.87 MB→196.4 GB/s。
+  - LM head（node3，M=9,N=248320,K=3072）：event 6.579 ms，权重 1.5257 GB→**231.9 GB/s（99.6% 只读峰值）**；ncu 6.713 ms，Tensor **3.44%**，SM 10.46%，L2 23.00%，warps 20.71%。
+  - 结论：**全部为 统一内存权重带宽瓶颈**（79%–99.6% 实测只读峰值），Tensor 2.8%–3.4%；小矩阵同时受 warps 数量少/小 tile 限制；node3 dense 占 20.9% 主要来自 LM head。
+- **GDN `fused_recurrent_gated_delta_rule_packed_decode_kernel`（模型实际 FP32 state：text_config `mamba_ssm_dtype=float32` 经 vLLM `config.py` 写入 `cache_config.mamba_ssm_cache_dtype`）**
+  - 直接 ncu（B=9,H=16,HV=64,K=V=128,grid 4×576,block 32）：0.3287 ms，lts bytes 76.87 MB，lts throughput 13.50%，Compute Memory 13.50%，SM 5.81%，**Tensor pipe 0%**，FMA 1.77%，active warps **21.98%**。
+  - 换算：lts bytes/时间 **233.9 GB/s**；FP32 state 读+写 75.50 MB/时间 **229.7 GB/s**（约 98.7% 实测只读峰值/103% copy 峰值）。事件计时 FP32 0.3634 ms=207.7 GB/s；真实 trace 单次均值 0.303 ms，占三节点 kernel 时间 2.37%。
+  - 结论：**FP32 recurrent state 读写 统一内存带宽瓶颈**，算力可忽略；不是 Tensor 算力瓶颈。
+- **PP 通信（不是纯通信瓶颈，实质是等待；54.74% 是 kernel 累计时间，不是墙钟占比）**：直接 trace 分解如下。
+  - 重叠/非重叠：node1 comm union 2656.0 ms，其中 1790.8 ms（67.4%）与节点内计算重叠，仅 865.1 ms 不与计算重叠；node2 comm union 1800.4 ms，其中 673.3 ms（37.4%）与计算重叠，1127.1 ms 不重叠；node3 comm 828.0 ms 几乎全部不与计算重叠。
+  - 纯传输：node1 SendRecv 48 次合计 2.2 ms（平均 0.046 ms），node3 root Broadcast 24 次合计 0.33 ms（平均 0.014 ms），node2/node3 的短 SendRecv 分别 2.4 ms/1.2 ms；每步纯传输 <0.1 ms，无链路带宽瓶颈。
+  - 等待来源 1：下游等上游 activation。node2 长 SendRecv 23 次合计 981.8 ms（平均 42.7 ms/次，几乎全不与计算重叠）等 stage0；node3 长 SendRecv 23 次合计 826.7 ms（平均 35.9 ms/次，几乎全不与计算重叠）等 stage1；这是主 stream 上的阻塞等待，约 42 ms/步和 36 ms/步。
+  - 等待来源 2：sampled-token Broadcast 等最后 stage root 到同一步。最后 stage node3 作为 root Broadcast 仅 0.014 ms/次；stage1 node2 Broadcast 24 次合计 1735.3 ms（平均 72.3 ms/次，673.3 ms 与计算重叠）；stage0 node1 Broadcast 24 次合计 2656.0 ms（平均 110.7 ms/次，1790.8 ms 与计算重叠）。`PPHandler.receive` 在独立 broadcast stream 上先 wait main stream 再发起 broadcast，root 要等 stage2 完成采样才发；stage0 要等两个 stage hop、stage1 等一个 stage hop，所以 duration 随 hop 数近似 2:1，并非传输 288 B 的 sampled tokens 需要 110 ms。
+  - 等待来源 3：stage 计算不均衡 + 串行依赖 + decode 微批不足以隐藏。node1/node2/node3 每步非通信计算 busy 约 77.7/65.2/70.0 ms（node1 最慢、node2 最快）；node2 等 node1、node3 等 node2，node1 又要等最后 stage 采样广播；窗口内非通信计算占 (计算 busy)/(计算 busy+comm-only) = 1864.1/(1864.1+865.1)=68.3%、1564.3/(1564.3+1127.1)=58.1%、1679.7/(1679.7+827.9)=67.0%，其余 31.7%/41.9%/33.0% 为依赖等待/气泡。
+  - 准确结论：不能表述为“通信第一瓶颈”；应为 **PP 依赖等待/阶段不均衡气泡**，其中阻塞主 stream 的主要是 node2/node3 等上游 activation 的 SendRecv（约 42/36 ms/步），Broadcast 长等待在侧 stream 且大部分与计算重叠；纯通信仅 <0.1 ms/步。
+- **LoRA / attention / elementwise**：LoRA 合计 0.68%，既有 ncu 直接值 shrink 13.856 us（grid 64，Compute 3.01%，occup 10.79%）、expand 14.688 us（grid 24，Compute 3.51%，occup 12.84%），grid 不足 1 wave/SM，属 launch/occupancy 瓶颈；flash attention varlen_fwd 仅 1.49 ms/节点窗口（约 0.03%），非瓶颈。
+
+### 19.3 Training 侧算子占比与瓶颈（真实 step10 三节点 trace，ncu 代表性 kernel）
+
+三节点 kernel 时间总和 238720.30 ms（node1 86956.55 / node2 79413.79 / node3 72349.96；多 stream 重叠，和大于墙钟）：
+
+```text
+类别/算子                                   三节点合计       占比       备注
+BF16 GEMM 类                                207757.38 ms     87.03%     node1 92.0% / node2 86.6% / node3 81.5%
+NCCL 通信                                     15904.51 ms      6.66%     node1 2.5% / node2 7.8% / node3 10.4% (SendRecv 等待)
+其他 (KV convert/sort/permute 等)              9639.96 ms      4.04%
+elementwise/reduce                             3914.82 ms      1.64%
+GDN chunk attention                            1130.23 ms      0.47%
+norm                                            373.42 ms      0.16%
+```
+
+- **grouped expert GEMM（训练绝对主瓶颈）**：node1 语义归因前向/重算/反向 grouped 类（`_GroupedLinear`、`_GroupedLinearBackward`、CheckpointFunction 及 oldlog 同组未归因 kernel）合计 **78.90 s = 90.7%** 全部 kernel 时间；node1 顶部 4 个 cutlass wmma kernel 合计 54.77 s=63.0% 全 kernel 时间，nvjet 系列约 21 s。
+  - 直接 ncu 同款 kernel（M=12,N=2048,K=3072，fc1，cutlass 16x16_128x2_tn，grid 8×16）：0.0643 ms，SM **9.10%**，Tensor **2.96%**，FMA 0.02%，L2 19.96%，active warps **5.41%**，lts 17.81 MB，权重 12.58 MB→**195.7 GB/s（84.1% 只读峰值）**。
+  - 同款 fc2（M=12,N=3072,K=1024，cutlass 16x16_128x1_tn，grid 8×24）：0.0363 ms，SM **8.20%**，Tensor **2.63%**，L2 17.69%，warps **8.03%**，lts 7.74 MB，权重 6.29 MB→**173.5 GB/s（74.5% 只读峰值）**。
+  - 真实 trace 每次 `_GroupedLinear` CPU op 约启动 252 个独立小 kernel，平均 0.1–0.2 ms/个；GEMM 类别时间加权 occupancy 仅 **5.85%**。
+  - 结论：**不是 Tensor 算力瓶颈**（2.6%–3.0%），也不是带宽打满（隔离冷缓存权重带宽 74%–84% 只读峰值，L2 throughput 18%–20%）；是大量 occupancy 仅5%–8% 的小 grid、per-expert 串行小 kernel 的调度/延迟与访存并行度瓶颈。
+- **训练 dense GEMM（非 grouped，约占 1%）**：ncu M=384,N=8192,K=3072，0.3684 ms，Tensor **50.16%**，SM 50.16%，L2 42.60%，warps 8.33%，lts 308.66 MB，权重 50.33 MB→136.6 GB/s；实现 52.5 TFLOPS（ncu；约 54% 实测峰值），中等 compute-bound/小 M occupancy 受限，非训练主因。
+- **GDN chunk 训练（约 1%）**：trace occupancy 14.15%（时间加权）；非主瓶颈；rollout GDN 已直接实测为 统一内存状态带宽瓶颈。
+- **KV cache convert（node1 约 2%）**：thd<->bshd 纯 copy/内存带宽算子，非主瓶颈。
+- **PP 通信/不均衡（6.66% kernel 时间）**：node2/3 的 SendRecv 等待为主，非带宽瓶颈；训练 step wall 38.2 s，各节点 GPU busy union 33.8/34.4/34.7 s，约 3.5–4.5 s 为 PP 不均衡/等待空泡。
+
+### 19.4 当前瓶颈排序与证据边界
+
+- Rollout 墙钟主要损失是 **PP 依赖等待/阶段不均衡气泡**（计算 busy 占 68.3%/58.1%/67.0%，依赖等待占 31.7%/41.9%/33.0%），根因是 stage 串行依赖、node1/node2/node3 每步计算 77.7/65.2/70.0 ms 的不均衡和 3 级 decode 微批不足以隐藏，不是纯通信或链路带宽；计算阶段内部 **MoE（30.17%）→ dense（10.90%，node3 含 LM head）→ GDN（2.37%）** 依次全部是统一内存带宽瓶颈，Tensor pipe 仅 0%–3.4%，MoE/dense 已达实测只读峰值 79%–99.6%，GDN 状态读写约 98.7%。
+- Training 墙钟主瓶颈是 **grouped expert GEMM 小 kernel（occupancy 仅5%–8%）**（90.7% kernel 时间，Tensor 2.6%–3.0%，warps 5%–8%，权重带宽 74%–84% 峰值），不是 Tensor 算力或统一内存峰值；次要为 PP SendRecv 等待（node2/3 6%–10%）和 KV cache 转换（约 2%）。
+- 证据边界：ncu 为单算子冷缓存/真实形状微基准，不是整模型同步 ncu；训练占比来自真实 step10 trace（含 profiler 开销）；GB10 无 DRAM 直接计数器，所有“统一内存带宽利用率”均以 `lts__t_bytes/time` 或权重/状态字节÷时间对照实测只读峰值给出，未把 ncu `Memory Throughput` 当作统一内存百分比；真实路由原 64-token 采样已由本次全长路由统计和真实路由 ncu（route0/1/2）替代；合成随机路由数据已从本文档删除。
+- 原始产物：`/tmp/opencode/hw_micro_20261223/`（`hw_micro_result.json`、`dense_ops_metrics.csv`、`grouped_linear_ncu.csv`、`gdn_ops_metrics.txt`、`bottleneck_summary.md`、`ncu/*.csv`、`roll_node*.txt`、`train_op_node*.txt`）；目标文档同目录归档；ncu raw：`ncu/moe_pipe*.csv`、`ncu/gemm_pipe.csv`、`ncu/gdn_ncu.csv`、`ncu/gdn_bf16_ncu.csv`、`ncu/lmhead_ncu.csv`。

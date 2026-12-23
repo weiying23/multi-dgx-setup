@@ -1,0 +1,30 @@
+==PROF== Connected to process 95 (/usr/bin/python3.12)
+REAL_ROUTE_STATS {"E": 256, "M": 9, "active_experts": 65, "config": {"BLOCK_SIZE_K": 128, "BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 64, "GROUP_SIZE_M": 1, "SPLIT_K": 1, "num_stages": 4, "num_warps": 4}, "count_max": 3, "count_mean": 1.1077, "count_min": 1, "idx": 2, "num_tokens_post_padded": 1040, "padded_rows": 1040, "padding_factor": 14.4444, "route_source": "/work/selected_routes.jsonl", "topk": 8, "topk_ids_json": [[67, 204, 112, 62, 83, 19, 52, 53], [47, 211, 20, 104, 171, 209, 244, 21], [149, 211, 105, 119, 237, 164, 192, 55], [47, 67, 29, 7, 117, 21, 34, 60], [203, 109, 194, 233, 89, 1, 183, 6], [131, 109, 28, 6, 13, 74, 2, 49], [193, 118, 191, 122, 37, 103, 143, 130], [162, 219, 135, 46, 69, 151, 196, 54], [165, 211, 96, 100, 190, 61, 65, 251]], "useful_assignments": 72, "useful_fraction_in_padded": 0.0692, "weight_bytes_active_experts_once": 1226833920, "weight_bytes_per_active_expert": 18874368}
+warmup (9, 3072) 19994.59765625
+measured (9, 3072) 19994.59765625
+==PROF== Disconnected from process 95
+"ID","Process ID","Process Name","Host Name","Kernel Name","Context","Stream","Block Size","Grid Size","Device","CC","Section Name","Metric Name","Metric Unit","Metric Value"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed","%","11.70"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","gpu__time_duration.sum","ns","3600384"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","l1tex__throughput.avg.pct_of_peak_sustained_elapsed","%","7.00"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","lts__t_bytes.sum","byte","832676768"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","lts__throughput.avg.pct_of_peak_sustained_elapsed","%","23.00"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","sm__mem_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed","","n/a"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","sm__pipe_alu_cycles_active.avg.pct_of_peak_sustained_elapsed","%","0.69"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","sm__pipe_fma_cycles_active.avg.pct_of_peak_sustained_elapsed","%","0.26"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","sm__pipe_tc_cycles_active.avg.pct_of_peak_sustained_elapsed","","n/a"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed","%","3.44"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","sm__throughput.avg.pct_of_peak_sustained_elapsed","%","3.57"
+"0","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(2304, 1, 1)","0","12.1","Command line profiler metrics","sm__warps_active.avg.pct_of_peak_sustained_active","%","8.33"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed","%","11.66"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","gpu__time_duration.sum","ns","1810592"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","l1tex__throughput.avg.pct_of_peak_sustained_elapsed","%","6.96"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","lts__t_bytes.sum","byte","417480896"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","lts__throughput.avg.pct_of_peak_sustained_elapsed","%","22.86"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","sm__mem_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed","","n/a"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","sm__pipe_alu_cycles_active.avg.pct_of_peak_sustained_elapsed","%","1.10"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","sm__pipe_fma_cycles_active.avg.pct_of_peak_sustained_elapsed","%","0.41"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","sm__pipe_tc_cycles_active.avg.pct_of_peak_sustained_elapsed","","n/a"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed","%","3.42"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","sm__throughput.avg.pct_of_peak_sustained_elapsed","%","4.07"
+"1","95","python3.12","127.0.0.1","fused_moe_kernel","1","7","(128, 1, 1)","(3456, 1, 1)","0","12.1","Command line profiler metrics","sm__warps_active.avg.pct_of_peak_sustained_active","%","8.33"

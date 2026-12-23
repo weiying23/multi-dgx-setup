@@ -1,0 +1,105 @@
+=== train-node3 kernels=536893 sum_ms=72349.96 span_ms=38216.84 busy_ms=34703.10 ===
+CAT gemm n=457234 ms=58997.57 pct=81.5
+CAT comm n=356 ms=7526.74 pct=10.4
+CAT other n=24979 ms=3260.14 pct=4.5
+CAT elementwise_reduce n=46546 ms=2062.41 pct=2.9
+CAT attn_gdn n=2160 ms=380.20 pct=0.5
+CAT norm n=5618 ms=122.90 pct=0.2
+TOP_KERNEL_DUR:
+ 23084.55ms n=138690 avg=0.166ms void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2
+ 5650.26ms n=91 avg=62.091ms ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)
+ 3908.70ms n=29237 avg=0.134ms void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2
+ 3799.12ms n=36732 avg=0.103ms void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1
+ 3083.32ms n=18963 avg=0.163ms void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2
+ 2766.58ms n=16569 avg=0.167ms std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6
+ 2434.99ms n=29211 avg=0.083ms nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_TNNN
+ 2416.86ms n=15480 avg=0.156ms nvjet_sm121_tst_mma_64x56x128_3_16x56x128_tmaAB_alignCD4_bz_TNNN
+ 2256.97ms n=15000 avg=0.150ms nvjet_sm121_tst_mma_64x24x128_4_16x24x128_tmaAB_alignCD4_bz_TNNN
+ 2122.83ms n=14211 avg=0.149ms nvjet_sm121_tst_mma_64x32x128_4_16x32x128_tmaAB_alignCD4_bz_TNNN
+ 1817.56ms n=1 avg=1817.562ms ncclDevKernel_AllReduce_f32_TREE(ncclDevKernelArgsStorage<4096ul>)
+ 1600.00ms n=16569 avg=0.097ms void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2
+ 1394.70ms n=16245 avg=0.086ms nvjet_sm121_tst_mma_64x56x64_6_16x56x64_tmaAB_alignCD4_bz_TNNN
+ 1080.81ms n=11046 avg=0.098ms std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, false, false, 
+ 922.58ms n=10300 avg=0.090ms nvjet_sm121_tst_mma_64x32x64_8_16x32x64_tmaAB_alignCD4_bz_NNNN
+TOP_OP_DUR:
+ 15410.52ms nk=108888 CheckpointFunction
+    46230 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf1
+    12244 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf1
+ 15298.14ms nk=108913 UNATTR
+    46230 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf1
+    12244 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf1
+ 14810.02ms nk=107016 _GroupedLinear
+    46230 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf1
+    12244 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf1
+ 11900.74ms nk=117290 _GroupedLinearBackward
+    29237 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf1
+    18963 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_nn_align8>(cutlass_80_wmma_tensorop_bf1
+ 7526.75ms nk=358 record_param_comms
+    264 ncclDevKernel_Broadcast_RING(ncclDevKernelArgsStorage<4096ul>)
+    91 ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)
+ 700.45ms nk=10274 aten::mm
+    2732 void cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16,
+    1608 nvjet_sm121_tst_mma_16x128x64_5_16x32x64_tmaAB_alignCD4_splitK_TNNN
+ 653.04ms nk=504 te_attention::convert_thd_to_bshd
+    504 void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, 
+ 498.56ms nk=360 te_attention::convert_bshd_to_thd
+    360 void transformer_engine::kv_cache::convert_bshd_to_thd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, 
+ 472.88ms nk=3888 ChunkGatedDeltaRuleFunction
+    648 chunk_local_cumsum_scalar_kernel
+    648 chunk_scaled_dot_kkt_fwd_kernel
+ 448.78ms nk=8654 aten::copy_
+    2088 void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::T
+    2004 void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambd
+ 332.57ms nk=1512 ChunkGatedDeltaRuleFunctionBackward
+    216 recompute_w_u_fwd_kernel
+    216 chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+ 232.73ms nk=864 _LayerNormLinearBackward
+    288 void transformer_engine::normalization::rmsnorm_bwd_general_kernel<transformer_engine::normalization::Kernel_traits<__nv
+    288 void transformer_engine::normalization::rmsnorm_bwd_finalize_general_kernel<__nv_bfloat16, float, 4u, 1u, 4u, 32u>(trans
+ 232.60ms nk=5329 aten::add
+    4824 void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>, fa
+    288 void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>
+ 227.24ms nk=576 _LayerNormLinear
+    288 void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_traits<__nv
+    208 nvjet_sm121_tst_mma_128x160x64_2_64x40x64_tmaAB_alignCD4_bz_TNNN
+ 217.45ms nk=2304 te_moe::chunk_sort_fwd
+    1152 _make_chunk_sort_map_kernel
+    1152 _sort_chunks_by_map_kernel
+ 213.26ms nk=2916 aten::sub
+    1620 void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>, 4, TrivialOffsetC
+    432 void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctor_add<long>, std::array<char*, 3ul>, 4, TrivialOffset
+ 209.47ms nk=216 GeneratedBackwardFor_te_attention_convert_thd_to_bshd_default
+    216 void transformer_engine::kv_cache::convert_thd_to_bshd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, 
+ 185.63ms nk=1050 aten::_softmax
+    864 void (anonymous namespace)::softmax_warp_forward<float, float, float, 3, false, false, 32>(float*, float const*, int, in
+    168 void (anonymous namespace)::softmax_warp_forward<float, float, float, 9, false, false, 32>(float*, float const*, int, in
+ 161.39ms nk=72 GeneratedBackwardFor_te_attention_convert_bshd_to_thd_default
+    72 void transformer_engine::kv_cache::convert_bshd_to_thd_kernel<__nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, int*, int, 
+ 146.76ms nk=2092 aten::cat
+    1008 void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned 
+    936 void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonymous namespace)::OpaqueType<2u>
+ 140.09ms nk=864 _Linear
+    544 nvjet_sm121_tst_mma_192x160x64_2_48x80x64_tmaAB_alignCD4_bz_TNNN
+    208 nvjet_sm121_tst_mma_128x176x64_2_32x88x64_tmaAB_alignCD4_bz_TNNN
+ 139.00ms nk=36 aten::exp_
+    36 void at::native::vectorized_elementwise_kernel<4, at::native::exp_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::op
+ 137.39ms nk=864 _LinearBackward
+    288 nvjet_sm121_tst_mma_128x80x64_3_32x40x64_tmaAB_alignCD4_bz_NNNN
+    288 void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_nn_align8>(cutlass_80_tensorop_bf16_s16
+ 131.74ms nk=72 aten::div_
+    36 void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f
+    36 void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<float, float, float, at::native::binary_inte
+ 104.56ms nk=1152 GeneratedBackwardFor_te_moe_chunk_sort_fwd_default
+    576 _make_chunk_sort_map_kernel
+    576 _sort_chunks_by_map_kernel
+UNATTR 108913 15298.139481999957 ms
+COMM_TOP:
+ 5650.26ms n=91 ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)
+ 1817.56ms n=1 ncclDevKernel_AllReduce_f32_TREE(ncclDevKernelArgsStorage<4096ul>)
+ 58.93ms n=264 ncclDevKernel_Broadcast_RING(ncclDevKernelArgsStorage<4096ul>)
+OCC gemm time_weighted=6.79% mean=7.26%
+OCC comm time_weighted=0.00% mean=0.00%
+OCC other time_weighted=36.73% mean=60.62%
+OCC elementwise_reduce time_weighted=95.98% mean=41.37%
+OCC attn_gdn time_weighted=13.63% mean=18.20%
+OCC norm time_weighted=55.25% mean=43.57%

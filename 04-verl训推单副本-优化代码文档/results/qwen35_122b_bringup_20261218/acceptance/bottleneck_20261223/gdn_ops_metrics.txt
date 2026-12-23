@@ -1,0 +1,37 @@
+GDN packed decode operator metrics (2026-12-23)
+Source kernel: vllm.third_party.flash_linear_attention.ops.fused_recurrent.fused_recurrent_gated_delta_rule_packed_decode_kernel
+Actual model state dtype: FP32 (Qwen3.5 text_config mamba_ssm_dtype=float32 -> vLLM config.py sets cache_config.mamba_ssm_cache_dtype=float32)
+Shape: B=9, H=16, HV=64, K=128, V=128, grid=(4,576,1), block=(32,1,1)
+
+DIRECT ncu (FP32 state, cold-cache replay; gdn_ncu.csv):
+ metric: value
+ gpu__time_duration.sum: 328704 ns (0.328704 ms)
+ lts__t_bytes.sum: 76869312 B (76.87 MB)
+ lts__throughput.avg.pct_of_peak_sustained_elapsed: 13.50 %
+ gpu__compute_memory_throughput.avg.pct_of_peak_sustained_elapsed: 13.50 %
+ sm__throughput.avg.pct_of_peak_sustained_elapsed: 5.81 %
+ sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_elapsed: 0 %
+ sm__pipe_fma_cycles_active.avg.pct_of_peak_sustained_elapsed: 1.77 %
+ sm__pipe_alu_cycles_active.avg.pct_of_peak_sustained_elapsed: 0.30 %
+ sm__warps_active.avg.pct_of_peak_sustained_active: 21.98 %
+ l1tex__throughput.avg.pct_of_peak_sustained_elapsed: 8.00 %
+DRAM direct counters (mcc__dram_*) remain n/a on GB10.
+
+DERIVED from direct bytes/time:
+ lts bytes/time = 76.869312 MB / 0.328704 ms = 233.9 GB/s
+ state read+write bytes = 9*64*128*128*4*2 = 75497472 B (75.50 MB) / 0.328704 ms = 229.7 GB/s
+ Measured 统一内存 read-only ceiling = 232.8 GB/s; copy total = 223.1 GB/s
+ => GDN state read+write bandwidth ~98.7% read ceiling / ~103% copy ceiling (direct ncu lts counter);
+    tensor pipe 0%, SM 5.81%, warps active 21.98% => memory-bandwidth-bound, compute negligible.
+
+WARM EVENT TIMING (q38-mg, gdn_micro.log):
+ FP32 state: median 0.3634 ms, state_rw 75.50 MB => 207.7 GB/s
+ BF16 state: median 0.1198 ms (not model dtype; model uses FP32), state_rw 37.75 MB => 315.1 GB/s
+DIRECT ncu BF16 reference (gdn_bf16_ncu.csv):
+ duration 0.156384 ms, lts bytes 39.09 MB, lts throughput 14.13%, SM 6.37%, warps 21.54%, FMA 3.18%
+
+REAL ROLLOUT TRACE (stage2 rollprof18, node1, 12 token steps / 24 calls per token step):
+ kernel fused_recurrent_gated_delta_rule_packed_decode_kernel: n=288, sum 87.37 ms, avg 0.3034 ms/call
+ qwen_gdn_attention_core op total 89.37 ms (+ causal_conv1d_update 2.00 ms); combined 3-node op share 268.96 ms / 11336.09 ms = 2.37%
+ trace occupancy from Kineto: attn_gdn category time_weighted 14.15%, simple mean 18.20%
+CONCLUSION: memory-bandwidth-bound on FP32 recurrent state read+write; not compute-bound.

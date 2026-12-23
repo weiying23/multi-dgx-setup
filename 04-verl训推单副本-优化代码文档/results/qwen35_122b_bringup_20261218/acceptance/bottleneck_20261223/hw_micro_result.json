@@ -1,0 +1,166 @@
+{
+  "device": "NVIDIA GB10",
+  "total_mem_GiB": 121.68741607666016,
+  "sm_count": 48,
+  "unified_mem_read_4GiB": {
+    "bytes": 4294967296,
+    "median_ms": 18.450336456298828,
+    "min_ms": 18.433439254760742,
+    "max_ms": 19.204288482666016,
+    "GBps": 232.78531023935477
+  },
+  "unified_mem_copy_4GiB": {
+    "bytes_each": 4294967296,
+    "total_bytes": 8589934592,
+    "median_ms": 38.505184173583984,
+    "GBps_total": 223.08514493206917,
+    "GBps_read": 111.54257246603458
+  },
+  "unified_mem_write_4GiB": {
+    "bytes": 4294967296,
+    "median_ms": 21.72003173828125,
+    "GBps": 197.74222007374792
+  },
+  "gemm_peak_8192": {
+    "M": 8192,
+    "N": 8192,
+    "K": 8192,
+    "dtype": "torch.bfloat16",
+    "median_ms": 11.292032241821289,
+    "TFLOPS": 97.3705710566285,
+    "AI_flop_per_byte": 2730.6666666666665,
+    "weight_MB": 134.217728
+  },
+  "gemm_peak_4096": {
+    "M": 4096,
+    "N": 4096,
+    "K": 4096,
+    "dtype": "torch.bfloat16",
+    "median_ms": 1.4813920259475708,
+    "TFLOPS": 92.7768956931487,
+    "AI_flop_per_byte": 1365.3333333333333,
+    "weight_MB": 33.554432
+  },
+  "gemm_shapes": [
+    {
+      "M": 9,
+      "N": 8192,
+      "K": 3072,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.23881599307060242,
+      "TFLOPS": 1.896794373675308,
+      "AI_flop_per_byte": 8.963890577507598,
+      "weight_MB": 50.331648
+    },
+    {
+      "M": 9,
+      "N": 2048,
+      "K": 3072,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.02486399933695793,
+      "TFLOPS": 4.554625604082545,
+      "AI_flop_per_byte": 8.93456131846825,
+      "weight_MB": 12.582912
+    },
+    {
+      "M": 9,
+      "N": 3072,
+      "K": 1024,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.016575999557971954,
+      "TFLOPS": 3.415969203061908,
+      "AI_flop_per_byte": 8.895752895752896,
+      "weight_MB": 6.291456
+    },
+    {
+      "M": 9,
+      "N": 4096,
+      "K": 3072,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.06255999952554703,
+      "TFLOPS": 3.620403096510726,
+      "AI_flop_per_byte": 8.95409278600923,
+      "weight_MB": 25.165824
+    },
+    {
+      "M": 9,
+      "N": 3072,
+      "K": 3072,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.03315199911594391,
+      "TFLOPS": 5.123953804592862,
+      "AI_flop_per_byte": 8.94757281553398,
+      "weight_MB": 18.874368
+    },
+    {
+      "M": 384,
+      "N": 8192,
+      "K": 3072,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.2853440046310425,
+      "TFLOPS": 67.7335164514523,
+      "AI_flop_per_byte": 327.68,
+      "weight_MB": 50.331648
+    },
+    {
+      "M": 384,
+      "N": 3072,
+      "K": 1024,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.041152000427246094,
+      "TFLOPS": 58.70720934383685,
+      "AI_flop_per_byte": 256.0,
+      "weight_MB": 6.291456
+    },
+    {
+      "M": 768,
+      "N": 8192,
+      "K": 3072,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.3912639915943146,
+      "TFLOPS": 98.79443673436595,
+      "AI_flop_per_byte": 571.5348837209302,
+      "weight_MB": 50.331648
+    },
+    {
+      "M": 768,
+      "N": 3072,
+      "K": 1024,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.063680000603199,
+      "TFLOPS": 75.87685556267519,
+      "AI_flop_per_byte": 384.0,
+      "weight_MB": 6.291456
+    },
+    {
+      "M": 18,
+      "N": 2048,
+      "K": 3072,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.03296000137925148,
+      "TFLOPS": 6.871735634773922,
+      "AI_flop_per_byte": 17.740134744947063,
+      "weight_MB": 12.582912
+    },
+    {
+      "M": 18,
+      "N": 3072,
+      "K": 1024,
+      "dtype": "torch.bfloat16",
+      "median_ms": 0.019648000597953796,
+      "TFLOPS": 5.763752267586647,
+      "AI_flop_per_byte": 17.587786259541986,
+      "weight_MB": 6.291456
+    }
+  ],
+  "fp32_gemm_4096": {
+    "M": 4096,
+    "N": 4096,
+    "K": 4096,
+    "dtype": "torch.float32",
+    "median_ms": 7.249408006668091,
+    "TFLOPS": 18.958645084616844,
+    "AI_flop_per_byte": 1365.3333333333333,
+    "weight_MB": 33.554432
+  }
+}

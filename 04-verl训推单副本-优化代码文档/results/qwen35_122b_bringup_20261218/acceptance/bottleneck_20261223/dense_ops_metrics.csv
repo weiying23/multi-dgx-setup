@@ -1,0 +1,9 @@
+shape,M,N,K,kernel,grid,dur_ms,weight_MB,weight_GBps,sm_pct,tensor_pct,fma_pct,warps_pct,lts_MB,lts_pct
+decode_full_qkv,9,8192,3072,Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(Pa,"(8, 64, 1)",0.2732,50.33,184.2,8.57,2.79,0.02,9.81,66.52,18.68
+decode_full_qkv_gate,9,16384,3072,Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(Pa,"(8, 128, 1)",0.4793,100.66,210.0,9.77,3.18,0.02,10.00,139.14,21.27
+decode_gdn_shared,9,2048,3072,Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(Pa,"(8, 16, 1)",0.0638,12.58,197.2,9.17,2.99,0.02,5.47,15.96,20.09
+decode_down,9,3072,1024,Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(Pa,"(8, 24, 1)",0.0343,6.29,183.4,8.68,2.78,0.05,7.87,7.51,18.69
+decode_attn_out,9,3072,3072,Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(Pa,"(8, 24, 1)",0.0961,18.87,196.4,9.13,2.97,0.02,8.03,22.9,19.96
+expert_fc1_m12,12,2048,3072,Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(Pa,"(8, 16, 1)",0.0643,12.58,195.7,9.10,2.96,0.02,5.41,17.81,19.96
+expert_fc2_m12,12,3072,1024,Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(Pa,"(8, 24, 1)",0.0363,6.29,173.5,8.20,2.63,0.04,8.03,7.74,17.69
+train_dense_m384,384,8192,3072,Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x128_64x3_tn_align8>(Pa,"(24, 8, 1)",0.3684,50.33,136.6,50.16,50.16,0.13,8.33,308.66,42.60
