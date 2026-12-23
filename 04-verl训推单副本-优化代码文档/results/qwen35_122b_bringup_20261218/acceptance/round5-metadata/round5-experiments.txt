@@ -1,0 +1,69 @@
+# Qwen3.5-122B PP3 round5 experiment metadata (2026-12-23)
+# Seeds are in command.txt/acceptance.command.txt (SEED=42).
+# Per-run logs (gzipped), commands, env, exit codes, peak.json, restore sha, parity dumps, accuracy json,
+# and rollout output are in round5-logs.tar.xz under <run>/.
+# Patch sources and stage scripts are in round5-scripts/.
+# Sampling: steady performance = 3-step no-profiler run, step3; rollout trace = token12..48 stable decode window;
+# dense Triton numbers = isolated M=9/prefill microbench on idle GPU; bandwidth = converted, not ncu DRAM direct.
+
+RUN acc122b-kv175-mb3-moefp8-pp900-pool8x1-20261223-162613 (stage12)
+  config: MB3, MoE in-place FP8, 18x384, phase 9/9/0, no PP layout change
+  step1 145.295 s; step2 102.257 s; step3 98.116 s (gen 74.379, old_log_prob 6.048, update_actor 16.093, update_weights 1.532)
+  peak GiB node1/2/3 = 109.41/101.52/106.07; strict=true; rc=0
+
+RUN acc122b-kv175-mb3-moefp8-pp151716-pp900-pool8x1-20261223-164030 (stage13)
+  config: MB3, MoE FP8, PP 15/16/17 probe (see run log); kept for history
+
+RUN acc122b-kv175-mb6-moefp8-pp900-pool8x1-20261223-164849 (stage15)
+  config: MB6, MoE in-place FP8, 18x384, phase 9/9/0, no PP layout change
+  step1 163.528 s (old_log_prob 36.244, update_actor 38.218, swap pressure); step2 99.207 s; step3 96.331 s
+  step3 breakdown: gen 74.405, old_log_prob 5.533, update_actor 14.821, update_weights 1.489, dump 0.034, adv 0.025
+  peak GiB node1/2/3 = 108.87/100.71/109.40; strict=true; rc=0
+
+RUN acc122b-kv175-mb3-moefp8-pp151716lay-pp900-pool8x1-20261223-170252 (stage16)
+  config: MB3, MoE FP8, PP layout 15/17/16
+  step1 165.486 s; step2 97.760 s; step3 97.882 s (gen 74.401, old 5.889, update 16.067, weights 1.451)
+  peak GiB = 104.41/104.06/107.55; strict=true; rc=0
+  conclusion: only 0.234 s faster than stage12 step3, no adoption.
+
+RUN acc122b-kv175-mb6-moefp8-pp151716lay-pp900-pool8x1-20261223-171704 (stage17)
+  config: MB6, MoE FP8, PP layout 15/17/16
+  step1 135.192 s (gen 86.492, old 27.214, update 19.254, weights 1.767)
+  step2 96.408 s; step3 96.678 s (gen 74.400, old 5.868, update 14.742, weights 1.583)
+  peak GiB = 101.04/105.04/111.10; strict=true; rc=0
+  conclusion: layout reduces step1 swap but steady step3 is 0.347 s slower than stage15 and peak higher; rejected.
+
+RUN acc122b-rollprofcomp-mb6-moefp8-pp900-pool8x1-20261223-173021 (stage18)
+  config: MB6+MoEFP8, rollout profiler token12..48, discrete, 18x384 9/9/0
+  trace summaries comp_roll_node{1,2,3}.txt:
+    node1: MoE 661.54 ms, gemm 358.00 ms, GDN 89.64 ms, comm 2263.80 ms, busiest noncomm ~1.2 s
+    node2: MoE 529.61 ms, gemm 361.36 ms, GDN 89.02 ms, comm 2164.11 ms
+    node3: MoE 498.26 ms, gemm 520.16 ms, GDN 90.37 ms, comm 394.82 ms
+  conclusion: compressed MoE makes compute nearly balanced across 3 nodes; node3 dense+LM head remains target (LM head ~160 ms, not lossless compressible).
+
+RUN acc122b-kv175-mb6-moefp8-densefp8-pp900-pool8x1-20261223-175127 (stage19, final candidate)
+  config: MB6, MoE FP8 + all dense projections FP8 in-place (official 128x128 scales), 18x384, phase 9/9/0, no PP layout change, MTP off
+  step1 131.161 s; step2 88.248 s; step3 88.533 s (gen 66.354, old_log_prob 5.721, update_actor 14.827, update_weights 1.538)
+  peak GiB = 108.90/98.46/111.74; strict=true; rc=0
+  vs stage15 step3: total -7.798 s (-8.1%), gen -8.051 s (-10.8%), old +0.188, update +0.006, weights +0.049
+  scale registration log on all nodes: MOE_FP8_COMPRESSED_SCALES_REGISTERED count=32 dense_count=64
+
+RUN acc122b-kv175-prec18-densefp8-pp900-pool8x1-20261223-180504 (stage20 parity)
+  fixed 18 responses, TOTAL_STEPS=1, rc=0, strict=true, peak GiB = 109.08/101.35/102.99
+  compare vs prec18-pp-900: 3 records, all_hash_equal=True, grad_norm=4.6190619468688965, PARITY PASS worst_delta {}
+  VERL_BASE_CONTENT_AUDIT=0 (intentional in-place compression; training hashes exact)
+
+RUN acc122b-accfull-densefp8-greedy-ext1536-20261223-181523 (stage21 full answer gate)
+  fixed 24 prompts, greedy, cap1536, max_num_seqs=6, TOTAL_STEPS=1, rc=0, strict=true, peak GiB = 108.13/101.68/108.43
+  24/24 correct (accuracy 1.0), 24 with \\boxed{}, chars 379..1754 mean 874.917, no teardown Traceback
+  full answer gate PASS
+
+Restore sha verification (all nodes, stage19/20/21):
+  pp_utils.py c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+  fused_moe.py 21860340e4b409b01666e2ba0f0edae66b0f97b859756b174b573bab895cfaf7
+  triton_moe.py ee6b83b108a0460e6308e35447434165d0778a053aa39f0c6c8ed7f36a3ddbab
+  vllm_utils.py b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+  engine_workers.py 7a3c76f303d16f3665b741c179fe9cea08caf39611a7cd9924c2e174e348cab0
+  linear.py 939f8474264fe4dd07db45e7cf3ae557dfd2c4c4a663eb8becdb56b6fea1f436
+  moe_fp8_inplace.py 9a9567954597fcc1581f0fb9b8980b4cb27743cb0e24412db69e0cbdc2633fb1
+  host render/acceptance original sha restored (see meta_restore_sha.txt)

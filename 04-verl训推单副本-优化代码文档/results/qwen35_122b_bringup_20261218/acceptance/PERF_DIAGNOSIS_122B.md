@@ -1,6 +1,6 @@
 # 122B 训练流程性能定位（2026-12-23 更新，已收尾）
 
-所有数据来自三节点 GB10（每节点 128 GB 统一内存，20 核 aarch64）上的 Qwen3.5-122B-A10B BF16 训练流程，模型按层切成三段流水（PP3），每节点一段。未注明来源的数字均取自各 run 的 `run.log` 逐步指标、调度日志或保留的剖析 trace，run 名见文末。 第 2–18 节为历史过程记录；其中“无 ncu/内存带宽无法定量”等旧限制已在第 19 节用单算子 ncu 微基准补齐，最终瓶颈口径以第 19 节为准；合成随机路由与 64-token 局部路由数据已删除。
+所有数据来自三节点 GB10（每节点 128 GB 统一内存，20 核 aarch64）上的 Qwen3.5-122B-A10B BF16 训练流程，模型按层切成三段流水（PP3），每节点一段。未注明来源的数字均取自各 run 的 `run.log` 逐步指标、调度日志或保留的剖析 trace，run 名见文末。 第 2–18 节为历史过程记录；其中“无 ncu/内存带宽无法定量”等旧限制已在第 19 节用单算子 ncu 微基准补齐，最终瓶颈口径以第 19 节为准；最终性能候选与正确性门禁以第 20 节为准；合成随机路由与 64-token 局部路由数据已删除。
 
 ## 1. 结论（2026-12-22 更新）
 
@@ -34,6 +34,8 @@
 9. **收尾轮结论（2026-12-23，详见第 18 节）：** 18 请求稳态相位 A/B 锁定 **9/9/0**（step6–20 `gen` 109.915 s、单步 146.681 s、峰值 107.84/99.73/104.06 GiB）；P2P 原型 parity 通过但单步慢 3.37%，淘汰；24×384 探测吞吐 +10.29% 但单步慢 20.42%，未采用，保留 18×384；MTP 修复后固定响应 parity PASS、kv175 接受率 93.64%/平均接受长度 1.936，但 kv175 回退是 KV 容量瓶颈；扩到 kv2625 后 20 步稳态 `gen` 108.871 s、单步 145.598 s，相对基线仅快 0.95%/0.74%（throughput +0.39%），基本持平，且峰值 node3 **113.27 GiB** 超过 112 GiB 门禁，完整答案轮 24/24 但 teardown `EngineDeadError` 导致 strict=false；**MTP 不采用，默认关闭**。MTP 无效的直接原因是 decode 调度次数降到 52.6%，但每次 verify 调度 token 数增至 1.96 倍、单次成本约增至 1.88 倍，步骤减半被每步 token 计算翻倍抵消。机器当前空闲，下一步是 P0 自然正确/错误混合数据，不再追加 MTP 实验。
 
 10. **全算子瓶颈实测（2026-12-23，详见第 19 节）：** 训练侧用真实 steady step10 三节点 trace（`total_steps=10`、`global_profiler.steps=[10]`），rollout 用 18×384 9/9/0 在 `profile_token_start=12`、`profile_token_end=48` 后的稳定 decode 窗口（非首 token，窗口内 24 次广播调用），单算子带宽、算力、occupancy 用真实形状 ncu 微基准直接测量；GB10 是 128 GB LPDDR5X 统一内存，没有 HBM，ncu `mcc__dram_*` 为 `n/a`，带宽利用率为 `lts__t_bytes/时间` 或权重/状态字节÷时间再对照同卡实测只读峰值 232.8 GB/s 的换算值。结论：Rollout 墙钟主要损失是 PP 依赖等待/阶段不均衡气泡（每节点非通信计算 busy 占 68.3%/58.1%/67.0%，依赖等待/气泡占 31.7%/41.9%/33.0%），根因是 stage 串行依赖、计算时长 77.7/65.2/70.0 ms 不均衡和 3 级 decode 微批不足以隐藏，不是纯通信（纯传输每步 <0.1 ms）；计算算子 MoE/dense/GDN 都是统一内存带宽受限（Tensor 0%–3.4%，权重/状态带宽 79%–99.6% 实测峰值）。Training 主瓶颈是 grouped expert GEMM（node1 占 90.7% kernel 时间；Tensor 2.6%–3.0%，warps 5%–8%，时间加权 occupancy 5.85%，权重带宽 74%–84% 峰值），是 per-expert 小 kernel 调度/occupancy 限制，不是 Tensor 算力或统一内存峰值。
+
+11. **MoE+全 dense 原地 FP8 压缩（2026-12-23，详见第 20 节）：** 在 MB6、18×384、9/9/0、无 PP 布局改动、MoE 与 dense 均使用官方 128×128 块缩放做原地无损 FP8 存储/解压后，`acc122b-kv175-mb6-moefp8-densefp8-pp900-pool8x1-20261223-175127` step3 单步 **88.533 s**（`gen` 66.354、`old_log_prob` 5.721、`update_actor` 14.827、`update_weights` 1.538 s），达到 ≤90 s 目标；峰值 **108.90/98.46/111.74 GiB** ≤112.0 GiB。固定响应 parity `prec18-densefp8` 通过（3 rank `all_hash_equal=True`、`PARITY PASS`、worst_delta={}、峰值 109.08 GiB strict=true）；完整答案门禁 `acc122b-accfull-densefp8-greedy-ext1536-20261223-181523` 24/24=100%、全部含 `\boxed{}`、峰值 108.43 GiB strict=true、rc=0、无 teardown Traceback。临时 vLLM/verl 文件已在三节点全部恢复并核对原 sha256。
 
 ## 2. 每步时间构成
 
@@ -604,3 +606,28 @@ norm                                            373.42 ms      0.16%
 - Training 墙钟主瓶颈是 **grouped expert GEMM 小 kernel（occupancy 仅5%–8%）**（90.7% kernel 时间，Tensor 2.6%–3.0%，warps 5%–8%，权重带宽 74%–84% 峰值），不是 Tensor 算力或统一内存峰值；次要为 PP SendRecv 等待（node2/3 6%–10%）和 KV cache 转换（约 2%）。
 - 证据边界：ncu 为单算子冷缓存/真实形状微基准，不是整模型同步 ncu；训练占比来自真实 step10 trace（含 profiler 开销）；GB10 无 DRAM 直接计数器，所有“统一内存带宽利用率”均以 `lts__t_bytes/time` 或权重/状态字节÷时间对照实测只读峰值给出，未把 ncu `Memory Throughput` 当作统一内存百分比；真实路由原 64-token 采样已由本次全长路由统计和真实路由 ncu（route0/1/2）替代；合成随机路由数据已从本文档删除。
 - 原始产物：`/tmp/opencode/hw_micro_20261223/`（`hw_micro_result.json`、`dense_ops_metrics.csv`、`grouped_linear_ncu.csv`、`gdn_ops_metrics.txt`、`bottleneck_summary.md`、`ncu/*.csv`、`roll_node*.txt`、`train_op_node*.txt`）；目标文档同目录归档；ncu raw：`ncu/moe_pipe*.csv`、`ncu/gemm_pipe.csv`、`ncu/gdn_ncu.csv`、`ncu/gdn_bf16_ncu.csv`、`ncu/lmhead_ncu.csv`。
+
+## 20. MoE+全 dense 无损 FP8 原地压缩与 MB6 达标（2026-12-23）
+
+- 采样阶段与口径声明：本节训练/稳态性能为无剖析器 3 步 run 的 steady step3，不是首步；Rollout trace 为 `profile_token_start=12`、`profile_token_end=48` 的连续稳定 decode 窗口（24 次广播），不是首步，也不是 384 全生成平均；dense Triton 微基准是 GPU 空闲时 M=9/M≥64 的真实形状隔离微基准，不是整模型同步 ncu；所有带宽数字仍是 `lts__t_bytes/时间` 或权重字节÷时间的换算值，不声称 GB10 DRAM 直接利用率。
+- 实现（直接实现与实测）：官方 FP8 checkpoint 的 MoE 权重与未量化 dense 投影均以 128×128 块 `float8_e4m3fn * bf16 scale` 存储，BF16-DEQUANT 是逐位精确反量化。`moe_fp8_inplace.py` 将 MoE 专家权重（`fused_moe` 的 w13/w2）和 dense 投影（shared expert、GDN `in_proj_qkv/z/out`、full attention `q/k/v/o`）压缩到原 BF16 行存储的前半段，训练 `old_log_prob`/`update_actor` 前再无损解压回原 BF16 字节；不新增权重内存，不改优化器状态。官方 scale 合并文件 `output/fp8_all_scales.pt` 含 37,164 个 key（36,864 个专家 scale + 300 个 dense scale）。stage19 三节点日志均为 `MOE_FP8_COMPRESSED_SCALES_REGISTERED count=32 dense_count=64`；vLLM dense `UnquantizedLinearMethod.apply` 在注册命中时走 Triton W8A16 kernel，未命中 LM head/embedding/norm 等保持原 cuBLAS 路径。
+- dense W8A16 微基准（直接实测）：M=9、N=12288、K=3072 时 Triton 0.167 ms vs cuBLAS BF16 0.337 ms（约 2.0x）；LM head 形状 N=248320、K=3072 时 3.46 ms vs 6.57 ms（约 1.9x）。但输出不是逐位一致：`bit_equal_frac≈0.999756`、maxdiff=0.015625；不同 `BK/BN/warps` 或 `acc=tl.dot(...)` 写法均无法消除，属于累加顺序差异，必须通过端到端 parity/完整答案门禁后才能采用。Prefill 形状（M≥64）Triton 相对 cuBLAS 略慢，采用按 M 切换 tile（M≤16 用 BM16/BN64/BK128，M<128 用 BM64/BN64/BK64，M≥128 用 BM128/BN64/BK128）。
+- 压缩版 rollout trace（stage18，直接 trace 统计，MoE 压缩后、dense 压缩前）：node1 MoE 661.54 ms、dense GEMM 358.00 ms、GDN 89.64 ms、comm 2263.80 ms；node2 MoE 529.61 ms、dense GEMM 361.36 ms、GDN 89.02 ms、comm 2164.11 ms；node3 MoE 498.26 ms、dense GEMM 520.16 ms、GDN 90.37 ms、comm 394.82 ms。三节点计算量已近似均衡（node1/2/3 非通信计算约 1.21/1.08/1.21 s，为换算值）；node3 的 GEMM 中包含不可无损压缩的 LM head 约 160 ms，其余 dense 约 356 ms 是 dense 压缩目标。dense GEMV 在 ncu 微基准中同为统一内存权重带宽受限（Tensor 2.8%–3.4%，权重带宽 79%–99.6% 只读峰值），因此将 dense 权重字节减半可直接降低该部分时间。
+- 性能单变量过程（直接实测，均为 3 步、18×384、9/9/0、无 PP 布局改动除注明外）：
+
+```text
+配置/run                                               step1       step2       step3      step3 gen/old/update/weights(s)       峰值 node1/2/3 GiB
+MB3 基线(未压缩)                                         -           -         133.057   110.537/5.563/15.979/0.896              108.26(max)
+stage12 MB3+MoEFP8                                   145.295     102.257      98.116    74.379/6.048/16.093/1.532        109.41/101.52/106.07
+stage15 MB6+MoEFP8                                   163.528      99.207      96.331    74.405/5.533/14.821/1.489        108.87/100.71/109.40
+stage16 MB3+MoEFP8+PP15/17/16                        165.486      97.760      97.882    74.401/5.889/16.067/1.451        104.41/104.06/107.55
+stage17 MB6+MoEFP8+PP15/17/16                        135.192      96.408      96.678    74.400/5.868/14.742/1.583        101.04/105.04/111.10
+stage19 MB6+MoEFP8+denseFP8                          131.161      88.248      88.533    66.354/5.721/14.827/1.538        108.90/98.46/111.74
+```
+
+- 直接观察：MoEFP8 相对 MB3 基线 step3 单步 -34.94 s（-26.3%），其中 gen -36.16 s（-32.7%）；旧策略对数概率 +0.49 s、update_actor +0.11 s、update_weights +0.64 s，对应解压/压缩开销。MB6+MoEFP8 比 MB3+MoEFP8 稳态再快 1.78 s，但 step1 仍有严重 swap（step1 old_log_prob 36.24 s、update_actor 38.22 s、单步 163.53 s）。PP 15/17/16 布局在 MB3 上只快 0.23 s、在 MB6 上反而慢 0.35 s 且峰值更高，淘汰布局改动；它能缓解 MB6 首步（163.53→135.19 s），但不解决稳态瓶颈。
+- dense FP8 收益（直接实测 + 机制推断）：stage19 相对 stage15 step3 单步 -7.80 s（-8.1%），gen -8.05 s（-10.8%）；old_log_prob +0.19 s、update_actor +0.01 s、update_weights +0.05 s，dense 压缩/解压额外开销很小。收益来自 dense 权重读取字节减半；该归因由 stage18 trace 的 dense GEMM 占比、dense 权重带宽微基准与端到端时间同时支持，但未对 dense FP8 版本再次采整模型 trace，故不把逐算子节省量当作直接实测。MB6+denseFP8 峰值 node3 111.74 GiB 接近 112 GiB，但仍严格 ≤112.0 GiB；step1 131.16 s，swap/首步开销仍存在但不能计入稳态，正式采用配置的稳态单步为 88.533 s。
+- 固定响应 parity（直接实测）：`acc122b-kv175-prec18-densefp8-pp900-pool8x1-20261223-180504`，TOTAL_STEPS=1、固定 18 条响应、rc=0、strict=true、峰值 108.90/101.35/102.99 GiB；对比基线 `prec18-pp-900`，`compare_parity.py` 输出 `3 rank all_hash_equal=True`、`grad_norm=4.6190619468688965`、`PARITY PASS worst_delta {}`。注：本轮 `VERL_BASE_CONTENT_AUDIT=0`，因为原地压缩会主动改变共享基座内容并在训练前无损解压；训练梯度/优化器 hash 全部一致，未用 content audit 冒充权重逐位一致。
+- 完整答案精度（直接实测）：`acc122b-accfull-densefp8-greedy-ext1536-20261223-181523`，24 个固定 prompt、greedy、cap1536、并发 6、rc=0、strict=true、峰值 108.13/101.68/108.43 GiB、无 Traceback/EngineDeadError；24/24=100% 正确，24 条全部含 `\boxed{}`，字符数 379–1754（均值 874.917；输出长度与基线 greedy 不完全相同是 dense GEMM 累加顺序差异的正常表现），门禁通过。
+- 最终候选与边界（直接实测结论）：当前唯一同时满足 ≤90 s、峰值 ≤112.0 GiB、固定响应 parity、完整答案 24/24 的配置为 **MB6 + MoEFP8 + denseFP8，18×384、9/9/0、无 PP 布局改动、无 MTP**；steady step3 单步 **88.533 s**（gen 66.354、old_log_prob 5.721、update_actor 14.827、update_weights 1.538 s），比历史 146.681 s 基线快 39.7%。限制：MB6 无布局 step1 仍慢（131.16 s）且有首步内存压力；dense Triton 输出与 cuBLAS 非逐位一致，但已通过本项目的固定响应 parity 与完整答案门禁；未做 dense FP8 版本的整模型 trace，不量化其逐算子时间占比；临时修改的 vLLM/verl 文件已在三节点恢复并核对原 sha256（pp `c3e105...`、fused_moe `218603...`、triton_moe `ee6b83...`、vllm_utils `b22c33...`、engine_workers `7a3c76...`、linear `939f84...`、helper `9a9567...`），归档脚本/补丁/日志/精度结果见 `round5-metadata/`。
+

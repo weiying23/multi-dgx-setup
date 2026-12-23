@@ -1,0 +1,95 @@
+=== comp-node1 kernels=29448 sum_ms=3436.52 span_ms=2335.91 busy_ms=2370.89 ===
+CAT comm n=72 ms=2263.80 pct=65.9
+CAT moe n=2688 ms=661.54 pct=19.3
+CAT gemm n=3840 ms=358.00 pct=10.4
+CAT attn_gdn n=696 ms=89.64 pct=2.6
+CAT elementwise_reduce n=17016 ms=33.45 pct=1.0
+CAT other n=5136 ms=30.09 pct=0.9
+TOP_KERNEL_DUR:
+ 2262.00ms n=24 avg=94.250ms ncclDevKernel_Broadcast_RING(ncclDevKernelArgsStorage<4096ul>)
+ 657.01ms n=768 avg=0.855ms fused_moe_kernel
+ 177.48ms n=1536 avg=0.116ms void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2
+ 176.30ms n=672 avg=0.262ms void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1
+ 87.25ms n=288 avg=0.303ms fused_recurrent_gated_delta_rule_packed_decode_kernel
+ 16.65ms n=1848 avg=0.009ms _lora_expand_kernel
+ 9.36ms n=1824 avg=0.005ms _lora_shrink_kernel
+ 5.00ms n=2856 avg=0.002ms void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1}, 
+ 4.02ms n=1056 avg=0.004ms void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4> >(at::n
+ 3.66ms n=2112 avg=0.002ms void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_inter
+ 3.07ms n=2112 avg=0.001ms void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>(int, at::native::CUDAFuncto
+ 2.48ms n=1800 avg=0.001ms void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*,
+ 2.22ms n=768 avg=0.003ms void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bf
+ 2.03ms n=1056 avg=0.002ms void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBas
+ 1.97ms n=288 avg=0.007ms _causal_conv1d_update_kernel
+TOP_OP_DUR:
+ 2263.80ms nk=72 record_param_comms
+    48 ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)
+    24 ncclDevKernel_Broadcast_RING(ncclDevKernelArgsStorage<4096ul>)
+ 657.01ms nk=768 vllm::moe_forward_shared
+    768 fused_moe_kernel
+ 356.44ms nk=3648 aten::mm
+    1536 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf1
+    672 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf1
+ 89.23ms nk=576 vllm::qwen_gdn_attention_core
+    288 _causal_conv1d_update_kernel
+    288 fused_recurrent_gated_delta_rule_packed_decode_kernel
+ 16.65ms nk=1848 vllm::lora_expand
+    1848 _lora_expand_kernel
+ 10.43ms nk=5736 aten::copy_
+    2856 void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&
+    1800 void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambd
+ 9.36ms nk=1824 vllm::lora_shrink
+    1824 _lora_shrink_kernel
+ 5.89ms nk=2880 aten::mul
+    2112 void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, f
+    384 void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, 
+ 4.98ms nk=3264 aten::add
+    2112 void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, fals
+    744 void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int
+ 4.02ms nk=1056 aten::mean
+    1056 void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsi
+ 2.22ms nk=768 _C::silu_and_mul
+    768 void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloa
+ 2.03ms nk=1056 aten::pow
+    1056 void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float
+ 1.82ms nk=768 _moe_C::moe_align_block_size
+    384 void vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, 
+    384 void vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, boo
+ 1.70ms nk=384 _moe_C::topk_softmax
+    384 void vllm::moe::topkGating<8, 256, 4, 16, 32, int, __nv_bfloat16, (vllm::moe::ScoringFunc)0>(__nv_bfloat16 const*, bool 
+ 1.56ms nk=192 _vllm_fa2_C::varlen_fwd
+    96 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<256, 64, 64, 4, false, false, cutlass::bfloat16_t, Flash_ke
+    96 void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<256, 64, 64, 4, false, false, cutlass::bfloat16_t, 
+ 1.49ms nk=1056 aten::rsqrt
+    1056 void at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::
+ 1.33ms nk=384 _moe_C::moe_sum
+    384 void vllm::moe::moe_sum_vec_kernel<c10::BFloat16, int, 8, false>(c10::BFloat16*, c10::BFloat16 const*, long, int, long, 
+ 1.19ms nk=768 vllm::fused_moe_lora
+    768 _fused_moe_lora_one_shot_kernel
+ 1.13ms nk=768 _moe_C::moe_lora_align_block_size
+    384 void vllm::moe::moe_lora_align_block_size_kernel<int>(int*, int*, long, int*, int, int, unsigned long, int, int, int*, i
+    384 void vllm::moe::lora_count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int
+ 1.04ms nk=288 aten::silu
+    288 void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&
+ 0.87ms nk=288 UNATTR
+    96 _fused_qk_rmsnorm_rope_gate_kernel
+    24 _post_update_kernel
+ 0.73ms nk=480 aten::sigmoid
+    480 void at::native::vectorized_elementwise_kernel<4, at::native::sigmoid_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}
+ 0.59ms nk=48 aten::index_select
+    48 void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::det
+ 0.58ms nk=408 aten::fill_
+    384 void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul>, false>(int, at::
+    24 void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<bool>, std::array<char*, 1ul>, false>(int, at:
+ 0.39ms nk=96 _C_cache_ops::reshape_and_cache_flash
+    96 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const
+UNATTR 288 0.8723539999999997 ms
+COMM_TOP:
+ 2262.00ms n=24 ncclDevKernel_Broadcast_RING(ncclDevKernelArgsStorage<4096ul>)
+ 1.80ms n=48 ncclDevKernel_SendRecv(ncclDevKernelArgsStorage<4096ul>)
+OCC comm time_weighted=0.00% mean=0.00%
+OCC moe time_weighted=0.07% mean=9.14%
+OCC gemm time_weighted=14.01% mean=8.40%
+OCC attn_gdn time_weighted=26.18% mean=48.76%
+OCC elementwise_reduce time_weighted=10.55% mean=8.33%
+OCC other time_weighted=12.31% mean=10.55%
