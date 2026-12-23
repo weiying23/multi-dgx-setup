@@ -7689,3 +7689,1586 @@ A/B same 18 config, PP off -> PP on: gen 145.099 -> 109.915 s (-35.184 s, -24.25
 learning signal: grad_norm>0 on 13/20 steps, same truncation-driven reward mechanism as no-PP run (not natural difficulty-mixed data).
 restore: all 3 nodes pp_utils.py sha256 = c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705; async_scheduler.py all 3 nodes = b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e; no /tmp/pp_phase_quota residue.
 
+================================================================================
+RUN: acc122b-kv175-steady18pp-ph1260-pool8x1-20261222-153535
+================================================================================
+
+--- phase_quota.txt ---
+12 6 0
+
+--- extra_trainer_args.txt ---
+
+
+--- command.txt ---
+run=acc122b-kv175-steady18pp-ph1260-pool8x1-20261222-153535
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18pp-ph1260-pool8x1-20261222-153535/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18pp-ph1260-pool8x1-20261222-153535 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18pp-ph1260-pool8x1-20261222-153535/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T15:35:38Z
+
+--- end_utc.txt ---
+2026-12-22T16:37:19Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.05, "node2": 100.64, "node3": 105.95}, "max": 108.05}
+
+--- status.txt ---
+2026-12-22T16:37:19Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+
+================================================================================
+RUN: acc122b-kv175-steady18pp-ph666-pool8x1-20261222-163744
+================================================================================
+
+--- phase_quota.txt ---
+6 6 6
+
+--- extra_trainer_args.txt ---
+
+
+--- command.txt ---
+run=acc122b-kv175-steady18pp-ph666-pool8x1-20261222-163744
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18pp-ph666-pool8x1-20261222-163744/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18pp-ph666-pool8x1-20261222-163744 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18pp-ph666-pool8x1-20261222-163744/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T16:37:47Z
+
+--- end_utc.txt ---
+2026-12-22T17:46:10Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.33, "node2": 100.99, "node3": 105.26}, "max": 108.33}
+
+--- status.txt ---
+2026-12-22T17:46:10Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+
+================================================================================
+RUN: acc122b-kv175-steady18pp-ph1800-pool8x1-20261222-174633
+================================================================================
+
+--- phase_quota.txt ---
+18 0 0
+
+--- extra_trainer_args.txt ---
+
+
+--- command.txt ---
+run=acc122b-kv175-steady18pp-ph1800-pool8x1-20261222-174633
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18pp-ph1800-pool8x1-20261222-174633/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18pp-ph1800-pool8x1-20261222-174633 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18pp-ph1800-pool8x1-20261222-174633/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T17:46:36Z
+
+--- end_utc.txt ---
+2026-12-22T18:58:40Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 109.13, "node2": 99.48, "node3": 105.85}, "max": 109.13}
+
+--- status.txt ---
+2026-12-22T18:58:40Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+
+================================================================================
+RUN: acc122b-kv175-prec18-pp-900-pool8x1-20261222-185907
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=18
+
+--- command.txt ---
+run=acc122b-kv175-prec18-pp-900-pool8x1-20261222-185907
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed18.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-900-pool8x1-20261222-185907/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-900-pool8x1-20261222-185907/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec18-pp-900-pool8x1-20261222-185907 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=18 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed18.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-900-pool8x1-20261222-185907/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-900-pool8x1-20261222-185907/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T18:59:10Z
+
+--- end_utc.txt ---
+2026-12-22T19:07:39Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 107.7, "node2": 99.69, "node3": 101.67}, "max": 107.7}
+
+--- status.txt ---
+2026-12-22T19:07:39Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+
+================================================================================
+RUN: acc122b-kv175-prec18-pp-1260-pool8x1-20261222-190804
+================================================================================
+
+--- phase_quota.txt ---
+12 6 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=18
+
+--- command.txt ---
+run=acc122b-kv175-prec18-pp-1260-pool8x1-20261222-190804
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed18.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-1260-pool8x1-20261222-190804/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-1260-pool8x1-20261222-190804/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec18-pp-1260-pool8x1-20261222-190804 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=18 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed18.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-1260-pool8x1-20261222-190804/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-1260-pool8x1-20261222-190804/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T19:08:07Z
+
+--- end_utc.txt ---
+2026-12-22T19:16:34Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.59, "node2": 102.1, "node3": 107.87}, "max": 108.59}
+
+--- status.txt ---
+2026-12-22T19:16:34Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- parity_compare.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+PARITY PASS worst_delta {}
+
+
+================================================================================
+RUN: acc122b-kv175-prec18-pp-666-pool8x1-20261222-191701
+================================================================================
+
+--- phase_quota.txt ---
+6 6 6
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=18
+
+--- command.txt ---
+run=acc122b-kv175-prec18-pp-666-pool8x1-20261222-191701
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed18.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-666-pool8x1-20261222-191701/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-666-pool8x1-20261222-191701/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec18-pp-666-pool8x1-20261222-191701 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=18 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed18.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-666-pool8x1-20261222-191701/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-666-pool8x1-20261222-191701/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T19:17:04Z
+
+--- end_utc.txt ---
+2026-12-22T19:25:51Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 109.14, "node2": 100.05, "node3": 106.34}, "max": 109.14}
+
+--- status.txt ---
+2026-12-22T19:25:51Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- parity_compare.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+PARITY PASS worst_delta {}
+
+
+================================================================================
+RUN: acc122b-kv175-prec18-pp-1800-pool8x1-20261222-192618
+================================================================================
+
+--- phase_quota.txt ---
+18 0 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=18
+
+--- command.txt ---
+run=acc122b-kv175-prec18-pp-1800-pool8x1-20261222-192618
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed18.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-1800-pool8x1-20261222-192618/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-1800-pool8x1-20261222-192618/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec18-pp-1800-pool8x1-20261222-192618 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=18 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed18.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-1800-pool8x1-20261222-192618/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-pp-1800-pool8x1-20261222-192618/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-22T19:26:21Z
+
+--- end_utc.txt ---
+2026-12-22T19:34:59Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.09, "node2": 97.28, "node3": 102.87}, "max": 108.09}
+
+--- status.txt ---
+2026-12-22T19:34:59Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- parity_compare.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+PARITY PASS worst_delta {}
+
+
+================================================================================
+RUN: acc122b-kv175-prec18-p2p-900-pool8x1-20261223-005922
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=18
+
+--- command.txt ---
+run=acc122b-kv175-prec18-p2p-900-pool8x1-20261223-005922
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed18.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-p2p-900-pool8x1-20261223-005922/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-p2p-900-pool8x1-20261223-005922/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec18-p2p-900-pool8x1-20261223-005922 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=18 -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed18.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-p2p-900-pool8x1-20261223-005922/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-p2p-900-pool8x1-20261223-005922/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T00:59:25Z
+
+--- end_utc.txt ---
+2026-12-23T01:08:21Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 110.1, "node2": 100.66, "node3": 103.86}, "max": 110.1}
+
+--- status.txt ---
+2026-12-23T01:08:21Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+8c155feb66afa068a823ed3048e585a762e27642103b97da20e4ae2c1afabe66
+8c155feb66afa068a823ed3048e585a762e27642103b97da20e4ae2c1afabe66
+8c155feb66afa068a823ed3048e585a762e27642103b97da20e4ae2c1afabe66
+
+--- parity_compare.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+PARITY PASS worst_delta {}
+
+--- p2p_parity_compare.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+PARITY PASS worst_delta {}
+
+
+================================================================================
+RUN: acc122b-kv175-steady18p2p-pool8x1-20261223-010849
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+
+
+--- command.txt ---
+run=acc122b-kv175-steady18p2p-pool8x1-20261223-010849
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18p2p-pool8x1-20261223-010849/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18p2p-pool8x1-20261223-010849 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18p2p-pool8x1-20261223-010849/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T01:08:51Z
+
+--- end_utc.txt ---
+2026-12-23T02:07:14Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.85, "node2": 100.35, "node3": 106.76}, "max": 108.85}
+
+--- status.txt ---
+2026-12-23T02:07:14Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+8c155feb66afa068a823ed3048e585a762e27642103b97da20e4ae2c1afabe66
+8c155feb66afa068a823ed3048e585a762e27642103b97da20e4ae2c1afabe66
+8c155feb66afa068a823ed3048e585a762e27642103b97da20e4ae2c1afabe66
+
+--- round5_summary.txt ---
+2026-12-23 Qwen3.5-122B-A10B PP3 steady/phase/P2P/24x384/MTP results (direct measured unless noted)
+
+18-request steady phase A/B (20 steps, step6-20 mean, quota = active-phase split):
+- baseline 9/9/0 steady18pp-pool8x1-20261222-045744: rc0 strict=true peak 107.84/99.73/104.06 GiB; gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s; tokens 8111.07, throughput 18.4352.
+- 12/6/0 steady18pp-ph1260-pool8x1-20261222-153535: rc0 strict=true peak 108.05/100.64/105.95 GiB; gen 125.144 s (+13.85%), step 161.880 s (+10.36%); throughput 16.6949 (-9.44%).
+- 6/6/6 steady18pp-ph666-pool8x1-20261222-163744: rc0 strict=true peak 108.33/100.99/105.26 GiB; gen 142.870 s (+29.98%), step 179.635 s (+22.47%); throughput 14.8702 (-19.34%).
+- 18/0/0 steady18pp-ph1800-pool8x1-20261222-174633: rc0 strict=true peak 109.13/99.48/105.85 GiB; gen 156.821 s (+42.67%), step 193.386 s (+31.84%); throughput 13.9227 (-24.48%).
+- Fixed-response 18-request parity: baseline prec18-pp-900-pool8x1-20261222-185907 and candidates -1260/-666/-1800 all rc0; each vs baseline PARITY PASS, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965; peaks 107.70/99.69/101.67, 108.59/102.10/107.87, 109.14/100.05/106.34, 108.09/97.28/102.87 GiB.
+- Decision: keep 9/9/0.
+
+P2P prototype (18 requests, PP packed broadcast replacement):
+- parity prec18-p2p-900-pool8x1-20261223-005922: rc0 strict=true peak 110.10/100.66/103.86 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- perf steady18p2p-pool8x1-20261223-010849 step6-20: gen 115.134 s (+4.75% vs baseline 109.915), old_log_prob 9.141 s (+3.05%), update_actor 26.355 s (-1.84%), step 151.624 s (+3.37%), throughput 17.3165 (-6.07%); peak 108.85/100.35/106.76 GiB; rc0 strict=true.
+- Decision: reject, slower; PP patch restored, p2p patch retained in archive fixtures only.
+
+24x384 probe:
+- steady24cap384-pool8x1-20261223-020742: quota 12/12/0, 24 requests x cap384, 20/20 steps rc0 strict=true peak 109.37/101.22/108.97 GiB; all 20 steps rollout_probs_diff_valid=1.0, aborted_ratio=0.
+- step6-20 mean: gen 128.616 s (+17.01% vs 18 baseline), old_log_prob 11.478 s (+29.40%), update_actor 35.520 s (+32.30%), step 176.637 s (+20.42%), tokens 10775.87 (+32.85%), throughput 20.3325 (+10.29%), response mean 364.344, clip ratio 0.7611, grad_norm mean 0.0701 (max 0.1221).
+- gen per token: 11.93 ms/token vs 18 baseline 13.55 ms/token (-11.9%, derived from direct means).
+- Tradeoff: higher tokens/s but longer step latency; 24x384 full-answer gate at cap384 not rerun (existing 24-request cap1536 full-answer gate was 24/24); retain 18x384 as latency baseline unless throughput-priority adoption is explicitly accepted.
+
+MTP repair and evaluation (rollout-only MTP, actor model.mtp=false):
+- 031500 rc1: actor MTP layout missing m; fixed by adding m to PP layout.
+- 044335 rc1 peak 108.97/99.94/109.51 non-strict: actor-layout MTP reached vLLM target load then failed: No live vLLM parameter for Megatron base tensor language_model.model.embed_tokens.weight on PP2 (non-first PP input embedding skipped by vLLM target).
+- 045347 rc1 peak 109.25/96.21/102.47 non-strict: rollout-only inline dict became plain dict; fixed by adding _target_=verl.workers.config.MtpConfig.
+- 050219 rc1 peak 106.88/100.25/106.80 non-strict: target and MTP draft loaded; shared-base audit rejected independent auto-loaded draft; fixed with temporary vllm_utils skip for independent drafter (restored after runs).
+- 051407 2-step rc0 strict=true peak 108.60/99.36/107.15 GiB; step1 gen 171.387 oldlog 47.194 update 58.403 step 278.473; step2 gen 164.818 oldlog 8.938 update 27.125 step 201.905, tokens 8281, response mean 375.889, grad_norm 0.1021/0.1463.
+- 053215 1-step stats rc0 strict=true peak 108.36/100.14/107.97 GiB; step1 gen 172.709 oldlog 37.488 update 58.924 step 270.629, tokens 8060, response mean 361.333; vLLM disable_log_stats=false acceptance: 16 intervals, accepted 3149/drafted 3363 tokens = 93.64%, mean acceptance length 1.936 (interval 1.86-1.97), per-position acceptance 90-98%.
+- Performance: despite high acceptance, step2 gen 164.818 vs baseline 112.613 s (+46.4% slower); step2 step 201.905 vs 149.313 s (+35.2%); step1 gen 172.709 vs baseline 122.805 s (+40.6%). update/oldlog unchanged within noise. PP3 decode/MTP overhead dominates acceptance benefit; exact kernel cause not isolated.
+- Correctness: prec18-mtp-900-pool8x1-20261223-054453 rc0 strict=true peak 106.96/100.22/106.92 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- vLLM 0.31 per-request speculative stats live at outputs[0].spec_decode_metrics, not final_res.metrics.request_spec_decode_stats; acceptance above direct from vLLM SpecDecoding metrics log.
+- Decision: MTP works and is lossless under parity, acceptance high, memory <=112 GiB, but generation is 40-46% slower under PP3; do not adopt. All temporary vllm_utils/pp_utils/async_scheduler files restored to signed-off sha256 on all 3 nodes.
+
+--- p2p_perf_compare.txt ---
+timing_s/gen base 109.91516226581298 cand 115.13349899030291 delta 5.21833672448993 pct 4.747604076560594
+perf/time_per_step base 146.68073383015582 cand 151.62351353714863 delta 4.942779706992809 pct 3.369753871504447
+timing_s/old_log_prob base 8.869696498243139 cand 9.140469378978015 delta 0.27077288073487615 pct 3.052786313359306
+timing_s/update_actor base 26.84831328440147 cand 26.354963433556257 delta -0.4933498508452132 pct -1.8375450465703678
+response_length/mean base 366.10370483398435 cand 352.7037048339844 delta -13.399999999999977 pct -3.6601650906746284
+global_seqlen/mean base 8111.066666666667 cand 7869.866666666667 delta -241.19999999999982 pct -2.9737149244653374
+peak {"strict": true, "peak": {"node1": 108.85, "node2": 100.35, "node3": 106.76}, "max": 108.85}
+
+
+================================================================================
+RUN: acc122b-kv175-steady24cap384-pool8x1-20261223-020742
+================================================================================
+
+--- phase_quota.txt ---
+12 12 0
+
+--- extra_trainer_args.txt ---
+
+
+--- command.txt ---
+run=acc122b-kv175-steady24cap384-pool8x1-20261223-020742
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=8
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady24cap384-pool8x1-20261223-020742/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady24cap384-pool8x1-20261223-020742 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=8 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=24 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS= -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady24cap384-pool8x1-20261223-020742/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T02:07:45Z
+
+--- end_utc.txt ---
+2026-12-23T03:14:37Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 109.37, "node2": 101.22, "node3": 108.97}, "max": 109.37}
+
+--- status.txt ---
+2026-12-23T03:14:37Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- round5_summary.txt ---
+2026-12-23 Qwen3.5-122B-A10B PP3 steady/phase/P2P/24x384/MTP results (direct measured unless noted)
+
+18-request steady phase A/B (20 steps, step6-20 mean, quota = active-phase split):
+- baseline 9/9/0 steady18pp-pool8x1-20261222-045744: rc0 strict=true peak 107.84/99.73/104.06 GiB; gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s; tokens 8111.07, throughput 18.4352.
+- 12/6/0 steady18pp-ph1260-pool8x1-20261222-153535: rc0 strict=true peak 108.05/100.64/105.95 GiB; gen 125.144 s (+13.85%), step 161.880 s (+10.36%); throughput 16.6949 (-9.44%).
+- 6/6/6 steady18pp-ph666-pool8x1-20261222-163744: rc0 strict=true peak 108.33/100.99/105.26 GiB; gen 142.870 s (+29.98%), step 179.635 s (+22.47%); throughput 14.8702 (-19.34%).
+- 18/0/0 steady18pp-ph1800-pool8x1-20261222-174633: rc0 strict=true peak 109.13/99.48/105.85 GiB; gen 156.821 s (+42.67%), step 193.386 s (+31.84%); throughput 13.9227 (-24.48%).
+- Fixed-response 18-request parity: baseline prec18-pp-900-pool8x1-20261222-185907 and candidates -1260/-666/-1800 all rc0; each vs baseline PARITY PASS, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965; peaks 107.70/99.69/101.67, 108.59/102.10/107.87, 109.14/100.05/106.34, 108.09/97.28/102.87 GiB.
+- Decision: keep 9/9/0.
+
+P2P prototype (18 requests, PP packed broadcast replacement):
+- parity prec18-p2p-900-pool8x1-20261223-005922: rc0 strict=true peak 110.10/100.66/103.86 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- perf steady18p2p-pool8x1-20261223-010849 step6-20: gen 115.134 s (+4.75% vs baseline 109.915), old_log_prob 9.141 s (+3.05%), update_actor 26.355 s (-1.84%), step 151.624 s (+3.37%), throughput 17.3165 (-6.07%); peak 108.85/100.35/106.76 GiB; rc0 strict=true.
+- Decision: reject, slower; PP patch restored, p2p patch retained in archive fixtures only.
+
+24x384 probe:
+- steady24cap384-pool8x1-20261223-020742: quota 12/12/0, 24 requests x cap384, 20/20 steps rc0 strict=true peak 109.37/101.22/108.97 GiB; all 20 steps rollout_probs_diff_valid=1.0, aborted_ratio=0.
+- step6-20 mean: gen 128.616 s (+17.01% vs 18 baseline), old_log_prob 11.478 s (+29.40%), update_actor 35.520 s (+32.30%), step 176.637 s (+20.42%), tokens 10775.87 (+32.85%), throughput 20.3325 (+10.29%), response mean 364.344, clip ratio 0.7611, grad_norm mean 0.0701 (max 0.1221).
+- gen per token: 11.93 ms/token vs 18 baseline 13.55 ms/token (-11.9%, derived from direct means).
+- Tradeoff: higher tokens/s but longer step latency; 24x384 full-answer gate at cap384 not rerun (existing 24-request cap1536 full-answer gate was 24/24); retain 18x384 as latency baseline unless throughput-priority adoption is explicitly accepted.
+
+MTP repair and evaluation (rollout-only MTP, actor model.mtp=false):
+- 031500 rc1: actor MTP layout missing m; fixed by adding m to PP layout.
+- 044335 rc1 peak 108.97/99.94/109.51 non-strict: actor-layout MTP reached vLLM target load then failed: No live vLLM parameter for Megatron base tensor language_model.model.embed_tokens.weight on PP2 (non-first PP input embedding skipped by vLLM target).
+- 045347 rc1 peak 109.25/96.21/102.47 non-strict: rollout-only inline dict became plain dict; fixed by adding _target_=verl.workers.config.MtpConfig.
+- 050219 rc1 peak 106.88/100.25/106.80 non-strict: target and MTP draft loaded; shared-base audit rejected independent auto-loaded draft; fixed with temporary vllm_utils skip for independent drafter (restored after runs).
+- 051407 2-step rc0 strict=true peak 108.60/99.36/107.15 GiB; step1 gen 171.387 oldlog 47.194 update 58.403 step 278.473; step2 gen 164.818 oldlog 8.938 update 27.125 step 201.905, tokens 8281, response mean 375.889, grad_norm 0.1021/0.1463.
+- 053215 1-step stats rc0 strict=true peak 108.36/100.14/107.97 GiB; step1 gen 172.709 oldlog 37.488 update 58.924 step 270.629, tokens 8060, response mean 361.333; vLLM disable_log_stats=false acceptance: 16 intervals, accepted 3149/drafted 3363 tokens = 93.64%, mean acceptance length 1.936 (interval 1.86-1.97), per-position acceptance 90-98%.
+- Performance: despite high acceptance, step2 gen 164.818 vs baseline 112.613 s (+46.4% slower); step2 step 201.905 vs 149.313 s (+35.2%); step1 gen 172.709 vs baseline 122.805 s (+40.6%). update/oldlog unchanged within noise. PP3 decode/MTP overhead dominates acceptance benefit; exact kernel cause not isolated.
+- Correctness: prec18-mtp-900-pool8x1-20261223-054453 rc0 strict=true peak 106.96/100.22/106.92 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- vLLM 0.31 per-request speculative stats live at outputs[0].spec_decode_metrics, not final_res.metrics.request_spec_decode_stats; acceptance above direct from vLLM SpecDecoding metrics log.
+- Decision: MTP works and is lossless under parity, acceptance high, memory <=112 GiB, but generation is 40-46% slower under PP3; do not adopt. All temporary vllm_utils/pp_utils/async_scheduler files restored to signed-off sha256 on all 3 nodes.
+
+
+================================================================================
+RUN: acc122b-kv175-steady18mtp-pool8x1-20261223-031500
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.model.mtp.enable=true actor_rollout_ref.model.mtp.enable_rollout=true actor_rollout_ref.model.mtp.enable_train=false actor_rollout_ref.model.mtp.method=mtp actor_rollout_ref.model.mtp.num_speculative_tokens=1
+
+--- command.txt ---
+run=acc122b-kv175-steady18mtp-pool8x1-20261223-031500
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=20
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-031500/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18mtp-pool8x1-20261223-031500 -e SEED=42 -e TOTAL_STEPS=20 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.model.mtp.enable=true\ actor_rollout_ref.model.mtp.enable_rollout=true\ actor_rollout_ref.model.mtp.enable_train=false\ actor_rollout_ref.model.mtp.method=mtp\ actor_rollout_ref.model.mtp.num_speculative_tokens=1 -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-031500/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T03:15:03Z
+
+--- end_utc.txt ---
+2026-12-23T03:16:25Z
+
+--- exit-code ---
+1
+
+--- peaks.json ---
+{"strict": false, "peak": {"node1": 16.4, "node2": 9.33, "node3": 8.96}, "max": 16.4}
+
+--- status.txt ---
+2026-12-23T03:16:25Z DONE rc=1
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+
+================================================================================
+RUN: acc122b-kv175-steady18mtp-pool8x1-20261223-044335
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.model.mtp.enable=true actor_rollout_ref.model.mtp.enable_rollout=true actor_rollout_ref.model.mtp.enable_train=false actor_rollout_ref.model.mtp.method=mtp actor_rollout_ref.model.mtp.num_speculative_tokens=1 ++actor_rollout_ref.actor.megatron.override_transformer_config.pipeline_model_parallel_layout=Et*16|t*16|t*16mL ++actor_rollout_ref.ref.megatron.override_transformer_config.pipeline_model_parallel_layout=Et*16|t*16|t*16mL
+
+--- command.txt ---
+run=acc122b-kv175-steady18mtp-pool8x1-20261223-044335
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=2
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-044335/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18mtp-pool8x1-20261223-044335 -e SEED=42 -e TOTAL_STEPS=2 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.model.mtp.enable=true\ actor_rollout_ref.model.mtp.enable_rollout=true\ actor_rollout_ref.model.mtp.enable_train=false\ actor_rollout_ref.model.mtp.method=mtp\ actor_rollout_ref.model.mtp.num_speculative_tokens=1\ ++actor_rollout_ref.actor.megatron.override_transformer_config.pipeline_model_parallel_layout=Et\*16\|t\*16\|t\*16mL\ ++actor_rollout_ref.ref.megatron.override_transformer_config.pipeline_model_parallel_layout=Et\*16\|t\*16\|t\*16mL -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-044335/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T04:43:38Z
+
+--- end_utc.txt ---
+2026-12-23T04:50:27Z
+
+--- exit-code ---
+1
+
+--- peaks.json ---
+{"strict": false, "peak": {"node1": 108.97, "node2": 99.94, "node3": 109.51}, "max": 109.51}
+
+--- status.txt ---
+2026-12-23T04:50:27Z DONE rc=1
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+
+================================================================================
+RUN: acc122b-kv175-steady18mtp-pool8x1-20261223-045347
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+
+--- command.txt ---
+run=acc122b-kv175-steady18mtp-pool8x1-20261223-045347
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=2
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-045347/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18mtp-pool8x1-20261223-045347 -e SEED=42 -e TOTAL_STEPS=2 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-045347/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T04:53:50Z
+
+--- end_utc.txt ---
+2026-12-23T05:00:28Z
+
+--- exit-code ---
+1
+
+--- peaks.json ---
+{"strict": false, "peak": {"node1": 109.25, "node2": 96.21, "node3": 102.47}, "max": 109.25}
+
+--- status.txt ---
+2026-12-23T05:00:28Z DONE rc=1
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+
+================================================================================
+RUN: acc122b-kv175-steady18mtp-pool8x1-20261223-050219
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+
+--- command.txt ---
+run=acc122b-kv175-steady18mtp-pool8x1-20261223-050219
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=2
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-050219/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18mtp-pool8x1-20261223-050219 -e SEED=42 -e TOTAL_STEPS=2 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{_target_:verl.workers.config.MtpConfig\,enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-050219/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T05:02:22Z
+
+--- end_utc.txt ---
+2026-12-23T05:13:15Z
+
+--- exit-code ---
+1
+
+--- peaks.json ---
+{"strict": false, "peak": {"node1": 106.88, "node2": 100.25, "node3": 106.8}, "max": 106.88}
+
+--- status.txt ---
+2026-12-23T05:13:15Z DONE rc=143
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+
+================================================================================
+RUN: acc122b-kv175-steady18mtp-pool8x1-20261223-051407
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+
+--- command.txt ---
+run=acc122b-kv175-steady18mtp-pool8x1-20261223-051407
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=2
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-051407/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18mtp-pool8x1-20261223-051407 -e SEED=42 -e TOTAL_STEPS=2 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{_target_:verl.workers.config.MtpConfig\,enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-051407/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T05:14:10Z
+
+--- end_utc.txt ---
+2026-12-23T05:30:07Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.6, "node2": 99.36, "node3": 107.15}, "max": 108.6}
+
+--- status.txt ---
+2026-12-23T05:30:07Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- vu_restore_sha.txt ---
+node1 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node2 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node3 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+
+--- vu_patched_sha.txt ---
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+
+--- round5_summary.txt ---
+2026-12-23 Qwen3.5-122B-A10B PP3 steady/phase/P2P/24x384/MTP results (direct measured unless noted)
+
+18-request steady phase A/B (20 steps, step6-20 mean, quota = active-phase split):
+- baseline 9/9/0 steady18pp-pool8x1-20261222-045744: rc0 strict=true peak 107.84/99.73/104.06 GiB; gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s; tokens 8111.07, throughput 18.4352.
+- 12/6/0 steady18pp-ph1260-pool8x1-20261222-153535: rc0 strict=true peak 108.05/100.64/105.95 GiB; gen 125.144 s (+13.85%), step 161.880 s (+10.36%); throughput 16.6949 (-9.44%).
+- 6/6/6 steady18pp-ph666-pool8x1-20261222-163744: rc0 strict=true peak 108.33/100.99/105.26 GiB; gen 142.870 s (+29.98%), step 179.635 s (+22.47%); throughput 14.8702 (-19.34%).
+- 18/0/0 steady18pp-ph1800-pool8x1-20261222-174633: rc0 strict=true peak 109.13/99.48/105.85 GiB; gen 156.821 s (+42.67%), step 193.386 s (+31.84%); throughput 13.9227 (-24.48%).
+- Fixed-response 18-request parity: baseline prec18-pp-900-pool8x1-20261222-185907 and candidates -1260/-666/-1800 all rc0; each vs baseline PARITY PASS, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965; peaks 107.70/99.69/101.67, 108.59/102.10/107.87, 109.14/100.05/106.34, 108.09/97.28/102.87 GiB.
+- Decision: keep 9/9/0.
+
+P2P prototype (18 requests, PP packed broadcast replacement):
+- parity prec18-p2p-900-pool8x1-20261223-005922: rc0 strict=true peak 110.10/100.66/103.86 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- perf steady18p2p-pool8x1-20261223-010849 step6-20: gen 115.134 s (+4.75% vs baseline 109.915), old_log_prob 9.141 s (+3.05%), update_actor 26.355 s (-1.84%), step 151.624 s (+3.37%), throughput 17.3165 (-6.07%); peak 108.85/100.35/106.76 GiB; rc0 strict=true.
+- Decision: reject, slower; PP patch restored, p2p patch retained in archive fixtures only.
+
+24x384 probe:
+- steady24cap384-pool8x1-20261223-020742: quota 12/12/0, 24 requests x cap384, 20/20 steps rc0 strict=true peak 109.37/101.22/108.97 GiB; all 20 steps rollout_probs_diff_valid=1.0, aborted_ratio=0.
+- step6-20 mean: gen 128.616 s (+17.01% vs 18 baseline), old_log_prob 11.478 s (+29.40%), update_actor 35.520 s (+32.30%), step 176.637 s (+20.42%), tokens 10775.87 (+32.85%), throughput 20.3325 (+10.29%), response mean 364.344, clip ratio 0.7611, grad_norm mean 0.0701 (max 0.1221).
+- gen per token: 11.93 ms/token vs 18 baseline 13.55 ms/token (-11.9%, derived from direct means).
+- Tradeoff: higher tokens/s but longer step latency; 24x384 full-answer gate at cap384 not rerun (existing 24-request cap1536 full-answer gate was 24/24); retain 18x384 as latency baseline unless throughput-priority adoption is explicitly accepted.
+
+MTP repair and evaluation (rollout-only MTP, actor model.mtp=false):
+- 031500 rc1: actor MTP layout missing m; fixed by adding m to PP layout.
+- 044335 rc1 peak 108.97/99.94/109.51 non-strict: actor-layout MTP reached vLLM target load then failed: No live vLLM parameter for Megatron base tensor language_model.model.embed_tokens.weight on PP2 (non-first PP input embedding skipped by vLLM target).
+- 045347 rc1 peak 109.25/96.21/102.47 non-strict: rollout-only inline dict became plain dict; fixed by adding _target_=verl.workers.config.MtpConfig.
+- 050219 rc1 peak 106.88/100.25/106.80 non-strict: target and MTP draft loaded; shared-base audit rejected independent auto-loaded draft; fixed with temporary vllm_utils skip for independent drafter (restored after runs).
+- 051407 2-step rc0 strict=true peak 108.60/99.36/107.15 GiB; step1 gen 171.387 oldlog 47.194 update 58.403 step 278.473; step2 gen 164.818 oldlog 8.938 update 27.125 step 201.905, tokens 8281, response mean 375.889, grad_norm 0.1021/0.1463.
+- 053215 1-step stats rc0 strict=true peak 108.36/100.14/107.97 GiB; step1 gen 172.709 oldlog 37.488 update 58.924 step 270.629, tokens 8060, response mean 361.333; vLLM disable_log_stats=false acceptance: 16 intervals, accepted 3149/drafted 3363 tokens = 93.64%, mean acceptance length 1.936 (interval 1.86-1.97), per-position acceptance 90-98%.
+- Performance: despite high acceptance, step2 gen 164.818 vs baseline 112.613 s (+46.4% slower); step2 step 201.905 vs 149.313 s (+35.2%); step1 gen 172.709 vs baseline 122.805 s (+40.6%). update/oldlog unchanged within noise. PP3 decode/MTP overhead dominates acceptance benefit; exact kernel cause not isolated.
+- Correctness: prec18-mtp-900-pool8x1-20261223-054453 rc0 strict=true peak 106.96/100.22/106.92 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- vLLM 0.31 per-request speculative stats live at outputs[0].spec_decode_metrics, not final_res.metrics.request_spec_decode_stats; acceptance above direct from vLLM SpecDecoding metrics log.
+- Decision: MTP works and is lossless under parity, acceptance high, memory <=112 GiB, but generation is 40-46% slower under PP3; do not adopt. All temporary vllm_utils/pp_utils/async_scheduler files restored to signed-off sha256 on all 3 nodes.
+
+
+================================================================================
+RUN: acc122b-kv175-steady18mtp-pool8x1-20261223-053215
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto actor_rollout_ref.rollout.disable_log_stats=false
+
+--- command.txt ---
+run=acc122b-kv175-steady18mtp-pool8x1-20261223-053215
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=384
+temperature=1.0
+ignore_eos=false
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=6
+calculate_log_probs=true
+data=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet
+fixed_responses=
+parity_dump_dir=
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-053215/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=0
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-steady18mtp-pool8x1-20261223-053215 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=384 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=6 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=true -e FILTER_GROUPS=false -e IGNORE_EOS=false -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=0 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{_target_:verl.workers.config.MtpConfig\,enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto\ actor_rollout_ref.rollout.disable_log_stats=false -e DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES= -e VERL_TRAIN_PARITY_DUMP_DIR= -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-steady18mtp-pool8x1-20261223-053215/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T05:32:18Z
+
+--- end_utc.txt ---
+2026-12-23T05:44:28Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 108.36, "node2": 100.14, "node3": 107.97}, "max": 108.36}
+
+--- status.txt ---
+2026-12-23T05:44:28Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- vu_restore_sha.txt ---
+node1 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node2 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node3 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+
+--- vu_patched_sha.txt ---
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+
+--- round5_summary.txt ---
+2026-12-23 Qwen3.5-122B-A10B PP3 steady/phase/P2P/24x384/MTP results (direct measured unless noted)
+
+18-request steady phase A/B (20 steps, step6-20 mean, quota = active-phase split):
+- baseline 9/9/0 steady18pp-pool8x1-20261222-045744: rc0 strict=true peak 107.84/99.73/104.06 GiB; gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s; tokens 8111.07, throughput 18.4352.
+- 12/6/0 steady18pp-ph1260-pool8x1-20261222-153535: rc0 strict=true peak 108.05/100.64/105.95 GiB; gen 125.144 s (+13.85%), step 161.880 s (+10.36%); throughput 16.6949 (-9.44%).
+- 6/6/6 steady18pp-ph666-pool8x1-20261222-163744: rc0 strict=true peak 108.33/100.99/105.26 GiB; gen 142.870 s (+29.98%), step 179.635 s (+22.47%); throughput 14.8702 (-19.34%).
+- 18/0/0 steady18pp-ph1800-pool8x1-20261222-174633: rc0 strict=true peak 109.13/99.48/105.85 GiB; gen 156.821 s (+42.67%), step 193.386 s (+31.84%); throughput 13.9227 (-24.48%).
+- Fixed-response 18-request parity: baseline prec18-pp-900-pool8x1-20261222-185907 and candidates -1260/-666/-1800 all rc0; each vs baseline PARITY PASS, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965; peaks 107.70/99.69/101.67, 108.59/102.10/107.87, 109.14/100.05/106.34, 108.09/97.28/102.87 GiB.
+- Decision: keep 9/9/0.
+
+P2P prototype (18 requests, PP packed broadcast replacement):
+- parity prec18-p2p-900-pool8x1-20261223-005922: rc0 strict=true peak 110.10/100.66/103.86 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- perf steady18p2p-pool8x1-20261223-010849 step6-20: gen 115.134 s (+4.75% vs baseline 109.915), old_log_prob 9.141 s (+3.05%), update_actor 26.355 s (-1.84%), step 151.624 s (+3.37%), throughput 17.3165 (-6.07%); peak 108.85/100.35/106.76 GiB; rc0 strict=true.
+- Decision: reject, slower; PP patch restored, p2p patch retained in archive fixtures only.
+
+24x384 probe:
+- steady24cap384-pool8x1-20261223-020742: quota 12/12/0, 24 requests x cap384, 20/20 steps rc0 strict=true peak 109.37/101.22/108.97 GiB; all 20 steps rollout_probs_diff_valid=1.0, aborted_ratio=0.
+- step6-20 mean: gen 128.616 s (+17.01% vs 18 baseline), old_log_prob 11.478 s (+29.40%), update_actor 35.520 s (+32.30%), step 176.637 s (+20.42%), tokens 10775.87 (+32.85%), throughput 20.3325 (+10.29%), response mean 364.344, clip ratio 0.7611, grad_norm mean 0.0701 (max 0.1221).
+- gen per token: 11.93 ms/token vs 18 baseline 13.55 ms/token (-11.9%, derived from direct means).
+- Tradeoff: higher tokens/s but longer step latency; 24x384 full-answer gate at cap384 not rerun (existing 24-request cap1536 full-answer gate was 24/24); retain 18x384 as latency baseline unless throughput-priority adoption is explicitly accepted.
+
+MTP repair and evaluation (rollout-only MTP, actor model.mtp=false):
+- 031500 rc1: actor MTP layout missing m; fixed by adding m to PP layout.
+- 044335 rc1 peak 108.97/99.94/109.51 non-strict: actor-layout MTP reached vLLM target load then failed: No live vLLM parameter for Megatron base tensor language_model.model.embed_tokens.weight on PP2 (non-first PP input embedding skipped by vLLM target).
+- 045347 rc1 peak 109.25/96.21/102.47 non-strict: rollout-only inline dict became plain dict; fixed by adding _target_=verl.workers.config.MtpConfig.
+- 050219 rc1 peak 106.88/100.25/106.80 non-strict: target and MTP draft loaded; shared-base audit rejected independent auto-loaded draft; fixed with temporary vllm_utils skip for independent drafter (restored after runs).
+- 051407 2-step rc0 strict=true peak 108.60/99.36/107.15 GiB; step1 gen 171.387 oldlog 47.194 update 58.403 step 278.473; step2 gen 164.818 oldlog 8.938 update 27.125 step 201.905, tokens 8281, response mean 375.889, grad_norm 0.1021/0.1463.
+- 053215 1-step stats rc0 strict=true peak 108.36/100.14/107.97 GiB; step1 gen 172.709 oldlog 37.488 update 58.924 step 270.629, tokens 8060, response mean 361.333; vLLM disable_log_stats=false acceptance: 16 intervals, accepted 3149/drafted 3363 tokens = 93.64%, mean acceptance length 1.936 (interval 1.86-1.97), per-position acceptance 90-98%.
+- Performance: despite high acceptance, step2 gen 164.818 vs baseline 112.613 s (+46.4% slower); step2 step 201.905 vs 149.313 s (+35.2%); step1 gen 172.709 vs baseline 122.805 s (+40.6%). update/oldlog unchanged within noise. PP3 decode/MTP overhead dominates acceptance benefit; exact kernel cause not isolated.
+- Correctness: prec18-mtp-900-pool8x1-20261223-054453 rc0 strict=true peak 106.96/100.22/106.92 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- vLLM 0.31 per-request speculative stats live at outputs[0].spec_decode_metrics, not final_res.metrics.request_spec_decode_stats; acceptance above direct from vLLM SpecDecoding metrics log.
+- Decision: MTP works and is lossless under parity, acceptance high, memory <=112 GiB, but generation is 40-46% slower under PP3; do not adopt. All temporary vllm_utils/pp_utils/async_scheduler files restored to signed-off sha256 on all 3 nodes.
+
+
+================================================================================
+RUN: acc122b-kv175-prec18-mtp-900-pool8x1-20261223-054453
+================================================================================
+
+--- phase_quota.txt ---
+9 9 0
+
+--- extra_trainer_args.txt ---
+actor_rollout_ref.rollout.n=18 actor_rollout_ref.model.mtp.enable=false actor_rollout_ref.model.mtp.enable_rollout=false actor_rollout_ref.rollout.mtp={_target_:verl.workers.config.MtpConfig,enable:true,enable_rollout:true,enable_train:false,method:mtp,num_speculative_tokens:1} +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto
+
+--- command.txt ---
+run=acc122b-kv175-prec18-mtp-900-pool8x1-20261223-054453
+cmd=scripts/run_q35_122b_a10b_bf16_ipc.sh
+render=PRINT_ONLY=1
+seed=42
+total_steps=1
+save_freq=-1
+max_response_length=64
+temperature=1.0
+ignore_eos=true
+max_prompt_length=256
+max_model_len=512
+max_num_batched_tokens=512
+prompts_per_step=1
+calculate_log_probs=true
+data=/tmp/prec_one1.parquet
+fixed_responses=/tmp/prec_fixed18.json
+parity_dump_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-mtp-900-pool8x1-20261223-054453/parity_dump
+rollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-mtp-900-pool8x1-20261223-054453/rollout
+resume_mode=disable
+resume_from_path=
+base_content_audit=1
+model=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT
+layout=Et*16|t*16|t*16L
+moe_backend=triton
+contiguous_moe_experts=1
+native_norm_add_fp32=0
+
+--- acceptance.command.txt ---
+docker exec -e RUN_NAME=acc122b-kv175-prec18-mtp-900-pool8x1-20261223-054453 -e SEED=42 -e TOTAL_STEPS=1 -e SAVE_FREQ=-1 -e MAX_RESPONSE_LENGTH=64 -e MAX_PROMPT_LENGTH=256 -e MAX_MODEL_LEN=512 -e MAX_NUM_BATCHED_TOKENS=512 -e PROMPTS_PER_STEP=1 -e MICRO_BATCH=1 -e USE_FUSED_KERNELS=false -e ENTROPY_CHUNKING=true -e EMPTY_CACHE_PER_MICRO_BATCH=0 -e LOGPROB_ENTROPY=0 -e CHUNKED_LOGPROBS=1 -e TEMPERATURE=1.0 -e TOP_K=-1 -e LOGP_PROBS_MODE=processed_logprobs -e CALCULATE_LOG_PROBS=true -e SHUFFLE=false -e FILTER_GROUPS=false -e IGNORE_EOS=true -e MAX_NUM_SEQS=18 -e AGENT_WORKERS=1 -e ENFORCE_EAGER=true -e VLLM_CUDAGRAPH_MODE= -e VLLM_GDN_DECODE_KERNEL= -e FULL_DETERMINISM=false -e VERL_TEST_NATIVE_NORM_ADD_FP32=0 -e KV_CACHE_BYTES=1879048192 -e GPU_MEMORY_UTILIZATION=0.20 -e NCCL_MIN_NCHANNELS=1 -e NCCL_MAX_NCHANNELS=1 -e SHARE_MEGATRON_BASE=true -e MOE_BACKEND=triton -e VERL_CONTIGUOUS_MOE_EXPERTS=1 -e VERL_MEMORY_TRACE=0 -e PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6 -e VERL_MEM_SNAPSHOT_DIR= -e VERL_MEMORY_PHASE_MARKERS=1 -e VERL_BASE_CONTENT_AUDIT=1 -e EXTRA_TRAINER_ARGS=actor_rollout_ref.rollout.n=18\ actor_rollout_ref.model.mtp.enable=false\ actor_rollout_ref.model.mtp.enable_rollout=false\ actor_rollout_ref.rollout.mtp=\{_target_:verl.workers.config.MtpConfig\,enable:true\,enable_rollout:true\,enable_train:false\,method:mtp\,num_speculative_tokens:1\}\ +actor_rollout_ref.rollout.engine_kwargs.vllm.speculative_config.draft_load_config.load_format=auto -e DATA=/tmp/prec_one1.parquet -e VERL_TRAIN_PARITY_FIXED_RESPONSES=/tmp/prec_fixed18.json -e VERL_TRAIN_PARITY_DUMP_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-mtp-900-pool8x1-20261223-054453/parity_dump -e ROLLOUT_DATA_DIR=/workspace/learning/pp3-single-opt/output/acc122b-kv175-prec18-mtp-900-pool8x1-20261223-054453/rollout -e RESUME_MODE=disable -e RESUME_FROM_PATH= -e ADAPTER= q38-mg bash -lc cd\ /workspace/learning/pp3-single-opt\ \&\&\ bash\ scripts/run_q35_122b_a10b_bf16_ipc.sh 
+
+--- start_utc.txt ---
+2026-12-23T05:44:56Z
+
+--- end_utc.txt ---
+2026-12-23T05:54:15Z
+
+--- exit-code ---
+0
+
+--- peaks.json ---
+{"strict": true, "peak": {"node1": 106.96, "node2": 100.22, "node3": 106.92}, "max": 106.96}
+
+--- status.txt ---
+2026-12-23T05:54:15Z DONE rc=0
+
+--- restore_sha.txt ---
+node1 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node2 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+node3 b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e
+
+--- patched_sha.txt ---
+node1 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node2 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+node3 014a894e8a5c63a8e487dbc4709ae46996520ac37bf5bd88b28ff6e16025b321
+
+--- pp_restore_sha.txt ---
+node1 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node2 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+node3 c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705
+
+--- pp_patched_sha.txt ---
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+040e042e22115dffdc9b2a7345d0695895dddb4188f8f1fa68b6bd775c4dcae6
+
+--- vu_restore_sha.txt ---
+node1 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node2 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+node3 b22c3376277cd9adedb2f3e43588c463fd1fbfdbccd36925daf81305f32d4341
+
+--- vu_patched_sha.txt ---
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+f305c10b5b0cbc36676aea30643156e78b7a7a41b331feed8eef27413914b644
+
+--- parity_compare.txt ---
+baseline_records 3 candidate_records 3
+RECORD (1, 0) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 1) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+RECORD (1, 2) all_hash_equal True grad_norm 4.6190619468688965 pg_loss None
+PARITY PASS worst_delta {}
+
+--- round5_summary.txt ---
+2026-12-23 Qwen3.5-122B-A10B PP3 steady/phase/P2P/24x384/MTP results (direct measured unless noted)
+
+18-request steady phase A/B (20 steps, step6-20 mean, quota = active-phase split):
+- baseline 9/9/0 steady18pp-pool8x1-20261222-045744: rc0 strict=true peak 107.84/99.73/104.06 GiB; gen 109.915 s, old_log_prob 8.870 s, update_actor 26.848 s, step 146.681 s; tokens 8111.07, throughput 18.4352.
+- 12/6/0 steady18pp-ph1260-pool8x1-20261222-153535: rc0 strict=true peak 108.05/100.64/105.95 GiB; gen 125.144 s (+13.85%), step 161.880 s (+10.36%); throughput 16.6949 (-9.44%).
+- 6/6/6 steady18pp-ph666-pool8x1-20261222-163744: rc0 strict=true peak 108.33/100.99/105.26 GiB; gen 142.870 s (+29.98%), step 179.635 s (+22.47%); throughput 14.8702 (-19.34%).
+- 18/0/0 steady18pp-ph1800-pool8x1-20261222-174633: rc0 strict=true peak 109.13/99.48/105.85 GiB; gen 156.821 s (+42.67%), step 193.386 s (+31.84%); throughput 13.9227 (-24.48%).
+- Fixed-response 18-request parity: baseline prec18-pp-900-pool8x1-20261222-185907 and candidates -1260/-666/-1800 all rc0; each vs baseline PARITY PASS, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965; peaks 107.70/99.69/101.67, 108.59/102.10/107.87, 109.14/100.05/106.34, 108.09/97.28/102.87 GiB.
+- Decision: keep 9/9/0.
+
+P2P prototype (18 requests, PP packed broadcast replacement):
+- parity prec18-p2p-900-pool8x1-20261223-005922: rc0 strict=true peak 110.10/100.66/103.86 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- perf steady18p2p-pool8x1-20261223-010849 step6-20: gen 115.134 s (+4.75% vs baseline 109.915), old_log_prob 9.141 s (+3.05%), update_actor 26.355 s (-1.84%), step 151.624 s (+3.37%), throughput 17.3165 (-6.07%); peak 108.85/100.35/106.76 GiB; rc0 strict=true.
+- Decision: reject, slower; PP patch restored, p2p patch retained in archive fixtures only.
+
+24x384 probe:
+- steady24cap384-pool8x1-20261223-020742: quota 12/12/0, 24 requests x cap384, 20/20 steps rc0 strict=true peak 109.37/101.22/108.97 GiB; all 20 steps rollout_probs_diff_valid=1.0, aborted_ratio=0.
+- step6-20 mean: gen 128.616 s (+17.01% vs 18 baseline), old_log_prob 11.478 s (+29.40%), update_actor 35.520 s (+32.30%), step 176.637 s (+20.42%), tokens 10775.87 (+32.85%), throughput 20.3325 (+10.29%), response mean 364.344, clip ratio 0.7611, grad_norm mean 0.0701 (max 0.1221).
+- gen per token: 11.93 ms/token vs 18 baseline 13.55 ms/token (-11.9%, derived from direct means).
+- Tradeoff: higher tokens/s but longer step latency; 24x384 full-answer gate at cap384 not rerun (existing 24-request cap1536 full-answer gate was 24/24); retain 18x384 as latency baseline unless throughput-priority adoption is explicitly accepted.
+
+MTP repair and evaluation (rollout-only MTP, actor model.mtp=false):
+- 031500 rc1: actor MTP layout missing m; fixed by adding m to PP layout.
+- 044335 rc1 peak 108.97/99.94/109.51 non-strict: actor-layout MTP reached vLLM target load then failed: No live vLLM parameter for Megatron base tensor language_model.model.embed_tokens.weight on PP2 (non-first PP input embedding skipped by vLLM target).
+- 045347 rc1 peak 109.25/96.21/102.47 non-strict: rollout-only inline dict became plain dict; fixed by adding _target_=verl.workers.config.MtpConfig.
+- 050219 rc1 peak 106.88/100.25/106.80 non-strict: target and MTP draft loaded; shared-base audit rejected independent auto-loaded draft; fixed with temporary vllm_utils skip for independent drafter (restored after runs).
+- 051407 2-step rc0 strict=true peak 108.60/99.36/107.15 GiB; step1 gen 171.387 oldlog 47.194 update 58.403 step 278.473; step2 gen 164.818 oldlog 8.938 update 27.125 step 201.905, tokens 8281, response mean 375.889, grad_norm 0.1021/0.1463.
+- 053215 1-step stats rc0 strict=true peak 108.36/100.14/107.97 GiB; step1 gen 172.709 oldlog 37.488 update 58.924 step 270.629, tokens 8060, response mean 361.333; vLLM disable_log_stats=false acceptance: 16 intervals, accepted 3149/drafted 3363 tokens = 93.64%, mean acceptance length 1.936 (interval 1.86-1.97), per-position acceptance 90-98%.
+- Performance: despite high acceptance, step2 gen 164.818 vs baseline 112.613 s (+46.4% slower); step2 step 201.905 vs 149.313 s (+35.2%); step1 gen 172.709 vs baseline 122.805 s (+40.6%). update/oldlog unchanged within noise. PP3 decode/MTP overhead dominates acceptance benefit; exact kernel cause not isolated.
+- Correctness: prec18-mtp-900-pool8x1-20261223-054453 rc0 strict=true peak 106.96/100.22/106.92 GiB; PARITY PASS vs prec18-pp-900, 3 ranks all_hash_equal=True, grad_norm=4.6190619468688965.
+- vLLM 0.31 per-request speculative stats live at outputs[0].spec_decode_metrics, not final_res.metrics.request_spec_decode_stats; acceptance above direct from vLLM SpecDecoding metrics log.
+- Decision: MTP works and is lossless under parity, acceptance high, memory <=112 GiB, but generation is 40-46% slower under PP3; do not adopt. All temporary vllm_utils/pp_utils/async_scheduler files restored to signed-off sha256 on all 3 nodes.
+================================================================================
+NCU DECODE COMPONENT MICROBENCH (2026-12-23)
+================================================================================
+
+--- ncu_decode_summary.txt ---
+2026-12-23 ncu decode component microbenchmark (Qwen3.5-122B-A10B PP3 shapes)
+
+Environment / method (direct measured):
+- Host ncu: NVIDIA Nsight Compute 2025.3.1.0 (build 36398880); GPU: NVIDIA GB10, CC 12.1.
+- q38-mg container has no ncu; non-privileged container ncu fails with ERR_NVGPUCTRPERM. A temporary privileged container (image q38-megatron:26.10, same host GPU, host nsight-compute mounted read-only) profiles successfully. ncu CLI cannot attach by PID to an already-running main_ppo/vLLM process; therefore this is a component microbenchmark that launches the actual vLLM 0.31 kernels with Qwen3.5 layer shapes, not an end-to-end decode-process capture. No CUDA graph, no old_log_prob/update_actor changes.
+- Command form: ncu --target-processes all --set basic --kernel-name regex:<name> --launch-skip 0 --launch-count N --csv <venv python> ncu_decode_micro.py <mode>.
+- Shapes: MoE M=12,E=256,top_k=8,hidden=3072,I=1024 (BF16, one vLLM fused_experts call -> 2 fused_moe_kernel launches); LoRA M=12,hidden=3072,rank=8,num_slices=1,num_loras=1; GDN packed decode B=12,H=16,HV=64,K=V=128,state FP32; GDN spec update B=1,T=12,H=16,HV=64,K=V=128.
+
+Results (direct ncu basic-set values):
+- moe fused_moe_kernel ID0: grid 3072 block 128, duration 4.447 ms, Compute (SM) 3.64%, Memory Throughput 11.96%, L1/TEX 7.25%, L2 23.49%, achieved occupancy 8.39%, regs/thread 64, smem/block 61440 B.
+- moe fused_moe_kernel ID1: grid 4608 block 128, duration 2.257 ms, Compute (SM) 4.12%, Memory Throughput 11.81%, L1/TEX 7.12%, L2 23.14%, achieved occupancy 8.34%, regs/thread 72, smem/block 61440 B.
+- lora _lora_shrink_kernel: grid 64 block 128, duration 13.856 us, Compute (SM) 3.01%, Memory Throughput 1.85%, L1/TEX 3.22%, L2 1.85%, achieved occupancy 10.79%, waves/SM 0.33, regs/thread 94, smem/block 24576 B.
+- lora _lora_expand_kernel: grid 24 block 128, duration 14.688 us, Compute (SM) 3.51%, Memory Throughput 4.24%, L1/TEX 13.88%, L2 4.24%, achieved occupancy 12.84%, waves/SM 0.25, regs/thread 255, smem/block 12288 B.
+- GDN fused_recurrent_gated_delta_rule_packed_decode_kernel (steady decode path): grid (4,768,1) block 32, duration 454.368 us, Compute (SM) 5.61%, Memory Throughput 13.09%, L1/TEX 7.72%, L2 13.09%, achieved occupancy 22.99%, waves/SM 5.33, regs/thread 167.
+- GDN fused_sigmoid_gating_delta_rule_update_kernel (spec update path): grid (1,4,768) block 128, duration 469.216 us, Compute (SM) 7.46%, Memory Throughput 12.72%, L1/TEX 8.03%, L2 12.72%, achieved occupancy 50.95%, waves/SM 10.67, regs/thread 80.
+
+Interpretation (direct values + code/mechanism inference):
+- Single-call MoE pair costs 6.704 ms (4.447 + 2.257, derived), far larger than LoRA shrink+expand (~28.5 us total) and GDN packed decode (~0.454 ms) in these shapes. This is consistent with the earlier torch trace showing MoE = 72.0% of decode compute-kernel busy time, dense GEMM 21.8%, GDN 2.6%, LoRA 1.4%.
+- ncu SOL percentages show low SM compute utilization (3-7%) for all three categories and modest memory throughput (1.85-13.09% of peak in this basic-set metric), especially tiny LoRA grids (<1 wave/SM) and decode GDN; MoE launches have large grids (3072/4608 blocks) but only ~8.3% achieved occupancy. These are component-shape observations, not end-to-end GPU utilization; DRAM-specific percentage is not separately exposed by the basic CSV used here, so no DRAM-only claim is made.
+- Reports saved: ncu_decode_20261223/reports/{moe,lora_shrink,lora_expand,gdn,gdn_packed}.csv.

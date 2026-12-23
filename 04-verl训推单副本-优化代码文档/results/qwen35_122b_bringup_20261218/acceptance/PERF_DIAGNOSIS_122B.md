@@ -432,3 +432,62 @@ update 27.761s      计算(非通信)      通信(含SendRecv等待)  空闲    
 - 稳态 step6–20 均值（直接实测 + 换算）：`gen` **109.915 s**（108.528–112.616）、`old_log_prob` **8.870 s**（8.746–9.195）、`update_actor` **26.848 s**（26.266–27.479）、单步 **146.681 s**（144.554–149.814）。20 步中 13 步 `grad_norm>0`，奖励机制仍与无 PP run 相同（完成=1、截断=0；非自然难度混合数据）。
 - 同 18 请求配置 A/B（PP off → PP on，直接实测）：`gen` 145.099 → **109.915 s**（-35.184 s，**-24.25%**）；`old_log_prob` 8.799 → 8.870 s（+0.071 s，+0.81%）；`update_actor` 26.887 → 26.848 s（-0.039 s，-0.15%）；单步 181.791 → **146.681 s**（-35.110 s，**-19.31%**）；峰值最大值 110.18 → 107.84 GiB（-2.34 GiB）。训练两阶段计时基本不变，收益全部落在 rollout 生成路径，和 16.4 的 24 请求 A/B 方向一致。
 - 恢复（直接实测）：三节点 `pp_utils.py` sha256 均恢复原值 `c3e1054575c3427e232c9d3253763fb1d0a28edef88f8b32d2f168a83d4b5705`；`async_scheduler.py` 三节点均为原值 `b342ef3ea839b56557127e5b89ad245a1018f57eb813cd5f64ed066db2c0da7e`；无 `/tmp/pp_phase_quota` 残留。该 run 的 9/9/0 仍是沿用比例，没有和 18/0/0、12/6/0 等做相位 A/B，不能称为最优相位。
+
+## 18. 2026-12-23 收尾：18 请求相位 A/B、P2P 淘汰、24×384 探测、MTP 修复与淘汰
+
+本节除非特别说明均为 18 请求稳态（6 prompts×n=3、真实 EOS、384 上限、KV 1.75 GiB、`EMPTY_CACHE_PER_MICRO_BATCH=0`、seed 42）；数值标注直接实测或由直接值换算。
+
+### 18.1 18 请求相位 A/B（9/9/0 锁定）
+
+- 四组 20 步均 rc=0、strict=true、无 watchdog；step6–20 均值（直接实测，秒）：
+
+```text
+配置(相位配额) run                          gen      oldlog   update   step     peak GiB(node1/2/3)
+9/9/0 基准      steady18pp-pool8x1-...045744 109.915   8.870   26.848  146.681  107.84/99.73/104.06
+12/6/0          steady18pp-ph1260-...153535 125.144   8.822   26.902  161.880  108.05/100.64/105.95
+6/6/6           steady18pp-ph666-...163744  142.870   8.814   26.858  179.635  108.33/100.99/105.26
+18/0/0          steady18pp-ph1800-...174633 156.821   8.733   26.870  193.386  109.13/99.48/105.85
+```
+
+- 相对 9/9/0 基准（换算）：12/6/0 `gen` +13.85%、单步 +10.36%；6/6/6 `gen` +29.98%、单步 +22.47%；18/0/0 `gen` +42.67%、单步 +31.84%。三组候选均更慢，训练两阶段差异 <2%。**锁定 9/9/0**。
+- 固定响应 parity（直接实测）：`prec18-pp-900`、`prec18-pp-1260`、`prec18-pp-666`、`prec18-pp-1800` 四组均 rc=0；三个候选对基线均 `PARITY PASS`、3 rank `all_hash_equal=True`、`grad_norm=4.6190619468688965`、worst_delta={}；峰值均 ≤110 GiB 且 strict=true。相位差异只影响性能，不影响固定响应数值。
+- 恢复（直接实测）：三次运行结束 `pp_utils.py` 三节点均 restored 到 `c3e105...5705`，`async_scheduler.py` 到 `b342ef...da7e`，无 `/tmp/pp_phase_quota` 残留。
+
+### 18.2 P2P 原型（parity 通过、性能更慢，淘汰）
+
+- `prec18-p2p-900-pool8x1-20261223-005922`：rc=0、strict=true、峰值 110.10/100.66/103.86 GiB；对 `prec18-pp-900` `PARITY PASS`、3 rank hash 全等、`grad_norm=4.6190619468688965`；证明原型数值正确。
+- `steady18p2p-pool8x1-20261223-010849` step6–20（直接实测）：`gen` 115.134 s（比基准 109.915 **+4.75%**）、`old_log_prob` 9.141 s（+3.05%）、`update_actor` 26.355 s（-1.84%）、单步 151.624 s（**+3.37%**）、throughput 17.3165（-6.07%）；峰值 108.85/100.35/106.76 GiB、rc=0、strict=true。P2P 原型比打包广播基准更慢，**淘汰**；三节点 `pp_utils.py` 已恢复原 sha，原型文件仅保留在归档 fixtures，不进入运行路径。
+
+### 18.3 24×384 探测（内存安全，吞吐与延迟取舍）
+
+- `steady24cap384-pool8x1-20261223-020742`：24 请求（8 prompts×n=3）、`MAX_RESPONSE_LENGTH=384`、相位 12/12/0、20/20 步 rc=0、strict=true，峰值 **109.37/101.22/108.97 GiB** ≤112 GiB；20 步 `rollout_probs_diff_valid=1.0`、`response/aborted_ratio=0.0`；调度日志 `pp_sched.node1.log` 已保留（node2/node3 为空是因为调度器日志只由 stage0 侧引擎写）。
+- step6–20 均值（直接实测）：`gen` **128.616 s**、`old_log_prob` **11.478 s**、`update_actor` **35.520 s**、单步 **176.637 s**、tokens **10775.87**、throughput **20.3325**、response_length mean **364.344**、clip_ratio **0.7611**、grad_norm mean **0.0701**（max 0.1221）。
+- 相对 18×384 9/9/0 基准（换算）：`gen` +17.01%、`old_log_prob` +29.40%、`update_actor` +32.30%、单步 +20.42%、tokens +32.85%、throughput +10.29%；单 token gen 11.93 ms vs 13.55 ms（-11.9%）。即 24×384 **每秒 token 吞吐更高，但单步延迟更长**，不存在单方面更优。
+- 采用判断（直接实测 + 门禁边界）：24×384 峰值未触线、20 步稳定；但本轮在 `MAX_RESPONSE_LENGTH=384` 下未重复完整答案门禁（现有 24 请求完整答案 24/24 是在 cap1536 配置下通过），且 384 截断策略本身与完整答案门禁目标不同。因此保留 **18×384 9/9/0** 作为当前低延迟稳态基线；若后续以 tokens/s 为优先并正式采用 24×384，需先明确接受更长单步延迟并补对应 384 口径的正确性/截断门禁。未用 24×256 替代。
+
+### 18.4 MTP 修复与实测（功能正确，接受率高，但 PP3 慢 40%–46%，淘汰）
+
+- 失败链与修复（直接实测）：① `steady18mtp-...031500` rc=1：actor MTP 布局缺少末尾 `m`，在 Megatron 初始化前失败；加入 `m` 后布局 `Et*16|t*16|t*16mL` 通过初始化。② `steady18mtp-...044335` rc=1（峰值 109.51 GiB 非 strict）：actor 布局进入 vLLM 目标模型加载后，PP2 报 `No live vLLM parameter for Megatron base tensor language_model.model.embed_tokens.weight`（vLLM 非首 PP 跳过输入 embedding），actor-layout MTP 路径被阻断。③ 改为 **rollout-only MTP**：保持 `actor_rollout_ref.model.mtp.enable=false`、仅设 `rollout.mtp` 并 `draft_load_config.load_format=auto`；`...045347` rc=1 因 Hydra inline dict 未生成 dataclass，补 `_target_:verl.workers.config.MtpConfig` 后通过。④ `...050219` rc=1：目标模型与 MTP draft 均加载后，共享基座审计把独立 auto 加载的 draft 纳入检查并报 0 个审计模型；临时在 `vllm_utils._audit_shared_base` 跳过独立 drafter 后通过。运行结束三节点 `vllm_utils.py` 恢复原 sha `b22c3376...4341`，`pp_utils.py` 恢复 `c3e105...5705`，`async_scheduler.py` 恢复 `b342ef...da7e`。
+- 成功运行（直接实测）：`steady18mtp-...051407` 2 步 rc=0、strict=true、峰值 **108.60/99.36/107.15 GiB**；step1 gen 171.387/oldlog 47.194/update 58.403/step 278.473 s；step2 gen 164.818/oldlog 8.938/update 27.125/step 201.905 s、tokens 8281、response mean 375.889、grad_norm 0.1021/0.1463。`steady18mtp-...053215` 1 步带 vLLM `disable_log_stats=false`，rc=0、strict=true、峰值 108.36/100.14/107.97 GiB，step1 gen 172.709/oldlog 37.488/update 58.924/step 270.629 s、tokens 8060。
+- 接受率（直接实测）：16 个统计区间累计 accepted 3149 / drafted 3363 tokens = **93.64%**，mean acceptance length **1.936**（区间 1.86–1.97），per-position acceptance 90%–98%。注：vLLM 0.31 将 per-request spec 统计放在 `outputs[0].spec_decode_metrics`，现有 verl 读取的 `final_res.metrics.request_spec_decode_stats` 为空，故 verl 跳过聚合；上述接受率直接来自 vLLM SpecDecoding metrics 日志。
+- 性能（直接实测 + 换算）：尽管接受率高，MTP step2 `gen` 164.818 s 对比基线同 step2 112.613 s **慢 46.4%**；step2 单步 201.905 vs 149.313 s **慢 35.2%**；step1 `gen` 172.709 vs 122.805 s **慢 40.6%**；old_log_prob/update_actor 与基线在噪声内相同。收益未兑现，PP3 下 draft/verify 额外开销大于接受率收益；具体 kernel 归因本轮未隔离。
+- 正确性（直接实测）：`prec18-mtp-900-pool8x1-20261223-054453` rc=0、strict=true、峰值 106.96/100.22/106.92 GiB；对 `prec18-pp-900` `PARITY PASS`、3 rank `all_hash_equal=True`、`grad_norm=4.6190619468688965`。MTP 路径数值正确且内存 ≤112 GiB，但实际性能不达标，**不采用**；默认保持 `rollout.mtp` 关闭、`model.mtp.enable=false`，不保留任何临时 vLLM/verl 补丁。
+- 归档说明：本轮全部 17 个新 run（相位 3、parity 4、P2P 2、24×384 1、MTP 7）的日志/命令/env/退出码/峰值/恢复 sha/调度日志与汇总已并入 `round4-metadata/round4-experiments.txt` 和 `round4-logs.tar.xz`，主文档保留唯一汇总。
+
+### 18.5 ncu decode 组件检查（2026-12-23，直接实测组件微基准）
+
+- 采集条件（直接实测）：主机 Nsight Compute 2025.3.1.0、GB10（CC 12.1）；`q38-mg` 容器内无 ncu，非 privileged 容器运行 ncu 报 `ERR_NVGPUCTRPERM`；临时 privileged 容器（同镜像 `q38-megatron:26.10`、同一 GPU，只读挂载 host `nsight-compute`）可正常采集。ncu CLI 不能按 PID attach 已运行的 `main_ppo`/vLLM 进程，因此本轮是对 **vLLM 0.31 实际 kernel、Qwen3.5 层形状**的组件微基准，不是端到端 decode 进程采集；未做 CUDA graph，未改 old_log_prob/update_actor。
+- 形状（直接配置）：MoE `M=12,E=256,top_k=8,hidden=3072,I=1024`（一次 `fused_experts` 产生 2 个 `fused_moe_kernel`）；LoRA `M=12,hidden=3072,rank=8,num_slices=1,num_loras=1`；GDN packed decode `B=12,H=16,HV=64,K=V=128`（稳态 decode 路径）、GDN spec update `B=1,T=12`（MTP/spec 路径）。
+- ncu basic-set 直接结果：
+
+```text
+kernel                                      grid          duration   Compute%  Mem%   L1%    L2%    occ%    regs  smem
+fused_moe_kernel ID0 (w1)                   3072 blk128   4.447 ms   3.64      11.96  7.25   23.49  8.39    64    61440
+fused_moe_kernel ID1 (w2)                   4608 blk128   2.257 ms   4.12      11.81  7.12   23.14  8.34    72    61440
+_lora_shrink_kernel                         64 blk128     13.856 us  3.01      1.85   3.22   1.85   10.79   94    24576
+_lora_expand_kernel                         24 blk128     14.688 us  3.51      4.24   13.88  4.24   12.84   255   12288
+fused_recurrent_gated_delta_rule_packed_decode  (4,768) blk32 454.368 us 5.61 13.09 7.72 13.09 22.99 167 128
+fused_sigmoid_gating_delta_rule_update      (1,4,768) blk128 469.216 us 7.46 12.72 8.03 12.72 50.95 80 512
+```
+
+- 解读（直接值 + 推断）：MoE 单次调用两 kernel 合计 6.704 ms（4.447+2.257，换算），远大于 LoRA shrink+expand 合计约 28.5 us、GDN packed decode 约 0.454 ms；与 17.2/历史 trace 的组成方向一致（MoE 72.0%、dense GEMM 21.8%、GDN 2.6%、LoRA 1.4%）。三者 ncu SM compute 利用率均只有 3%–7%，LoRA grid <1 wave/SM，MoE 达成 occupancy 约 8.3%，GDN packed 达成 occupancy 约 23.0%。basic CSV 未单列 DRAM 百分比，因此不报告“DRAM 利用率”；这些是组件形状指标，不能冒充端到端 GPU 利用率。原始 CSV 已并入归档 `round4-logs.tar.xz` 的 `_fixtures/ncu_decode_20261223/`。
