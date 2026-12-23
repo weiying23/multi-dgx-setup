@@ -33,6 +33,8 @@
 
 9. **收尾轮结论（2026-12-23，详见第 18 节）：** 18 请求稳态相位 A/B 锁定 **9/9/0**（step6–20 `gen` 109.915 s、单步 146.681 s、峰值 107.84/99.73/104.06 GiB）；P2P 原型 parity 通过但单步慢 3.37%，淘汰；24×384 探测吞吐 +10.29% 但单步慢 20.42%，未采用，保留 18×384；MTP 修复后固定响应 parity PASS、kv175 接受率 93.64%/平均接受长度 1.936，但 kv175 回退是 KV 容量瓶颈；扩到 kv2625 后 20 步稳态 `gen` 108.871 s、单步 145.598 s，相对基线仅快 0.95%/0.74%（throughput +0.39%），基本持平，且峰值 node3 **113.27 GiB** 超过 112 GiB 门禁，完整答案轮 24/24 但 teardown `EngineDeadError` 导致 strict=false；**MTP 不采用，默认关闭**。MTP 无效的直接原因是 decode 调度次数降到 52.6%，但每次 verify 调度 token 数增至 1.96 倍、单次成本约增至 1.88 倍，步骤减半被每步 token 计算翻倍抵消。机器当前空闲，下一步是 P0 自然正确/错误混合数据，不再追加 MTP 实验。
 
+10. **MoE 算子级 profile（2026-12-23，详见 18.7）：** 对 vLLM 实际 `fused_moe_kernel` 做 M=9/M=12 深挖 profile（随机非零权重、uniform top-k、同卡 ncu 2025.3.1）：每 active expert 只有约 1.1–1.2 个 token，却被 `BLOCK_SIZE_M=16` 对齐填充，M=9/M=12 padding 分别为 14.22x/13.33x，有用行仅 7.03%/7.50%；同时每个 active expert 的完整 w1+w2 权重 18.87 MB 都被读取，单次 MoE 调用 sysmem 填充 1.2085/1.5108 GB，折合约 227–230 GB/s，与同卡 copy 实测 220.2 GB/s 同量级，L2 hit 仅 1.7%–1.9%，Tensor pipe active 仅 3.4%–3.5%，主 stall 为 Long Scoreboard（29.5–40.2 cycles/issued inst），achieved occupancy 8.3%–8.8%（62.5 KiB smem/block 只允许 1 block/SM）。结论：有用矩阵效率低首先是 16-row padding 浪费约 13–14 倍，但墙钟瓶颈是每个小 batch 读取大量专家权重造成的权重内存流量，不是张量核本身慢；只调 occupancy/block 参数无法突破权重字节上限，需减少每 token 的唯一专家权重字节或提高 tokens/expert。
+
 ## 2. 每步时间构成
 
 固定 256 token 回答、16 条并发、逐算执行、取第 2 步（`acc122b-graphab-eager-20261220-060347`）：
@@ -506,3 +508,34 @@ fused_sigmoid_gating_delta_rule_update      (1,4,768) blk128 469.216 us 7.46 12.
 - 机制（代码/机制推断，配合上条直接计数）：`num_speculative_tokens=1` 时每个 decode 周期每条请求从 1 token 变成 draft token + bonus token 共 2 token，调度日志里每请求 token 数从 1 变 2；目标模型 verify forward 的 token 工作量几乎线性翻倍。Qwen3.5-122B-A10B 的 decode 主要成本是 MoE/dense 计算（18.5 ncu 微基准 MoE 两 kernel 6.704 ms 主导，历史 trace MoE 72.0%、dense GEMM 21.8%），不是“每步固定延迟”；因此多验证一个 token 的成本接近再做一次 decode。MTP draft 前向本身也增加额外工作；被减半的只是调度步数、PP 广播/同步和 kernel 启动等每步固定部分，这部分节省只换来约 1% 的 `gen` 改善（直接实测 -0.95%）。
 - 一句话结论：这里是 **token 计算量受限**，不是 decode 步数/固定开销受限；MTP 把 decode 次数减半，同时把每步 token 计算翻倍，净收益约等于零。加上 20 步峰值 113.27 GiB 超过 112 GiB 门禁，MTP 没有采用理由。
 - 证据边界：接受率 93.64%/1.936 来自 kv175 开启 vLLM stats 的轮次，kv2625 20 步未重复采集接受率；`pp_sched` 计数和 step 均值是直接实测，单次成本 1.88 倍是由二者换算；未对 MTP 的 verify forward 做端到端 ncu/nsys 或 M=24 微基准，目标 verify、draft 前向和 PP 同步三者的精确占比未单独隔离。
+
+### 18.7 MoE 算子级深挖 profile（2026-12-23，M=9/M=12）
+
+- 方法与环境（直接实测）：host Nsight Compute 2025.3.1，GB10 CC 12.1（48 SM、1536 threads/SM、102400 B smem/SM 上限）；临时 privileged 容器（image `q38-megatron:26.10`，只读挂载 host nsight-compute），不停止/不修改现有服务。脚本调用 vLLM 0.31 实际 `fused_experts`，形状 `E=256, topk=8, hidden=3072, intermediate=1024`、BF16、随机非零权重（避免全零权重压缩伪影）、随机 uniform top-k、seed 0；测 M=9（当前 18 请求 9/9/0 的单相位 token 形状）和 M=12。ncu sections：SpeedOfLight、ComputeWorkloadAnalysis、MemoryWorkloadAnalysis、MemoryWorkloadAnalysis_Tables、Occupancy、LaunchStats、SchedulerStats、WarpStateStats、InstructionStats，`--print-details all`；每次 `fused_experts` 产生 w1/w2 两个 `fused_moe_kernel`。未开 CUDA graph，未改 old_log_prob/update_actor。
+- 路由与 pad（直接统计）：vLLM 默认配置（无 GB10 config 文件）`BLOCK_SIZE_M=16, N=64, K=128, GROUP_SIZE_M=1, num_warps=4, num_stages=4`，实际 dynamic smem 61,440 B + driver 1,024 B = 62,464 B/block，block=128 threads，w1/w2 寄存器 64/72。
+  - M=9：topk 分配 72 次，active experts 64（56 个 1 token、8 个 2 token，均值 1.125 token/expert），padded rows 1,024，padding factor **14.2222x**，有用行 **7.03%**。
+  - M=12：topk 分配 96 次，active experts 80（65 个 1 token、14 个 2 token、1 个 3 token，均值 1.2 token/expert），padded rows 1,280，padding factor **13.3333x**，有用行 **7.50%**。
+  - grid 里有 early-return 空块：M=9 active M-block 64 vs grid 72（11.1% early return）；M=12 80 vs 96（16.7% early return）。
+- ncu 直接值（w1 / w2）：
+
+```text
+M   kernel  grid  block  dur_ms  Tensor%  Compute%  occ%   L1hit% L2hit% fill_GB fill_GBs long_sb barrier warp_cyc/inst issue%
+9   w1      2304  128    3.497   3.49     3.62      8.43   0.15   1.72   0.8057  230.4   39.58   11.53   57.05         1.72
+9   w2      3456  128    1.757   3.47     4.13      8.31   0.73   1.77   0.4028  229.3   29.52    5.26   40.30         2.48
+12  w1      3072  128    4.395   3.47     3.60      8.76   0.15   1.82   1.0072  229.2   40.19   13.01   60.55         1.75
+12  w2      4608  128    2.249   3.39     4.03      8.39   0.74   1.87   0.5036  223.9   29.52    6.25   40.68         2.48
+```
+
+- 直接统计 + 换算：
+  - 单次 MoE 总时长 M=9 为 5.254 ms、M=12 为 6.644 ms；sysmem 填充量 M=9 为 1.2085 GB（约 230 GB/s）、M=12 为 1.5108 GB（约 227 GB/s）。理论权重字节：64×18,874,368 B=1.2080 GB、80×18,874,368 B=1.5099 GB，与实测填充相差 <0.1%。
+  - 同卡 1 GiB fp32 copy 微基准实测 **220.2 GB/s**（read+write），1 GiB sum 146.7 GB/s；MoE 权重读取折算 227–230 GB/s，与 copy 同量级。
+  - FLOPs：M=9 有用 1.359 GFLOP、padded 执行 19.327 GFLOP（有用 7.03%）；M=12 有用 1.812 GFLOP、padded 执行 24.159 GFLOP（有用 7.50%）。有用算力 0.259 / 0.273 TFLOP/s，padded 执行算力 3.68 / 3.64 TFLOP/s。
+  - M=9→M=12：token/分配次数 +33.3%，active experts 和权重字节 +25.0%，MoE 时长 +26.5%；时长跟随 active expert 权重字节，而不是 token 数。
+  - shared memory 占用：62,464 B/block，两个 block 需要 124,928 B，超过设备 102,400 B/SM 上限（也超过本 kernel 65,536 B shared config），因此最多 1 block/SM；128 threads=4 warps / 48 warps = 8.33% 理论 occupancy，实测 8.3%–8.8% 与此一致。每 scheduler 约 1 个 active warp，Issue Active 1.7%–2.5%、IPC 0.07–0.10 inst/cycle，No Eligible 97.5%–98.3%；shared-memory bank conflicts 仅约占 shared wavefronts 0.3%，不是主因。
+  - stall（每 issued instruction 的 warp 等待周期）：Long Scoreboard 39.58/29.52（M=9）和 40.19/29.52（M=12）主导，Barrier 11.53/5.26 和 13.01/6.25 次之。
+- 归因（直接值 + 机制推断）：
+  1. **有用矩阵效率低的第一层原因是 16-row padding 浪费**：每个 active expert 仅约 1.1–1.2 个 token，却被对齐到 `BLOCK_SIZE_M=16`，约 92.5%–93.0% 执行行是 padding；有用 FLOPs 只占 padded 执行的 7.03%–7.50%，Tensor pipe active 仅 3.4%–3.5%。
+  2. **墙钟瓶颈是权重内存流量，不是张量核慢**：每个 active expert 都把完整 w1+w2 权重 18.87 MB 读一遍，单次 MoE 需要 1.21–1.51 GB；L1/L2 hit 极低（<0.8%/1.7%–1.9%），实测填充带宽 227–230 GB/s 与同卡 copy 220.2 GB/s 同量级；Long Scoreboard 占主要等待，Tensor/Compute 很低。padded FLOPs 即使按 3.6% 用满也很低，因为 warp 主要卡在等权重从外部内存回来。
+  3. **低 occupancy 来自 shared memory**：62.5 KiB/block 使每 SM 只能 1 个 block（4 warps），无法隐藏内存延迟；但外部带宽已经接近同卡 copy 实测上限，单纯降 smem、改 BLOCK_M/stages/occupancy 不改权重字节，无法突破 ~220–230 GB/s 的屋顶。
+  4. 因此下一步若以单步墙钟为目标，应减少每 token 读取的唯一专家权重字节：提高每 expert 的 token 数/批量（合并相位或更大 batch）、降低专家权重精度（量化/FP8/FP4，需正确性门禁）、或做权重缓存/复用；仅优化 padding/kernel 形状主要提升“已执行矩阵利用率”指标，未必能缩短时间。该结论需按固定响应 parity 和 20 步门禁验证后再改配置。
+- 证据边界（直接实测 vs 推断）：上述 ncu 与路由统计来自固定形状的组件微基准；使用 uniform 随机 top-k 与随机权重，未从真实 rollout 抓取每层实际 active expert 分布；实际路由若更集中，权重流量会下降，若更均匀则接近该结果。ncu 的 `Memory Throughput` 11.6%–11.9% 是 GB10 的 L2 管线口径，不能直接当外部内存带宽百分比；227–230 GB/s 由 `lts__d_sectors_fill_sysmem` 字节数除以 kernel duration 换算，220.2 GB/s 是 copy 参考值而非认证峰值。未做 MTP/端到端 decode 的 ncu；原始 CSV 与脚本已并入归档 `_fixtures/moe_profile_20261223/`。

@@ -9949,4 +9949,41 @@ Derived / mechanism inference:
 - gen time ratio 108.871/109.915=0.9905; per-decode-forward cost ratio approx 0.9905/(8065/15340)=1.884x (all active forward approx 1.87x). Halving calls is canceled by nearly doubled per-call token work.
 - With num_speculative_tokens=1, each decode step schedules draft+bonus verifier tokens (2 per request). Target forward token work nearly doubles; Qwen3.5 decode is dominated by token-scaled MoE/dense compute (ncu microbench MoE pair 6.704 ms; historical trace MoE 72.0%/dense GEMM 21.8%), not fixed per-step latency. MTP draft forward also adds work. Only per-step scheduling/PP sync/kernel-launch fixed overhead is halved, giving ~1% gen gain.
 - Conclusion: token-work-bound workload; MTP step reduction cancels with verification token-cost increase. Plus 20-step peak 113.27 GiB >112.0 GiB gate and strict=false accuracy teardown, so reject; keep MTP off.
+================================================================================
+PROFILE: moe_deep_20261223
+================================================================================
+2026-12-23 MoE operator-level profile (Qwen3.5-122B-A10B shapes, vLLM 0.31 fused_moe_kernel)
 
+Direct method:
+- Host ncu 2025.3.1, NVIDIA GB10 (CC 12.1, 48 SM, 1536 threads/SM, 102400 B smem/SM max, 65536 B shared-memory config reported for this kernel).
+- Temporary privileged container (image q38-megatron:26.10, same GPU, read-only host nsight-compute mount); no running training/rollout job touched, no CUDA graph, no old_log_prob/update_actor changes.
+- Script: moe_profile_micro.py, actual vLLM fused_experts with E=256, topk=8, hidden=3072, intermediate=1024, BF16, random non-zero weights, random uniform top-k routing (seed 0); M=9 (current 18-request 9/9/0 per-phase shape) and M=12.
+- ncu sections: SpeedOfLight, ComputeWorkloadAnalysis, MemoryWorkloadAnalysis, MemoryWorkloadAnalysis_Tables, Occupancy, LaunchStats, SchedulerStats, WarpStateStats, InstructionStats; two fused_moe_kernel launches per fused_experts call (w1 then w2). --print-details all used for body metrics.
+- vLLM default config (no GB10 config file): BLOCK_SIZE_M=16, BLOCK_SIZE_N=64, BLOCK_SIZE_K=128, GROUP_SIZE_M=1, num_warps=4, num_stages=4; actual dynamic smem 61440 B/block + 1024 B driver = 62464 B/block; block 128 threads; registers 64 (w1) / 72 (w2).
+
+Routing / padding (direct script stats):
+- M=9: topk assignments 72, active experts 64 (56 experts x1 token, 8 x2; mean 1.125/expert), padded rows 1024, padding factor 14.2222x, useful rows 7.03%.
+- M=12: topk assignments 96, active experts 80 (65 experts x1, 14 x2, 1 x3; mean 1.2/expert), padded rows 1280, padding factor 13.3333x, useful rows 7.50%.
+- Grid includes early-return blocks: M=9 active M-blocks 64 vs grid M-blocks 72 (11.1% early return); M=12 80 vs 96 (16.7% early return).
+
+Direct ncu per-kernel values (warmup launch measured; 2 launches per row):
+M=9  w1: grid 2304 block128 dur 3.497 ms, Compute(SM) 3.62%, Tensor active 3.49%, achieved occupancy 8.43%, L1 hit 0.15%, L2 hit 1.72%, sysmem fill 0.8057 GB (230.4 GB/s), Barrier stall 11.53, Long Scoreboard 39.58, Warp cycles/issued inst 57.05, Issue Active 1.72%.
+M=9  w2: grid 3456 block128 dur 1.757 ms, Compute(SM) 4.13%, Tensor active 3.47%, achieved occupancy 8.31%, L1 hit 0.73%, L2 hit 1.77%, sysmem fill 0.4028 GB (229.3 GB/s), Barrier stall 5.26, Long Scoreboard 29.52, Warp cycles/issued inst 40.30, Issue Active 2.48%.
+M=12 w1: grid 3072 block128 dur 4.395 ms, Compute(SM) 3.60%, Tensor active 3.47%, achieved occupancy 8.76%, L1 hit 0.15%, L2 hit 1.82%, sysmem fill 1.0072 GB (229.2 GB/s), Barrier stall 13.01, Long Scoreboard 40.19, Warp cycles/issued inst 60.55, Issue Active 1.75%.
+M=12 w2: grid 4608 block128 dur 2.249 ms, Compute(SM) 4.03%, Tensor active 3.39%, achieved occupancy 8.39%, L1 hit 0.74%, L2 hit 1.87%, sysmem fill 0.5036 GB (223.9 GB/s), Barrier stall 6.25, Long Scoreboard 29.52, Warp cycles/issued inst 40.68, Issue Active 2.48%.
+- M=9 total MoE duration 5.254 ms for 1.2085 GB sysmem fill (~230 GB/s); M=12 total 6.644 ms for 1.5108 GB (~227 GB/s).
+- Same-card 1 GiB fp32 copy benchmark: 220.2 GB/s (read+write); 1 GiB sum: 146.7 GB/s.
+- Scheduler: No Eligible 97.5%-98.3%; Active Warps/Scheduler ~1 warp; IPC 0.07-0.10 inst/cycle; shared-memory bank conflicts only ~0.3% of shared wavefronts (not the bottleneck).
+
+Derived values:
+- Predicted weight bytes if each active expert's w1+w2 read once: M=9 64 x 18,874,368 B = 1.2080 GB; M=12 80 x 18,874,368 B = 1.5099 GB. Matches measured sysmem fills (1.2085 / 1.5108 GB, +<0.1%).
+- Executed padded FLOPs vs useful FLOPs: M=9 19.327G vs 1.359G (7.03% useful); M=12 24.159G vs 1.812G (7.50% useful). Useful FLOP rate 0.259 / 0.273 TFLOP/s; padded FLOP rate 3.68 / 3.64 TFLOP/s.
+- M=9 -> M=12: tokens/assignments +33.3%, active experts and weight bytes +25.0%, MoE duration +26.5%; time follows active-expert weight bytes, not token count.
+- Shared-memory occupancy math: 62464 B/block means 2 blocks need 124,928 B > 102,400 B device max (and >65,536 B config), so at most 1 block/SM; 128 threads = 4 warps of 48 max = 8.33% theoretical occupancy; achieved 8.3%-8.8% matches. One warp per scheduler cannot hide memory latency.
+
+Interpretation (direct + inference):
+1. Useful matrix efficiency is low first because of M-dimension padding: every active expert is aligned to BLOCK_SIZE_M=16 though only ~1.1-1.2 tokens land on it; ~92.5%-93.0% of executed MMA rows are padding. This is intrinsic to the 16-row tensor-core tile at topk=8 with small M.
+2. Wall time is weight-memory-bound, not tensor-compute-bound: each active expert loads its full 18.87 MB w1+w2 weight (L2 hit only 1.7%-1.9%, L1 <0.8%), 1.21-1.51 GB per MoE call, at 227-230 GB/s, matching the same-card copy benchmark 220 GB/s. Tensor pipe is only 3.4%-3.5% active; dominant stall is Long Scoreboard (29.5-40.2 cycles/issued inst), i.e. waiting for weight loads.
+3. Low occupancy (8.3%-8.8%) is caused by 62.5 KiB smem/block, not by registers or barriers; it contributes latency stalls but the external bandwidth roof already dominates. Tuning BLOCK_M/stages/occupancy alone changes little weight bytes and cannot bypass the ~220-230 GB/s roof.
+4. Implication: to materially speed up this MoE path, reduce weight bytes per token (larger tokens per unique expert / larger batch, lower-precision/quantized expert weights, or weight reuse/caching across calls); padding reduction alone helps tensor utilization metric, not necessarily wall time. Need separate validation before changing config. 
+5. Evidence boundary: microbench uses uniform random top-k routing and random weights; actual model routing distribution and active expert counts were not captured from a live rollout. ncu "Memory Throughput" 11.6%-11.9% is an L2-pipeline percentage on GB10, not external-memory bandwidth; the 227-230 GB/s figure is derived from lts__d_sectors_fill_sysmem bytes and kernel duration. Copy benchmark is a reference, not a certified peak-bandwidth measurement.
