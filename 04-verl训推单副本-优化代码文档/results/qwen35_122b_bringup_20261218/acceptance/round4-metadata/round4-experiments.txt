@@ -9952,6 +9952,7 @@ Derived / mechanism inference:
 ================================================================================
 PROFILE: moe_deep_20261223
 ================================================================================
+CORRECTION (2026-12-23, real route probe): this block is a SYNTHETIC uniform-random top-k microbench; its 64/80 active experts, 14.22x/13.33x padding and weight-traffic conclusions are NOT real model routing. Real M=9 route (18 requests, 9/9/0, first 64 decode tokens, 6048 layer calls): 48.19 active experts/call, padding 10.7093x, useful rows 9.9588%, derived ~0.9096 GB/call; see ROUTE block below and PERF_DIAGNOSIS_122B.md 18.7.1.
 2026-12-23 MoE operator-level profile (Qwen3.5-122B-A10B shapes, vLLM 0.31 fused_moe_kernel)
 
 Direct method:
@@ -9983,7 +9984,51 @@ Derived values:
 
 Interpretation (direct + inference):
 1. Useful matrix efficiency is low first because of M-dimension padding: every active expert is aligned to BLOCK_SIZE_M=16 though only ~1.1-1.2 tokens land on it; ~92.5%-93.0% of executed MMA rows are padding. This is intrinsic to the 16-row tensor-core tile at topk=8 with small M.
-2. Wall time is weight-memory-bound, not tensor-compute-bound: each active expert loads its full 18.87 MB w1+w2 weight (L2 hit only 1.7%-1.9%, L1 <0.8%), 1.21-1.51 GB per MoE call, at 227-230 GB/s, matching the same-card copy benchmark 220 GB/s. Tensor pipe is only 3.4%-3.5% active; dominant stall is Long Scoreboard (29.5-40.2 cycles/issued inst), i.e. waiting for weight loads.
-3. Low occupancy (8.3%-8.8%) is caused by 62.5 KiB smem/block, not by registers or barriers; it contributes latency stalls but the external bandwidth roof already dominates. Tuning BLOCK_M/stages/occupancy alone changes little weight bytes and cannot bypass the ~220-230 GB/s roof.
-4. Implication: to materially speed up this MoE path, reduce weight bytes per token (larger tokens per unique expert / larger batch, lower-precision/quantized expert weights, or weight reuse/caching across calls); padding reduction alone helps tensor utilization metric, not necessarily wall time. Need separate validation before changing config. 
+2. In this synthetic microbench, wall time follows weight-memory traffic rather than tensor-compute: each active expert loads its full 18.87 MB w1+w2 weight (L2 hit only 1.7%-1.9%, L1 <0.8%), 1.21-1.51 GB per MoE call, at 227-230 GB/s, matching the same-card copy benchmark 220 GB/s. Tensor pipe is only 3.4%-3.5% active; dominant stall is Long Scoreboard (29.5-40.2 cycles/issued inst), i.e. waiting for weight loads.
+3. Low occupancy (8.3%-8.8%) is caused by 62.5 KiB smem/block, not by registers or barriers; it contributes latency stalls, and in this synthetic microbench the fill-byte-derived throughput is near the same-card copy reference. This does not prove real-routing HBM saturation (see CORRECTION). Tuning BLOCK_M/stages/occupancy alone changes little weight bytes and cannot bypass the ~220-230 GB/s roof.
+4. Synthetic-microbench implication (pending real-route validation): to materially speed up this MoE path, reduce weight bytes per token (larger tokens per unique expert / larger batch, lower-precision/quantized expert weights, or weight reuse/caching across calls); padding reduction alone helps tensor utilization metric, not necessarily wall time. Need separate validation before changing config. 
 5. Evidence boundary: microbench uses uniform random top-k routing and random weights; actual model routing distribution and active expert counts were not captured from a live rollout. ncu "Memory Throughput" 11.6%-11.9% is an L2-pipeline percentage on GB10, not external-memory bandwidth; the 227-230 GB/s figure is derived from lts__d_sectors_fill_sysmem bytes and kernel duration. Copy benchmark is a reference, not a certified peak-bandwidth measurement.
+================================================================================
+ROUTE: moe_route_probe_20261223
+================================================================================
+MOE ROUTE PROBE (real rollout, 2026-12-23) - summary
+
+Method / run (direct):
+- Probe target: vLLM /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/experts/triton_moe.py, TritonExperts.apply, immediately after moe_problem_size().
+- Temporary hook logged M, E and topk_ids (int16 CPU list) to /tmp/moe_route_dump/pid_<pid>.jsonl when M <= 32; directory pre-created on each node. Hook has no timing claim; .cpu() introduces a per-layer sync.
+- First attempt (acc122b-routeprobe-realroute-pool8x1-20261223-125505) patched fused_experts_impl in fused_moe.py and captured 0 records because the live rollout uses TritonExperts.apply; that attempt was discarded and its file restored (sha 21860340e4b409b01666e2ba0f0edae66b0f97b859756b174b573bab895cfaf7).
+- Capturing run: acc122b-routeprobe2-realroute-pool8x1-20261223-130453, real 18 requests (6 prompts x n=3), quota 9/9/0, TOTAL_STEPS=1, MAX_RESPONSE_LENGTH=64, MAX_MODEL_LEN=512, MAX_NUM_BATCHED_TOKENS=512, MAX_PROMPT_LENGTH=256, SHUFFLE=true, DATA=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet, train-pool-v2.parquet sha256=282bb726f996092b7ae707c98c1f0eb9a7ef0c6cdce22daddf7d49e3e6553406 across nodes.
+- Result: rc=0, strict=true, watchdog=0, peak node1/node2/node3 = 109.16/98.79/102.53 GiB.
+- Restore (direct): triton_moe.py sha256 ee6b83b108a0460e6308e35447434165d0778a053aa39f0c6c8ed7f36a3ddbab on all 3 nodes; /tmp/moe_route_dump removed; no residual patch.
+
+Scope (direct + boundary):
+- 3 nodes x 16 local layers x 126 calls = 6048 layer calls, all M=9, E=256, topk shape (9, 8), 435,456 top-k assignments.
+- 126 calls/layer = 63 decode steps x 2 nonempty phases (9/9/0); this is the first 64 generated tokens (decode path only; prefill M>32 is not captured).
+- Not measured: full 384-token decode trajectory, M=12 / 24x384 routing, prefill routing, update_actor routing. Do not present these as model-wide facts.
+
+Direct statistics (6048 M=9 real-route layer calls):
+- active experts/call: mean 48.1918, median 48, p10 34, p90 62, min 14, max 70, population stdev 10.76.
+- active expert-call pairs: 291,464 (sum over calls); mean tokens per active expert 435456/291464 = 1.4940; max tokens per expert in one call = 9.
+- per-expert token-count histogram across 291,464 active expert-calls: 1 token 208,422 (71.51%), 2 tokens 52,711 (18.08%), 3 tokens 16,622 (5.70%), 4 tokens 6,109 (2.10%), 5 tokens 3,015 (1.03%), 6 tokens 1,963 (0.67%), 7 tokens 1,165 (0.40%), 8 tokens 811 (0.28%), 9 tokens 646 (0.22%).
+- padded rows: mean 771.07 per call for 72 useful rows; padding factor mean 10.7093x, min 3.1111x, max 15.5556x; useful-row fraction mean 9.9588%, min 6.4286%, max 32.1429%.
+- Per-node active experts/call: node1 mean 55.8616 (median 59, p10/p90 43/64, min/max 15/70, padding 12.4137x, useful 8.3936%); node2 mean 46.7961 (median 47.5, p10/p90 32/59, min/max 14/68, padding 10.3991x, useful 10.2704%); node3 mean 41.9177 (median 43, p10/p90 31/51, min/max 14/63, padding 9.3150x, useful 11.2125%).
+- Per-layer means of active experts (grouping each node's sequential calls by local layer index 0..15; 126 calls/layer): node1 51.25-57.73, node2 37.83-54.87, node3 37.11-48.98; overall per-layer mean range 37.11-57.73.
+
+Derived / converted (not direct end-to-end timing):
+- Each active expert's w1+w2 BF16 weights = 18,874,368 B (w1 2*1024*3072 + w2 3072*1024 elements, 2 B each).
+- If every active expert reads its full w1+w2 once with no L2 reuse, mean real-route weight bytes per M=9 MoE call = 48.1918 x 18,874,368 B = 909,589,748 B = 0.9096 GB (0.8471 GiB).
+- Uniform-random synthetic M=9 assumed 64 active experts = 1.2080 GB (+32.8% vs real mean); random padding 14.2222x vs real mean 10.7093x (real 24.7% lower); useful rows 7.03% vs real mean 9.96% (+2.93 percentage points).
+- Random synthetic M=12 (80 active, 1.5099 GB, padding 13.3333x, useful 7.50%) is not a measurement of real M=12 routing.
+
+Correction to earlier conclusions:
+- The synthetic component microbench numbers (64/80 active experts, 14.22x/13.33x padding, 1.208/1.510 GB per call, 227-230 GB/s) are valid only for that uniform-random synthetic route, not as facts about the model's real rollout routing.
+- The earlier unqualified statement that real wall time is weight-memory-bound is not established by the synthetic microbench and must be re-tested end-to-end on real routing (actual MoE kernel share, DRAM/L2 throughput, occupancy, overlap).
+- Real routing has fewer active experts and lower estimated weight bytes per call (mean 0.91 GB vs 1.208 GB synthetic M=9); actual end-to-end MoE time share is therefore likely lower than the synthetic M=9 5.254 ms estimate, but this is a hypothesis requiring measurement.
+- ncu "Memory Throughput" 11.6%-11.9% in the synthetic profile is a GB10 L2-pipeline metric, not external HBM utilization; 227-230 GB/s was derived from lts__d_sectors_fill_sysmem bytes / kernel duration; 220.2 GB/s is a copy reference, not a certified peak.
+- The route-probe run itself used MAX_RESPONSE_LENGTH=64 and a per-layer .cpu() sync; its wall time must not be used as a performance measurement.
+
+Archive / source:
+- Raw dumps: _fixtures/moe_route_probe_20261223/node1|node2|node3/pid_*.jsonl (one worker pid per node, 2016 lines each; 6048 total).
+- Analysis script/stats: analyze_routes.py, route_stats.txt.
+- Probe driver/restore evidence: run_route_probe.sh, probe.log, restore_sha.txt, patched_sha.txt.
+- Run dir: /home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-routeprobe2-realroute-pool8x1-20261223-130453 (rc=0, strict=true).
