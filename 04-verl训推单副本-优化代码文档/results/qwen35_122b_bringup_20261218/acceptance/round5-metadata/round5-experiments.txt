@@ -67,3 +67,20 @@ Restore sha verification (all nodes, stage19/20/21):
   linear.py 939f8474264fe4dd07db45e7cf3ae557dfd2c4c4a663eb8becdb56b6fea1f436
   moe_fp8_inplace.py 9a9567954597fcc1581f0fb9b8980b4cb27743cb0e24412db69e0cbdc2633fb1
   host render/acceptance original sha restored (see meta_restore_sha.txt)
+
+RUN acc122b-kv175-steady20-mb6densefp8-pp900-pool8x1-20261224-013430 (stage22, 20-step stability)
+  config: MB6 + MoEFP8 + denseFP8, 18x384, phase 9/9/0, no PP layout change, MTP off, TOTAL_STEPS=20
+  rc=0, strict=true, peak GiB = 108.55/98.59/109.88; no Traceback/EngineDeadError; all temp files restored with original sha
+  stage wall start 01:34:30Z -> end 02:12:53Z = 2303 s (38.38 min); sum of 20 step timings = 1829.6 s (30.49 min)
+  step1 150.550 s; step2 91.43 s; step6-20 mean/min/max step = 88.162/85.273/92.82 s
+  step6-20 mean: gen 66.241 s, old_log_prob 5.610 s, update_actor 14.693 s, update_weights 1.547 s
+  vs baseline 20-step run acc122b-kv175-steady18pp-pool8x1-20261222-045744 step6-20 mean 146.681 s:
+    step -58.519 s (-39.9%), gen -43.674 s (-39.7%), old -3.260 s, update -12.155 s, weights +0.569 s
+  accuracy metrics over 20 steps (18 responses/step, 360 total; candidate vs baseline):
+    critic/score/mean 0.22222 vs 0.23333 (diff -0.01111 = -1.11 pp; 80/360 vs 84/360 correct)
+    response_length/mean 365.258 vs 366.014; clip_ratio 0.78056 vs 0.775
+    actor/grad_norm mean 0.06308 vs 0.07219; grad_norm>0 steps 12/20 vs 13/20
+    rollout_probs_diff_mean 0.00335 vs 0.00333; pearson_corr 0.99710 vs 0.99720; KL 0.00063 vs 0.00065
+  NOTE: baseline 20-step run used MICRO_BATCH=1; candidate uses MICRO_BATCH=6 plus MoEFP8+denseFP8;
+  20-step score difference includes sampling variability from temperature=1 and config difference, not isolated dense FP8 causality;
+  paired per-step score diff mean -0.0111, sd 0.0798 (SE 0.0179, 95% interval roughly -4.9..+2.6 pp).
