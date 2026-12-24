@@ -84,3 +84,39 @@ RUN acc122b-kv175-steady20-mb6densefp8-pp900-pool8x1-20261224-013430 (stage22, 2
   NOTE: baseline 20-step run used MICRO_BATCH=1; candidate uses MICRO_BATCH=6 plus MoEFP8+denseFP8;
   20-step score difference includes sampling variability from temperature=1 and config difference, not isolated dense FP8 causality;
   paired per-step score diff mean -0.0111, sd 0.0798 (SE 0.0179, 95% interval roughly -4.9..+2.6 pp).
+
+RUN acc122b-rollprofcompdense-mb6-densefp8-pp900-pool8x1-20261224-025900 (stage23 rollout trace, dense FP8 after)
+  config: MB6 + MoEFP8 + denseFP8, 18x384, phase 9/9/0, profile_token_start=12, profile_token_end=48, discrete=true
+  rollout trace window valid and saved (24 broadcasts, kernels node1/2/3 = 29448/29448/30096)
+  overall run rc=1: peak GiB = 109.42/100.58/114.19 (node3 >112 redline); killed by 112 GiB memory guard at start of update_actor after rollout trace complete
+  profiling-only run; NOT a deployable run; do not use as end-to-end metric
+  restore sha verified all nodes: identical to stage19/20/21 original sha list
+  direct trace category times (ms, window):
+    node1: MoE 761.3, dense_fp8 205.8, unquantized gemm 11.6, GDN 87.9, comm 1706.1; noncomm comp union 1121.8
+    node2: MoE 601.0, dense_fp8 200.1, unquantized gemm 11.4, GDN 89.8, comm 1616.8; noncomm comp union 954.0
+    node3: MoE 562.6, dense_fp8 194.9, unquantized gemm 172.7 (LM head ~161.7), GDN 90.1, comm 374.1; noncomm comp union 1080.6
+  dense target stage18->stage23: n1 346.4->205.8 (-140.6ms,-40.6%), n2 350.0->200.1 (-149.9ms,-42.8%), n3 347.5->194.9 (-152.6ms,-43.9%)
+  stage23 MoE window time +64.3..99.8ms vs stage18 (+12.9..15.1%); per-call median +18-19%, max +2-5%; same kernel/grid, ncu faster on same route; inferred different sampled-token routing/active-expert work in window, not slower kernel
+  aligned median broadcast-pair cycle ms: stage2 217.6 -> stage18 152.0 (-30.1%) -> stage23 143.3 (-5.7%)
+  per token-pair noncomm compute busy ms node1/2/3: stage2 155.3/130.4/140.0; stage18 97.1/86.2/97.5; stage23 93.5/79.5/90.0
+  compute share of cycle: stage2 71.4/59.9/64.4%; stage18 63.9/56.7/64.1%; stage23 65.2/55.5/62.9%
+
+RUN ncu quantized microbenchmarks (stage24/25/26, isolated GPU 0% idle before/after)
+  dense Triton _compressed_dense_mm_kernel, M=9, BM16/BN64/BK128, 4 warps 4 stages; old BF16 cuBLAS from hw_micro dense_ops_metrics.csv:
+    qkv 8192x3072: 0.2732->0.1611 ms (1.70x), tensor 2.79->4.73%, LTS 201.6 GB/s (86.6% read peak), weight 156.2 GB/s (67.1% peak), occupancy 10.67%
+    gate 16384x3072: 0.4793->0.3117 ms (1.54x), tensor 3.18->4.89%, LTS 208.3 GB/s (89.5%), weight 161.5 GB/s (69.4%), occ 8.74%
+    shared 2048x3072: 0.0638->0.0388 ms (1.64x), tensor 2.99->4.92%, LTS 210.7 GB/s (90.5%), weight 162.2 GB/s (69.7%), occ 7.69%
+    down 3072x1024: 0.0343->0.0227 ms (1.51x), tensor 2.78->4.23%, LTS 183.2 GB/s (78.7%), weight 138.6 GB/s (59.5%), occ 6.74%
+    out 3072x3072: 0.0961->0.0546 ms (1.76x), tensor 2.97->5.24%, LTS 223.9 GB/s (96.2%), weight 172.8 GB/s (74.2%), occ 7.46%
+  compressed MoE fused_moe_kernel M=9 top8, real routes selected_routes.jsonl active experts 53/60 vs old BF16 ncu same routes:
+    r0 act53 w1: 2.9136->1.5838 ms (1.84x), tensor 3.47->6.37%, SM 3.60->11.50%, LTS 219.9 GB/s (94.4%), weight 210.5 GB/s (90.4%) vs old 228.9 (98.3%)
+    r0 act53 w2: 1.4708->0.8546 ms (1.72x), tensor 3.43->5.91%, SM 4.09->11.39%, LTS 204.4 GB/s (87.8%), weight 195.1 GB/s (83.8%) vs old 226.7 (97.4%)
+    r1 act60 w1: 3.3336->1.7896 ms (1.86x), tensor 3.43->6.39%, SM 3.56->11.52%, LTS 219.3 GB/s (94.2%), weight 210.9 GB/s (90.6%) vs old 226.5 (97.3%)
+    r1 act60 w2: 1.6746->0.9565 ms (1.75x), tensor 3.41->5.98%, SM 4.06->11.52%, LTS 205.7 GB/s (88.4%), weight 197.3 GB/s (84.8%) vs old 225.4 (96.8%)
+  bandwidth all conversion (lts bytes/time or weight bytes/time vs 232.8 GB/s measured read peak); no usable GB10 DRAM counter
+
+Quantization weight byte accounting (converted from official scale shapes + bound_bytes):
+  bound_bytes unchanged all runs: node1 80390565376 B = 74.87 GiB; node2 81916249600 B = 76.29 GiB; node3 82818825184 B = 77.13 GiB; total 228.29 GiB
+  MoE quantized BF16 logical 216.0 GiB -> FP8 bytes 108.0 GiB (36864 weights)
+  dense selected BF16 logical 8.5078 GiB -> FP8 bytes 4.2539 GiB (300 official scales; 48 layers shared gate/up/down; 36 GDN qkv/z/out; 12 full q/k/v/o)
+  total quantized logical 224.51 GiB -> FP8 bytes 112.25 GiB; total model read 228.29 -> ~116.05 GiB (-49.2%, scales ~15 MB); allocation unchanged (in-place first half of BF16 storage)
