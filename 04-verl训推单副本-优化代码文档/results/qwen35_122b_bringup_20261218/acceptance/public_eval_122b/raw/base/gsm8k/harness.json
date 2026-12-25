@@ -1,0 +1,23 @@
+{
+  "instruction_source": "input jsonl messages (H0 system+user)",
+  "k_shots": 0,
+  "format_retry": 0,
+  "self_consistency_k": 1,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "max_new_tokens": 768,
+  "max_model_len": 2560,
+  "enable_thinking": false,
+  "reps": 1,
+  "seed": 20261205,
+  "seed_scheme": "per_problem: seed*1000003+rep*1000003+original_row_index (paired deterministic)",
+  "server_model_name": "base",
+  "adapter_name": null,
+  "adapter_path": null,
+  "n": 32,
+  "start_index": 0,
+  "full_dataset_n": 1319,
+  "subset_mode": "systematic_center",
+  "subset_sampling": "systematic_center index=floor((k+0.5)*N_full/N_sample), k=0..N_sample-1",
+  "concurrency": 16
+}

@@ -764,3 +764,9 @@ node3 |#################........wwwwwwwwwwwww###################|
 - 时间推算（未实测）：按 B 的 10 步均值 154.51 秒/步，500 步训练约 21 小时 28 分，加启动/收尾约 7 分 18 秒共约 **21 小时 35 分**；按 2–10 步稳态均值 153.01 秒/步约 **21 小时 22 分**。未计入每 100 步保存 checkpoint 的耗时，后续奖励/回答长度变化也可能改变步时长。
 - 产物与恢复：stage27/28 脚本和 `training_run_18_noredline.sh` 已归档到 `round5-metadata/round5-scripts/`；完整日志/结果在 `learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/` 对应 run 目录；两轮三节点原文件 sha256 与第 20 节列表一致（pp/fused_moe/triton_moe/vllm_utils/engine_workers/linear/helper 及 host acceptance/render）。运行 B 仅用于本轮无红线探测，按旧 112 GiB 正式门禁不通过，不能直接作为正式部署候选。
 
+
+## 23. step500 公开集子集评测与训练事件 trace（2026-12-25，新增，不改写第 1–22 节）
+
+- **公开集评测边界（直接实测）**：只完成 BF16 基座与 step500 runtime LoRA 的固定配对子集（GSM8K-test N=32、MATH-500 N=32，reps=1，`systematic_center`），**不是全量 GSM8K 1319 或 MATH-500 500 的准确率**。base/GSM8K 31/32=96.875%，step500/GSM8K 31/32=96.875%；base/MATH-500 27/32=84.375%，step500/MATH-500 30/32=93.750%。冻结协议：H0 messages、无 shots、无格式重试、`enable_thinking=false`、temperature=0.7、top_p=0.9、GSM8K max_new=768、MATH-500 max_new=1536；逐题配对种子 `base_seed*1000003+rep*1000003+original_row_index`。base 与 step500 使用相同原始行索引和种子。完整协议、原始响应、grader 与服务脚本归档在 `public_eval_122b/`（`eval_summary.md`、`eval_summary.json`、`raw/`、`scripts/`）。
+- **全量尝试与限制（直接实测）**：全量 GSM8K reps=1 曾以 48 客户端并发尝试，约 6 分钟仅完成 25/1319，因吞吐不足中止；partial 不纳入结果。MATH-500 前一次 768 cap 截断运行判无效；最终 base MATH 的 15/32 自然 stop 行复用，其余行均在修复后的 max_new=1536 下运行。122B 无 SFT 路径，本结果不声称完整复现 3B C1 的 SFT→GRPO。
+- **训练事件 trace（直接实测）**：最终 trace run `acc122b-kv175-eventtrace-trace-pool8x1-20261225-100624`；三节点记录 3096 条，`alignment_report.md` 硬检查结论为“满足”：old_log_prob forward=24×3 节点覆盖，update_actor forward/backward/recompute 均 24/24 覆盖，每节点 recompute=768、num_microbatches=24、overflow=0、时间单调与 send/recv 因果配对通过。phase wall：old_log_prob=[21.901,22.259,23.766] s，update_actor=[41.126,41.138,41.113] s。三节点原始 JSONL、metadata、对齐报告与 stage 图归档在 `train_event_trace/`。
