@@ -1,0 +1,160 @@
+{
+  "artifact": "Qwen3.5-122B-A10B step500 training curve (from init/base to step500)",
+  "created_utc": "2026-12-26T16:36:38Z",
+  "model_chain": "Qwen3.5-122B-A10B-BF16-DEQUANT (init/base, step 0) -> step500",
+  "init": {
+    "meaning": "base / init model at training step 0",
+    "training_log": null,
+    "note": "No separate init training run or training curve exists; init is the starting point of the step500 run. There is no logging.jsonl for this 122B run because trainer.logger=[\"console\"]."
+  },
+  "logging_jsonl": {
+    "file": "logging.jsonl",
+    "line_count": 500,
+    "step_range": [
+      1,
+      500
+    ],
+    "format": "one flat JSON object per training step; includes step, all parsed run.log metrics, _source_run, _source_range",
+    "sha256": "a579f2b57e1a1617730029b0952438436625f57ca0ae849af53ce0ad17de28f9",
+    "bytes": 1885433,
+    "parse_note": "Parsed from console run.log training lines containing training/global_step; run.log is the original source. 35 overlapping step records (201-235) from the earlier resume100 branch were excluded in favor of the final resume200-ep3 run that produced the step500 checkpoint."
+  },
+  "final_chain_segments": [
+    {
+      "name": "steps_0001_0100",
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-pool8x1-20261224-062554",
+      "source_run_log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-pool8x1-20261224-062554/run.log",
+      "source_run_log_bytes": 1469968,
+      "source_run_log_sha256": "16ee59dc8d1a200cb880c99bd03d0eafec7d621c45f48803fa13dc86ec45fe24",
+      "archived_file": "raw_run_logs/steps_0001_0100.run.log.gz",
+      "archived_sha256": "991f44af750015995e55d21dfc7d5cf1f31a3d650157d7e4a4dcd1b711f3a1af",
+      "archived_bytes": 159349,
+      "available_steps_in_run": [
+        1,
+        100
+      ],
+      "available_step_count": 100,
+      "selected_steps": [
+        1,
+        100
+      ],
+      "selected_step_count": 100,
+      "selection_reason": "initial run from init/base"
+    },
+    {
+      "name": "steps_0101_0200",
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-113311",
+      "source_run_log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-113311/run.log",
+      "source_run_log_bytes": 1765884,
+      "source_run_log_sha256": "ab403b04cd60bd070b1a817cc867eb358b63980942a873c131a17919853e8058",
+      "archived_file": "raw_run_logs/steps_0101_0200.run.log.gz",
+      "archived_sha256": "483f619438e9a5062b325fef67fdbe494121e71c2e306747df122c47b523d445",
+      "archived_bytes": 187266,
+      "available_steps_in_run": [
+        101,
+        235
+      ],
+      "available_step_count": 135,
+      "selected_steps": [
+        101,
+        200
+      ],
+      "selected_step_count": 100,
+      "selection_reason": "continuation after resumed step100 checkpoint; final chain uses steps 101-200"
+    },
+    {
+      "name": "steps_0201_0500",
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume200-ep3-pool8x1-20261225-011814",
+      "source_run_log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume200-ep3-pool8x1-20261225-011814/run.log",
+      "source_run_log_bytes": 3384300,
+      "source_run_log_sha256": "fafa4b14b381e747bc948756e1980e98fa17d75348cc5a44249ce8a46b26ebb0",
+      "archived_file": "raw_run_logs/steps_0201_0500.run.log.gz",
+      "archived_sha256": "b955fc2d3c82dbf21e3b39341c82a173b33e1e76b3213184a206b59ed9ee0b9a",
+      "archived_bytes": 370467,
+      "available_steps_in_run": [
+        201,
+        500
+      ],
+      "available_step_count": 300,
+      "selected_steps": [
+        201,
+        500
+      ],
+      "selected_step_count": 300,
+      "selection_reason": "final resume from step200 checkpoint to step500; final chain uses steps 201-500"
+    }
+  ],
+  "run_metadata": [
+    {
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-pool8x1-20261224-062554",
+      "source_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-pool8x1-20261224-062554",
+      "exit_code": "0",
+      "start_utc": "2026-12-24T06:26:01Z",
+      "end_utc": "2026-12-24T10:29:01Z",
+      "command": "run=acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-pool8x1-20261224-062554\ncmd=scripts/run_q35_122b_a10b_bf16_ipc.sh\nrender=PRINT_ONLY=1\nseed=42\ntotal_steps=100\nsave_freq=50\nmax_response_length=768\ntemperature=1.0\nignore_eos=false\nmax_prompt_length=256\nmax_model_len=1024\nmax_num_batched_tokens=1024\nprompts_per_step=6\ncalculate_log_probs=true\ndata=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet\nfixed_responses=\nparity_dump_dir=\nrollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-pool8x1-20261224-062554/rollout\nresume_mode=disable\nresume_from_path=\nbase_content_audit=0\nmodel=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT\nlayout=Et*16|t*16|t*16L\nmoe_backend=triton\ncontiguous_moe_experts=1\nnative_norm_add_fp32=0"
+    },
+    {
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-113311",
+      "source_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-113311",
+      "exit_code": "0",
+      "start_utc": "2026-12-24T11:33:17Z",
+      "end_utc": "2026-12-24T15:37:08Z",
+      "command": "run=acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-113311\ncmd=scripts/run_q35_122b_a10b_bf16_ipc.sh\nrender=PRINT_ONLY=1\nseed=42\ntotal_steps=500\nsave_freq=50\nmax_response_length=768\ntemperature=1.0\nignore_eos=false\nmax_prompt_length=256\nmax_model_len=1024\nmax_num_batched_tokens=1024\nprompts_per_step=6\ncalculate_log_probs=true\ndata=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet\nfixed_responses=\nparity_dump_dir=\nrollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-113311/rollout\nresume_mode=resume_path\nresume_from_path=/workspace/learning/pp3-single-opt/acceptance_snapshots/acc122b-step100-snapshot-20261224-113245/global_step_100\nbase_content_audit=0\nmodel=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT\nlayout=Et*16|t*16|t*16L\nmoe_backend=triton\ncontiguous_moe_experts=1\nnative_norm_add_fp32=0"
+    },
+    {
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume200-ep3-pool8x1-20261225-011814",
+      "source_dir": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume200-ep3-pool8x1-20261225-011814",
+      "exit_code": "0",
+      "start_utc": "2026-12-25T01:18:20Z",
+      "end_utc": "2026-12-25T08:53:47Z",
+      "command": "run=acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume200-ep3-pool8x1-20261225-011814\ncmd=scripts/run_q35_122b_a10b_bf16_ipc.sh\nrender=PRINT_ONLY=1\nseed=42\ntotal_steps=500\nsave_freq=50\nmax_response_length=768\ntemperature=1.0\nignore_eos=false\nmax_prompt_length=256\nmax_model_len=1024\nmax_num_batched_tokens=1024\nprompts_per_step=6\ncalculate_log_probs=true\ndata=/workspace/learning/rsi-q38/verl/datasets/train-pool-v2.parquet\nfixed_responses=\nparity_dump_dir=\nrollout_data_dir=/workspace/learning/pp3-single-opt/output/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume200-ep3-pool8x1-20261225-011814/rollout\nresume_mode=resume_path\nresume_from_path=/workspace/learning/pp3-single-opt/acceptance_snapshots/acc122b-step200-snapshot-20261225-011803/global_step_200\nbase_content_audit=0\nmodel=/opt/models/Qwen3.5-122B-A10B-BF16-DEQUANT\nlayout=Et*16|t*16|t*16L\nmoe_backend=triton\ncontiguous_moe_experts=1\nnative_norm_add_fp32=0"
+    }
+  ],
+  "excluded_runs": [
+    {
+      "name": "steps_0001_0010_probe",
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-pool8x1-20261224-045036",
+      "note": "10-step probe run from init (resume_mode=disable); not part of the final step500 chain",
+      "source_run_log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-pool8x1-20261224-045036/run.log",
+      "source_run_log_bytes": 494272,
+      "source_run_log_sha256": "48b6f5c58785f65adaf9d67b7b20b0fab50e91239ff272904f17f3475d422ad2",
+      "archived_file": "probe_and_excluded/steps_0001_0010_probe.run.log.gz",
+      "archived_sha256": "34e1c50c86a97661d2bb3155208ed546d5171a929db304f2fe6d1f310674bf25",
+      "archived_bytes": 52751,
+      "metric_step_count": 10,
+      "metric_step_range": [
+        1,
+        10
+      ]
+    },
+    {
+      "name": "failed_resume100_no_metrics",
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-112236",
+      "note": "failed startup rc=1, zero training/global_step lines; excluded",
+      "source_run_log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-112236/run.log",
+      "source_run_log_bytes": 344269,
+      "source_run_log_sha256": "f1ee24594f96832ebe4c1e08c1e23407879348b8b4487525c55e82ac69aba332",
+      "archived_file": "probe_and_excluded/failed_resume100_no_metrics.run.log.gz",
+      "archived_sha256": "0801a2d3171763c3b1626dcd1bcc03ec8688ada63ee7aa4674920497d7158e3d",
+      "archived_bytes": 37721,
+      "metric_step_count": 0,
+      "metric_step_range": null
+    },
+    {
+      "name": "superseded_branch_steps_0201_0235",
+      "run": "acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-113311",
+      "note": "resume100 run continued past step200 into 201-235, but final step500 chain resumed from step200 checkpoint and restarted at step201 in the final run; these 201-235 records are a superseded branch",
+      "source_run_log": "/home/shanhaizhibian/yw/learning/pp3-single-opt/results/qwen35_122b_bringup_20261218/acceptance/runs/acc122b-kv2625-3bstyle18-nofilter-mb6densefp8-pp900-save50-resume100-pool8x1-20261224-113311/run.log",
+      "source_run_log_bytes": 1765884,
+      "source_run_log_sha256": "ab403b04cd60bd070b1a817cc867eb358b63980942a873c131a17919853e8058",
+      "archived_file": "probe_and_excluded/superseded_branch_steps_0201_0235.run.log.gz",
+      "archived_sha256": "483f619438e9a5062b325fef67fdbe494121e71c2e306747df122c47b523d445",
+      "archived_bytes": 187266,
+      "metric_step_count": 135,
+      "metric_step_range": [
+        101,
+        235
+      ]
+    }
+  ]
+}
