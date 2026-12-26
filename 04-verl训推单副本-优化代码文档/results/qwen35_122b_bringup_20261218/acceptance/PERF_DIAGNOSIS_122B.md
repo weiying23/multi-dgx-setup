@@ -770,3 +770,11 @@ node3 |#################........wwwwwwwwwwwww###################|
 - **公开集评测边界（直接实测）**：只完成 BF16 基座与 step500 runtime LoRA 的固定配对子集（GSM8K-test N=32、MATH-500 N=32，reps=1，`systematic_center`），**不是全量 GSM8K 1319 或 MATH-500 500 的准确率**。base/GSM8K 31/32=96.875%，step500/GSM8K 31/32=96.875%；base/MATH-500 27/32=84.375%，step500/MATH-500 30/32=93.750%。冻结协议：H0 messages、无 shots、无格式重试、`enable_thinking=false`、temperature=0.7、top_p=0.9、GSM8K max_new=768、MATH-500 max_new=1536；逐题配对种子 `base_seed*1000003+rep*1000003+original_row_index`。base 与 step500 使用相同原始行索引和种子。完整协议、原始响应、grader 与服务脚本归档在 `public_eval_122b/`（`eval_summary.md`、`eval_summary.json`、`raw/`、`scripts/`）。
 - **全量尝试与限制（直接实测）**：全量 GSM8K reps=1 曾以 48 客户端并发尝试，约 6 分钟仅完成 25/1319，因吞吐不足中止；partial 不纳入结果。MATH-500 前一次 768 cap 截断运行判无效；最终 base MATH 的 15/32 自然 stop 行复用，其余行均在修复后的 max_new=1536 下运行。122B 无 SFT 路径，本结果不声称完整复现 3B C1 的 SFT→GRPO。
 - **训练事件 trace（直接实测）**：最终 trace run `acc122b-kv175-eventtrace-trace-pool8x1-20261225-100624`；三节点记录 3096 条，`alignment_report.md` 硬检查结论为“满足”：old_log_prob forward=24×3 节点覆盖，update_actor forward/backward/recompute 均 24/24 覆盖，每节点 recompute=768、num_microbatches=24、overflow=0、时间单调与 send/recv 因果配对通过。phase wall：old_log_prob=[21.901,22.259,23.766] s，update_actor=[41.126,41.138,41.113] s。三节点原始 JSONL、metadata、对齐报告与 stage 图归档在 `train_event_trace/`。
+
+## 24. FP8 全量公开集评测结果（2026-12-26，新增）
+
+- 协议：GSM8K-test 全量 1319 条、MATH-500 全量 500 条，reps=1；H0 messages、zero-shot、format_retry=0、`enable_thinking=false`、temperature=0.7、top_p=0.9；base native FP8 与 step500 merged FP8 使用相同逐题配对种子，并发 24，3 节点 PP3。为覆盖长输出，生成长度上限设置为 16384，长输出样本使用 32768。
+- 结果（直接实测）：GSM8K base 1266/1319=95.98%，step500 1268/1319=96.13%（step500 +2 条，+0.15 个百分点）；MATH-500 base 484/500=96.80%，step500 480/500=96.00%（step500 -4 条，-0.80 个百分点）。
+- MATH-500 配对：双方都对 479 条、双方都错 15 条；仅 base 对 5 条（18、71、126、204、425），仅 step500 对 1 条（340）。step500 在 204、425、478 上出现重复 `\boxed{...}` 输出，到 32768 上限仍未结束（204、425 解析失败判错，478 判对）；base 在 204、425 上正常停止并答对。继续提高长度上限不能解决该重复退化。
+- 结论：step500 merged FP8 相比 base native FP8 在 GSM8K 基本持平，在 MATH-500 小幅倒退；两者给足生成长度后都在 96% 左右，继续加长度的收益有限，step500 需优先处理个别题重复输出与解析失败问题。
+- 详细记录见同目录 [FP8_FULL_EVAL_122B.md](FP8_FULL_EVAL_122B.md)。
